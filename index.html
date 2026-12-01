@@ -2,6 +2,7 @@
 <html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>observerCAFE</title>
 
@@ -2120,37 +2121,10 @@
       return CAFE_SEAT_TYPES.find(type => type.seats.includes(Number(seatNumber))) || CAFE_SEAT_TYPES[0];
     }
 
-    const AMBIENT_GUESTS_POOL = [
-      { name: '하린', emoji: '🦊', status: '단편소설 결말 구상 중 ✍️' },
-      { name: '도윤', emoji: '🦉', status: '아메리카노 리필 완료 ☕' },
-      { name: '서연', emoji: '🐱', status: '창밖 날씨 보며 멍때리는 중 🌤️' },
-      { name: '지호', emoji: '🐻', status: '200자 원고지 3매 도전!' },
-      { name: '민지', emoji: '🐰', status: '잔잔한 음악 들으며 교정 중 🎶' },
-      { name: '태오', emoji: '🐧', status: '첫 문장 쓰는 중... ✨' },
-      { name: '수아', emoji: '🪴', status: '허브티 한 모금 마시는 중 🍵' },
-      { name: '현우', emoji: '🦊', status: '에세이 메모 정리 중 📝' },
-      { name: '유나', emoji: '🐱', status: '이모지 반가워요 👋' },
-      { name: '준서', emoji: '🦉', status: '조용히 몰입 모드 🔕' },
-      { name: '채원', emoji: '🐰', status: '따뜻한 크루아상 생각 중 🥐' },
-      { name: '은우', emoji: '🐻', status: '캐릭터 설정 완료!' },
-      { name: '다은', emoji: '🪴', status: '오늘도 한 문단 전진 🍀' },
-      { name: '시우', emoji: '🐧', status: '로파이 들으며 집필 중 🎹' },
-      { name: '가은', emoji: '🐱', status: '두근두근 아이디어 반짝 💡' },
-      { name: '지훈', emoji: '🦊', status: '여유로운 오후 커피 타임 ☕' },
-      { name: '소윤', emoji: '🐰', status: '노트 정리하는 중 📒' },
-      { name: '예준', emoji: '🦉', status: '몰입 50분째 🔥' },
-      { name: '아린', emoji: '🪴', status: '창가 자리 너무 좋다 😊' },
-      { name: '건우', emoji: '🐻', status: '조용한 응원 보내요 👏' },
-      { name: '지아', emoji: '🐱', status: '오늘 날씨 딱 좋네요!' },
-      { name: '선우', emoji: '🐧', status: '차분하게 퇴고 중 🔍' },
-      { name: '나연', emoji: '🦊', status: '다들 화이팅이에요 ❤️' },
-      { name: '로아', emoji: '🐰', status: '음악 볼륨 살짝 줄였어요 🔉' }
-    ];
-
     function buildInitialCafeRooms() {
       const rooms = {};
       CAFE_ROOMS_META.forEach((rm, rIdx) => {
-        // 방마다 약 14~18명의 방문객을 배치해 30석 중 빈 좌석도 함께 제공 (총 30석 정원)
+        // 가상 손님 없이 30석을 모두 비워 둡니다. (실제 접속자만 앉음)
         const seats = Array.from({ length: 30 }, (_, idx) => {
           const zone = idx < 10 ? '창가석' : (idx < 20 ? '테이블석' : '라운지석');
           return {
@@ -2159,21 +2133,6 @@
             occupant: null // { id, nickname, status, avatarEmoji, photoDataUrl, isUser, isLiveTab }
           };
         });
-
-        const guestCount = 14 + ((rIdx * 3) % 5); // 14 ~ 18명
-        for (let g = 0; g < guestCount; g++) {
-          const poolItem = AMBIENT_GUESTS_POOL[(rIdx * 5 + g) % AMBIENT_GUESTS_POOL.length];
-          const seatIdx = (g * 2 + rIdx) % 30;
-          seats[seatIdx].occupant = {
-            id: `npc-${rm.id}-${g}`,
-            nickname: `${poolItem.name}${g >= 12 ? (g - 10) : ''}`,
-            status: poolItem.status,
-            avatarEmoji: poolItem.emoji,
-            photoDataUrl: '',
-            isUser: false,
-            isLiveTab: false
-          };
-        }
 
         rooms[rm.id] = {
           id: rm.id,
@@ -2468,7 +2427,14 @@
        - 첫 접속자가 고정 방 ID를 점유하는 허브가 되고, 다음 참여자는 자동 합류
        - 음성 스트림은 참여자끼리 직접 연결되며 저장/녹음하지 않음
        ======================================================================== */
-    const CAFE_VOICE_ROOM_PREFIX = 'seojae-cafe-v1-';
+    // ?room=친구코드 로 접속하면 같은 코드를 쓴 사람끼리만 같은 음성방에 들어갑니다. (코드가 없으면 공개 방)
+    const CAFE_VOICE_ROOM_CODE = (() => {
+      try {
+        const raw = new URLSearchParams(location.search).get('room') || '';
+        return raw.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
+      } catch { return ''; }
+    })();
+    const CAFE_VOICE_ROOM_PREFIX = 'seojae-cafe-v1-' + (CAFE_VOICE_ROOM_CODE ? CAFE_VOICE_ROOM_CODE + '-' : '');
     let CAFE_VOICE_ROOM_ID = '';
     function cafeVoiceSelectedRoomId() {
       const room = state.cafe && state.cafe.rooms && state.cafe.rooms[state.cafe.activeRoomId || 'room-1'];
@@ -2479,6 +2445,18 @@
       if (zone.id === 'single') return '';
       return CAFE_VOICE_ROOM_PREFIX + zone.id;
     }
+    const CAFE_VOICE_PEER_OPTIONS = {
+      debug: 1,
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' }
+          // 통신사망/학교망 등에서 연결이 안 되면 여기에 TURN 서버를 추가하세요.
+          // , { urls: 'turn:YOUR_TURN_HOST:3478', username: 'USER', credential: 'PASS' }
+        ]
+      }
+    };
     const CAFE_VOICE_APP_TAG = 'seojae-cafe-voice-v1';
     const CAFE_VOICE_MAX_PEOPLE = 8;
     let cafeVoicePeerCtor = null;
@@ -2760,7 +2738,7 @@
 
     function cafeVoiceStartAsGuest() {
       if (!cafeVoicePeerCtor || cafeVoiceLeaving) return;
-      const peer = new cafeVoicePeerCtor(undefined, { debug: 1 });
+      const peer = new cafeVoicePeerCtor(undefined, CAFE_VOICE_PEER_OPTIONS);
       cafeVoicePeer = peer;
       cafeVoiceRole = 'guest';
       cafeVoiceSetStatus('카페 음성방에 연결하고 있어요…', 'connecting');
@@ -2790,13 +2768,16 @@
       });
       peer.on('error', err => {
         console.warn('카페 음성 Peer 오류:', err);
-        if (!cafeVoiceLeaving && err.type !== 'disconnected') cafeVoiceSetStatus('음성 연결에 문제가 생겼어요. 연결을 다시 시도해 주세요.', 'error');
+        if (cafeVoiceLeaving) return;
+        // 방장이 사라진 직후(서버에 ID가 남아 있는 동안)엔 잠시 뒤 다시 방장/손님 역할을 정합니다.
+        if (err.type === 'peer-unavailable') { cafeVoiceScheduleRehost(); return; }
+        if (err.type !== 'disconnected') cafeVoiceSetStatus('음성 연결에 문제가 생겼어요. 연결을 다시 시도해 주세요.', 'error');
       });
     }
 
     function cafeVoiceStartAsHub() {
       if (!cafeVoicePeerCtor || cafeVoiceLeaving) return;
-      const peer = new cafeVoicePeerCtor(CAFE_VOICE_ROOM_ID, { debug: 1 });
+      const peer = new cafeVoicePeerCtor(CAFE_VOICE_ROOM_ID, CAFE_VOICE_PEER_OPTIONS);
       cafeVoicePeer = peer;
       cafeVoiceRole = 'host';
       let decided = false;
@@ -2834,7 +2815,7 @@
         cafeVoiceClosePeerOnly();
         cafeVoiceParticipants.clear();
         cafeVoiceStartAsHub();
-      }, 1400);
+      }, 900 + Math.floor(Math.random() * 2200)); // 여러 명이 동시에 방장을 노리지 않도록 무작위 지연
     }
 
     function cafeVoiceClosePeerOnly() {
@@ -2891,6 +2872,7 @@
         return;
       }
       CAFE_VOICE_ROOM_ID = selectedRoomId;
+      console.info('[서재] 음성방 ID:', CAFE_VOICE_ROOM_ID);
       cafeVoiceStarting = true;
       cafeVoiceLeaving = false;
       cafeVoiceSyncButtons();
@@ -2968,6 +2950,16 @@
       cafeVoiceSetStatus(silent ? '음성 연결이 종료됐어요.' : '음성 라운지에서 나왔어요. 마이크가 종료됐습니다.', 'idle');
       if (!silent) showToast('카페 음성 대화에서 나왔습니다.');
     }
+
+    // 안전장치: 대기 모드·1인 집중 테이블·다른 구역으로 바뀌면 어떤 경로든 음성을 즉시 종료합니다.
+    setInterval(() => {
+      if (!(cafeVoicePeer || cafeVoiceLocalStream) || cafeVoiceStarting) return;
+      const current = cafeVoiceSelectedRoomId();
+      if (!current || current !== CAFE_VOICE_ROOM_ID) {
+        cafeVoiceLeave(true);
+        showToast('이 자리에서는 음성 대화를 쓸 수 없어서 마이크를 껐어요.');
+      }
+    }, 1000);
 
     window.addEventListener('pagehide', () => {
       cafeVoiceLeaving = true;
@@ -3438,6 +3430,11 @@
               isUser: true,
               isLiveTab: true
             };
+            // 다른 구역으로 옮기면 이전 구역 음성방에서 자동으로 나갑니다.
+            if ((cafeVoicePeer || cafeVoiceLocalStream || cafeVoiceStarting) && cafeVoiceSelectedRoomId() !== CAFE_VOICE_ROOM_ID) {
+              cafeVoiceLeave(true);
+              showToast('다른 구역으로 이동해서 음성 대화가 종료됐어요. 헤드폰 버튼으로 다시 켜 주세요.');
+            }
             renderCafeLounge();
             showEmojiBubbleOnSeat(seatNumber, '🪑');
             broadcastCafeEvent({ type:'seat-move', roomId:activeRoomId, seatNumber, occupant:{ ...seat.occupant, isUser:false } });
@@ -6429,6 +6426,16 @@
       } else {
         state = fresh;
       }
+
+      // 이전 버전에서 저장된 가상 손님(npc-*)과 다른 탭에서 남은 유령 좌석 정리: 내 자리만 남김
+      try {
+        Object.values(state.cafe.rooms || {}).forEach(room => {
+          if (!room || !Array.isArray(room.seats)) return;
+          room.seats.forEach(seat => {
+            if (seat.occupant && !seat.occupant.isUser) seat.occupant = null;
+          });
+        });
+      } catch (err) { console.warn('좌석 정리 실패:', err); }
 
       injectAllCustomFonts();
       applyTheme(state.theme || 'light');
