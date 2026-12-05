@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>observerCAFE</title>
+  <title>서재(SEOJAE) — 살아있는 집필 스튜디오 & 온라인 카페 라운지</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -915,6 +915,20 @@
     /* Compact profile headset toggle */
     .my-status-line { display:flex; align-items:center; gap:7px; min-width:0; }
     .my-status-line #my-display-status { flex:1 1 auto; min-width:0; }
+    .voice-hud {
+      position:fixed; right:12px; bottom:calc(46px + env(safe-area-inset-bottom, 0px)); z-index:1100;
+      display:flex; align-items:center; gap:4px; padding:4px 5px 4px 4px; border-radius:999px;
+      background:var(--bg-surface-solid); border:1px solid var(--accent); color:var(--text-primary);
+      box-shadow:0 6px 18px rgba(0,0,0,.16); max-width:calc(100vw - 24px);
+    }
+    .voice-hud.hidden { display:none !important; }
+    .voice-hud-main { display:flex; align-items:center; gap:7px; padding:3px 8px 3px 6px; border-radius:999px; min-width:0; text-align:left; cursor:pointer; background:transparent; color:inherit; }
+    .voice-hud-ico { font-size:16px; line-height:1; }
+    .voice-hud-text { display:flex; flex-direction:column; min-width:0; line-height:1.25; }
+    .voice-hud-text b { font-size:11px; font-weight:800; white-space:nowrap; }
+    .voice-hud-text small { font-size:9px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .voice-hud-btn { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-size:13px; cursor:pointer; flex:0 0 auto; }
+    .voice-hud-btn:active { transform:scale(.92); }
     .cafe-headset-toggle {
       position:relative; flex:0 0 29px; width:29px; height:27px; display:inline-flex;
       align-items:center; justify-content:center; border:1px solid var(--border-subtle);
@@ -1144,6 +1158,116 @@
     .lp-radio-station.lp-track-station .lp-track-copy small { color:#9b866b; font-size:6px; line-height:1.2; }
     @media(max-width:900px) and (min-width:681px) { .lp-record-area .lp-record-shelf.lp-record-stations { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media(max-width:680px) { .lp-record-area .lp-record-shelf.lp-record-stations { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; } .lp-radio-station.lp-track-station { min-height:31px; padding:4px 5px; gap:5px; } .lp-radio-station.lp-track-station .lp-track-stamp { width:21px; height:21px; flex-basis:21px; font-size:6px; } .lp-radio-station.lp-track-station .lp-track-copy b { font-size:5px; } .lp-radio-station.lp-track-station .lp-track-copy strong { font-size:7px; } .lp-radio-station.lp-track-station .lp-track-copy small { display:none; } }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+<style id="pixel-theme">
+    :root { --px-ink:#5b3b36; --px-font:'Press Start 2P','Noto Sans KR',monospace; }
+    .px-ava, .cafe-floorplan *, .fp-zone::after { image-rendering:pixelated; }
+    .px-ava { border-radius:0 !important; border:0 !important; background:none !important; }
+    /* 매장 프레임 + 통창 */
+    .cafe-floorplan { padding:6px; background:#8a5a33; border:4px solid var(--px-ink); border-radius:0; box-shadow:4px 4px 0 rgba(58,42,34,.25); }
+    .fp-window-wall { border:4px solid var(--px-ink); border-radius:0; margin-bottom:0; box-shadow:none; background:#8a5a33; }
+    .fp-window-pane { border:5px solid #a8693b; border-radius:0; box-shadow:inset 0 0 0 2px var(--px-ink); }
+    /* 바닥: 나무 마루 한 장 — 3칸씩 2줄, 칸막이 없이 러그와 소품으로 분위기 구분 */
+    .fp-window-wall { height:80px; min-height:0; }
+    .fp-window-pane { height:64px; }
+    .fp-floor-grid { position:relative; gap:6px 12px; padding:8px 54px 12px; border:4px solid var(--px-ink); border-top-width:6px; background:url(images/floor_wood.png) 0 0/64px 32px; box-shadow:inset 0 10px 0 rgba(58,42,34,.28); }
+    .fp-zone { position:relative; min-height:0; padding:0 2px 4px; overflow:visible; border:0; border-radius:0; background:none; box-shadow:none; }
+    .fp-zone::after, .fp-zone::before { content:none; }
+    .fp-zone:nth-child(1) { display:flex; flex-direction:column; padding-top:14px; }
+    .fp-zone:nth-child(1) .fp-zone-furniture { order:1; }
+    .fp-zone:nth-child(1) .fp-zone-head { order:2; margin:2px 0 0; }
+    .fp-zone-head { margin:0 0 2px; }
+    .fp-zone-furniture { zoom:var(--fpz,1); }
+    .fp-zone-title { border-style:solid; border-width:8px; border-image:url(images/sign.png) 5 fill/8px stretch; padding:0 2px; background:none; color:var(--px-ink); font-size:10px; }
+    .fp-zone-sub { background:rgba(255,246,228,.92); color:var(--px-ink); border:2px solid var(--px-ink); padding:0 4px; font-size:9px; }
+    /* 큰 소품 (양옆 벽) */
+    .px-prop { position:absolute; display:block; pointer-events:none; background-repeat:no-repeat; background-size:100% 100%; }
+    .s-lampR { width:24px; height:84px; background-image:url(images/lamp.png); }
+    .s-barrelL, .s-barrelR { width:42px; height:48px; background-image:url(images/barrel.png); }
+    .s-plantL, .s-plantR, .s-plantTL, .s-plantTR { width:48px; height:72px; background-image:url(images/plant.png); }
+    .s-clock { left:10px; top:30%; width:36px; height:90px; background-image:url(images/clock.png); }
+    .s-plantL { left:4px; top:62%; } .s-barrelL { left:6px; bottom:3%; }
+    .s-lampR { right:16px; top:34%; } .s-plantR { right:4px; top:64%; } .s-barrelR { right:6px; bottom:3%; }
+    .s-plantTL { left:4px; top:1%; } .s-plantTR { right:4px; top:1%; }
+    /* 아기자기한 작은 소품 */
+    .zp-pot1 { left:4px; top:-10px; width:30px; height:36px; background-image:url(images/pot.png); z-index:3; }
+    .zp-pot2 { right:4px; top:30px; width:30px; height:36px; background-image:url(images/pot.png); z-index:3; }
+    .zp-stack { left:6px; top:36px; width:30px; height:24px; background-image:url(images/stack.png); z-index:3; }
+    .zp-cat { left:4px; bottom:4px; width:72px; height:42px; background-image:url(images/cat.png); z-index:3; }
+    .zp-pot3 { right:-2px; bottom:0; width:30px; height:36px; background-image:url(images/pot.png); z-index:3; }
+    /* 가구: 고정 크기 도트 스프라이트 (3배 확대) — 의자와 간격을 띄움 */
+    .fp-counter, .fp-table-top, .fp-tbl, .fp-reading-table { position:relative; z-index:2; display:block; border:0; border-image:none; background-repeat:no-repeat; background-position:center; background-size:100% 100%; margin-top:4px; height:60px; min-height:0; font-size:0; box-shadow:none; }
+    .fp-counter { margin-top:0; background:url(images/counter_tile.png) 0 0/96px 60px repeat-x; }
+    .fp-counter::before { content:''; position:absolute; left:26%; top:-18px; width:60px; height:42px; background:url(images/pastry.png) center/100% 100% no-repeat; }
+    .fp-counter::after { content:''; position:absolute; right:6%; top:-24px; width:48px; height:48px; background:url(images/machine.png) center/100% 100% no-repeat; }
+    .fp-table-top { width:99px; margin-left:auto; margin-right:auto; background-image:url(images/table_2.png); }
+    .fp-table-top.t3 { width:150px; background-image:url(images/table_3.png); }
+    .fp-table-top::after { content:none; }
+    .fp-low-table { margin-top:4px; }
+    .fp-reading-table { width:204px; margin-left:auto; margin-right:auto; background-image:url(images/table_4.png); }
+    .fp-single-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; padding:0; }
+    .fp-tbl { width:72px; background-image:url(images/desk_1.png); }
+    .fp-mini-desk { display:flex; flex-direction:column; align-items:center; min-height:0; padding:0; border:0; background:none; box-shadow:none; }
+    .fp-mini-desk::after { content:''; display:block; width:40px; height:20px; margin-top:-10px; background:url(images/mat.png) center/100% 100% no-repeat; }
+    .fp-reading-scene { display:block; margin:0 0 2px; }
+    .fp-bookcase { display:block; width:100%; box-sizing:border-box; height:32px; min-height:0; border:4px solid var(--px-ink); border-radius:0; font-size:0; background:url(images/books.png) 0 0/32px 32px repeat-x; box-shadow:0 4px 0 rgba(58,42,34,.3); }
+    .fp-sofa-scene { position:relative; display:block; box-sizing:border-box; width:234px; height:102px; margin:2px auto 0; padding:0 18px; border:0; border-image:none; background:url(images/sofa_4.png) 0 0/234px 102px no-repeat; box-shadow:none; }
+    .fp-sofa-scene .fp-seat-row { gap:2px; justify-content:flex-start; }
+    /* 작은 바닥 러그 */
+    .fp-table-cluster { position:relative; gap:0; }
+    .fp-table-clusters { gap:4px; padding:2px 0; } .fp-three-clusters { gap:4px; padding:2px 0; }
+    .fp-table-cluster .fp-seat-row { gap:2px; }
+    #fp-double-seats .fp-table-cluster::before, #fp-triple-seats .fp-table-cluster::before { content:''; position:absolute; left:50%; top:70px; transform:translateX(-50%); height:84px; pointer-events:none; background-size:100% 100%; }
+    #fp-double-seats .fp-table-cluster::before { width:120px; background-image:url(images/rug_o1.png); }
+    #fp-triple-seats .fp-table-cluster::before { width:168px; background-image:url(images/rug_o2.png); }
+    #fp-reading-seats { gap:4px; }
+    #fp-reading-seats::before { content:''; position:absolute; left:50%; top:66px; width:240px; height:84px; transform:translateX(-50%); pointer-events:none; background:url(images/rug_o3.png) center/100% 100% no-repeat; }
+    .fp-sofa-scene::after { content:''; position:absolute; left:50%; top:100%; margin:6px 0 0 -70px; width:140px; height:60px; pointer-events:none; background:url(images/rug_r.png) center/100% 100% no-repeat; }
+    /* 좌석: 녹색 계열 의자 3종 (창가는 창을 향한 뒷모습 의자). 이름표는 의자 위, hover 시 ▼ */
+    .cafe-floorplan .fp-seat-btn { --seat-img:url(images/chair_g1.png); }
+    .cafe-floorplan .fp-seat-btn:nth-child(3n+2) { --seat-img:url(images/chair_g2.png); }
+    .cafe-floorplan .fp-seat-btn:nth-child(3n) { --seat-img:url(images/chair_g3.png); }
+    .cafe-floorplan #fp-window-seats .fp-seat-btn { --seat-img:url(images/chair_back_g1.png); }
+    .cafe-floorplan #fp-window-seats .fp-seat-btn:nth-child(3n+2) { --seat-img:url(images/chair_back_g2.png); }
+    .cafe-floorplan #fp-window-seats .fp-seat-btn:nth-child(3n) { --seat-img:url(images/chair_back_g3.png); }
+    .cafe-floorplan .fp-sofa-scene .fp-seat-btn:nth-child(n) { --seat-img:none; }
+    .cafe-floorplan .fp-seat-btn, .cafe-floorplan .fp-seat-btn:hover, .cafe-floorplan .fp-seat-btn.is-taken, .cafe-floorplan .fp-seat-btn.is-mine {
+      background-color:transparent !important; background-image:var(--seat-img) !important; background-repeat:no-repeat !important; background-position:center 14px !important; background-size:48px 48px !important; border:0 !important; box-shadow:none !important; }
+    .fp-seat-row { position:relative; box-sizing:border-box; height:76px; min-height:76px; padding-top:14px; align-items:flex-start; flex-wrap:nowrap; }
+    #fp-window-seats { margin-top:4px; justify-content:space-between; gap:2px; padding-bottom:0; background:url(images/runner.png) 0 100%/48px 24px repeat-x; }
+    .fp-seat-btn { position:relative; top:0; flex:none; width:48px; height:62px; min-height:62px; max-height:62px; overflow:visible; padding:0; border-radius:0; transition:none; display:flex; flex-direction:column-reverse; justify-content:flex-end; align-items:center; }
+    .fp-seat-btn:hover { top:-2px; }
+    .fp-seat-btn:active { top:1px; }
+    .cafe-floorplan .fp-seat-btn:not(.is-mine):hover::before { content:'▼'; position:absolute; top:-12px; left:50%; margin-left:-5px; z-index:6; font:8px var(--px-font); color:#2f7a72; animation:pxBob .8s steps(2) infinite; }
+    .fp-seat-btn.is-mine .fp-seat-avatar { filter:drop-shadow(2px 0 0 #ffd24d) drop-shadow(-2px 0 0 #ffd24d) drop-shadow(0 2px 0 #ffd24d) drop-shadow(0 -2px 0 #ffd24d); }
+    .fp-seat-btn.is-mine::before { content:'▼'; position:absolute; top:-12px; left:50%; margin-left:-5px; z-index:6; font:8px var(--px-font); color:#c0452f; animation:pxBob .8s steps(2) infinite; }
+    @keyframes pxBob { 50% { transform:translateY(-3px); } }
+    .fp-seat-btn .fp-seat-avatar { flex:none; width:48px; height:48px; max-height:48px; border-radius:0; align-items:flex-start; overflow:visible; }
+    .fp-seat-btn .fp-seat-avatar img.px-ava { width:48px !important; height:48px !important; object-fit:contain; }
+    .fp-seat-btn .fp-seat-avatar img:not(.px-ava) { width:28px !important; height:28px !important; margin-top:8px; border:2px solid var(--px-ink); border-radius:0 !important; object-fit:cover; }
+    .fp-seat-btn .fp-seat-avatar > div { margin-top:10px; border-radius:0 !important; }
+    .fp-seat-btn .fp-seat-empty { width:48px; height:48px; font-size:0; background:none; border-radius:0; }
+    .fp-seat-btn .fp-seat-name { position:relative; z-index:3; box-sizing:border-box; height:14px; max-width:60px; margin:0; padding:0 3px; line-height:10px; flex:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; background:#fff6e4; border:2px solid var(--px-ink); color:var(--px-ink); font-size:8px; }
+    .fp-legend-dot { border-radius:0; }
+    /* 창가 바: 의자를 카운터에 바짝 붙여 앉히기 (이름표는 의자 아래) */
+    .cafe-floorplan #fp-window-seats { margin-top:-24px; padding-top:0; height:62px; min-height:62px; z-index:3; }
+    .cafe-floorplan #fp-window-seats .fp-seat-btn { flex-direction:column; justify-content:flex-start; }
+    .cafe-floorplan #fp-window-seats .fp-seat-btn, .cafe-floorplan #fp-window-seats .fp-seat-btn:hover, .cafe-floorplan #fp-window-seats .fp-seat-btn.is-taken, .cafe-floorplan #fp-window-seats .fp-seat-btn.is-mine { background-position:center 0 !important; }
+    /* 창가 바: 의자 등받이가 사람 앞에 오도록 (뒷모습의 하체를 의자가 가림) */
+    .cafe-floorplan #fp-window-seats { height:90px; min-height:90px; }
+    .cafe-floorplan #fp-window-seats .fp-seat-btn { height:90px; min-height:90px; max-height:90px; }
+    .cafe-floorplan #fp-window-seats .fp-seat-btn, .cafe-floorplan #fp-window-seats .fp-seat-btn:hover, .cafe-floorplan #fp-window-seats .fp-seat-btn.is-taken, .cafe-floorplan #fp-window-seats .fp-seat-btn.is-mine { background-image:none !important; }
+    .cafe-floorplan #fp-window-seats .fp-seat-avatar { margin-bottom:28px; }
+    .cafe-floorplan #fp-window-seats .fp-seat-btn::after { content:''; position:absolute; left:0; top:28px; width:48px; height:48px; z-index:4; pointer-events:none; background:var(--seat-img) center/100% 100% no-repeat; image-rendering:pixelated; }
+    /* 음성 대화 중인 사람은 헤드셋 착용 */
+    .fp-seat-btn .fp-seat-avatar { position:relative; }
+    .fp-seat-btn.has-headset .fp-seat-avatar::after { content:''; position:absolute; left:0; top:0; width:48px; height:48px; z-index:2; pointer-events:none; background:url(images/headset_front.png) 0 0/48px 48px no-repeat; image-rendering:pixelated; }
+    #fp-window-seats .fp-seat-btn.has-headset .fp-seat-avatar::after { background-image:url(images/headset_back.png); }
+    /* 입구 매트 */
+    .fp-door { width:42%; margin:0 auto; height:24px; display:flex; align-items:center; justify-content:center; font-family:var(--px-font); font-size:6px; color:#fff6e4;
+      background:repeating-linear-gradient(90deg,#b3586a 0 8px,#cf7385 8px 16px); border:4px solid var(--px-ink); border-top:0; }
+    .fp-door::after { display:none; }
   </style>
 </head>
 <body class="flex h-screen w-screen overflow-hidden select-none">
@@ -1573,18 +1697,22 @@
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">01 · 창가 바 좌석</span><span class="fp-zone-sub">창문을 바라보는 1인석 6개</span></div>
                 <div class="fp-zone-furniture"><div class="fp-counter">WINDOW COUNTER · COFFEE</div><div id="fp-window-seats" class="fp-seat-row"></div></div>
+              <i class="px-prop zp-pot1"></i>
               </article>
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">02 · 책장 옆 독서 코너</span><span class="fp-zone-sub">안락의자 4석</span></div>
-                <div class="fp-zone-furniture"><div class="fp-reading-scene"><div class="fp-bookcase">BOOKS</div><div class="fp-reading-table">READING TABLE</div></div><div id="fp-reading-seats" class="fp-seat-row"></div></div>
+                <div class="fp-zone-furniture"><div class="fp-reading-scene"><div class="fp-bookcase"></div></div><div id="fp-reading-seats" class="fp-seat-row"></div><div class="fp-reading-table"></div></div>
+              <i class="px-prop zp-pot2"></i><i class="px-prop zp-stack"></i>
               </article>
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">03 · 소파 라운지</span><span class="fp-zone-sub">낮은 테이블과 소파 4석</span></div>
-                <div class="fp-zone-furniture"><div class="fp-sofa-scene">SOFA · LOUNGE</div><div id="fp-sofa-seats" class="fp-seat-row"></div></div>
+                <div class="fp-zone-furniture"><div class="fp-sofa-scene"><div id="fp-sofa-seats" class="fp-seat-row"></div></div><div class="fp-table-top fp-low-table"></div></div>
+              <i class="px-prop zp-cat"></i>
               </article>
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">04 · 1인 집중 테이블</span><span class="fp-zone-sub">개인 책상 4개</span></div>
                 <div id="fp-single-seats" class="fp-single-grid fp-zone-furniture"></div>
+              <i class="px-prop zp-pot3"></i>
               </article>
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">05 · 2인 테이블</span><span class="fp-zone-sub">두 사람용 테이블 3개</span></div>
@@ -1594,6 +1722,7 @@
                 <div class="fp-zone-head"><span class="fp-zone-title">06 · 3인 테이블</span><span class="fp-zone-sub">세 사람용 테이블 2개</span></div>
                 <div id="fp-triple-seats" class="fp-three-clusters fp-zone-furniture"></div>
               </article>
+              <i class="px-prop s-plantTL"></i><i class="px-prop s-plantTR"></i><i class="px-prop s-clock"></i><i class="px-prop s-plantL"></i><i class="px-prop s-barrelL"></i><i class="px-prop s-lampR"></i><i class="px-prop s-plantR"></i><i class="px-prop s-barrelR"></i>
             </div>
             <div class="fp-door">ENTRANCE · 입구</div>
           </div>
@@ -2082,6 +2211,14 @@
   </div>
 
   <!-- 토스트 알림 (z-index: 3000) -->
+  <div id="voice-hud" class="voice-hud hidden" role="status" aria-live="polite">
+    <button id="voice-hud-open" type="button" class="voice-hud-main" title="카페 라운지로 이동">
+      <span class="voice-hud-ico" aria-hidden="true">🎧</span>
+      <span class="voice-hud-text"><b id="voice-hud-title">카페</b><small id="voice-hud-sub">연결 중</small></span>
+    </button>
+    <button id="voice-hud-mute" type="button" class="voice-hud-btn" title="마이크 켜기/끄기" aria-label="마이크 켜기/끄기">🎙️</button>
+    <button id="voice-hud-leave" type="button" class="voice-hud-btn" title="음성 대화 나가기" aria-label="음성 대화 나가기">✕</button>
+  </div>
   <div id="toast-box" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-layer-toast pointer-events-none flex flex-col items-center gap-2"></div>
 
   <!-- ========================================================================
@@ -2415,6 +2552,7 @@
     const cafeChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('seojae_cafe_channel_v1') : null;
 
     function broadcastCafeEvent(payload) {
+      try { cafeLobbyRelayEvent(payload); } catch {}
       if (!cafeChannel) return;
       try {
         cafeChannel.postMessage({ ...payload, senderId: state.profile.clientId, ts: Date.now() });
@@ -2436,14 +2574,30 @@
     })();
     const CAFE_VOICE_ROOM_PREFIX = 'seojae-cafe-v1-' + (CAFE_VOICE_ROOM_CODE ? CAFE_VOICE_ROOM_CODE + '-' : '');
     let CAFE_VOICE_ROOM_ID = '';
+    // 음성 그룹: 창가 바(6명)·독서코너(4명)·소파 라운지(4명)는 구역 전체, 2인/3인은 테이블별, 1인 집중은 음성 없음
+    function cafeVoiceGroupKey(seatNumber) {
+      const n = Number(seatNumber);
+      const type = getCafeSeatType(n).id;
+      if (type === 'single') return '';
+      if (type === 'double') return 'double-' + (Math.floor((n - 19) / 2) + 1); // 19-20 / 21-22 / 23-24
+      if (type === 'triple') return 'triple-' + (Math.floor((n - 25) / 3) + 1); // 25-27 / 28-30
+      return type; // window / reading / sofa
+    }
+    function cafeVoiceMaxPeople() {
+      const key = String(CAFE_VOICE_ROOM_ID || '').slice(CAFE_VOICE_ROOM_PREFIX.length);
+      if (key.startsWith('double')) return 2;
+      if (key.startsWith('triple')) return 3;
+      if (key === 'window') return 6;
+      return 4;
+    }
     function cafeVoiceSelectedRoomId() {
       const room = state.cafe && state.cafe.rooms && state.cafe.rooms[state.cafe.activeRoomId || 'room-1'];
       const seatNumber = room ? getMySeatNumberInRoom(room) : null;
       if (!seatNumber) return '';
-      const zone = getCafeSeatType(seatNumber);
+      const key = cafeVoiceGroupKey(seatNumber);
       // 1인 집중 테이블은 완전한 무음 구역입니다.
-      if (zone.id === 'single') return '';
-      return CAFE_VOICE_ROOM_PREFIX + zone.id;
+      if (!key) return '';
+      return CAFE_VOICE_ROOM_PREFIX + key;
     }
     const CAFE_VOICE_PEER_OPTIONS = {
       debug: 1,
@@ -2458,7 +2612,6 @@
       }
     };
     const CAFE_VOICE_APP_TAG = 'seojae-cafe-voice-v1';
-    const CAFE_VOICE_MAX_PEOPLE = 8;
     let cafeVoicePeerCtor = null;
     let cafeVoicePeer = null;
     let cafeVoiceLocalStream = null;
@@ -2473,6 +2626,32 @@
     const cafeVoiceDataConnections = new Map();
     const cafeVoiceMediaCalls = new Map();
     const cafeVoiceAudioElements = new Map();
+
+    // 음성 대화 중인 사람에게 헤드셋 표시 (나: 마이크 켠 상태 / 다른 사람: 내 음성방 참가자 닉네임과 같은 그룹 좌석)
+    function cafeVoiceApplyHeadsets() {
+      try {
+        const room = state.cafe && state.cafe.rooms && state.cafe.rooms[state.cafe.activeRoomId || 'room-1'];
+        if (!room) return;
+        const active = Boolean(cafeVoicePeer || cafeVoiceLocalStream);
+        const myKey = active ? cafeVoiceSelectedRoomId().slice(CAFE_VOICE_ROOM_PREFIX.length) : '';
+        const names = new Set(Array.from(cafeVoiceParticipants.values()).map(p => String(p.nickname || '')));
+        document.querySelectorAll('.fp-seat-btn[data-seat-num]').forEach(btn => {
+          const n = Number(btn.dataset.seatNum);
+          const seat = room.seats.find(s => s.seatNumber === n);
+          const occ = seat && seat.occupant;
+          let on = false;
+          if (occ && active) {
+            if (occ.isUser) on = Boolean(cafeVoiceLocalStream);
+            else on = Boolean(myKey) && cafeVoiceGroupKey(n) === myKey && names.has(String(occ.nickname || '').slice(0, 16));
+          }
+          btn.classList.toggle('has-headset', on);
+        });
+      } catch {}
+    }
+    (function watchCafeSeatsForHeadsets() {
+      const grid = document.querySelector('.fp-floor-grid');
+      if (grid && 'MutationObserver' in window) new MutationObserver(() => cafeVoiceApplyHeadsets()).observe(grid, { childList: true, subtree: true });
+    })();
 
     function cafeVoiceLocalUser() {
       const p = state.profile || {};
@@ -2495,6 +2674,8 @@
     }
 
     function cafeVoiceSyncButtons() {
+      cafeVoiceApplyHeadsets();
+      cafeVoiceUpdateHud();
       const active = Boolean(cafeVoicePeer || cafeVoiceLocalStream || cafeVoiceStarting);
       const join = document.getElementById('btn-cafe-voice-join');
       const mute = document.getElementById('btn-cafe-voice-mute');
@@ -2534,6 +2715,8 @@
     }
 
     function cafeVoiceRenderParticipants() {
+      cafeVoiceApplyHeadsets();
+      cafeVoiceUpdateHud();
       const wrap = document.getElementById('cafe-voice-participants');
       const count = document.getElementById('cafe-voice-count');
       if (!wrap || !count) return;
@@ -2582,12 +2765,12 @@
       if (message.type === 'room-full') {
         cafeVoiceLeaving = true;
         cafeVoiceCleanup(true);
-        cafeVoiceSetStatus(`음성 라운지가 가득 찼어요. 최대 ${CAFE_VOICE_MAX_PEOPLE}명까지 참여할 수 있습니다.`, 'error');
+        cafeVoiceSetStatus(`이 테이블(구역)은 최대 ${cafeVoiceMaxPeople()}명까지 음성으로 대화할 수 있어요.`, 'error');
         return;
       }
       if (message.type === 'roster' && Array.isArray(message.participants)) {
         cafeVoiceParticipants.clear();
-        message.participants.slice(0, CAFE_VOICE_MAX_PEOPLE).forEach(person => {
+        message.participants.slice(0, cafeVoiceMaxPeople()).forEach(person => {
           if (!person || !person.peerId) return;
           cafeVoiceParticipants.set(person.peerId, {
             peerId: String(person.peerId),
@@ -2606,7 +2789,7 @@
       if (!conn) return;
       conn.on('open', () => {
         if (cafeVoiceRole !== 'host' || cafeVoiceLeaving) { try { conn.close(); } catch {} return; }
-        if (cafeVoiceParticipants.size >= CAFE_VOICE_MAX_PEOPLE && !cafeVoiceParticipants.has(conn.peer)) {
+        if (cafeVoiceParticipants.size >= cafeVoiceMaxPeople() && !cafeVoiceParticipants.has(conn.peer)) {
           try { conn.send({ type: 'room-full' }); } catch {}
           setTimeout(() => { try { conn.close(); } catch {} }, 250);
           return;
@@ -2967,6 +3150,456 @@
       cafeVoiceCleanup(true);
     });
 
+    // ==LOBBY-START==
+    /* ========================================================================
+       3-B. 기기 간 좌석 동기화 (PeerJS 로비) + 스튜디오 화면 음성 컨트롤
+       - 별도 서버/키 없이 동작: 처음 들어온 사람이 고정 ID(로비)를 점유해 허브가 되고, 나머지는 손님으로 연결
+       - 각자 "내 자리 + 닉네임/상태/이모지"만 허브에 알리고, 허브가 전체 좌석표를 모두에게 뿌립니다.
+       - 같은 자리에 동시에 앉으면 허브에 먼저 도착한 사람이 우선, 나머지는 같은 구역의 빈자리로 자동 이동
+       - 허브가 나가면 남은 사람 중 한 명이 새 허브가 되어 좌석표를 다시 모읍니다.
+       - 같은 ?room= 코드를 쓴 사람끼리만 같은 로비에 들어옵니다.
+       ======================================================================== */
+    const CAFE_LOBBY_ID = CAFE_VOICE_ROOM_PREFIX + 'lobby';
+    const CAFE_LOBBY_SESSION = Math.random().toString(36).slice(2, 10);
+    const CAFE_LOBBY_TOTAL_SEATS = 30;
+    let cafeLobbyPeerCtor = null;
+    let cafeLobbyPeer = null;
+    let cafeLobbyRole = null;            // 'hub' | 'guest'
+    let cafeLobbyConn = null;            // 손님 → 허브 연결
+    let cafeLobbyConnected = false;
+    let cafeLobbyStopped = false;
+    let cafeLobbyBooting = false;
+    let cafeLobbyRetryTimer = null;
+    let cafeLobbyLastSig = '';
+    let cafeLobbyLastHubMsg = 0;
+    let cafeLobbyTickCount = 0;
+    let cafeLobbyPendingRelocate = 0;
+    let cafeLobbyDeniedSeat = 0;
+    const cafeLobbyHubConns = new Map();   // 허브 전용: sid → conn
+    const cafeLobbyPresence = new Map();   // 허브 전용: sid → 접속자 정보
+    const cafeLobbyLastSeen = new Map();   // 허브 전용: sid → 마지막 신호 시각
+
+    function cafeLobbyRoom() {
+      return state.cafe && state.cafe.rooms && state.cafe.rooms['room-1'];
+    }
+
+    function cafeLobbyBadgeText() {
+      return cafeLobbyConnected ? ' · 🟢 실시간' : ' · ⚪ 연결 중';
+    }
+
+    function cafeLobbyMyPresence() {
+      const room = cafeLobbyRoom();
+      const p = state.profile || {};
+      return {
+        sid: CAFE_LOBBY_SESSION,
+        cid: String(p.clientId || ''),
+        nickname: String(p.nickname || '작가님').slice(0, 16),
+        status: String(p.status || '').slice(0, 40),
+        avatarEmoji: String(p.avatarEmoji || '🦊').slice(0, 4),
+        seatNumber: room ? (getMySeatNumberInRoom(room) || null) : null
+      };
+    }
+
+    function cafeLobbyClean(p) {
+      if (!p || typeof p !== 'object' || !p.sid) return null;
+      const n = Number(p.seatNumber);
+      return {
+        sid: String(p.sid).slice(0, 24),
+        cid: String(p.cid || '').slice(0, 64),
+        nickname: String(p.nickname || '카페 손님').slice(0, 16),
+        status: String(p.status || '').slice(0, 40),
+        avatarEmoji: String(p.avatarEmoji || '🦊').slice(0, 4),
+        seatNumber: (Number.isInteger(n) && n >= 1 && n <= CAFE_LOBBY_TOTAL_SEATS) ? n : null
+      };
+    }
+
+    function cafeLobbySafeSend(conn, msg) {
+      try { if (conn && conn.open) conn.send(msg); } catch {}
+    }
+
+    /* ---------- 좌석표 적용 (모든 기기 공통) ---------- */
+    function cafeLobbyRemoteSig(room) {
+      return room.seats
+        .filter(s => s.occupant && !s.occupant.isUser)
+        .map(s => `${s.seatNumber}:${s.occupant.id}:${s.occupant.nickname}:${s.occupant.status}:${s.occupant.avatarEmoji}`)
+        .join('|');
+    }
+
+    function cafeLobbyApplySnapshot(list) {
+      const room = cafeLobbyRoom();
+      if (!room || !Array.isArray(room.seats)) return;
+      const before = cafeLobbyRemoteSig(room);
+      room.seats.forEach(seat => { if (seat.occupant && !seat.occupant.isUser) seat.occupant = null; });
+      (Array.isArray(list) ? list : []).forEach(raw => {
+        const p = cafeLobbyClean(raw);
+        if (!p || p.sid === CAFE_LOBBY_SESSION || !p.seatNumber) return;
+        const seat = room.seats.find(s => Number(s.seatNumber) === p.seatNumber);
+        if (!seat || seat.occupant) return; // 내 자리이거나 중복이면 건드리지 않음
+        seat.occupant = {
+          id: 'lobby-' + p.sid,
+          nickname: p.nickname,
+          status: p.status || '카페에서 쉬는 중',
+          avatarEmoji: p.avatarEmoji,
+          photoDataUrl: '',
+          isUser: false,
+          isLiveTab: true
+        };
+      });
+
+      // 내가 앉으려던 자리를 먼저 차지한 사람이 있었다면, 같은 구역의 빈자리로 옮겨 줍니다.
+      let relocated = false;
+      if (cafeLobbyPendingRelocate) {
+        const deniedNum = cafeLobbyPendingRelocate;
+        cafeLobbyPendingRelocate = 0;
+        if (!getMySeatNumberInRoom(room)) {
+          // 같은 테이블(같은 음성 그룹)의 빈자리를 먼저, 없으면 같은 종류 구역의 다른 빈자리를 찾습니다.
+          const groupKey = cafeVoiceGroupKey(deniedNum);
+          const ordered = getCafeSeatType(deniedNum).seats.slice()
+            .sort((a, b) => (cafeVoiceGroupKey(a) === groupKey ? 0 : 1) - (cafeVoiceGroupKey(b) === groupKey ? 0 : 1));
+          const free = ordered.map(n => room.seats.find(s => Number(s.seatNumber) === n)).find(s => s && !s.occupant);
+          const me = state.profile || {};
+          if (free) {
+            state.cafe.waitingMode = false;
+            free.occupant = {
+              id: me.clientId, nickname: me.nickname || '작가님', status: me.status || '집필 집중 중 ✍️',
+              avatarEmoji: me.avatarEmoji || '🦊', photoDataUrl: me.photoDataUrl || '', isUser: true, isLiveTab: true
+            };
+            showToast(`${cafeLobbyDeniedSeat}번 자리에 먼저 앉은 분이 있어서 ${free.seatNumber}번 자리로 옮겼어요.`);
+          } else {
+            state.cafe.waitingMode = true;
+            showToast(`${cafeLobbyDeniedSeat}번 자리에 먼저 앉은 분이 있어요. 다른 자리를 골라 주세요.`);
+          }
+          persistState(true);
+          relocated = true;
+          setTimeout(() => cafeLobbyPublish(), 0);
+        }
+      }
+
+      if (relocated || before !== cafeLobbyRemoteSig(room)) {
+        if (state.viewMode === 'cafe') renderCafeLounge();
+        cafeVoiceApplyHeadsets();
+      }
+    }
+
+    function cafeLobbyHandleDenied(seatNumber) {
+      const room = cafeLobbyRoom();
+      if (!room) return;
+      const mine = room.seats.find(s => s.occupant && s.occupant.isUser);
+      if (!mine || Number(mine.seatNumber) !== Number(seatNumber)) return;
+      cafeLobbyPendingRelocate = Number(seatNumber);
+      cafeLobbyDeniedSeat = Number(seatNumber);
+      mine.occupant = null;
+    }
+
+    function cafeLobbyHandleMessage(msg) {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'snapshot' && Array.isArray(msg.list)) {
+        cafeLobbyApplySnapshot(msg.list.slice(0, 64));
+      } else if (msg.type === 'seat-denied') {
+        cafeLobbyHandleDenied(Number(msg.seatNumber));
+      } else if (msg.type === 'wave') {
+        if (state.viewMode !== 'cafe') return;
+        const target = Number(msg.targetSeatNumber);
+        if (!Number.isInteger(target)) return;
+        showEmojiBubbleOnSeat(target, `${String(msg.emoji || '☕').slice(0, 8)} (${String(msg.fromName || '손님').slice(0, 16)})`);
+      } else if (msg.type === 'weather') {
+        const w = String(msg.weather || '');
+        if (!['sunny', 'rain', 'snow', 'sunset'].includes(w)) return;
+        const room = cafeLobbyRoom();
+        if (room) room.weather = w;
+        if (state.viewMode === 'cafe') applyCafeWeather(w, false);
+      }
+    }
+
+    /* ---------- 허브 ---------- */
+    function cafeLobbyHubList() {
+      return Array.from(cafeLobbyPresence.values()).map(p => ({
+        sid: p.sid, nickname: p.nickname, status: p.status, avatarEmoji: p.avatarEmoji, seatNumber: p.seatNumber
+      }));
+    }
+
+    function cafeLobbyHubBroadcast() {
+      const list = cafeLobbyHubList();
+      for (const conn of cafeLobbyHubConns.values()) cafeLobbySafeSend(conn, { type: 'snapshot', list });
+      cafeLobbyApplySnapshot(list);
+    }
+
+    function cafeLobbyHubTell(sid, msg) {
+      if (sid === CAFE_LOBBY_SESSION) { cafeLobbyHandleMessage(msg); return; }
+      cafeLobbySafeSend(cafeLobbyHubConns.get(sid), msg);
+    }
+
+    function cafeLobbyHubApply(sid, raw) {
+      const pres = cafeLobbyClean(raw);
+      if (!pres) return;
+      pres.sid = sid;
+      let denied = false;
+      if (pres.seatNumber) {
+        for (const [otherSid, other] of cafeLobbyPresence) {
+          if (otherSid === sid || other.seatNumber !== pres.seatNumber) continue;
+          if (other.cid && other.cid === pres.cid) {
+            // 같은 브라우저(새로고침·두 번째 탭)면 새로 온 쪽이 자리를 이어받습니다.
+            other.seatNumber = null;
+            cafeLobbyHubTell(otherSid, { type: 'seat-denied', seatNumber: pres.seatNumber });
+          } else {
+            denied = true;
+          }
+        }
+      }
+      if (denied) {
+        cafeLobbyHubTell(sid, { type: 'seat-denied', seatNumber: pres.seatNumber });
+        pres.seatNumber = null;
+      }
+      const before = cafeLobbyPresence.get(sid);
+      cafeLobbyPresence.set(sid, pres);
+      cafeLobbyLastSeen.set(sid, Date.now());
+      const changed = denied || !before || JSON.stringify(before) !== JSON.stringify(pres);
+      if (changed) cafeLobbyHubBroadcast();
+    }
+
+    function cafeLobbyHubDrop(sid) {
+      const conn = cafeLobbyHubConns.get(sid);
+      cafeLobbyHubConns.delete(sid);
+      cafeLobbyLastSeen.delete(sid);
+      const existed = cafeLobbyPresence.delete(sid);
+      if (conn) { try { conn.close(); } catch {} }
+      if (existed) cafeLobbyHubBroadcast();
+    }
+
+    function cafeLobbyHubOnData(conn, msg) {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'presence' && msg.p) {
+        const pc = cafeLobbyClean(msg.p);
+        if (!pc || pc.sid === CAFE_LOBBY_SESSION) return;
+        conn.__lobbySid = pc.sid;
+        cafeLobbyHubConns.set(pc.sid, conn);
+        cafeLobbyHubApply(pc.sid, msg.p);
+        return;
+      }
+      const sid = conn.__lobbySid;
+      if (!sid) return;
+      if (msg.type === 'ping') {
+        cafeLobbyLastSeen.set(sid, Date.now());
+      } else if (msg.type === 'bye') {
+        cafeLobbyHubDrop(sid);
+      } else if (msg.type === 'wave' || msg.type === 'weather') {
+        for (const [otherSid, c] of cafeLobbyHubConns) if (otherSid !== sid) cafeLobbySafeSend(c, msg);
+        cafeLobbyHandleMessage(msg);
+      }
+    }
+
+    function cafeLobbyStartHub() {
+      if (cafeLobbyStopped || !cafeLobbyPeerCtor) return;
+      const peer = new cafeLobbyPeerCtor(CAFE_LOBBY_ID, CAFE_VOICE_PEER_OPTIONS);
+      cafeLobbyPeer = peer;
+      cafeLobbyRole = 'hub';
+      let decided = false;
+      peer.on('open', () => {
+        if (cafeLobbyStopped || cafeLobbyPeer !== peer) return;
+        decided = true;
+        cafeLobbyConnected = true;
+        cafeLobbyLastSig = '';
+        cafeLobbyPresence.clear();
+        cafeLobbyHubConns.clear();
+        cafeLobbyLastSeen.clear();
+        cafeLobbyPublish(true);
+        if (state.viewMode === 'cafe') renderCafeLounge();
+      });
+      peer.on('connection', conn => {
+        conn.on('data', msg => cafeLobbyHubOnData(conn, msg));
+        conn.on('close', () => {
+          const sid = conn.__lobbySid;
+          if (sid && cafeLobbyHubConns.get(sid) === conn) cafeLobbyHubDrop(sid);
+        });
+        conn.on('error', err => console.warn('카페 로비 연결 오류:', err));
+      });
+      peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch {} });
+      peer.on('error', err => {
+        if (cafeLobbyStopped || cafeLobbyPeer !== peer) return;
+        if (!decided && err && err.type === 'unavailable-id') {
+          decided = true;
+          try { peer.destroy(); } catch {}
+          if (cafeLobbyPeer === peer) cafeLobbyPeer = null;
+          cafeLobbyStartGuest();
+        } else if (!cafeLobbyConnected) {
+          console.warn('카페 로비 허브 오류:', err);
+          cafeLobbyLost(5000);
+        }
+      });
+    }
+
+    /* ---------- 손님 ---------- */
+    function cafeLobbyStartGuest() {
+      if (cafeLobbyStopped || !cafeLobbyPeerCtor) return;
+      const peer = new cafeLobbyPeerCtor(undefined, CAFE_VOICE_PEER_OPTIONS);
+      cafeLobbyPeer = peer;
+      cafeLobbyRole = 'guest';
+      peer.on('open', () => {
+        if (cafeLobbyStopped || cafeLobbyPeer !== peer) return;
+        const conn = peer.connect(CAFE_LOBBY_ID, { reliable: true });
+        cafeLobbyConn = conn;
+        conn.on('open', () => {
+          if (cafeLobbyStopped || cafeLobbyConn !== conn) return;
+          cafeLobbyConnected = true;
+          cafeLobbyLastHubMsg = Date.now();
+          cafeLobbyLastSig = '';
+          cafeLobbyPublish(true);
+          if (state.viewMode === 'cafe') renderCafeLounge();
+        });
+        conn.on('data', msg => { cafeLobbyLastHubMsg = Date.now(); cafeLobbyHandleMessage(msg); });
+        conn.on('close', () => { if (cafeLobbyConn === conn) { cafeLobbyConn = null; cafeLobbyLost(); } });
+        conn.on('error', err => console.warn('카페 로비 접속 오류:', err));
+      });
+      peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch {} });
+      peer.on('error', err => {
+        if (cafeLobbyStopped || cafeLobbyPeer !== peer) return;
+        console.warn('카페 로비 Peer 오류:', err);
+        if (err && err.type === 'peer-unavailable') cafeLobbyLost();
+        else if (!cafeLobbyConnected) cafeLobbyLost(5000);
+      });
+    }
+
+    /* ---------- 공통: 게시 · 주기 점검 · 재접속 ---------- */
+    function cafeLobbyPublish(force = false) {
+      if (cafeLobbyStopped || !cafeLobbyConnected) return;
+      const pres = cafeLobbyMyPresence();
+      const sig = JSON.stringify(pres);
+      if (!force && sig === cafeLobbyLastSig) return;
+      cafeLobbyLastSig = sig;
+      if (cafeLobbyRole === 'hub') cafeLobbyHubApply(CAFE_LOBBY_SESSION, pres);
+      else cafeLobbySafeSend(cafeLobbyConn, { type: 'presence', p: pres });
+    }
+
+    function cafeLobbyRelayEvent(payload) {
+      if (!payload || !cafeLobbyConnected) return;
+      if (payload.type === 'seat-move' || payload.type === 'seat-leave') { cafeLobbyPublish(); return; }
+      let msg = null;
+      if (payload.type === 'emoji-wave') {
+        msg = { type: 'wave', targetSeatNumber: payload.targetSeatNumber, emoji: payload.emoji, fromName: payload.fromName };
+      } else if (payload.type === 'weather-change') {
+        msg = { type: 'weather', weather: payload.weather };
+      }
+      if (!msg) return;
+      if (cafeLobbyRole === 'hub') {
+        for (const conn of cafeLobbyHubConns.values()) cafeLobbySafeSend(conn, msg);
+      } else {
+        cafeLobbySafeSend(cafeLobbyConn, msg);
+      }
+    }
+
+    function cafeLobbyTick() {
+      if (cafeLobbyStopped || !cafeLobbyConnected) return;
+      cafeLobbyTickCount++;
+      cafeLobbyPublish();
+      const now = Date.now();
+      if (cafeLobbyRole === 'hub') {
+        cafeLobbyLastSeen.set(CAFE_LOBBY_SESSION, now);
+        for (const [sid, ts] of Array.from(cafeLobbyLastSeen)) {
+          if (sid !== CAFE_LOBBY_SESSION && now - ts > 30000) cafeLobbyHubDrop(sid);
+        }
+        if (cafeLobbyTickCount % 10 === 0) {
+          const list = cafeLobbyHubList();
+          for (const conn of cafeLobbyHubConns.values()) cafeLobbySafeSend(conn, { type: 'snapshot', list });
+          cafeLobbyApplySnapshot(list);
+        }
+      } else {
+        if (cafeLobbyTickCount % 8 === 0) cafeLobbySafeSend(cafeLobbyConn, { type: 'presence', p: cafeLobbyMyPresence() });
+        if (now - cafeLobbyLastHubMsg > 35000) cafeLobbyLost();
+      }
+    }
+
+    function cafeLobbyCloseAll() {
+      if (cafeLobbyRetryTimer) { clearTimeout(cafeLobbyRetryTimer); cafeLobbyRetryTimer = null; }
+      const conns = Array.from(cafeLobbyHubConns.values());
+      cafeLobbyHubConns.clear();
+      cafeLobbyPresence.clear();
+      cafeLobbyLastSeen.clear();
+      conns.forEach(c => { try { c.close(); } catch {} });
+      const guestConn = cafeLobbyConn;
+      cafeLobbyConn = null;
+      if (guestConn) { try { guestConn.close(); } catch {} }
+      const peer = cafeLobbyPeer;
+      cafeLobbyPeer = null;
+      if (peer) { try { peer.destroy(); } catch {} }
+      cafeLobbyRole = null;
+      cafeLobbyConnected = false;
+    }
+
+    function cafeLobbyScheduleBoot(delay) {
+      if (cafeLobbyStopped || cafeLobbyRetryTimer) return;
+      cafeLobbyRetryTimer = setTimeout(() => { cafeLobbyRetryTimer = null; cafeLobbyBoot(); }, delay || (900 + Math.floor(Math.random() * 2200)));
+    }
+
+    function cafeLobbyLost(delay) {
+      if (cafeLobbyStopped) return;
+      cafeLobbyCloseAll();
+      cafeLobbyApplySnapshot([]); // 새 좌석표를 받을 때까지 다른 사람 자리는 비워 둡니다.
+      if (state.viewMode === 'cafe') renderCafeLounge();
+      cafeLobbyScheduleBoot(delay);
+    }
+
+    async function cafeLobbyBoot() {
+      if (cafeLobbyStopped || cafeLobbyBooting) return;
+      cafeLobbyBooting = true;
+      try {
+        cafeLobbyPeerCtor = await cafeVoiceLoadPeerLibrary();
+      } catch (err) {
+        cafeLobbyBooting = false;
+        console.warn('카페 로비 라이브러리 로드 실패:', err);
+        cafeLobbyScheduleBoot(8000);
+        return;
+      }
+      cafeLobbyBooting = false;
+      if (cafeLobbyStopped) return;
+      cafeLobbyCloseAll();
+      cafeLobbyStartHub();
+    }
+
+    setInterval(cafeLobbyTick, 1000);
+
+    window.addEventListener('pagehide', () => {
+      cafeLobbyStopped = true;
+      if (cafeLobbyRole === 'guest') cafeLobbySafeSend(cafeLobbyConn, { type: 'bye' });
+      cafeLobbyCloseAll();
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted && cafeLobbyStopped) { cafeLobbyStopped = false; cafeLobbyBoot(); }
+    });
+
+    /* ---------- 스튜디오 화면의 음성 컨트롤 (앉은 테이블과 계속 연결) ---------- */
+    function cafeVoiceZoneLabel(key) {
+      const k = String(key || '');
+      if (k === 'window') return '창가 바';
+      if (k === 'reading') return '독서 코너';
+      if (k === 'sofa') return '소파 라운지';
+      if (k.startsWith('double-')) return `2인 테이블 ${k.slice(7)}`;
+      if (k.startsWith('triple-')) return `3인 테이블 ${k.slice(7)}`;
+      return '카페';
+    }
+
+    function cafeVoiceUpdateHud() {
+      const hud = document.getElementById('voice-hud');
+      if (!hud) return;
+      const active = Boolean(cafeVoicePeer || cafeVoiceLocalStream);
+      hud.classList.toggle('hidden', !(active && state.viewMode !== 'cafe'));
+      if (!active) return;
+      const key = String(CAFE_VOICE_ROOM_ID || '').slice(CAFE_VOICE_ROOM_PREFIX.length);
+      const n = cafeVoiceParticipants.size;
+      document.getElementById('voice-hud-title').textContent = cafeVoiceZoneLabel(key);
+      document.getElementById('voice-hud-sub').textContent = (n > 1 ? `${n}명 연결` : '다른 손님 기다리는 중') + ' · ' + (cafeVoiceMuted ? '마이크 꺼짐' : '마이크 켜짐');
+      document.getElementById('voice-hud-mute').textContent = cafeVoiceMuted ? '🔇' : '🎙️';
+    }
+
+    (function bindCafeVoiceHud() {
+      const open = document.getElementById('voice-hud-open');
+      const mute = document.getElementById('voice-hud-mute');
+      const leave = document.getElementById('voice-hud-leave');
+      if (open) open.addEventListener('click', () => applyViewMode('cafe', true));
+      if (mute) mute.addEventListener('click', () => cafeVoiceToggleMute());
+      if (leave) leave.addEventListener('click', () => cafeVoiceLeave());
+    })();
+    // ==LOBBY-END==
+
 
     /* ========================================================================
        카페 뽀모도로 타이머 (집중/휴식 시간 사용자 설정)
@@ -3201,17 +3834,25 @@
         }, 50);
       }
 
+      cafeVoiceUpdateHud();
       if (save) persistState(true);
     }
 
     /* ========================================================================
        5. 온라인 카페 라운지: 4개 방 · 30석 · 캐릭터/상태메시지 · 이모지 말 걸기
        ======================================================================== */
+
+    /* ===== 도트 캐릭터 이미지 (images/char_*.png) ===== */
+    const PX_CHARS = { '🦊':'fox', '🐱':'cat', '🐻':'bear', '🐰':'rabbit', '🦉':'owl', '🐧':'penguin' };
+    function pixelAvatarUri(emoji) { return PX_CHARS[emoji] ? `images/char_${PX_CHARS[emoji]}.png` : ''; }
+
     function renderAvatarHtml(person, sizeClass = 'w-11 h-11 text-xl') {
       if (person && person.photoDataUrl) {
         return `<img src="${person.photoDataUrl}" alt="${escapeHtml(person.nickname)}" class="${sizeClass} rounded-full object-cover border border-black/15 shrink-0" />`;
       }
       const em = (person && person.avatarEmoji) ? person.avatarEmoji : '🦊';
+      const sprite = pixelAvatarUri(em);
+      if (sprite) return `<img src="${sprite}" alt="${escapeHtml(em)}" class="${sizeClass} px-ava shrink-0" style="image-rendering:pixelated;object-fit:contain;" />`;
       return `<div class="${sizeClass} rounded-full flex items-center justify-center shrink-0 border border-black/10" style="background: var(--accent-soft);">${escapeHtml(em)}</div>`;
     }
 
@@ -3332,7 +3973,8 @@
       const occ = seat.occupant;
       const isMine = Boolean(occ && occ.isUser);
       const type = getCafeSeatType(seat.seatNumber);
-      const avatar = occ ? renderAvatarHtml(occ, 'w-7 h-7 text-sm') : `<span class="fp-seat-empty">${String(seat.seatNumber).padStart(2,'0')}</span>`;
+      let avatar = occ ? renderAvatarHtml(occ, 'w-7 h-7 text-sm') : `<span class="fp-seat-empty">${String(seat.seatNumber).padStart(2,'0')}</span>`;
+      if (occ && Number(seat.seatNumber) <= 6) avatar = avatar.replace(/char_(\w+)\.png/, 'char_$1_back.png');
       const name = occ ? escapeHtml(occ.nickname || '손님') : '빈 자리';
       const title = occ ? `${seat.seatNumber}번 · ${type.name} · ${occ.nickname || '손님'}` : `${seat.seatNumber}번 · ${type.name} · 빈 자리, 클릭해서 앉기`;
       return `<button type="button" class="fp-seat-btn ${occ ? 'is-taken' : ''} ${isMine ? 'is-mine' : ''}" data-seat-num="${seat.seatNumber}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}"><span class="fp-seat-avatar">${avatar}</span><span class="fp-seat-name">${name}</span></button>`;
@@ -3392,16 +4034,16 @@
       });
 
       const occupiedCount = roomData.seats.filter(seat => Boolean(seat.occupant)).length;
-      document.getElementById('room-occupancy-text').textContent = `${occupiedCount} / ${roomData.seats.length}석 이용 중`;
+      document.getElementById('room-occupancy-text').textContent = `${occupiedCount} / ${roomData.seats.length}석 이용 중${cafeLobbyBadgeText()}`;
 
       const seatMap = new Map(roomData.seats.map(seat => [Number(seat.seatNumber), seat]));
       const renderSeats = (numbers) => numbers.map(n => seatMap.has(n) ? renderCafeSeatButtonHtml(seatMap.get(n), roomData) : '').join('');
       document.getElementById('fp-window-seats').innerHTML = renderSeats([1,2,3,4,5,6]);
       document.getElementById('fp-reading-seats').innerHTML = renderSeats([7,8,9,10]);
       document.getElementById('fp-sofa-seats').innerHTML = renderSeats([11,12,13,14]);
-      document.getElementById('fp-single-seats').innerHTML = [15,16,17,18].map(n => `<div class="fp-mini-desk">${seatMap.has(n) ? renderCafeSeatButtonHtml(seatMap.get(n), roomData) : ''}</div>`).join('');
-      document.getElementById('fp-double-seats').innerHTML = [[19,20],[21,22],[23,24]].map((pair,i) => `<div class="fp-table-cluster"><div class="fp-table-top">2인 테이블 ${i+1}</div><div class="fp-seat-row">${renderSeats(pair)}</div></div>`).join('');
-      document.getElementById('fp-triple-seats').innerHTML = [[25,26,27],[28,29,30]].map((triplet,i) => `<div class="fp-table-cluster"><div class="fp-table-top">3인 테이블 ${i+1}</div><div class="fp-seat-row">${renderSeats(triplet)}</div></div>`).join('');
+      document.getElementById('fp-single-seats').innerHTML = [15,16,17,18].map(n => `<div class="fp-mini-desk">${seatMap.has(n) ? renderCafeSeatButtonHtml(seatMap.get(n), roomData) : ''}<i class="fp-tbl"></i></div>`).join('');
+      document.getElementById('fp-double-seats').innerHTML = [[19,20],[21,22],[23,24]].map((pair,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(pair)}</div><div class="fp-table-top t2">2인 테이블 ${i+1}</div></div>`).join('');
+      document.getElementById('fp-triple-seats').innerHTML = [[25,26,27],[28,29,30]].map((triplet,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(triplet)}</div><div class="fp-table-top t3">3인 테이블 ${i+1}</div></div>`).join('');
       renderMobileCafeRooms(roomData);
 
       // PC 평면도와 모바일 공간 상세 화면은 같은 좌석 데이터를 공유합니다.
@@ -3430,10 +4072,10 @@
               isUser: true,
               isLiveTab: true
             };
-            // 다른 구역으로 옮기면 이전 구역 음성방에서 자동으로 나갑니다.
+            // 다른 테이블/구역으로 옮기면 이전 음성방에서 자동으로 나갑니다.
             if ((cafeVoicePeer || cafeVoiceLocalStream || cafeVoiceStarting) && cafeVoiceSelectedRoomId() !== CAFE_VOICE_ROOM_ID) {
               cafeVoiceLeave(true);
-              showToast('다른 구역으로 이동해서 음성 대화가 종료됐어요. 헤드폰 버튼으로 다시 켜 주세요.');
+              showToast('다른 테이블(구역)으로 이동해서 음성 대화가 종료됐어요. 헤드폰 버튼으로 다시 켜 주세요.');
             }
             renderCafeLounge();
             showEmojiBubbleOnSeat(seatNumber, '🪑');
@@ -3473,6 +4115,7 @@
       cafeChannel.onmessage = (event) => {
         const msg = event.data;
         if (!msg || msg.senderId === state.profile.clientId) return;
+        if (cafeLobbyConnected) return; // 로비(기기 간 동기화)가 켜져 있으면 그쪽이 담당합니다.
         const room = state.cafe.rooms['room-1'];
         if (!room) return;
 
@@ -6437,6 +7080,9 @@
         });
       } catch (err) { console.warn('좌석 정리 실패:', err); }
 
+      // 다른 기기와 좌석 공유 시작 (별도 서버 설정 없이 PeerJS 로비 사용)
+      try { cafeLobbyBoot(); } catch (err) { console.warn('좌석 동기화 시작 실패:', err); }
+
       injectAllCustomFonts();
       applyTheme(state.theme || 'light');
       updateDrawToolUI();
@@ -6456,5 +7102,6 @@
       startAnimationLoop();
     });
   </script>
+<script>(function(){var g=document.querySelector('.fp-floor-grid');if(!g||!window.ResizeObserver)return;function fit(){var z=g.querySelector('.fp-zone');if(!z||z.clientWidth<50)return;g.style.setProperty('--fpz',Math.max(.6,Math.min(1,(z.clientWidth-6)/312)).toFixed(3));}fit();addEventListener('resize',fit);new ResizeObserver(fit).observe(g);})();</script>
 </body>
 </html>
