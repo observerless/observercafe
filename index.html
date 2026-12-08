@@ -942,80 +942,47 @@
     .cafe-headset-toggle.is-active .cafe-headset-dot { background:#39966a; box-shadow:0 0 0 2px rgba(57,150,106,.14); }
     .cafe-headset-toggle.is-connecting .cafe-headset-dot { background:#d49a43; animation:voicePulse 1.1s ease-in-out infinite; }
 
-    /* 모바일 전용: 6개 공간 카드 → 선택한 공간의 좌석 목록 (데스크톱은 기존 평면도 그대로) */
+    /* Mobile-first six-area room lobby; desktop keeps the original full floorplan. */
     .mobile-floorplan-title { display:none; }
     .mobile-room-lobby, .mobile-room-detail { display:none; }
-
-    /* 공간 카드 */
-    .mobile-room-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .mobile-room-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
     .mobile-room-card {
-      display:flex; flex-direction:column; min-width:0; min-height:0;
-      padding:12px; border:1px solid var(--border-subtle); border-radius:14px;
+      display:flex; flex-direction:column; align-items:flex-start; min-width:0; min-height:126px;
+      padding:11px; border:1px solid var(--border-subtle); border-radius:14px;
       background:var(--bg-surface-solid); color:var(--text-primary); text-align:left;
-      box-shadow:0 1px 2px rgba(50,38,25,.03); cursor:pointer;
-      transition:border-color .15s ease, background .15s ease, transform .12s ease;
+      box-shadow:0 3px 10px rgba(50,38,25,.035); cursor:pointer; transition:transform .15s ease,border-color .15s ease,background .15s ease;
     }
     .mobile-room-card:active { transform:scale(.985); }
-    .mobile-room-card-top { display:flex; width:100%; align-items:baseline; justify-content:space-between; gap:8px; }
-    .mobile-room-card-number { color:var(--text-muted); font:700 10px/1 'Inter',sans-serif; letter-spacing:.16em; }
-    .mobile-room-card-count { color:var(--accent); font-size:11px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .mobile-room-card-title { display:block; margin-top:7px; font-size:13.5px; font-weight:700; line-height:1.3; letter-spacing:-.01em; }
-    .mobile-room-card-desc {
-      display:-webkit-box; margin-top:4px; overflow:hidden; color:var(--text-muted);
-      font-size:11px; line-height:1.45; word-break:keep-all;
-      -webkit-line-clamp:2; -webkit-box-orient:vertical;
-    }
-    .mobile-room-card-bottom { display:flex; width:100%; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:10px; }
-    .mobile-room-card-avatars { display:flex; align-items:center; min-height:20px; }
-    .mobile-room-card-avatar { width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; margin-left:-5px; border:1.5px solid var(--bg-surface-solid); border-radius:50%; background:var(--bg-hover); font-size:10px; }
-    .mobile-room-card-avatar:first-child { margin-left:0; }
+    .mobile-room-card-top,.mobile-room-card-bottom { display:flex; width:100%; align-items:center; justify-content:space-between; gap:6px; }
+    .mobile-room-card-number { color:var(--accent); font:800 9px 'Inter',sans-serif; letter-spacing:.12em; }
+    .mobile-room-card-count { padding:3px 7px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-size:9px; font-weight:800; white-space:nowrap; }
+    .mobile-room-card-title { display:block; margin-top:9px; font-size:12px; font-weight:800; line-height:1.3; }
+    .mobile-room-card-desc { display:block; margin-top:4px; min-height:25px; color:var(--text-muted); font-size:9px; line-height:1.45; word-break:keep-all; }
+    .mobile-room-card-bottom { margin-top:auto; padding-top:8px; }
+    .mobile-room-card-avatars { display:flex; align-items:center; padding-left:2px; }
+    .mobile-room-card-avatar { width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; margin-left:-3px; border:2px solid var(--bg-surface-solid); border-radius:50%; background:var(--accent-soft); font-size:11px; }
     .mobile-room-card-avatar img { width:100%; height:100%; object-fit:cover; }
-    .mobile-room-enter { color:var(--accent); font-size:11px; font-weight:700; white-space:nowrap; }
-
-    /* 선택한 공간: 좌석 목록 */
-    .mobile-room-detail-head { padding:0 0 11px; }
-    .mobile-room-back {
-      display:inline-flex; align-items:center; gap:4px; margin:0 0 10px; padding:0;
-      border:0; background:none; color:var(--text-secondary); font-size:11px; font-weight:700;
+    .mobile-room-enter { color:var(--accent); font-size:9px; font-weight:800; white-space:nowrap; }
+    .mobile-room-detail-head { display:flex; align-items:center; gap:10px; padding:2px 0 11px; }
+    .mobile-room-back { flex:0 0 auto; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:10px; background:var(--bg-surface-solid); color:var(--text-secondary); font-size:10px; font-weight:700; }
+    #mobile-room-detail-title { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+    #mobile-room-detail-desc { margin-top:3px; color:var(--text-muted); font-size:9px; }
+    .mobile-room-count { flex:0 0 auto; padding:3px 7px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-size:9px; font-weight:800; }
+    .mobile-room-people { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+    .mobile-room-seat-btn {
+      width:100%; min-height:72px; flex-direction:row; justify-content:flex-start; align-items:center;
+      gap:8px; padding:8px; border-radius:11px; text-align:left; box-shadow:none;
     }
-    .mobile-room-back:active { opacity:.6; }
-    .mobile-room-detail-title { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
-    #mobile-room-detail-title { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:700; letter-spacing:-.01em; }
-    .mobile-room-count { flex:0 0 auto; color:var(--accent); font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; }
-    #mobile-room-detail-desc {
-      display:-webkit-box; margin-top:3px; overflow:hidden; color:var(--text-muted);
-      font-size:11px; line-height:1.4; word-break:keep-all;
-      -webkit-line-clamp:1; -webkit-box-orient:vertical;
-    }
-    .mobile-room-people { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
-    .mobile-room-table-label { display:flex; align-items:center; gap:8px; margin:7px 2px 0; color:var(--text-muted); font-size:10px; font-weight:700; letter-spacing:.09em; }
-    .mobile-room-table-label:first-child { margin-top:0; }
-    .mobile-room-table-label::after { content:''; flex:1 1 auto; height:1px; background:var(--border-subtle); }
-    #mobile-room-people .fp-seat-btn {
-      position:relative; top:0; flex:none; display:grid; grid-template-columns:auto minmax(0,1fr) auto;
-      align-items:center; gap:11px; width:100%; height:auto; min-height:58px; max-height:none;
-      padding:9px 12px; overflow:visible; border:1px solid var(--border-subtle);
-      border-radius:12px; background:var(--bg-surface-solid); box-shadow:none; text-align:left;
-    }
-    #mobile-room-people .fp-seat-btn::before, #mobile-room-people .fp-seat-btn::after { content:none !important; }
-    #mobile-room-people .fp-seat-btn.is-mine { border-color:var(--accent); background:var(--accent-soft); }
-    #mobile-room-people .fp-seat-btn:active { top:0; transform:scale(.99); }
-    #mobile-room-people .fp-seat-btn .seat-emoji-bubble {
-      position:absolute; top:-11px; right:16px; left:auto; z-index:5;
-      padding:2px 8px; border:1px solid var(--border-subtle); border-radius:999px;
-      background:var(--bg-surface-solid); box-shadow:0 2px 8px rgba(20,18,15,.10);
-      color:var(--text-primary); font-size:12px; line-height:1.25; white-space:nowrap; pointer-events:none;
-    }
-    .mobile-room-seat-avatar { flex:0 0 auto; width:38px; height:38px; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:50%; background:var(--bg-surface-solid); font-size:17px; }
-    .is-empty .mobile-room-seat-avatar { border:1px dashed var(--border-strong); background:transparent; color:var(--text-muted); font-size:15px; }
+    .mobile-room-seat-btn.is-taken { background:var(--bg-surface-solid); border-color:var(--border-subtle); }
+    .mobile-room-seat-btn.is-mine { border:1.5px solid var(--accent); background:var(--accent-soft); }
+    .mobile-room-seat-btn.is-empty { background:var(--bg-hover); border-style:dashed; }
+    .mobile-room-seat-avatar { flex:0 0 34px; width:34px; height:34px; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:50%; background:var(--accent-soft); font-size:17px; }
     .mobile-room-seat-avatar img { width:100%; height:100%; object-fit:cover; }
-    .mobile-room-seat-copy { display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0; }
-    .mobile-room-seat-copy b { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-primary); font-size:13px; font-weight:700; line-height:1.25; }
-    .is-empty .mobile-room-seat-copy b { color:var(--text-secondary); font-weight:600; }
-    .mobile-room-seat-copy small { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-muted); font-size:11px; line-height:1.3; }
-    .mobile-room-seat-action { flex:0 0 auto; padding:5px 9px; border:1px solid var(--border-subtle); border-radius:999px; background:transparent; color:var(--text-secondary); font-size:10.5px; font-weight:700; white-space:nowrap; }
-    .is-empty .mobile-room-seat-action { color:var(--accent); }
-    .is-mine .mobile-room-seat-action { border-color:var(--accent); background:var(--accent); color:var(--bg-surface-solid); }
+    .mobile-room-seat-copy { display:flex; flex:1 1 auto; min-width:0; flex-direction:column; align-items:flex-start; gap:3px; }
+    .mobile-room-seat-copy b { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-primary); font-size:10px; }
+    .mobile-room-seat-copy small { display:-webkit-box; max-width:100%; overflow:hidden; -webkit-line-clamp:2; -webkit-box-orient:vertical; color:var(--text-muted); font-size:8px; line-height:1.3; }
+    .mobile-room-seat-copy em { color:var(--text-muted); font-size:7px; font-style:normal; }
+    .mobile-room-seat-action { flex:0 0 auto; padding:4px 6px; border-radius:7px; background:var(--accent-soft); color:var(--accent); font-size:8px; font-weight:800; }
 
     @media (max-width:767px) {
       #cafe-lounge-view { padding:10px 10px 14px !important; }
@@ -1030,17 +997,9 @@
       .cafe-floorplan { display:none !important; }
       .mobile-room-lobby:not(.hidden), .mobile-room-detail:not(.hidden) { display:block; }
       .mobile-room-grid { gap:7px; }
-      .mobile-room-card { padding:11px; }
-      .mobile-room-card-title { font-size:13px; }
-      .mobile-room-card-desc { font-size:10.5px; }
-      /* 모바일에는 평면도(창문)가 없어 날씨 버튼이 보이지 않는 장식이 되므로 감춥니다. */
-      .weather-quick-controls { display:none !important; }
-      /* 공간을 열었을 때는 섹션 제목을 접어 '← 공간 목록'부터 바로 시작합니다. */
-      #cafe-spaces-section.mobile-detail-open > .cafe-spaces-head { display:none !important; }
-      /* 인사 이모지: 라벨은 자기 줄, 버튼은 한 줄에 담기도록 */
-      #cafe-emoji-pick-row { width:100%; gap:7px 6px; margin-top:2px; padding-top:10px; border-top:1px solid var(--border-subtle); }
-      #cafe-emoji-pick-row > span:first-child { flex:1 0 100%; margin:0; letter-spacing:.02em; }
-      #cafe-emoji-pick-row .emoji-pick-btn { flex:1 1 0; width:auto; min-width:0; max-width:40px; height:34px; padding:0; border-radius:11px; }
+      .mobile-room-card { min-height:116px; padding:9px; }
+      .mobile-room-card-title { margin-top:7px; font-size:11px; }
+      .mobile-room-card-desc { font-size:8px; min-height:23px; }
       #cafe-spaces-section > .flex:last-child { padding-top:0 !important; }
       #seat-filter-caption { display:none; }
       #cafe-music-player { padding:8px !important; gap:6px !important; }
@@ -1291,6 +1250,7 @@
     .fp-seat-btn .fp-seat-empty { width:48px; height:48px; font-size:0; background:none; border-radius:0; }
     .fp-seat-btn .fp-seat-name { position:relative; z-index:3; box-sizing:border-box; height:14px; max-width:60px; margin:0; padding:0 3px; line-height:10px; flex:none; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; background:#fff6e4; border:2px solid var(--px-ink); color:var(--px-ink); font-size:8px; }
     .fp-legend-dot { border-radius:0; }
+    .fp-seat-btn .fp-seat-name.is-seat-no { color:#85684b; letter-spacing:.02em; }
     /* 창가 바: 의자를 카운터에 바짝 붙여 앉히기 (이름표는 의자 아래) */
     .cafe-floorplan #fp-window-seats { margin-top:-24px; padding-top:0; height:62px; min-height:62px; z-index:3; }
     .cafe-floorplan #fp-window-seats .fp-seat-btn { flex-direction:column; justify-content:flex-start; }
@@ -1309,6 +1269,340 @@
     .fp-door { width:42%; margin:0 auto; height:24px; display:flex; align-items:center; justify-content:center; font-family:var(--px-font); font-size:6px; color:#fff6e4;
       background:repeating-linear-gradient(90deg,#b3586a 0 8px,#cf7385 8px 16px); border:4px solid var(--px-ink); border-top:0; }
     .fp-door::after { display:none; }
+
+    /* =====================================================================
+       사운드룸(LP·라디오) · 뽀모도로 — 카페 라운지와 같은 도트 스타일
+       스프라이트: images/*.png  (tools/make_sound_sprites.py 로 다시 만들 수 있어요)
+       ===================================================================== */
+    .px-ico { display:inline-block; width:12px; height:12px; flex:none; vertical-align:-2px; margin-right:5px; background-repeat:no-repeat; background-position:center; background-size:100% 100%; image-rendering:pixelated; }
+    .ico-note { background-image:url(images/ico_note.png); }
+    .ico-sprout { background-image:url(images/ico_sprout.png); }
+    .ico-rec { width:16px; height:16px; margin-right:4px; vertical-align:-4px; background-image:url(images/rec_amber.png); }
+    .ico-radio-s { width:20px; height:14px; margin-right:4px; vertical-align:-3px; background-image:url(images/radio.png); }
+
+    /* 플레이어 프레임: 나무 간판 같은 두꺼운 테두리 + 단단한 그림자 */
+    .lp-player-shell { border:4px solid var(--px-ink) !important; border-radius:0 !important; background:#fff6e4 !important; box-shadow:4px 4px 0 rgba(58,42,34,.25), inset 0 0 0 2px #f4dfb9 !important; }
+    .lp-player-title .text-xs { display:flex; align-items:center; font-family:var(--px-font); font-size:8px; letter-spacing:0; color:var(--px-ink); }
+    .lp-status-chip { border:2px solid var(--px-ink); border-radius:0; background:#ffe9b8; color:var(--px-ink); font:400 7px/1 var(--px-font); letter-spacing:0; padding:5px 6px; box-shadow:2px 2px 0 rgba(58,42,34,.25); }
+    .lp-status-chip.is-playing { background:#cfe8b8; color:var(--px-ink); }
+    .lp-mode-tabs { border:3px solid var(--px-ink); border-radius:0; background:#e8bd86; padding:2px; gap:2px; }
+    .lp-mode-btn { display:inline-flex; align-items:center; justify-content:center; border-radius:0; color:var(--px-ink); font:400 7px/1.2 var(--px-font); letter-spacing:0; }
+    .lp-mode-btn.is-active { background:var(--px-ink); color:#fff6e4; box-shadow:none; }
+
+    /* 턴테이블: 나무 상판 + 도트 LP (재생하면 30° 단위로 또각또각 돌아요) */
+    .lp-deck { background:url(images/floor_wood.png) 0 0/64px 32px; border:3px solid var(--px-ink); border-radius:0; box-shadow:inset 0 3px 0 rgba(255,255,255,.25), inset 0 -4px 0 rgba(58,42,34,.28); }
+    .lp-deck-topline, .lp-deck-lower { color:#fff6e4; font-family:var(--px-font); letter-spacing:0; text-shadow:1px 1px 0 var(--px-ink); opacity:1; }
+    .lp-platter { width:144px; height:144px; border:0 !important; border-radius:0; box-shadow:none !important; background:url(images/platter.png) center/100% 100% no-repeat !important; image-rendering:pixelated; }
+    .lp-vinyl { width:128px; height:128px; border:0; border-radius:0; box-shadow:none; background:url(images/vinyl_amber.png) center/100% 100% no-repeat; image-rendering:pixelated; }
+    .lp-vinyl[data-rec="blue"] { background-image:url(images/vinyl_blue.png); }
+    .lp-vinyl[data-rec="green"] { background-image:url(images/vinyl_green.png); }
+    .lp-vinyl[data-rec="violet"] { background-image:url(images/vinyl_violet.png); }
+    .lp-vinyl[data-rec="rose"] { background-image:url(images/vinyl_rose.png); }
+    .lp-vinyl[data-rec="sage"] { background-image:url(images/vinyl_sage.png); }
+    .lp-vinyl::before, .lp-vinyl-grooves { display:none; }
+    .lp-vinyl-label { width:42%; height:42%; border:0; border-radius:0; background:none; box-shadow:none; color:var(--px-ink); }
+    @keyframes lpSpinPx { to { transform:rotate(360deg); } }
+    .lp-turntable-area.is-playing .lp-vinyl { animation:lpSpinPx 2.4s steps(12) infinite; }
+    .lp-tonearm { width:6px; background:#e8bd86; border:2px solid var(--px-ink); border-radius:0; box-shadow:none; transition:transform .5s steps(6); }
+    .lp-tonearm::before { width:14px; height:14px; top:-6px; left:-6px; border-radius:0; background:#c98f5a; border:2px solid var(--px-ink); box-shadow:inset 0 2px 0 #e8bd86; }
+    .lp-tonearm-head { width:10px; height:14px; left:-4px; bottom:-6px; border-radius:0; background:#fff6e4; border:2px solid var(--px-ink); }
+    .lp-deck-screw { border-radius:0; background:#e8bd86; box-shadow:0 0 0 1px var(--px-ink); }
+    @media (max-width:640px) { .lp-platter { width:108px; height:108px; } .lp-vinyl { width:96px; height:96px; } }
+    @media (min-width:768px) {
+      .lp-platter { width:72px; height:72px; } .lp-vinyl { width:64px; height:64px; }
+      .lp-vinyl-label span, .lp-vinyl-label strong { display:none; }
+    }
+
+    /* 트랙 정보 · 램프 · 레코드 선택 버튼 */
+    #lp-selected-title { color:var(--px-ink); }
+    .lp-eyebrow, .lp-record-heading, .lp-radio-heading { font-family:var(--px-font); letter-spacing:0; color:#a8693b; }
+    .lp-playing-lamp { font-family:var(--px-font); letter-spacing:0; color:var(--px-ink); }
+    .lp-playing-lamp i, .lp-radio-live-dot { width:8px; height:8px; border-radius:0; background:#b4a48b; box-shadow:0 0 0 2px var(--px-ink); }
+    .lp-playing-lamp.is-playing i, .lp-radio-live-dot { background:#4caf50; box-shadow:0 0 0 2px var(--px-ink); animation:cmBlink 1.2s steps(1) infinite; }
+    @keyframes cmBlink { 50% { opacity:.3; } }
+    .lp-radio-station { border:3px solid var(--px-ink); border-radius:0; background:#fff6e4; color:var(--px-ink); box-shadow:0 3px 0 rgba(91,59,54,.35); transition:none; }
+    .lp-radio-station:hover { background:#ffe9b8; transform:translateY(-1px); }
+    .lp-radio-station.is-selected, .lp-radio-station.lp-track-station.is-active { background:#ffe2a8; border-color:var(--px-ink); box-shadow:0 3px 0 #a8693b, inset 0 0 0 2px #fff6e4; }
+    .lp-radio-station b, .lp-track-copy b, .lp-radio-station.lp-track-station .lp-track-copy b { font-family:var(--px-font); letter-spacing:0; color:#a8693b; }
+    .lp-radio-station.lp-track-station .lp-track-stamp { width:32px; height:32px; flex:0 0 32px; border-radius:0; box-shadow:none; background:center/100% 100% no-repeat; image-rendering:pixelated; color:#fff6e4; font:400 6px/1 var(--px-font); letter-spacing:0; text-shadow:1px 1px 0 var(--px-ink); }
+    .lp-radio-station.lp-track-station .lp-track-stamp.lp-record-amber { background-image:url(images/rec_amber.png); }
+    .lp-radio-station.lp-track-station .lp-track-stamp.lp-record-blue { background-image:url(images/rec_blue.png); }
+    .lp-radio-station.lp-track-station .lp-track-stamp.lp-record-green { background-image:url(images/rec_green.png); }
+    .lp-radio-station.lp-track-station .lp-track-stamp.lp-record-violet { background-image:url(images/rec_violet.png); }
+    .lp-radio-station.lp-track-station .lp-track-stamp.lp-record-rose { background-image:url(images/rec_rose.png); }
+    .lp-radio-station.lp-track-station .lp-track-stamp.lp-record-sage { background-image:url(images/rec_sage.png); }
+
+    /* 재생 버튼 · 볼륨 */
+    .lp-player-shell .lp-play-button { border:3px solid var(--px-ink); border-radius:0; background:#d9657a; color:#fff6e4; font-family:var(--px-font); text-shadow:1px 1px 0 var(--px-ink); box-shadow:0 4px 0 #8f3f50, inset 0 3px 0 rgba(255,255,255,.3); }
+    .lp-player-shell .lp-play-button:active { transform:translateY(3px); box-shadow:0 1px 0 #8f3f50, inset 0 3px 0 rgba(255,255,255,.3); }
+    #music-play-icon { display:inline-block; width:16px; height:16px; font-size:0; line-height:0; background:url(images/ico_play.png) center/16px 16px no-repeat; image-rendering:pixelated; }
+    #music-play-icon.is-playing { background-image:url(images/ico_pause.png); }
+    .lp-volume { color:#fff6e4; font-family:var(--px-font); letter-spacing:0; text-shadow:1px 1px 0 var(--px-ink); }
+    .lp-volume input.studio-range { height:10px; border:2px solid var(--px-ink); border-radius:0; background:#fff6e4; }
+    .lp-volume input.studio-range::-webkit-slider-thumb { -webkit-appearance:none; width:10px; height:14px; border-radius:0; background:#d9657a; border:2px solid var(--px-ink); box-shadow:none; }
+    .lp-volume input.studio-range::-moz-range-thumb { width:6px; height:10px; border-radius:0; background:#d9657a; border:2px solid var(--px-ink); }
+
+    /* 라디오: 나무 캐비닛 + 도트 라디오 */
+    .lp-radio-cabinet { padding-right:104px; border:3px solid var(--px-ink); border-radius:0; background:url(images/floor_wood.png) 0 0/64px 32px; box-shadow:inset 0 3px 0 rgba(255,255,255,.25), inset 0 -4px 0 rgba(58,42,34,.28); }
+    .lp-radio-brand { color:#fff6e4; font-family:var(--px-font); letter-spacing:0; text-shadow:1px 1px 0 var(--px-ink); }
+    .lp-radio-display { border:3px solid var(--px-ink); border-radius:0; background:#c9d29c; color:#3d4a2e; box-shadow:inset 0 3px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(61,74,46,.18); }
+    .lp-radio-frequency { font-family:var(--px-font); letter-spacing:0; color:#6b7a4a; }
+    .lp-radio-dial { color:#fff6e4; font-family:var(--px-font); text-shadow:1px 1px 0 var(--px-ink); }
+    .lp-radio-dial i { width:2px; background:#fff6e4; opacity:.85; }
+    .lp-radio-speaker { right:10px; top:50%; bottom:auto; transform:translateY(-50%); width:80px; height:56px; display:block; opacity:1; background:url(images/radio.png) center/100% 100% no-repeat; image-rendering:pixelated; }
+    .lp-radio-speaker i { display:none; }
+    @media (max-width:420px) { .lp-radio-cabinet { padding-right:88px; } .lp-radio-speaker { width:64px; height:44px; } }
+
+    /* 뽀모도로: 체크 식탁보 띠 + 토마토 + LCD 타이머 */
+    .cafe-pomodoro { position:relative; padding-top:18px; border:4px solid var(--px-ink) !important; border-radius:0 !important; background:#fff6e4 !important; box-shadow:4px 4px 0 rgba(58,42,34,.25), inset 0 0 0 2px #f4dfb9; }
+    .cafe-pomodoro::before { content:''; position:absolute; left:0; right:0; top:0; height:8px; background:repeating-linear-gradient(90deg,#d9657a 0 8px,#fff6e4 8px 16px); border-bottom:2px solid var(--px-ink); }
+    .pomodoro-kicker { display:flex; align-items:center; font-family:var(--px-font); letter-spacing:0; color:#b8392f; }
+    .pomodoro-head h3 { color:var(--px-ink); }
+    .pomodoro-phase { border:2px solid var(--px-ink); border-radius:0; background:#ffe2a8; color:var(--px-ink); box-shadow:2px 2px 0 rgba(58,42,34,.25); }
+    .cafe-pomodoro[data-phase="break"] .pomodoro-phase { background:#cfe8b8; }
+    .pomodoro-tomato { flex:0 0 72px; width:72px; aspect-ratio:1; border-radius:0; box-shadow:none; font-size:0; background:url(images/tomato.png) center/100% 100% no-repeat; image-rendering:pixelated; }
+    .pomodoro-tomato::before, .pomodoro-tomato::after { content:none !important; }
+    .cafe-pomodoro[data-phase="break"] .pomodoro-tomato { background-image:url(images/tomato_rest.png); }
+    @keyframes tomatoHop { 0% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+    .cafe-pomodoro.is-running .pomodoro-tomato { animation:tomatoHop 1s steps(1,end) infinite; }
+    .pomodoro-display { font-family:var(--px-font); font-weight:400; letter-spacing:0; line-height:1; font-size:clamp(20px,2.4vw,30px); color:#3d4a2e; background:#c9d29c; border:4px solid var(--px-ink); padding:8px 6px; box-shadow:inset 0 3px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(61,74,46,.18); text-shadow:2px 2px 0 rgba(255,255,255,.28); }
+    .pomodoro-status { color:#a8693b; }
+    .pomodoro-settings label { color:var(--px-ink); }
+    .pomodoro-settings label span { padding:3px 6px; border:3px solid var(--px-ink); border-radius:0; background:#fff3d6; color:var(--px-ink); box-shadow:inset 0 2px 0 rgba(58,42,34,.12); }
+    .pomodoro-settings input { font-family:var(--px-font); color:var(--px-ink); }
+    .pomodoro-actions button { padding:5px 8px; border:3px solid var(--px-ink); border-radius:0; background:#fff3d6; color:var(--px-ink); box-shadow:0 3px 0 rgba(91,59,54,.35); transition:none; }
+    .pomodoro-actions button:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(91,59,54,.35); }
+    .pomodoro-actions .pomodoro-primary { background:#d9657a; color:#fff6e4; text-shadow:1px 1px 0 var(--px-ink); box-shadow:0 3px 0 #8f3f50; }
+    .pomodoro-actions .pomodoro-primary:active { box-shadow:0 1px 0 #8f3f50; }
+
+    /* =====================================================================
+       집필 스튜디오 왼쪽 하단 — 카페 라운지 실시간 미리보기 (도트 미니맵)
+       ===================================================================== */
+    .cafe-mini { position:absolute; left:12px; bottom:44px; z-index:900; width:232px; max-width:calc(100% - 24px); font-family:var(--px-font); color:var(--px-ink); filter:drop-shadow(3px 3px 0 rgba(58,42,34,.28)); }
+    .cafe-mini.hidden { display:none !important; }
+    .cafe-mini-bar { display:flex; align-items:stretch; border:3px solid var(--px-ink); background:#e8bd86; box-shadow:inset 0 2px 0 rgba(255,255,255,.35); }
+    .cafe-mini-open { flex:1; min-width:0; display:flex; align-items:center; gap:6px; padding:4px 6px; background:none; color:var(--px-ink); text-align:left; cursor:pointer; font:700 10px/1 'Noto Sans KR',sans-serif; }
+    .cafe-mini-live { display:inline-flex; align-items:center; gap:3px; font:400 6px/1 var(--px-font); color:#b8392f; }
+    .cafe-mini-live i { display:block; width:5px; height:5px; background:#4caf50; box-shadow:0 0 0 1px var(--px-ink); animation:cmBlink 1.2s steps(1) infinite; }
+    .cafe-mini-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .cafe-mini-count { padding:2px 3px; border:2px solid var(--px-ink); background:#fff6e4; font:400 7px/1 var(--px-font); }
+    .cafe-mini-fold { flex:0 0 22px; display:flex; align-items:center; justify-content:center; border-left:3px solid var(--px-ink); background:#fff6e4; cursor:pointer; }
+    .cafe-mini-fold::before { content:''; border:4px solid transparent; border-top:5px solid var(--px-ink); border-bottom:0; margin-top:1px; }
+    .cafe-mini.is-folded .cafe-mini-fold::before { border-top:0; border-bottom:5px solid var(--px-ink); margin-top:0; margin-bottom:1px; }
+    .cafe-mini.is-folded .cafe-mini-map { display:none; }
+    .cafe-mini-map { display:block; margin-top:-3px; padding:0 4px 4px; border:3px solid var(--px-ink); background:url(images/floor_wood.png) 0 0/64px 32px; cursor:pointer; image-rendering:pixelated; }
+    .cm-win { height:8px; margin:0 -4px 4px; border-bottom:3px solid var(--px-ink); background:repeating-linear-gradient(90deg,var(--sky,#9bd4f5) 0 20px,#8a5a33 20px 22px); }
+    .cm-w-sunny { --sky:#9bd4f5; } .cm-w-rain { --sky:#7f93a8; } .cm-w-snow { --sky:#e3edf5; } .cm-w-sunset { --sky:#f2a65a; }
+    .cm-line { display:flex; justify-content:space-between; align-items:flex-end; gap:5px; margin-top:4px; }
+    .cm-zone { display:flex; flex-direction:column; align-items:center; gap:2px; }
+    .cm-zone > b { font:400 5px/1 var(--px-font); color:#fff6e4; text-shadow:1px 1px 0 var(--px-ink); }
+    .cm-row { display:flex; align-items:flex-end; gap:1px; }
+    .cm-tbl { display:flex; flex-wrap:wrap; width:25px; margin-right:3px; }
+    .cm-tbl:last-child { margin-right:0; }
+    .cm-tbl::after { content:''; flex:0 0 100%; height:4px; margin-top:-1px; background:repeating-linear-gradient(90deg,#d9657a 0 3px,#fff6e4 3px 6px); border:1px solid var(--px-ink); }
+    .cm-sofa { display:flex; padding:2px 1px 0; background:#b3586a; border:2px solid var(--px-ink); }
+    .cm-seat { display:block; width:12px; height:12px; flex:none; background:center/12px 12px no-repeat; image-rendering:pixelated; }
+    .cm-s1 { background-image:url(images/m_stool_g1.png); } .cm-s2 { background-image:url(images/m_stool_g2.png); } .cm-s3 { background-image:url(images/m_stool_g3.png); }
+    .cm-c1 { background-image:url(images/m_chair_g1.png); } .cm-c2 { background-image:url(images/m_chair_g2.png); } .cm-c3 { background-image:url(images/m_chair_g3.png); }
+    .cm-cushion { height:9px; margin-bottom:2px; background:#e08c9d; box-shadow:inset 0 0 0 1px var(--px-ink), inset 0 2px 0 #f0a9b6; }
+    .cm-cushion.is-taken { height:12px; margin-bottom:0; background-color:transparent; box-shadow:none; }
+    .cm-seat.is-taken { background-image:var(--ava, none); }
+    .cm-seat.is-taken.no-ava { background:#aaa092; box-shadow:inset 0 0 0 2px var(--px-ink); }
+    .cm-seat.is-mine { box-shadow:0 0 0 1px #fff6e4, 0 0 0 2px #d9657a; animation:tomatoHop 1s steps(1,end) infinite; }
+    .cm-me { margin-top:5px; padding:3px 4px; border:2px solid var(--px-ink); background:#fff6e4; font:700 8px/1 'Noto Sans KR',sans-serif; text-align:center; }
+    @media (max-width:640px) {
+      .cafe-mini { width:auto; bottom:44px; }
+      .cafe-mini-map { display:none; }
+      .cafe-mini-fold { display:none; }
+    }
+
+    /* =====================================================================
+       다듬기 ① PC — 흐릿한 작은 도트 글씨 정리, 라디오 캐비닛, 턴테이블, 미니맵 크기 버튼
+       (Press Start 2P 는 8px 단위에서만 또렷해서 7px 이하 글씨를 8px 로 맞췄어요)
+       ===================================================================== */
+    .lp-status-chip, .lp-mode-btn, .pomodoro-kicker, .lp-eyebrow, .lp-record-heading, .lp-radio-heading, .lp-playing-lamp,
+    .lp-radio-brand, .lp-radio-frequency, .cafe-mini-live, .cafe-mini-count { font-size:8px; }
+    .lp-radio-station.lp-track-station .lp-track-stamp { font-size:8px; }
+    .cm-zone > b { font:800 7px/1 'Noto Sans KR',sans-serif; }
+    @media (min-width:768px) {
+      .lp-deck-topline, .lp-deck-lower { display:none; }
+      .lp-platter { width:108px; height:108px; }
+      .lp-vinyl { width:96px; height:96px; }
+      .lp-turntable-area { min-height:0; }
+      .lp-tonearm { height:56px; right:6px; top:4px; }
+      .lp-radio-cabinet { padding:9px 12px 40px; }
+      .lp-radio-dial { display:none; }
+      .lp-radio-speaker { right:8px; top:auto; bottom:6px; transform:none; width:40px; height:28px; }
+    }
+    .cafe-mini { max-width:none; transform:scale(var(--cm-scale,1)); transform-origin:left bottom; }
+    .cafe-mini-size { flex:0 0 20px; display:flex; align-items:center; justify-content:center; border-left:3px solid var(--px-ink); background:#fff6e4; color:var(--px-ink); font:800 13px/1 'Noto Sans KR',sans-serif; cursor:pointer; }
+    .cafe-mini-size:disabled { opacity:.35; cursor:default; }
+    .cafe-mini-size:not(:disabled):active { background:#ffe2a8; }
+    .cafe-mini.is-folded .cafe-mini-size { display:none; }
+
+    /* =====================================================================
+       다듬기 ② 모바일 — 카페 공간 선택 / 자리 목록
+       (PC 배치도용 .fp-seat-btn 도트 규칙이 모바일 버튼에 새어 들어와 화면이 깨졌던 문제를 막아요)
+       ===================================================================== */
+    .mobile-room-card { min-height:0 !important; padding:10px !important; gap:4px; border:3px solid var(--px-ink); border-radius:0; background:#fff6e4; box-shadow:0 3px 0 rgba(91,59,54,.35); }
+    .mobile-room-card:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(91,59,54,.35); }
+    .mobile-room-card-number { color:#b8392f; font:400 8px/1 var(--px-font); letter-spacing:0; }
+    .mobile-room-card-count { border:2px solid var(--px-ink); border-radius:0; background:#ffe9b8; color:var(--px-ink); font-size:10px; }
+    .mobile-room-card-title { margin-top:8px; color:var(--px-ink); font-size:13px; }
+    .mobile-room-card-bottom { min-height:28px; padding-top:6px; }
+    .mobile-room-card-avatars { padding-left:6px; }
+    .mobile-room-card-avatar { width:26px; height:26px; margin-left:-6px; border:0; border-radius:0; background:none; image-rendering:pixelated; }
+    .mobile-room-back { border:3px solid var(--px-ink); border-radius:0; background:#fff6e4; color:var(--px-ink); font-size:11px; font-weight:800; }
+    #mobile-room-detail-title { color:var(--px-ink); font-size:15px; }
+    #mobile-room-detail-desc { color:#a8693b; font-size:10px; }
+    .mobile-room-count { border:2px solid var(--px-ink); border-radius:0; background:#ffe9b8; color:var(--px-ink); font-size:10px; }
+
+    #mobile-room-people { display:flex; flex-direction:column; gap:0; border:3px solid var(--px-ink); background:#fff6e4; box-shadow:3px 3px 0 rgba(58,42,34,.2); }
+    #mobile-room-people .msr-group { padding:4px 10px; background:#e8bd86; border-bottom:2px solid var(--px-ink); color:var(--px-ink); font:800 10px/1.2 'Noto Sans KR',sans-serif; }
+    #mobile-room-people .msr-group:not(:first-child) { border-top:2px solid var(--px-ink); }
+    #mobile-room-people .mobile-seat-row { position:relative; top:0; flex:none; width:100%; height:auto; min-height:48px; max-height:none; margin:0; padding:6px 10px; display:flex; flex-direction:row; justify-content:flex-start; align-items:center; gap:10px; border:0; border-bottom:2px solid rgba(91,59,54,.22); border-radius:0; background:transparent; box-shadow:none; transform:none; text-align:left; overflow:visible; color:var(--px-ink); }
+    #mobile-room-people .mobile-seat-row:last-child { border-bottom:0; }
+    #mobile-room-people .mobile-seat-row::before, #mobile-room-people .mobile-seat-row::after { content:none; }
+    #mobile-room-people .mobile-seat-row:active { background:#ffe2a8; }
+    #mobile-room-people .mobile-seat-row.is-mine { background:#ffe9b8; filter:none; }
+    #mobile-room-people .msr-no { flex:0 0 30px; height:28px; display:flex; align-items:center; justify-content:center; border:2px solid var(--px-ink); background:#ffe9b8; font:400 8px/1 var(--px-font); }
+    #mobile-room-people .is-empty .msr-no { background:#fff6e4; color:#a8693b; }
+    #mobile-room-people .msr-ava { flex:0 0 36px; width:36px; height:36px; display:block; }
+    #mobile-room-people .msr-ava img { display:block; width:100% !important; height:100% !important; margin:0 !important; object-fit:contain; image-rendering:pixelated; }
+    #mobile-room-people .msr-ava img:not(.px-ava) { border:2px solid var(--px-ink); border-radius:0 !important; object-fit:cover; }
+    #mobile-room-people .msr-ava > div { width:100%; height:100%; margin:0 !important; border-radius:0 !important; }
+    #mobile-room-people .msr-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:800 14px/1.2 'Noto Sans KR',sans-serif; }
+    #mobile-room-people .is-empty .msr-name { font-weight:400; opacity:.45; }
+    #mobile-room-people .msr-me { flex:0 0 auto; padding:3px 6px; border:2px solid var(--px-ink); background:#d9657a; color:#fff6e4; font:800 10px/1 'Noto Sans KR',sans-serif; font-style:normal; }
+
+    /* =====================================================================
+       다듬기 ③ 모바일 — LP / 라디오 / 뽀모도로 (세로로 쌓이는 한 줄 레이아웃)
+       ===================================================================== */
+    @media (max-width:767px) {
+      #cafe-music-player { padding:10px !important; gap:10px !important; }
+      #cafe-music-player .lp-player-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; min-height:0; }
+      #cafe-music-player .lp-player-head-right { display:contents; }
+      #cafe-music-player #music-playing-badge { grid-column:2; grid-row:1; }
+      #cafe-music-player .lp-mode-tabs { grid-column:1 / -1; grid-row:2; width:100%; }
+      #cafe-music-player .lp-mode-btn { flex:1; padding:9px 4px; }
+      #cafe-music-player .lp-player-title .text-xs { font-size:8px !important; }
+
+      /* LP: 위 = 턴테이블 + 재생/볼륨, 가운데 = 선택한 곡, 아래 = 곡 6개 (2열) */
+      #cafe-music-player #lp-vinyl-view:not(.hidden) { display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+      #cafe-music-player .lp-deck { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px; min-height:0; height:auto; padding:10px; }
+      #cafe-music-player .lp-deck-topline, #cafe-music-player .lp-deck-lower { display:none; }
+      #cafe-music-player .lp-turntable-area { grid-column:1; width:112px; height:112px; min-height:0; max-height:none; flex:none; }
+      #cafe-music-player .lp-platter { width:108px; height:108px; }
+      #cafe-music-player .lp-vinyl { width:96px; height:96px; }
+      #cafe-music-player .lp-vinyl-label { width:42%; height:42%; }
+      #cafe-music-player .lp-vinyl-label span, #cafe-music-player .lp-vinyl-label strong { display:none; }
+      #cafe-music-player .lp-tonearm { height:52px; right:6px; top:4px; }
+      #cafe-music-player .lp-controls-in-deck { grid-column:2; display:flex; flex-direction:column; align-items:stretch; gap:10px; margin:0; padding:0; border:0; }
+      #cafe-music-player .lp-play-button { width:100%; flex:none; min-width:0; min-height:44px; padding:8px; justify-content:center; font-size:12px; }
+      #cafe-music-player .lp-volume { width:100%; gap:6px; font-size:8px; }
+      #cafe-music-player .lp-volume input.studio-range { flex:1; min-width:0; height:14px; }
+      #cafe-music-player .lp-volume input.studio-range::-webkit-slider-thumb { width:12px; height:20px; }
+      #cafe-music-player .lp-track-meta { padding:0 2px; min-height:0; }
+      #cafe-music-player #lp-selected-title { font-size:14px; }
+      #cafe-music-player #lp-selected-subtitle { font-size:10px; }
+      #cafe-music-player .lp-record-heading { margin:0 0 6px; }
+      #cafe-music-player .lp-record-shelf.lp-record-stations { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+      #cafe-music-player .lp-radio-station.lp-track-station { min-height:50px; padding:6px; gap:8px; }
+      #cafe-music-player .lp-track-copy b { display:none; }
+      #cafe-music-player .lp-track-copy strong { font-size:12px; }
+      #cafe-music-player .lp-track-copy small { display:block; font-size:9px; }
+
+      /* 라디오: 위 = 라디오 본체, 아래 = 방송국 2열 */
+      #cafe-music-player #lp-radio-view:not(.hidden) { display:flex; flex-direction:column; gap:10px; }
+      #cafe-music-player .lp-radio-cabinet { min-height:0; padding:10px 84px 12px 10px; }
+      #cafe-music-player .lp-radio-speaker { display:block !important; right:10px; top:50%; bottom:auto; transform:translateY(-50%); width:64px; height:44px; }
+      #cafe-music-player .lp-radio-dial { display:none !important; }
+      #cafe-music-player .lp-radio-caption { display:block !important; font-size:10px; }
+      #cafe-music-player .lp-radio-station-name { font-size:15px; }
+      #cafe-music-player .lp-radio-stations { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+      #cafe-music-player .lp-radio-station:not(.lp-track-station) { min-height:50px; padding:8px 22px 8px 8px; }
+      #cafe-music-player .lp-radio-station:not(.lp-track-station) span { font-size:12px; }
+      #cafe-music-player .lp-radio-station:not(.lp-track-station) small { display:none; }
+      #cafe-music-player .lp-radio-note { display:block !important; font-size:10px; line-height:1.5; }
+
+      /* 뽀모도로: 토마토 + LCD 한 줄, 큰 버튼 */
+      #cafe-pomodoro { padding:20px 12px 12px; gap:12px; }
+      #cafe-pomodoro .pomodoro-head h3 { font-size:15px; }
+      #cafe-pomodoro .pomodoro-phase { padding:4px 8px; font-size:10px; }
+      #cafe-pomodoro .pomodoro-main { gap:12px; }
+      #cafe-pomodoro .pomodoro-display { font-size:clamp(20px,7vw,30px); padding:10px 4px; }
+      #cafe-pomodoro .pomodoro-status { min-height:0; font-size:10px; }
+      #cafe-pomodoro .pomodoro-settings label { font-size:11px; }
+      #cafe-pomodoro .pomodoro-settings input { font-size:14px; }
+      #cafe-pomodoro .pomodoro-actions button { min-height:44px; font-size:13px; }
+    }
+
+    @media (max-width:640px) {
+      .cafe-mini { transform:none; max-width:calc(100% - 24px); }
+      .cafe-mini-size { display:none; }
+    }
+
+    /* =====================================================================
+       다듬기 ④ 모바일 — 날씨 버튼 숨김 / 좌석 박스 격자 / 음악 플레이어 축소·접기
+       ===================================================================== */
+    .lp-fold-btn { display:none; }
+    #mobile-room-people { display:grid; grid-template-columns:repeat(var(--msr-cols,2),minmax(0,1fr)); gap:8px; border:0; background:none; box-shadow:none; }
+    #mobile-room-people .msr-group { grid-column:1 / -1; margin-top:2px; padding:4px 10px; border:2px solid var(--px-ink); }
+    #mobile-room-people .msr-group:not(:first-child) { border-top:2px solid var(--px-ink); }
+    #mobile-room-people .mobile-seat-row { position:relative; flex-direction:column; justify-content:center; align-items:center; gap:4px; min-height:96px; padding:12px 4px 8px; border:3px solid var(--px-ink); background:#fff6e4; box-shadow:0 3px 0 rgba(91,59,54,.35); text-align:center; }
+    #mobile-room-people .mobile-seat-row:last-child { border-bottom:3px solid var(--px-ink); }
+    #mobile-room-people .mobile-seat-row:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(91,59,54,.35); background:#ffe2a8; }
+    #mobile-room-people .mobile-seat-row.is-mine { background:#ffe9b8; border-color:#b8392f; box-shadow:0 3px 0 #8f3f50; }
+    #mobile-room-people .mobile-seat-row.is-empty { border-style:dashed; background:rgba(255,246,228,.6); box-shadow:none; }
+    #mobile-room-people .msr-no { position:absolute; top:4px; left:4px; flex:none; width:auto; min-width:22px; height:18px; padding:0 3px; }
+    #mobile-room-people .msr-ava { flex:none; width:44px; height:44px; margin-top:6px; }
+    #mobile-room-people .msr-name { flex:none; width:100%; padding:0 2px; text-align:center; font-size:12px; }
+    #mobile-room-people .is-empty .msr-ava { display:none; }
+    #mobile-room-people .is-empty .msr-name { margin-top:14px; font-size:18px; }
+    #mobile-room-people .msr-me { position:absolute; top:4px; right:4px; padding:2px 4px; font-size:9px; }
+
+    @media (max-width:767px) {
+      .weather-quick-controls { display:none !important; }
+
+      /* 접기 버튼 */
+      #cafe-music-player .lp-player-head { grid-template-columns:minmax(0,1fr) auto auto; }
+      #cafe-music-player .lp-fold-btn { grid-column:3; grid-row:1; display:flex; align-items:center; justify-content:center; width:28px; height:28px; border:3px solid var(--px-ink); background:#fff6e4; cursor:pointer; }
+      #cafe-music-player .lp-fold-btn::before { content:''; border:4px solid transparent; border-top:5px solid var(--px-ink); border-bottom:0; margin-top:1px; }
+      #cafe-music-player.is-folded .lp-fold-btn::before { border-top:0; border-bottom:5px solid var(--px-ink); margin-top:0; margin-bottom:1px; }
+      #cafe-music-player.is-folded #lp-vinyl-view, #cafe-music-player.is-folded #lp-radio-view, #cafe-music-player.is-folded .lp-mode-tabs { display:none !important; }
+      #cafe-music-player.is-folded { gap:0 !important; }
+
+      /* 펼쳤을 때도 작게 */
+      #cafe-music-player { padding:8px !important; gap:8px !important; }
+      #cafe-music-player .lp-mode-btn { padding:6px 4px; }
+      #cafe-music-player #lp-vinyl-view:not(.hidden), #cafe-music-player #lp-radio-view:not(.hidden) { gap:8px; }
+      #cafe-music-player .lp-deck { gap:10px; padding:8px; }
+      #cafe-music-player .lp-turntable-area { width:76px; height:76px; }
+      #cafe-music-player .lp-platter { width:72px; height:72px; }
+      #cafe-music-player .lp-vinyl { width:64px; height:64px; }
+      #cafe-music-player .lp-tonearm { height:38px; right:3px; top:2px; }
+      #cafe-music-player .lp-controls-in-deck { gap:6px; }
+      #cafe-music-player .lp-play-button { min-height:36px; padding:6px; font-size:11px; }
+      #cafe-music-player #lp-selected-title { font-size:13px; }
+      #cafe-music-player #lp-selected-subtitle { display:none; }
+      #cafe-music-player .lp-record-heading { display:none; }
+      #cafe-music-player .lp-record-shelf.lp-record-stations { grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+      #cafe-music-player .lp-radio-station.lp-track-station { min-height:38px; padding:3px 4px; gap:4px; }
+      #cafe-music-player .lp-radio-station.lp-track-station .lp-track-stamp { width:24px; height:24px; flex:0 0 24px; font-size:0; }
+      #cafe-music-player .lp-track-copy strong { font-size:10px; }
+      #cafe-music-player .lp-track-copy small { display:none; }
+
+      #cafe-music-player .lp-radio-cabinet { padding:8px 62px 8px 8px; }
+      #cafe-music-player .lp-radio-speaker { right:8px; width:48px; height:34px; }
+      #cafe-music-player .lp-radio-display { margin-top:4px; padding:5px 6px; }
+      #cafe-music-player .lp-radio-station-name { font-size:13px; }
+      #cafe-music-player .lp-radio-caption { display:none !important; }
+      #cafe-music-player .lp-radio-heading { display:none; }
+      #cafe-music-player .lp-radio-stations { gap:4px; }
+      #cafe-music-player .lp-radio-station:not(.lp-track-station) { min-height:38px; padding:5px 20px 5px 6px; }
+      #cafe-music-player .lp-radio-station:not(.lp-track-station) span { font-size:11px; }
+      #cafe-music-player .lp-radio-note { display:none !important; }
+    }
   </style>
 </head>
 <body class="flex h-screen w-screen overflow-hidden select-none">
@@ -1597,16 +1891,17 @@
           <div class="lp-player-shell w-full rounded-2xl border flex flex-col" id="cafe-music-player">
             <div class="lp-player-head">
               <div class="lp-player-title">
-                <div class="text-xs font-bold tracking-wide">♫ SEOJAE SOUND ROOM</div>
+                <div class="text-xs font-bold tracking-wide"><i class="px-ico ico-note" aria-hidden="true"></i>SEOJAE SOUND ROOM</div>
                 <div class="text-[10px] mt-0.5" style="color:var(--text-muted);">오늘의 카페 사운드</div>
               </div>
               <div class="lp-player-head-right">
                 <span id="music-playing-badge" class="lp-status-chip">정지됨</span>
                 <div class="lp-mode-tabs" role="tablist" aria-label="플레이어 모드">
-                  <button type="button" class="lp-mode-btn is-active" data-player-mode="vinyl" role="tab" aria-selected="true">◉  LP PLAYER</button>
-                  <button type="button" class="lp-mode-btn" data-player-mode="radio" role="tab" aria-selected="false">⌁  RADIO</button>
+                  <button type="button" class="lp-mode-btn is-active" data-player-mode="vinyl" role="tab" aria-selected="true"><i class="px-ico ico-rec" aria-hidden="true"></i>LP PLAYER</button>
+                  <button type="button" class="lp-mode-btn" data-player-mode="radio" role="tab" aria-selected="false"><i class="px-ico ico-radio-s" aria-hidden="true"></i>RADIO</button>
                 </div>
               </div>
+              <button type="button" id="lp-fold-btn" class="lp-fold-btn" aria-label="플레이어 접기/펼치기" aria-expanded="true" title="접기/펼치기"></button>
             </div>
 
             <section id="lp-vinyl-view" class="lp-view" aria-label="LP 음악 플레이어">
@@ -1672,11 +1967,11 @@
         </div>
         <section id="cafe-pomodoro" class="cafe-pomodoro" aria-label="뽀모도로 타이머">
           <div class="pomodoro-head">
-            <div><div class="pomodoro-kicker">SEOJAE LITTLE GARDEN</div><h3>토마토 뽀모도로</h3></div>
+            <div><div class="pomodoro-kicker"><i class="px-ico ico-sprout" aria-hidden="true"></i>SEOJAE LITTLE GARDEN</div><h3>토마토 뽀모도로</h3></div>
             <span id="pomodoro-phase" class="pomodoro-phase">집중 시간</span>
           </div>
           <div class="pomodoro-main">
-            <div class="pomodoro-tomato" aria-hidden="true">🍅</div>
+            <div class="pomodoro-tomato" aria-hidden="true"></div>
             <div class="pomodoro-clock">
               <div id="pomodoro-display" class="pomodoro-display" role="timer" aria-live="off">25:00</div>
               <p id="pomodoro-status" class="pomodoro-status">집중할 시간을 설정하고 시작해 보세요.</p>
@@ -1695,7 +1990,7 @@
 
         <!-- 단 하나의 카페 평면도: 창문과 모든 좌석 유형을 한 공간 안에 배치 -->
         <section id="cafe-spaces-section" class="cafe-floorplan-shell p-3 sm:p-4 space-y-3">
-          <div class="cafe-spaces-head flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="flex items-center flex-wrap gap-2">
                 <h3 class="text-sm font-bold"><span class="desktop-floorplan-title">🪑 카페 전체 배치도</span><span class="mobile-floorplan-title">🪑 카페 공간 선택</span></h3>
@@ -1722,11 +2017,10 @@
           <div id="mobile-room-detail" class="mobile-room-detail hidden" aria-label="선택한 공간의 사람들">
             <div class="mobile-room-detail-head">
               <button id="btn-mobile-room-back" type="button" class="mobile-room-back">← 공간 목록</button>
-              <div class="mobile-room-detail-title">
-                <strong id="mobile-room-detail-title">공간</strong>
-                <span id="mobile-room-detail-count" class="mobile-room-count">0 / 0명</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 min-w-0"><strong id="mobile-room-detail-title">공간</strong><span id="mobile-room-detail-count" class="mobile-room-count">0 / 0명</span></div>
+                <p id="mobile-room-detail-desc">이 공간에 있는 사람들과 빈자리를 확인해 보세요.</p>
               </div>
-              <p id="mobile-room-detail-desc">이 공간에 있는 사람들과 빈자리를 확인해 보세요.</p>
             </div>
             <div id="mobile-room-people" class="mobile-room-people"></div>
           </div>
@@ -1770,7 +2064,7 @@
           </div>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
             <p id="seat-filter-caption" class="text-[10px]" style="color:var(--text-muted);">빈 의자를 누르면 내 캐릭터가 그 자리에 앉습니다. 다른 손님이 앉은 자리는 이모지로 인사할 수 있어요.</p>
-            <div id="cafe-emoji-pick-row" class="flex items-center gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-[10px] font-medium mr-1" style="color:var(--text-secondary);">인사 이모지</span>
               <button data-emoji="☕" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">☕</button>
               <button data-emoji="👋" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">👋</button>
@@ -1800,6 +2094,21 @@
         </span>
       </div>
     </footer>
+
+    <!-- 집필 스튜디오 왼쪽 하단: 카페 라운지 실시간 미리보기 (도트 미니맵) -->
+    <aside id="cafe-mini-preview" class="cafe-mini hidden" aria-label="카페 라운지 실시간 미리보기">
+      <div class="cafe-mini-bar">
+        <button type="button" id="cafe-mini-open" class="cafe-mini-open" title="카페 라운지로 이동">
+          <span class="cafe-mini-live"><i></i>LIVE</span>
+          <span class="cafe-mini-name">서재 카페</span>
+          <span id="cafe-mini-count" class="cafe-mini-count">0/30</span>
+        </button>
+        <button type="button" id="cafe-mini-smaller" class="cafe-mini-size" aria-label="미리보기 작게" title="작게">−</button>
+        <button type="button" id="cafe-mini-bigger" class="cafe-mini-size" aria-label="미리보기 크게" title="크게">+</button>
+        <button type="button" id="cafe-mini-fold" class="cafe-mini-fold" aria-label="미리보기 접기/펼치기" title="접기/펼치기"></button>
+      </div>
+      <div id="cafe-mini-map" class="cafe-mini-map" role="button" tabindex="0" aria-label="카페 라운지 열기"></div>
+    </aside>
   </div>
 
   <!-- ========================================================================
@@ -3666,6 +3975,8 @@
       const start = document.getElementById('pomodoro-start');
       const status = document.getElementById('pomodoro-status');
       if (!display || !phase || !start || !status) return;
+      const pomoBox = document.getElementById('cafe-pomodoro');
+      if (pomoBox) { pomoBox.dataset.phase = pomodoroState.phase; pomoBox.classList.toggle('is-running', pomodoroState.running); }
       display.textContent = pomodoroFormat(pomodoroState.remaining);
       phase.textContent = pomodoroState.phase === 'focus' ? '집중 시간' : '휴식 시간';
       start.textContent = pomodoroState.running ? '일시정지' : (pomodoroState.remaining === pomodoroDuration(pomodoroState.phase) ? '시작' : '계속');
@@ -3876,6 +4187,7 @@
         }, 50);
       }
 
+      renderCafeMiniPreview(true);
       cafeVoiceUpdateHud();
       if (save) persistState(true);
     }
@@ -3883,6 +4195,132 @@
     /* ========================================================================
        5. 온라인 카페 라운지: 4개 방 · 30석 · 캐릭터/상태메시지 · 이모지 말 걸기
        ======================================================================== */
+
+    /* ========================================================================
+       집필 스튜디오 왼쪽 하단 — 카페 라운지 실시간 미리보기 (도트 미니맵)
+       좌석 데이터(state.cafe.rooms['room-1'])를 1초마다 확인해 바뀐 때만 다시 그립니다.
+       ======================================================================== */
+    let cafeMiniLastSig = '';
+    let cafeMiniFolded = false;
+    try { cafeMiniFolded = localStorage.getItem('seojae.cafeMiniFolded') === '1'; } catch (err) {}
+    const CAFE_MINI_SCALES = [0.75, 1, 1.5, 2];
+    let cafeMiniScaleIdx = 1;
+    try {
+      const saved = CAFE_MINI_SCALES.indexOf(Number(localStorage.getItem('seojae.cafeMiniScale')));
+      if (saved >= 0) cafeMiniScaleIdx = saved;
+    } catch (err) {}
+
+    // 선택한 배율이 화면보다 크면 화면 안에 들어오도록 자동으로 줄여서 보여 줍니다.
+    function applyCafeMiniScale() {
+      const box = document.getElementById('cafe-mini-preview');
+      if (!box || box.classList.contains('hidden') || !box.parentElement) return;
+      const w = box.offsetWidth, h = box.offsetHeight;
+      if (!w || !h) return;
+      const parent = box.parentElement;
+      const fit = Math.min((parent.clientWidth - 24) / w, (parent.clientHeight - 44 - 56) / h);
+      const scale = Math.max(0.5, Math.min(CAFE_MINI_SCALES[cafeMiniScaleIdx], fit));
+      box.style.setProperty('--cm-scale', scale.toFixed(3));
+      const smaller = document.getElementById('cafe-mini-smaller');
+      const bigger = document.getElementById('cafe-mini-bigger');
+      if (smaller) smaller.disabled = cafeMiniScaleIdx === 0;
+      if (bigger) bigger.disabled = cafeMiniScaleIdx === CAFE_MINI_SCALES.length - 1;
+    }
+
+    function renderCafeMiniPreview(force = false) {
+      const box = document.getElementById('cafe-mini-preview');
+      if (!box) return;
+      const visible = state.viewMode !== 'cafe';
+      box.classList.toggle('hidden', !visible);
+      if (!visible) { cafeMiniLastSig = ''; return; }
+      box.classList.toggle('is-folded', cafeMiniFolded);
+      const room = state.cafe && state.cafe.rooms && state.cafe.rooms['room-1'];
+      if (!room || !Array.isArray(room.seats)) return;
+
+      const weather = ['sunny', 'rain', 'snow', 'sunset'].includes(room.weather) ? room.weather : 'sunny';
+      const sig = [weather, state.cafe.waitingMode ? 'w' : 'a', cafeMiniFolded ? 'f' : 'o',
+        room.seats.map(seat => seat.occupant ? `${seat.seatNumber}:${seat.occupant.id}:${seat.occupant.avatarEmoji}:${seat.occupant.isUser ? 1 : 0}` : '').join('|')].join('#');
+      if (!force && sig === cafeMiniLastSig) return;
+      cafeMiniLastSig = sig;
+
+      const seatOf = new Map(room.seats.map(seat => [Number(seat.seatNumber), seat]));
+      const dot = (n, kind) => {
+        const occ = seatOf.get(n) && seatOf.get(n).occupant;
+        if (!occ) return `<i class="cm-seat cm-${kind}" title="${n}번"></i>`;
+        const key = PX_CHARS[occ.avatarEmoji || '🦊'];
+        const title = escapeHtml(`${n}번 · ${occ.nickname || '손님'}${occ.isUser ? ' (나)' : ''}`);
+        const cls = `cm-seat cm-${kind} is-taken${occ.isUser ? ' is-mine' : ''}${key ? '' : ' no-ava'}`;
+        const style = key ? ` style="--ava:url(images/m_char_${key}${n <= 6 ? '_back' : ''}.png)"` : '';
+        return `<i class="${cls}" title="${title}"${style}></i>`;
+      };
+      const range = (a, b, kind) => Array.from({ length: b - a + 1 }, (_, i) => dot(a + i, kind(i))).join('');
+      const table = (a, b, kind) => `<div class="cm-tbl">${range(a, b, kind)}</div>`;
+      const stool = i => `s${i % 3 + 1}`;
+      const chair = i => `c${i % 3 + 1}`;
+      const cushion = () => 'cushion';
+      const zone = (no, body) => `<div class="cm-zone"><b>${no}</b><div class="cm-row">${body}</div></div>`;
+
+      document.getElementById('cafe-mini-map').innerHTML =
+        `<div class="cm-win cm-w-${weather}"></div>` +
+        `<div class="cm-line">${zone('01', range(1, 6, stool))}${zone('02', range(7, 10, chair))}${zone('03', `<div class="cm-sofa">${range(11, 14, cushion)}</div>`)}</div>` +
+        `<div class="cm-line">${zone('04', range(15, 18, chair))}${zone('05', table(19, 20, chair) + table(21, 22, chair) + table(23, 24, chair))}${zone('06', table(25, 27, chair) + table(28, 30, chair))}</div>` +
+        `<div class="cm-me">${(() => { const my = getMySeatNumberInRoom(room); return my ? `내 자리 · ${my}번` : (state.cafe.waitingMode ? '대기 모드' : '자리 선택 전'); })()}</div>`;
+
+      document.getElementById('cafe-mini-count').textContent = `${room.seats.filter(seat => seat.occupant).length}/${room.seats.length}`;
+      applyCafeMiniScale();
+    }
+
+    (function bindCafeMiniPreview() {
+      const open = () => applyViewMode('cafe', true);
+      const head = document.getElementById('cafe-mini-open');
+      const map = document.getElementById('cafe-mini-map');
+      const fold = document.getElementById('cafe-mini-fold');
+      if (head) head.addEventListener('click', open);
+      if (map) {
+        map.addEventListener('click', open);
+        map.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      }
+      if (fold) fold.addEventListener('click', e => {
+        e.stopPropagation();
+        cafeMiniFolded = !cafeMiniFolded;
+        try { localStorage.setItem('seojae.cafeMiniFolded', cafeMiniFolded ? '1' : '0'); } catch (err) {}
+        renderCafeMiniPreview(true);
+      });
+      const changeScale = step => {
+        const next = Math.min(CAFE_MINI_SCALES.length - 1, Math.max(0, cafeMiniScaleIdx + step));
+        if (next === cafeMiniScaleIdx) return;
+        cafeMiniScaleIdx = next;
+        try { localStorage.setItem('seojae.cafeMiniScale', String(CAFE_MINI_SCALES[next])); } catch (err) {}
+        applyCafeMiniScale();
+      };
+      const smaller = document.getElementById('cafe-mini-smaller');
+      const bigger = document.getElementById('cafe-mini-bigger');
+      if (smaller) smaller.addEventListener('click', e => { e.stopPropagation(); changeScale(-1); });
+      if (bigger) bigger.addEventListener('click', e => { e.stopPropagation(); changeScale(1); });
+      window.addEventListener('resize', () => { try { applyCafeMiniScale(); } catch (err) {} });
+      setInterval(() => { try { renderCafeMiniPreview(); } catch (err) {} }, 1000);
+    })();
+
+    /* 모바일: 음악 플레이어 접기 (처음 열 때는 접힌 상태, 이후에는 선택을 기억) */
+    (function bindPlayerFold() {
+      const box = document.getElementById('cafe-music-player');
+      const btn = document.getElementById('lp-fold-btn');
+      if (!box || !btn) return;
+      let folded = false;
+      try {
+        const saved = localStorage.getItem('seojae.lpFolded');
+        folded = saved === null ? window.matchMedia('(max-width:767px)').matches : saved === '1';
+      } catch (err) {}
+      const apply = () => {
+        box.classList.toggle('is-folded', folded);
+        btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      };
+      apply();
+      btn.addEventListener('click', () => {
+        folded = !folded;
+        try { localStorage.setItem('seojae.lpFolded', folded ? '1' : '0'); } catch (err) {}
+        apply();
+      });
+    })();
 
     /* ===== 도트 캐릭터 이미지 (images/char_*.png) ===== */
     const PX_CHARS = { '🦊':'fox', '🐱':'cat', '🐻':'bear', '🐰':'rabbit', '🦉':'owl', '🐧':'penguin' };
@@ -3951,60 +4389,6 @@
       return found ? found.seatNumber : null;
     }
 
-    function bindCafeSeatButtons(root, roomData, activeRoomId) {
-      (root || document).querySelectorAll('.fp-seat-btn[data-seat-num]').forEach(card => {
-        card.onclick = () => handleCafeSeatCardClick(card, roomData, activeRoomId);
-      });
-    }
-
-    function handleCafeSeatCardClick(card, roomData, activeRoomId) {
-      const seatNumber = Number(card.dataset.seatNum);
-      const seat = roomData.seats.find(item => Number(item.seatNumber) === seatNumber);
-      if (!seat) return;
-      const occ = seat.occupant;
-      const seatType = getCafeSeatType(seatNumber);
-      if (!occ) {
-        state.cafe.waitingMode = false;
-        roomData.seats.forEach(item => { if (item.occupant && item.occupant.isUser) item.occupant = null; });
-        // 오래된 저장 데이터에 다른 방의 내 좌석이 남아 있어도 한 매장 안에서 한 자리만 사용하도록 정리
-        Object.entries(state.cafe.rooms).forEach(([roomId, room]) => {
-          if (roomId !== activeRoomId && room && Array.isArray(room.seats)) {
-            room.seats.forEach(item => { if (item.occupant && item.occupant.isUser) item.occupant = null; });
-          }
-        });
-        seat.occupant = {
-          id: state.profile.clientId,
-          nickname: state.profile.nickname || '작가님',
-          status: state.profile.status || '집필 집중 중 ✍️',
-          avatarEmoji: state.profile.avatarEmoji || '🦊',
-          photoDataUrl: state.profile.photoDataUrl || '',
-          isUser: true,
-          isLiveTab: true
-        };
-        // 다른 테이블/구역으로 옮기면 이전 음성방에서 자동으로 나갑니다.
-        if ((cafeVoicePeer || cafeVoiceLocalStream || cafeVoiceStarting) && cafeVoiceSelectedRoomId() !== CAFE_VOICE_ROOM_ID) {
-          cafeVoiceLeave(true);
-          showToast('다른 테이블(구역)으로 이동해서 음성 대화가 종료됐어요. 헤드폰 버튼으로 다시 켜 주세요.');
-        }
-        renderCafeLounge();
-        showEmojiBubbleOnSeat(seatNumber, '🪑');
-        broadcastCafeEvent({ type:'seat-move', roomId:activeRoomId, seatNumber, occupant:{ ...seat.occupant, isUser:false } });
-        persistState(true);
-        showToast(`${seatNumber}번 · ${seatType.name}에 앉았습니다!`);
-        return;
-      }
-      if (occ.isUser) {
-        showEmojiBubbleOnSeat(seatNumber, state.cafe.selectedEmoji || '☕');
-        return;
-      }
-      const chosenEmoji = state.cafe.selectedEmoji || '☕';
-      showEmojiBubbleOnSeat(seatNumber, `${chosenEmoji} → ${occ.nickname}`);
-      const mySeat = roomData.seats.find(item => item.occupant && item.occupant.isUser);
-      if (mySeat) showEmojiBubbleOnSeat(mySeat.seatNumber, chosenEmoji);
-      broadcastCafeEvent({ type:'emoji-wave', roomId:activeRoomId, targetSeatNumber:seatNumber, fromSeatNumber:mySeat ? mySeat.seatNumber : null, emoji:chosenEmoji, fromName:state.profile.nickname, toName:occ.nickname });
-      showToast(`${occ.nickname}님께 ${chosenEmoji} 이모지로 인사를 보냈습니다!`);
-    }
-
     let mobileCafeSelectedZoneId = null;
 
     function renderMobileCafeRooms(roomData) {
@@ -4014,15 +4398,15 @@
       const peopleWrap = document.getElementById('mobile-room-people');
       if (!lobby || !detail || !grid || !peopleWrap) return;
 
+      const icons = { window:'🪟', reading:'📚', sofa:'🛋️', single:'✍️', double:'☕', triple:'💬' };
       grid.innerHTML = CAFE_SEAT_TYPES.map((type, index) => {
         const seats = roomData.seats.filter(seat => type.seats.includes(Number(seat.seatNumber)));
         const people = seats.filter(seat => Boolean(seat.occupant)).map(seat => seat.occupant);
-        const avatars = people.slice(0, 3).map(person => `<span class="mobile-room-card-avatar">${renderAvatarHtml(person, 'w-full h-full text-[10px]')}</span>`).join('');
-        return `<button type="button" class="mobile-room-card" data-mobile-zone="${type.id}" aria-label="${escapeHtml(type.name)} 입장, ${people.length}명 이용 중">
-          <span class="mobile-room-card-top"><span class="mobile-room-card-number">${String(index + 1).padStart(2, '0')}</span><span class="mobile-room-card-count">${people.length} / ${seats.length}</span></span>
+        const avatars = people.slice(0, 4).map(person => `<span class="mobile-room-card-avatar">${renderAvatarHtml(person, 'w-full h-full text-[11px]')}</span>`).join('');
+        return `<button type="button" class="mobile-room-card" data-mobile-zone="${type.id}" aria-label="${escapeHtml(type.name)}, ${people.length}명 이용 중">
+          <span class="mobile-room-card-top"><span class="mobile-room-card-number">${String(index + 1).padStart(2, '0')} · ${icons[type.id] || '☕'}</span><span class="mobile-room-card-count">${people.length}/${seats.length}</span></span>
           <strong class="mobile-room-card-title">${escapeHtml(type.name)}</strong>
-          <span class="mobile-room-card-desc">${escapeHtml(type.description)}</span>
-          <span class="mobile-room-card-bottom"><span class="mobile-room-card-avatars">${avatars}</span><span class="mobile-room-enter">입장 →</span></span>
+          <span class="mobile-room-card-bottom"><span class="mobile-room-card-avatars">${avatars}</span></span>
         </button>`;
       }).join('');
 
@@ -4033,44 +4417,39 @@
         };
       });
 
-      const section = document.getElementById('cafe-spaces-section');
       const selectedType = CAFE_SEAT_TYPES.find(type => type.id === mobileCafeSelectedZoneId);
       if (!selectedType) {
         lobby.classList.remove('hidden');
         detail.classList.add('hidden');
-        if (section) section.classList.remove('mobile-detail-open');
         return;
       }
 
       lobby.classList.add('hidden');
       detail.classList.remove('hidden');
-      if (section) section.classList.add('mobile-detail-open');
       const selectedSeats = roomData.seats.filter(seat => selectedType.seats.includes(Number(seat.seatNumber)));
       const people = selectedSeats.filter(seat => Boolean(seat.occupant)).length;
       document.getElementById('mobile-room-detail-title').textContent = selectedType.name;
       document.getElementById('mobile-room-detail-count').textContent = `${people} / ${selectedSeats.length}명`;
-      document.getElementById('mobile-room-detail-desc').textContent = selectedType.description;
-      // 2인·3인 테이블은 몇 번 자리가 같은 테이블인지 알 수 있게 묶어서 보여줍니다.
-      const seatsPerTable = selectedType.id === 'double' ? 2 : selectedType.id === 'triple' ? 3 : 0;
-      peopleWrap.innerHTML = selectedSeats.map((seat, seatIndex) => {
+      document.getElementById('mobile-room-detail-desc').textContent = '비어 있는 번호를 누르면 앉을 수 있어요';
+      const groupSize = selectedType.id === 'double' ? 2 : (selectedType.id === 'triple' ? 3 : 0);
+      peopleWrap.style.setProperty('--msr-cols', String((selectedType.id === 'triple' || selectedType.id === 'window') ? 3 : 2));
+      peopleWrap.innerHTML = selectedSeats.map((seat, idx) => {
         const occ = seat.occupant;
-        const seatNo = `${String(seat.seatNumber).padStart(2, '0')}번`;
-        const tableLabel = seatsPerTable && seatIndex % seatsPerTable === 0
-          ? `<div class="mobile-room-table-label" aria-hidden="true">테이블 ${seatIndex / seatsPerTable + 1}</div>` : '';
+        const head = (groupSize && idx % groupSize === 0) ? `<div class="msr-group">테이블 ${idx / groupSize + 1}</div>` : '';
         if (!occ) {
-          return tableLabel + `<button type="button" class="fp-seat-btn mobile-room-seat-btn is-empty" data-seat-num="${seat.seatNumber}" title="${seatNo} 자리 앉기" aria-label="${seatNo} 빈 자리, 클릭해서 앉기">
-            <span class="mobile-room-seat-avatar">＋</span><span class="mobile-room-seat-copy"><b>${seatNo} 자리</b><small>빈 좌석 · 눌러서 앉기</small></span><span class="mobile-room-seat-action">앉기</span>
+          return `${head}<button type="button" class="fp-seat-btn mobile-seat-row is-empty" data-seat-num="${seat.seatNumber}" aria-label="${seat.seatNumber}번 자리 앉기">
+            <span class="msr-no">${seat.seatNumber}</span><span class="msr-name">—</span>
           </button>`;
         }
         const isMine = Boolean(occ.isUser);
-        const name = escapeHtml(occ.nickname || '손님');
-        return tableLabel + `<button type="button" class="fp-seat-btn mobile-room-seat-btn is-taken ${isMine ? 'is-mine' : ''}" data-seat-num="${seat.seatNumber}" title="${name}에게 인사" aria-label="${seatNo} ${name}${isMine ? ' 내 자리' : ', 클릭해서 인사'}">
-          <span class="mobile-room-seat-avatar">${renderAvatarHtml(occ, 'w-full h-full text-base')}</span>
-          <span class="mobile-room-seat-copy"><b>${name}${isMine ? ' · 나' : ''}</b><small>${seatNo} · ${escapeHtml(occ.status || '카페에서 쉬는 중')}</small></span>
-          <span class="mobile-room-seat-action">${isMine ? '내 자리' : '인사'}</span>
+        return `${head}<button type="button" class="fp-seat-btn mobile-seat-row is-taken ${isMine ? 'is-mine' : ''}" data-seat-num="${seat.seatNumber}" aria-label="${seat.seatNumber}번 ${escapeHtml(occ.nickname || '손님')}">
+          <span class="msr-no">${seat.seatNumber}</span>
+          <span class="msr-ava">${renderAvatarHtml(occ, 'w-full h-full text-base')}</span>
+          <span class="msr-name">${escapeHtml(occ.nickname || '손님')}</span>${isMine ? '<em class="msr-me">나</em>' : ''}
         </button>`;
       }).join('');
-      bindCafeSeatButtons(peopleWrap, roomData, 'room-1');
+      // 공간 카드를 눌러 목록을 새로 그렸으므로 좌석 클릭 리스너를 다시 연결합니다.
+      bindCafeSeatHandlers(roomData);
     }
 
     function renderCafeSeatButtonHtml(seat, roomData) {
@@ -4079,9 +4458,9 @@
       const type = getCafeSeatType(seat.seatNumber);
       let avatar = occ ? renderAvatarHtml(occ, 'w-7 h-7 text-sm') : `<span class="fp-seat-empty">${String(seat.seatNumber).padStart(2,'0')}</span>`;
       if (occ && Number(seat.seatNumber) <= 6) avatar = avatar.replace(/char_(\w+)\.png/, 'char_$1_back.png');
-      const name = occ ? escapeHtml(occ.nickname || '손님') : '빈 자리';
+      const name = occ ? escapeHtml(occ.nickname || '손님') : `${seat.seatNumber}번`;
       const title = occ ? `${seat.seatNumber}번 · ${type.name} · ${occ.nickname || '손님'}` : `${seat.seatNumber}번 · ${type.name} · 빈 자리, 클릭해서 앉기`;
-      return `<button type="button" class="fp-seat-btn ${occ ? 'is-taken' : ''} ${isMine ? 'is-mine' : ''}" data-seat-num="${seat.seatNumber}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}"><span class="fp-seat-avatar">${avatar}</span><span class="fp-seat-name">${name}</span></button>`;
+      return `<button type="button" class="fp-seat-btn ${occ ? 'is-taken' : ''} ${isMine ? 'is-mine' : ''}" data-seat-num="${seat.seatNumber}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}"><span class="fp-seat-avatar">${avatar}</span><span class="fp-seat-name${occ ? '' : ' is-seat-no'}">${name}</span></button>`;
     }
 
     function renderCafeLounge() {
@@ -4151,8 +4530,65 @@
       renderMobileCafeRooms(roomData);
 
       // PC 평면도와 모바일 공간 상세 화면은 같은 좌석 데이터를 공유합니다.
-      bindCafeSeatButtons(document, roomData, activeRoomId);
+      bindCafeSeatHandlers(roomData);
       resizeCafeWeatherCanvas();
+    }
+
+    // 좌석 버튼 클릭 처리 (PC 평면도 + 모바일 자리 목록 공용)
+    function handleCafeSeatSelect(seatNumber, roomData) {
+      const activeRoomId = 'room-1';
+      const seat = roomData.seats.find(item => Number(item.seatNumber) === seatNumber);
+      if (!seat) return;
+      const occ = seat.occupant;
+      const seatType = getCafeSeatType(seatNumber);
+      if (!occ) {
+        state.cafe.waitingMode = false;
+        roomData.seats.forEach(item => { if (item.occupant && item.occupant.isUser) item.occupant = null; });
+        // 오래된 저장 데이터에 다른 방의 내 좌석이 남아 있어도 한 매장 안에서 한 자리만 사용하도록 정리
+        Object.entries(state.cafe.rooms).forEach(([roomId, room]) => {
+          if (roomId !== activeRoomId && room && Array.isArray(room.seats)) {
+            room.seats.forEach(item => { if (item.occupant && item.occupant.isUser) item.occupant = null; });
+          }
+        });
+        seat.occupant = {
+          id: state.profile.clientId,
+          nickname: state.profile.nickname || '작가님',
+          status: state.profile.status || '집필 집중 중 ✍️',
+          avatarEmoji: state.profile.avatarEmoji || '🦊',
+          photoDataUrl: state.profile.photoDataUrl || '',
+          isUser: true,
+          isLiveTab: true
+        };
+        // 다른 테이블/구역으로 옮기면 이전 음성방에서 자동으로 나갑니다.
+        if ((cafeVoicePeer || cafeVoiceLocalStream || cafeVoiceStarting) && cafeVoiceSelectedRoomId() !== CAFE_VOICE_ROOM_ID) {
+          cafeVoiceLeave(true);
+          showToast('다른 테이블(구역)으로 이동해서 음성 대화가 종료됐어요. 헤드폰 버튼으로 다시 켜 주세요.');
+        }
+        renderCafeLounge();
+        showEmojiBubbleOnSeat(seatNumber, '🪑');
+        broadcastCafeEvent({ type:'seat-move', roomId:activeRoomId, seatNumber, occupant:{ ...seat.occupant, isUser:false } });
+        persistState(true);
+        showToast(`${seatNumber}번 · ${seatType.name}에 앉았습니다!`);
+        return;
+      }
+      if (occ.isUser) {
+        showEmojiBubbleOnSeat(seatNumber, state.cafe.selectedEmoji || '☕');
+        return;
+      }
+      const chosenEmoji = state.cafe.selectedEmoji || '☕';
+      showEmojiBubbleOnSeat(seatNumber, `${chosenEmoji} → ${occ.nickname}`);
+      const mySeat = roomData.seats.find(item => item.occupant && item.occupant.isUser);
+      if (mySeat) showEmojiBubbleOnSeat(mySeat.seatNumber, chosenEmoji);
+      broadcastCafeEvent({ type:'emoji-wave', roomId:activeRoomId, targetSeatNumber:seatNumber, fromSeatNumber:mySeat ? mySeat.seatNumber : null, emoji:chosenEmoji, fromName:state.profile.nickname, toName:occ.nickname });
+      showToast(`${occ.nickname}님께 ${chosenEmoji} 이모지로 인사를 보냈습니다!`);
+    }
+
+    // 화면을 다시 그릴 때마다 좌석 버튼에 클릭 리스너를 새로 연결합니다.
+    // (모바일 자리 목록은 공간 카드를 누를 때마다 DOM이 새로 만들어지므로 여기서 반드시 다시 붙여야 합니다.)
+    function bindCafeSeatHandlers(roomData) {
+      document.querySelectorAll('.fp-seat-btn').forEach(card => {
+        card.onclick = () => handleCafeSeatSelect(Number(card.dataset.seatNum), roomData);
+      });
     }
 
     function showEmojiBubbleOnSeat(seatNumber, text) {
@@ -4513,6 +4949,9 @@
       };
       const selected = trackMeta[state.cafe.musicTrack] || trackMeta.lofi;
       document.getElementById('music-play-icon').textContent = playing ? '❚❚' : '▶';
+      document.getElementById('music-play-icon').classList.toggle('is-playing', playing);
+      const mainVinyl = document.getElementById('lp-main-vinyl');
+      if (mainVinyl) mainVinyl.dataset.rec = ({ lofi:'amber', raincafe:'blue', acoustic:'green', nightbreeze:'violet', softjazz:'rose', libraryrain:'sage' })[state.cafe.musicTrack] || 'amber';
       document.getElementById('music-play-label').textContent = playing ? '일시정지' : '재생하기';
       const badge = document.getElementById('music-playing-badge');
       badge.textContent = playing ? 'PLAYING ♪' : 'NEEDLE UP';
