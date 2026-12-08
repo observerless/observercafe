@@ -3555,6 +3555,9 @@
     let cafeLobbyHeartbeatTimer = null;
     let cafeLobbyMyClaim = null;           // { seat, claimedAt } 내가 서버에 올려 둔 자리
     let cafeLobbyRemoteSeats = new Map();  // seatNumber -> { uid, ... } (실시간으로 이긴 사람만)
+    let cafeLobbySeatDocs = [];            // 마지막으로 받은 좌석 문서 원본(만료 재계산용)
+    let cafeLobbyLastPrune = 0;
+    let cafeLobbyPrunedIds = new Set();
     let cafeLobbyPendingRelocate = 0;
     let cafeLobbyDeniedSeat = 0;
     let cafeLobbySeenEvents = new Set();
@@ -3650,13 +3653,21 @@
 
     /* ---------- 실시간 좌석표 반영 ---------- */
     function cafeLobbyHandleSeats(snap) {
+      const docs = [];
+      snap.forEach(docSnap => docs.push({ id: docSnap.id, data: docSnap.data() || {} }));
+      cafeLobbySeatDocs = docs;
+      cafeLobbyResolveSeats();
+    }
+
+    // 마지막으로 받은 문서들을 지금 시각 기준으로 다시 계산합니다(만료된 자리 정리용).
+    function cafeLobbyResolveSeats() {
       const room = cafeLobbyRoom();
       if (!room || !Array.isArray(room.seats)) return;
       const now = Date.now();
       const claims = [];
-      snap.forEach(docSnap => {
-        const data = docSnap.data() || {};
-        const uid = String(data.uid || docSnap.id || '');
+      cafeLobbySeatDocs.forEach(entry => {
+        const data = entry.data || {};
+        const uid = String(data.uid || entry.id || '');
         const seat = Number(data.seat);
         if (!uid || !Number.isInteger(seat) || seat < 1 || seat > CAFE_LOBBY_TOTAL_SEATS) return;
         const updatedMs = cafeLobbyTsToMs(data.updatedAt);
@@ -3673,6 +3684,20 @@
           avatarEmoji: String(data.avatarEmoji || '🐱').slice(0, 4)
         });
       });
+
+      // 10분 넘게 갱신이 없는 유령 문서는 천천히 정리합니다(규칙상 10분 지난 문서만 삭제 가능).
+      if (!cafeLobbyLastPrune || now - cafeLobbyLastPrune > 60000) {
+        cafeLobbyLastPrune = now;
+        cafeLobbySeatDocs.forEach(entry => {
+          const data = entry.data || {};
+          const uid = String(data.uid || entry.id || '');
+          const updatedMs = cafeLobbyTsToMs(data.updatedAt);
+          if (uid === cafeLobbyMyUid || !updatedMs || now - updatedMs < 11 * 60000) return;
+          if (cafeLobbyPrunedIds.has(entry.id)) return;
+          cafeLobbyPrunedIds.add(entry.id);
+          try { deleteDoc(doc(fbDb, CAFE_SEATS_COLL, entry.id)).catch(() => {}); } catch (err) {}
+        });
+      }
 
       // 같은 자리 경합: claimedAt이 이른 쪽, 같으면 UID가 작은 쪽이 이깁니다.
       claims.sort((a, b) => (a.claimedAt - b.claimedAt) || String(a.uid).localeCompare(String(b.uid)));
@@ -3852,6 +3877,11 @@
 
     function cafeLobbyStartHeartbeat() {
       if (cafeLobbyHeartbeatTimer) clearInterval(cafeLobbyHeartbeatTimer);
+      // 다른 사람이 아무것도 쓰지 않아도, 만료된 자리는 주기적으로 무대에서 내립니다.
+      setInterval(() => {
+        if (cafeLobbyStopped || !cafeLobbyConnected) return;
+        try { cafeLobbyResolveSeats(); } catch (err) {}
+      }, 4000);
       cafeLobbyHeartbeatTimer = setInterval(() => {
         if (cafeLobbyStopped || !serverReady || !cafeLobbyMyUid) return;
         const room = cafeLobbyRoom();
