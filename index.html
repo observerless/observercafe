@@ -8309,6 +8309,7 @@
       const rev = Date.now();
       deskStudio.rev = rev;
       const payload = {
+        title: String((deskEl('desk-title') && deskEl('desk-title').value) || '').slice(0, 80),
         text: getDeskText().slice(0, 24000),
         draw: deskDrawingPayload(),
         rev,
@@ -8361,6 +8362,9 @@
         return;
       }
       deskStudio.rev = Math.max(deskStudio.rev, rev);
+      const titleEl = deskEl('desk-title');
+      const remoteTitle = String(data.title || '');
+      if (titleEl && document.activeElement !== titleEl && titleEl.value !== remoteTitle) titleEl.value = remoteTitle;
       const editor = deskEl('desk-editor');
       const text = String(data.text || '');
       if (editor && getDeskText().trim() !== text.trim()) {
