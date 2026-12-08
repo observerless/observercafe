@@ -2570,12 +2570,29 @@
   <div id="toast-box" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-layer-toast pointer-events-none flex flex-col items-center gap-2"></div>
 
   <!-- ========================================================================
-       애플리케이션 핵심 모듈 (스튜디오 + 온라인 카페 라운지 + Web Audio BGM + BroadcastChannel)
+       Firebase 프로젝트 설정 (observercafe · Spark 무료 플랜)
+       - 웹 API 키는 브라우저에 공개되는 식별자이며, 실제 접근은 Firestore 보안 규칙과
+         Authentication(익명 로그인) 설정으로 통제합니다.
+       ======================================================================== -->
+  <script>
+    window.__firebase_config = {
+      apiKey: "AIzaSyDFQDykRDtDLe2yWY_RxVw6K68mhREYvEM",
+      authDomain: "observercafe.firebaseapp.com",
+      projectId: "observercafe",
+      storageBucket: "observercafe.firebasestorage.app",
+      messagingSenderId: "585333680528",
+      appId: "1:585333680528:web:cca2103c670da7c65dab15"
+    };
+    window.__app_id = 'seojae-studio';
+  </script>
+
+  <!-- ========================================================================
+       애플리케이션 핵심 모듈 (스튜디오 + 온라인 카페 라운지 + Web Audio BGM + Firestore 실시간 동기화)
        ======================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /* ========================================================================
        1. 기본 폰트 & 초기 상태 (스튜디오 + 단일 카페 평면도 · 30석)
@@ -2782,10 +2799,18 @@
 
     async function initFirebaseServer() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        const rawConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+          || (typeof window !== 'undefined' && window.__firebase_config)
+          || null;
+        if (!rawConfig) {
+          console.info('[observercafe] Firebase 설정이 없어 기기 저장 모드로 동작합니다.');
           return false;
         }
-        const config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const config = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+        if (!config || !config.projectId || !config.apiKey) {
+          console.info('[observercafe] Firebase 설정이 불완전해 기기 저장 모드로 동작합니다.');
+          return false;
+        }
         const app = initializeApp(config);
         fbDb = getFirestore(app);
         fbAuth = getAuth(app);
@@ -2798,9 +2823,15 @@
           fbUser = cred.user;
         }
         serverReady = Boolean(fbUser && fbDb);
+        if (serverReady) {
+          console.info(`[observercafe] Firebase 연결됨 · project=${config.projectId} · uid=${fbUser.uid}`);
+          window.__seojaeFirebaseUid = fbUser.uid;
+          window.__seojaeServerReady = true;
+        }
         return serverReady;
       } catch (err) {
         console.warn('서버 연결 실패 (기기 저장으로 안전 폴백):', err);
+        window.__seojaeServerReady = false;
         serverReady = false;
         return false;
       }
@@ -3500,32 +3531,37 @@
 
     // ==LOBBY-START==
     /* ========================================================================
-       3-B. 기기 간 좌석 동기화 (PeerJS 로비) + 스튜디오 화면 음성 컨트롤
-       - 별도 서버/키 없이 동작: 처음 들어온 사람이 고정 ID(로비)를 점유해 허브가 되고, 나머지는 손님으로 연결
-       - 각자 "내 자리 + 닉네임/상태/이모지"만 허브에 알리고, 허브가 전체 좌석표를 모두에게 뿌립니다.
-       - 같은 자리에 동시에 앉으면 허브에 먼저 도착한 사람이 우선, 나머지는 같은 구역의 빈자리로 자동 이동
-       - 허브가 나가면 남은 사람 중 한 명이 새 허브가 되어 좌석표를 다시 모읍니다.
-       - 같은 ?room= 코드를 쓴 사람끼리만 같은 로비에 들어옵니다.
+       3-B. 기기 간 실시간 좌석 동기화 (Firestore onSnapshot)
+       - 예전 PeerJS 고정 로비(허브/게스트, 'ID is taken' 오류)를 대신합니다.
+       - 각자 자기 문서(cafe_seats/{내 UID})에만 { seat, nickname, status, avatarEmoji, claimedAt, updatedAt }를 기록하고,
+         모든 기기는 그 컬렉션을 실시간으로 구독해 좌석표를 다시 그립니다.
+       - 같은 자리를 동시에 골랐다면 claimedAt이 이른 쪽(같으면 UID 순)이 이기고, 진 쪽은 같은 구역의 빈자리로 옮겨집니다.
+       - 접속이 끊겨 heartbeat가 멈추면 updatedAt이 25초 뒤 만료되어 그 자리는 다시 빈자리가 됩니다.
        ======================================================================== */
-    const CAFE_LOBBY_ID = CAFE_VOICE_ROOM_PREFIX + 'lobby';
-    const CAFE_LOBBY_SESSION = Math.random().toString(36).slice(2, 10);
+    const CAFE_SEATS_COLL = 'cafe_seats';
+    const CAFE_ROOM_COLL = 'cafe_room';
+    const CAFE_ROOM_DOC_ID = 'room-1';
+    const CAFE_EVENTS_COLL = 'cafe_events';
+    const CAFE_PRESENCE_TTL_MS = 25000;      // 갱신이 이 시간 넘게 없으면 빈 자리로 표시
+    const CAFE_HEARTBEAT_MS = 8000;          // 내 자리 갱신 주기
     const CAFE_LOBBY_TOTAL_SEATS = 30;
-    let cafeLobbyPeerCtor = null;
-    let cafeLobbyPeer = null;
-    let cafeLobbyRole = null;            // 'hub' | 'guest'
-    let cafeLobbyConn = null;            // 손님 → 허브 연결
+
     let cafeLobbyConnected = false;
+    let cafeLobbyMyUid = null;
     let cafeLobbyStopped = false;
     let cafeLobbyBooting = false;
     let cafeLobbyRetryTimer = null;
-    let cafeLobbyLastSig = '';
-    let cafeLobbyLastHubMsg = 0;
-    let cafeLobbyTickCount = 0;
+    let cafeLobbyUnsubs = [];
+    let cafeLobbyHeartbeatTimer = null;
+    let cafeLobbyMyClaim = null;           // { seat, claimedAt } 내가 서버에 올려 둔 자리
+    let cafeLobbyRemoteSeats = new Map();  // seatNumber -> { uid, ... } (실시간으로 이긴 사람만)
     let cafeLobbyPendingRelocate = 0;
     let cafeLobbyDeniedSeat = 0;
-    const cafeLobbyHubConns = new Map();   // 허브 전용: sid → conn
-    const cafeLobbyPresence = new Map();   // 허브 전용: sid → 접속자 정보
-    const cafeLobbyLastSeen = new Map();   // 허브 전용: sid → 마지막 신호 시각
+    let cafeLobbySeenEvents = new Set();
+    let cafeLobbyEventsPriming = true;
+    let cafeLobbyLastError = '';
+    let cafeLobbyPushing = false;
+    let cafeLobbyPushQueued = 0;
 
     function cafeLobbyRoom() {
       return state.cafe && state.cafe.rooms && state.cafe.rooms['room-1'];
@@ -3535,384 +3571,378 @@
       return cafeLobbyConnected ? ' · 🟢 실시간' : ' · ⚪ 연결 중';
     }
 
-    function cafeLobbyMyPresence() {
-      const room = cafeLobbyRoom();
-      const p = state.profile || {};
-      return {
-        sid: CAFE_LOBBY_SESSION,
-        cid: String(p.clientId || ''),
-        nickname: String(p.nickname || '작가님').slice(0, 16),
-        status: String(p.status || '').slice(0, 40),
-        avatarEmoji: String(p.avatarEmoji || '🦊').slice(0, 4),
-        seatNumber: room ? (getMySeatNumberInRoom(room) || null) : null
-      };
+    function cafeLobbyTsToMs(ts) {
+      if (!ts) return 0;
+      if (typeof ts.toMillis === 'function') return ts.toMillis();
+      if (typeof ts === 'number') return ts;
+      if (typeof ts.seconds === 'number') return ts.seconds * 1000;
+      return 0;
     }
 
-    function cafeLobbyClean(p) {
-      if (!p || typeof p !== 'object' || !p.sid) return null;
-      const n = Number(p.seatNumber);
-      return {
-        sid: String(p.sid).slice(0, 24),
-        cid: String(p.cid || '').slice(0, 64),
-        nickname: String(p.nickname || '카페 손님').slice(0, 16),
-        status: String(p.status || '').slice(0, 40),
-        avatarEmoji: String(p.avatarEmoji || '🦊').slice(0, 4),
-        seatNumber: (Number.isInteger(n) && n >= 1 && n <= CAFE_LOBBY_TOTAL_SEATS) ? n : null
-      };
-    }
-
-    function cafeLobbySafeSend(conn, msg) {
-      try { if (conn && conn.open) conn.send(msg); } catch {}
-    }
-
-    /* ---------- 좌석표 적용 (모든 기기 공통) ---------- */
     function cafeLobbyRemoteSig(room) {
       return room.seats
-        .filter(s => s.occupant && !s.occupant.isUser)
-        .map(s => `${s.seatNumber}:${s.occupant.id}:${s.occupant.nickname}:${s.occupant.status}:${s.occupant.avatarEmoji}`)
+        .filter(seat => seat.occupant && !seat.occupant.isUser)
+        .map(seat => `${seat.seatNumber}:${seat.occupant.id}:${seat.occupant.nickname}:${seat.occupant.status}:${seat.occupant.avatarEmoji}`)
         .join('|');
     }
 
-    function cafeLobbyApplySnapshot(list) {
+    function cafeLobbyProfilePayload() {
+      const p = state.profile || {};
+      return {
+        clientId: String(p.clientId || ''),
+        nickname: String(p.nickname || '작가님').slice(0, 24),
+        status: String(p.status || '').slice(0, 60),
+        avatarEmoji: String(p.avatarEmoji || '🦊').slice(0, 4)
+      };
+    }
+
+    /* ---------- 내 자리 올리기 / 지우기 ---------- */
+    async function cafeLobbyPushPresence(forceClaim = false) {
+      if (cafeLobbyStopped || !serverReady || !fbDb || !cafeLobbyMyUid) return false;
+      if (cafeLobbyPushing) {
+        // 이미 전송 중이면 잠시 뒤 한 번만 다시 시도합니다.
+        if (!cafeLobbyPushQueued) {
+          cafeLobbyPushQueued = setTimeout(() => {
+            cafeLobbyPushQueued = 0;
+            cafeLobbyPushPresence(forceClaim);
+          }, 900);
+        }
+        return false;
+      }
+      const room = cafeLobbyRoom();
+      const mySeat = room ? (getMySeatNumberInRoom(room) || null) : null;
+      const ref = doc(fbDb, CAFE_SEATS_COLL, cafeLobbyMyUid);
+      cafeLobbyPushing = true;
+      try {
+        if (!mySeat) {
+          if (cafeLobbyMyClaim) {
+            cafeLobbyMyClaim = null;
+            try { await deleteDoc(ref); } catch (err) { console.warn('좌석 문서 정리 실패:', err); }
+          }
+          return true;
+        }
+        const base = cafeLobbyProfilePayload();
+        if (forceClaim || !cafeLobbyMyClaim || cafeLobbyMyClaim.seat !== mySeat) {
+          cafeLobbyMyClaim = { seat: mySeat, claimedAt: Date.now() };
+        }
+        // 문서가 아직 없을 수도 있으므로 heartbeat도 항상 문서 전체를 써서 만료 시각만 새로 고칩니다.
+        // (claimedAt은 자리를 바꿀 때만 새로 찍습니다.)
+        await setDoc(ref, {
+          uid: cafeLobbyMyUid,
+          seat: mySeat,
+          claimedAt: cafeLobbyMyClaim.claimedAt,
+          ...base,
+          updatedAt: serverTimestamp()
+        });
+        if (!cafeLobbyConnected) {
+          cafeLobbyConnected = true;
+          if (state.viewMode === 'cafe') renderCafeLounge();
+        }
+        return true;
+      } catch (err) {
+        cafeLobbyLastError = String((err && err.code) || err);
+        console.warn('좌석 동기화 전송 실패:', err);
+        return false;
+      } finally {
+        cafeLobbyPushing = false;
+      }
+    }
+
+    /* ---------- 실시간 좌석표 반영 ---------- */
+    function cafeLobbyHandleSeats(snap) {
       const room = cafeLobbyRoom();
       if (!room || !Array.isArray(room.seats)) return;
+      const now = Date.now();
+      const claims = [];
+      snap.forEach(docSnap => {
+        const data = docSnap.data() || {};
+        const uid = String(data.uid || docSnap.id || '');
+        const seat = Number(data.seat);
+        if (!uid || !Number.isInteger(seat) || seat < 1 || seat > CAFE_LOBBY_TOTAL_SEATS) return;
+        const updatedMs = cafeLobbyTsToMs(data.updatedAt);
+        if (uid !== cafeLobbyMyUid) {
+          // 서버 시각이 붙기 전(대기 중)이거나 25초 넘게 갱신이 없으면 만료된 자리로 봅니다.
+          if (!updatedMs || now - updatedMs > CAFE_PRESENCE_TTL_MS) return;
+        }
+        claims.push({
+          uid,
+          seat,
+          claimedAt: Number(data.claimedAt) || 0,
+          nickname: String(data.nickname || '카페 손님').slice(0, 24),
+          status: String(data.status || '카페에서 쉬는 중').slice(0, 60),
+          avatarEmoji: String(data.avatarEmoji || '🐱').slice(0, 4)
+        });
+      });
+
+      // 같은 자리 경합: claimedAt이 이른 쪽, 같으면 UID가 작은 쪽이 이깁니다.
+      claims.sort((a, b) => (a.claimedAt - b.claimedAt) || String(a.uid).localeCompare(String(b.uid)));
+      const winners = new Map();
+      claims.forEach(claim => { if (!winners.has(claim.seat)) winners.set(claim.seat, claim); });
+      cafeLobbyRemoteSeats = winners;
+
       const before = cafeLobbyRemoteSig(room);
       room.seats.forEach(seat => { if (seat.occupant && !seat.occupant.isUser) seat.occupant = null; });
-      (Array.isArray(list) ? list : []).forEach(raw => {
-        const p = cafeLobbyClean(raw);
-        if (!p || p.sid === CAFE_LOBBY_SESSION || !p.seatNumber) return;
-        const seat = room.seats.find(s => Number(s.seatNumber) === p.seatNumber);
-        if (!seat || seat.occupant) return; // 내 자리이거나 중복이면 건드리지 않음
+
+      let myClaimOnServer = null;
+      winners.forEach((claim, seatNumber) => {
+        if (claim.uid === cafeLobbyMyUid) { myClaimOnServer = claim; return; }
+        const seat = room.seats.find(item => Number(item.seatNumber) === seatNumber);
+        if (!seat || seat.occupant) return;
         seat.occupant = {
-          id: 'lobby-' + p.sid,
-          nickname: p.nickname,
-          status: p.status || '카페에서 쉬는 중',
-          avatarEmoji: p.avatarEmoji,
+          id: 'live-' + claim.uid,
+          nickname: claim.nickname,
+          status: claim.status || '카페에서 쉬는 중',
+          avatarEmoji: claim.avatarEmoji,
           photoDataUrl: '',
           isUser: false,
           isLiveTab: true
         };
       });
 
-      // 내가 앉으려던 자리를 먼저 차지한 사람이 있었다면, 같은 구역의 빈자리로 옮겨 줍니다.
-      let relocated = false;
-      if (cafeLobbyPendingRelocate) {
-        const deniedNum = cafeLobbyPendingRelocate;
-        cafeLobbyPendingRelocate = 0;
-        if (!getMySeatNumberInRoom(room)) {
-          // 같은 테이블(같은 음성 그룹)의 빈자리를 먼저, 없으면 같은 종류 구역의 다른 빈자리를 찾습니다.
-          const groupKey = cafeVoiceGroupKey(deniedNum);
-          const ordered = getCafeSeatType(deniedNum).seats.slice()
-            .sort((a, b) => (cafeVoiceGroupKey(a) === groupKey ? 0 : 1) - (cafeVoiceGroupKey(b) === groupKey ? 0 : 1));
-          const free = ordered.map(n => room.seats.find(s => Number(s.seatNumber) === n)).find(s => s && !s.occupant);
-          const me = state.profile || {};
-          if (free) {
-            state.cafe.waitingMode = false;
-            free.occupant = {
-              id: me.clientId, nickname: me.nickname || '작가님', status: me.status || '집필 집중 중 ✍️',
-              avatarEmoji: me.avatarEmoji || '🦊', photoDataUrl: me.photoDataUrl || '', isUser: true, isLiveTab: true
-            };
-            showToast(`${cafeLobbyDeniedSeat}번 자리에 먼저 앉은 분이 있어서 ${free.seatNumber}번 자리로 옮겼어요.`);
-          } else {
-            state.cafe.waitingMode = true;
-            showToast(`${cafeLobbyDeniedSeat}번 자리에 먼저 앉은 분이 있어요. 다른 자리를 골라 주세요.`);
-          }
-          persistState(true);
-          relocated = true;
-          setTimeout(() => cafeLobbyPublish(), 0);
+      // 내가 앉아 있는데 같은 자리를 더 먼저 잡은 사람이 있으면 같은 구역 빈자리로 옮겨 줍니다.
+      const mySeat = getMySeatNumberInRoom(room);
+      if (mySeat) {
+        const winner = winners.get(Number(mySeat));
+        if (winner && winner.uid !== cafeLobbyMyUid) {
+          cafeLobbyDeniedSeat = Number(mySeat);
+          cafeLobbyRelocateFrom(Number(mySeat));
+          return;
         }
       }
 
-      if (relocated || before !== cafeLobbyRemoteSig(room)) {
+      // 서버에 올라간 내 자리와 화면이 다르면 다시 맞춥니다.
+      if (mySeat) {
+        if (!myClaimOnServer || Number(myClaimOnServer.seat) !== Number(mySeat)) cafeLobbyPushPresence(true);
+      } else if (myClaimOnServer) {
+        cafeLobbyPushPresence(false);
+      }
+
+      if (before !== cafeLobbyRemoteSig(room)) {
         if (state.viewMode === 'cafe') renderCafeLounge();
-        cafeVoiceApplyHeadsets();
+        try { cafeVoiceApplyHeadsets(); } catch (err) {}
       }
     }
 
-    function cafeLobbyHandleDenied(seatNumber) {
+    function cafeLobbyRelocateFrom(deniedNum) {
       const room = cafeLobbyRoom();
       if (!room) return;
-      const mine = room.seats.find(s => s.occupant && s.occupant.isUser);
-      if (!mine || Number(mine.seatNumber) !== Number(seatNumber)) return;
-      cafeLobbyPendingRelocate = Number(seatNumber);
-      cafeLobbyDeniedSeat = Number(seatNumber);
-      mine.occupant = null;
+      const mine = room.seats.find(seat => seat.occupant && seat.occupant.isUser);
+      if (mine) mine.occupant = null;
+      cafeLobbyPendingRelocate = Number(deniedNum);
+      // 방금 빼앗긴 자리와 다른 사람이 이미 차지한 자리는 후보에서 빼둡니다.
+      const takenByOthers = new Set();
+      cafeLobbyRemoteSeats.forEach((claim, seatNumber) => {
+        if (claim.uid !== cafeLobbyMyUid) takenByOthers.add(Number(seatNumber));
+      });
+      takenByOthers.add(Number(deniedNum));
+      const isFree = seat => Boolean(seat) && !seat.occupant && !takenByOthers.has(Number(seat.seatNumber));
+      // 같은 테이블(같은 음성 그룹)의 빈자리를 먼저, 없으면 같은 종류 구역의 다른 빈자리를 찾습니다.
+      let groupKey = '';
+      try { groupKey = cafeVoiceGroupKey(deniedNum); } catch (err) { groupKey = ''; }
+      const ordered = getCafeSeatType(deniedNum).seats.slice().sort((a, b) => {
+        let ka = 1, kb = 1;
+        try { ka = cafeVoiceGroupKey(a) === groupKey ? 0 : 1; } catch (err) {}
+        try { kb = cafeVoiceGroupKey(b) === groupKey ? 0 : 1; } catch (err) {}
+        return ka - kb;
+      });
+      let free = ordered.map(n => room.seats.find(seat => Number(seat.seatNumber) === n)).find(isFree);
+      if (!free) free = room.seats.slice().sort((a, b) => Number(a.seatNumber) - Number(b.seatNumber)).find(isFree);
+      const me = state.profile || {};
+      if (free) {
+        state.cafe.waitingMode = false;
+        free.occupant = {
+          id: me.clientId, nickname: me.nickname || '작가님', status: me.status || '집필 집중 중 ✍️',
+          avatarEmoji: me.avatarEmoji || '🦊', photoDataUrl: me.photoDataUrl || '', isUser: true, isLiveTab: true
+        };
+        showToast(`${cafeLobbyDeniedSeat}번 자리에 먼저 앉은 분이 있어서 ${free.seatNumber}번 자리로 옮겼어요.`);
+      } else {
+        state.cafe.waitingMode = true;
+        showToast(`${cafeLobbyDeniedSeat}번 자리에 먼저 앉은 분이 있어요. 다른 자리를 골라 주세요.`);
+      }
+      cafeLobbyPendingRelocate = 0;
+      persistState(true);
+      cafeLobbyPushPresence(true);
+      if (state.viewMode === 'cafe') renderCafeLounge();
     }
 
-    function cafeLobbyHandleMessage(msg) {
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'snapshot' && Array.isArray(msg.list)) {
-        cafeLobbyApplySnapshot(msg.list.slice(0, 64));
-      } else if (msg.type === 'seat-denied') {
-        cafeLobbyHandleDenied(Number(msg.seatNumber));
-      } else if (msg.type === 'wave') {
-        if (state.viewMode !== 'cafe') return;
-        const target = Number(msg.targetSeatNumber);
+    /* ---------- 창밖 날씨 / 이모지 인사 ---------- */
+    function cafeLobbyHandleRoomDoc(snap) {
+      if (!snap || !snap.exists()) return;
+      const data = snap.data() || {};
+      const weather = String(data.weather || '');
+      if (!['sunny', 'rain', 'snow', 'sunset'].includes(weather)) return;
+      const room = cafeLobbyRoom();
+      if (room && room.weather === weather) return;
+      if (room) room.weather = weather;
+      if (state.viewMode === 'cafe') applyCafeWeather(weather, false);
+    }
+
+    function cafeLobbyHandleEvents(snap) {
+      const arrived = [];
+      snap.forEach(docSnap => {
+        if (cafeLobbySeenEvents.has(docSnap.id)) return;
+        cafeLobbySeenEvents.add(docSnap.id);
+        arrived.push({ id: docSnap.id, ...(docSnap.data() || {}) });
+      });
+      if (cafeLobbySeenEvents.size > 240) {
+        cafeLobbySeenEvents = new Set(Array.from(cafeLobbySeenEvents).slice(-120));
+      }
+      // 처음 구독했을 때 이미 있던 이벤트는 지나간 인사이므로 말풍선을 띄우지 않습니다.
+      if (cafeLobbyEventsPriming) { cafeLobbyEventsPriming = false; return; }
+      arrived.forEach(ev => {
+        const createdAt = cafeLobbyTsToMs(ev.createdAt);
+        if (createdAt && Date.now() - createdAt > 120000) return;
+        if (ev.fromUid && ev.fromUid === cafeLobbyMyUid) return;
+        if (ev.type !== 'wave') return;
+        const target = Number(ev.targetSeatNumber);
         if (!Number.isInteger(target)) return;
-        showEmojiBubbleOnSeat(target, `${String(msg.emoji || '☕').slice(0, 8)} (${String(msg.fromName || '손님').slice(0, 16)})`);
-      } else if (msg.type === 'weather') {
-        const w = String(msg.weather || '');
-        if (!['sunny', 'rain', 'snow', 'sunset'].includes(w)) return;
-        const room = cafeLobbyRoom();
-        if (room) room.weather = w;
-        if (state.viewMode === 'cafe') applyCafeWeather(w, false);
-      }
-    }
-
-    /* ---------- 허브 ---------- */
-    function cafeLobbyHubList() {
-      return Array.from(cafeLobbyPresence.values()).map(p => ({
-        sid: p.sid, nickname: p.nickname, status: p.status, avatarEmoji: p.avatarEmoji, seatNumber: p.seatNumber
-      }));
-    }
-
-    function cafeLobbyHubBroadcast() {
-      const list = cafeLobbyHubList();
-      for (const conn of cafeLobbyHubConns.values()) cafeLobbySafeSend(conn, { type: 'snapshot', list });
-      cafeLobbyApplySnapshot(list);
-    }
-
-    function cafeLobbyHubTell(sid, msg) {
-      if (sid === CAFE_LOBBY_SESSION) { cafeLobbyHandleMessage(msg); return; }
-      cafeLobbySafeSend(cafeLobbyHubConns.get(sid), msg);
-    }
-
-    function cafeLobbyHubApply(sid, raw) {
-      const pres = cafeLobbyClean(raw);
-      if (!pres) return;
-      pres.sid = sid;
-      let denied = false;
-      if (pres.seatNumber) {
-        for (const [otherSid, other] of cafeLobbyPresence) {
-          if (otherSid === sid || other.seatNumber !== pres.seatNumber) continue;
-          if (other.cid && other.cid === pres.cid) {
-            // 같은 브라우저(새로고침·두 번째 탭)면 새로 온 쪽이 자리를 이어받습니다.
-            other.seatNumber = null;
-            cafeLobbyHubTell(otherSid, { type: 'seat-denied', seatNumber: pres.seatNumber });
-          } else {
-            denied = true;
-          }
-        }
-      }
-      if (denied) {
-        cafeLobbyHubTell(sid, { type: 'seat-denied', seatNumber: pres.seatNumber });
-        pres.seatNumber = null;
-      }
-      const before = cafeLobbyPresence.get(sid);
-      cafeLobbyPresence.set(sid, pres);
-      cafeLobbyLastSeen.set(sid, Date.now());
-      const changed = denied || !before || JSON.stringify(before) !== JSON.stringify(pres);
-      if (changed) cafeLobbyHubBroadcast();
-    }
-
-    function cafeLobbyHubDrop(sid) {
-      const conn = cafeLobbyHubConns.get(sid);
-      cafeLobbyHubConns.delete(sid);
-      cafeLobbyLastSeen.delete(sid);
-      const existed = cafeLobbyPresence.delete(sid);
-      if (conn) { try { conn.close(); } catch {} }
-      if (existed) cafeLobbyHubBroadcast();
-    }
-
-    function cafeLobbyHubOnData(conn, msg) {
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'presence' && msg.p) {
-        const pc = cafeLobbyClean(msg.p);
-        if (!pc || pc.sid === CAFE_LOBBY_SESSION) return;
-        conn.__lobbySid = pc.sid;
-        cafeLobbyHubConns.set(pc.sid, conn);
-        cafeLobbyHubApply(pc.sid, msg.p);
-        return;
-      }
-      const sid = conn.__lobbySid;
-      if (!sid) return;
-      if (msg.type === 'ping') {
-        cafeLobbyLastSeen.set(sid, Date.now());
-      } else if (msg.type === 'bye') {
-        cafeLobbyHubDrop(sid);
-      } else if (msg.type === 'wave' || msg.type === 'weather') {
-        for (const [otherSid, c] of cafeLobbyHubConns) if (otherSid !== sid) cafeLobbySafeSend(c, msg);
-        cafeLobbyHandleMessage(msg);
-      }
-    }
-
-    function cafeLobbyStartHub() {
-      if (cafeLobbyStopped || !cafeLobbyPeerCtor) return;
-      const peer = new cafeLobbyPeerCtor(CAFE_LOBBY_ID, CAFE_VOICE_PEER_OPTIONS);
-      cafeLobbyPeer = peer;
-      cafeLobbyRole = 'hub';
-      let decided = false;
-      peer.on('open', () => {
-        if (cafeLobbyStopped || cafeLobbyPeer !== peer) return;
-        decided = true;
-        cafeLobbyConnected = true;
-        cafeLobbyLastSig = '';
-        cafeLobbyPresence.clear();
-        cafeLobbyHubConns.clear();
-        cafeLobbyLastSeen.clear();
-        cafeLobbyPublish(true);
-        if (state.viewMode === 'cafe') renderCafeLounge();
+        if (state.viewMode !== 'cafe') return;
+        showEmojiBubbleOnSeat(target, `${String(ev.emoji || '☕').slice(0, 8)} (${String(ev.fromName || '손님').slice(0, 16)})`);
       });
-      peer.on('connection', conn => {
-        conn.on('data', msg => cafeLobbyHubOnData(conn, msg));
-        conn.on('close', () => {
-          const sid = conn.__lobbySid;
-          if (sid && cafeLobbyHubConns.get(sid) === conn) cafeLobbyHubDrop(sid);
-        });
-        conn.on('error', err => console.warn('카페 로비 연결 오류:', err));
-      });
-      peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch {} });
-      peer.on('error', err => {
-        if (cafeLobbyStopped || cafeLobbyPeer !== peer) return;
-        if (!decided && err && err.type === 'unavailable-id') {
-          decided = true;
-          try { peer.destroy(); } catch {}
-          if (cafeLobbyPeer === peer) cafeLobbyPeer = null;
-          cafeLobbyStartGuest();
-        } else if (!cafeLobbyConnected) {
-          console.warn('카페 로비 허브 오류:', err);
-          cafeLobbyLost(5000);
+      // 규칙상 10분이 지난 이벤트만 지울 수 있으므로, 그때가 되면 정리합니다.
+      arrived.forEach(ev => {
+        const createdAt = cafeLobbyTsToMs(ev.createdAt);
+        if (createdAt && Date.now() - createdAt > 11 * 60000) {
+          try { deleteDoc(doc(fbDb, CAFE_EVENTS_COLL, ev.id)).catch(() => {}); } catch (err) {}
         }
       });
     }
 
-    /* ---------- 손님 ---------- */
-    function cafeLobbyStartGuest() {
-      if (cafeLobbyStopped || !cafeLobbyPeerCtor) return;
-      const peer = new cafeLobbyPeerCtor(undefined, CAFE_VOICE_PEER_OPTIONS);
-      cafeLobbyPeer = peer;
-      cafeLobbyRole = 'guest';
-      peer.on('open', () => {
-        if (cafeLobbyStopped || cafeLobbyPeer !== peer) return;
-        const conn = peer.connect(CAFE_LOBBY_ID, { reliable: true });
-        cafeLobbyConn = conn;
-        conn.on('open', () => {
-          if (cafeLobbyStopped || cafeLobbyConn !== conn) return;
-          cafeLobbyConnected = true;
-          cafeLobbyLastHubMsg = Date.now();
-          cafeLobbyLastSig = '';
-          cafeLobbyPublish(true);
-          if (state.viewMode === 'cafe') renderCafeLounge();
-        });
-        conn.on('data', msg => { cafeLobbyLastHubMsg = Date.now(); cafeLobbyHandleMessage(msg); });
-        conn.on('close', () => { if (cafeLobbyConn === conn) { cafeLobbyConn = null; cafeLobbyLost(); } });
-        conn.on('error', err => console.warn('카페 로비 접속 오류:', err));
-      });
-      peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch {} });
-      peer.on('error', err => {
-        if (cafeLobbyStopped || cafeLobbyPeer !== peer) return;
-        console.warn('카페 로비 Peer 오류:', err);
-        if (err && err.type === 'peer-unavailable') cafeLobbyLost();
-        else if (!cafeLobbyConnected) cafeLobbyLost(5000);
-      });
-    }
-
-    /* ---------- 공통: 게시 · 주기 점검 · 재접속 ---------- */
-    function cafeLobbyPublish(force = false) {
-      if (cafeLobbyStopped || !cafeLobbyConnected) return;
-      const pres = cafeLobbyMyPresence();
-      const sig = JSON.stringify(pres);
-      if (!force && sig === cafeLobbyLastSig) return;
-      cafeLobbyLastSig = sig;
-      if (cafeLobbyRole === 'hub') cafeLobbyHubApply(CAFE_LOBBY_SESSION, pres);
-      else cafeLobbySafeSend(cafeLobbyConn, { type: 'presence', p: pres });
-    }
-
+    /* ---------- 다른 곳(좌석 선택·날씨·인사)에서 오는 이벤트 중계 ---------- */
     function cafeLobbyRelayEvent(payload) {
-      if (!payload || !cafeLobbyConnected) return;
-      if (payload.type === 'seat-move' || payload.type === 'seat-leave') { cafeLobbyPublish(); return; }
-      let msg = null;
+      if (!payload || cafeLobbyStopped) return;
+      if (payload.type === 'seat-move' || payload.type === 'seat-leave') { cafeLobbyPushPresence(true); return; }
+      if (!serverReady || !fbDb || !cafeLobbyMyUid) return;
       if (payload.type === 'emoji-wave') {
-        msg = { type: 'wave', targetSeatNumber: payload.targetSeatNumber, emoji: payload.emoji, fromName: payload.fromName };
+        try {
+          setDoc(doc(collection(fbDb, CAFE_EVENTS_COLL)), {
+            type: 'wave',
+            targetSeatNumber: Number(payload.targetSeatNumber) || null,
+            emoji: String(payload.emoji || '☕').slice(0, 8),
+            fromName: String(payload.fromName || '').slice(0, 24),
+            fromUid: cafeLobbyMyUid,
+            createdAt: serverTimestamp()
+          }).catch(err => console.warn('인사 이벤트 전송 실패:', err));
+        } catch (err) { console.warn('인사 이벤트 전송 실패:', err); }
       } else if (payload.type === 'weather-change') {
-        msg = { type: 'weather', weather: payload.weather };
-      }
-      if (!msg) return;
-      if (cafeLobbyRole === 'hub') {
-        for (const conn of cafeLobbyHubConns.values()) cafeLobbySafeSend(conn, msg);
-      } else {
-        cafeLobbySafeSend(cafeLobbyConn, msg);
-      }
-    }
-
-    function cafeLobbyTick() {
-      if (cafeLobbyStopped || !cafeLobbyConnected) return;
-      cafeLobbyTickCount++;
-      cafeLobbyPublish();
-      const now = Date.now();
-      if (cafeLobbyRole === 'hub') {
-        cafeLobbyLastSeen.set(CAFE_LOBBY_SESSION, now);
-        for (const [sid, ts] of Array.from(cafeLobbyLastSeen)) {
-          if (sid !== CAFE_LOBBY_SESSION && now - ts > 30000) cafeLobbyHubDrop(sid);
-        }
-        if (cafeLobbyTickCount % 10 === 0) {
-          const list = cafeLobbyHubList();
-          for (const conn of cafeLobbyHubConns.values()) cafeLobbySafeSend(conn, { type: 'snapshot', list });
-          cafeLobbyApplySnapshot(list);
-        }
-      } else {
-        if (cafeLobbyTickCount % 8 === 0) cafeLobbySafeSend(cafeLobbyConn, { type: 'presence', p: cafeLobbyMyPresence() });
-        if (now - cafeLobbyLastHubMsg > 35000) cafeLobbyLost();
+        try {
+          setDoc(doc(fbDb, CAFE_ROOM_COLL, CAFE_ROOM_DOC_ID), {
+            weather: String(payload.weather || 'sunny'),
+            updatedAt: serverTimestamp()
+          }, { merge: true }).catch(err => console.warn('날씨 동기화 실패:', err));
+        } catch (err) { console.warn('날씨 동기화 실패:', err); }
       }
     }
 
-    function cafeLobbyCloseAll() {
-      if (cafeLobbyRetryTimer) { clearTimeout(cafeLobbyRetryTimer); cafeLobbyRetryTimer = null; }
-      const conns = Array.from(cafeLobbyHubConns.values());
-      cafeLobbyHubConns.clear();
-      cafeLobbyPresence.clear();
-      cafeLobbyLastSeen.clear();
-      conns.forEach(c => { try { c.close(); } catch {} });
-      const guestConn = cafeLobbyConn;
-      cafeLobbyConn = null;
-      if (guestConn) { try { guestConn.close(); } catch {} }
-      const peer = cafeLobbyPeer;
-      cafeLobbyPeer = null;
-      if (peer) { try { peer.destroy(); } catch {} }
-      cafeLobbyRole = null;
+    function cafeLobbyHandleError(err) {
+      cafeLobbyLastError = String((err && err.code) || err);
+      console.warn('실시간 좌석 연결 오류:', err);
+      if (cafeLobbyLastError.indexOf('permission-denied') !== -1) {
+        // 인증이 아직 반영되지 않았을 수 있으니 잠시 뒤 다시 붙습니다.
+        cafeLobbyScheduleBoot(6000);
+      }
+    }
+
+    function cafeLobbyDetachListeners() {
+      cafeLobbyUnsubs.forEach(unsub => { try { unsub(); } catch (err) {} });
+      cafeLobbyUnsubs = [];
+      if (cafeLobbyHeartbeatTimer) { clearInterval(cafeLobbyHeartbeatTimer); cafeLobbyHeartbeatTimer = null; }
       cafeLobbyConnected = false;
+    }
+
+    function cafeLobbyStartHeartbeat() {
+      if (cafeLobbyHeartbeatTimer) clearInterval(cafeLobbyHeartbeatTimer);
+      cafeLobbyHeartbeatTimer = setInterval(() => {
+        if (cafeLobbyStopped || !serverReady || !cafeLobbyMyUid) return;
+        const room = cafeLobbyRoom();
+        const mySeat = room ? getMySeatNumberInRoom(room) : null;
+        if (!mySeat) return;
+        const needsClaim = !cafeLobbyMyClaim || Number(cafeLobbyMyClaim.seat) !== Number(mySeat);
+        cafeLobbyPushPresence(needsClaim);
+      }, CAFE_HEARTBEAT_MS);
     }
 
     function cafeLobbyScheduleBoot(delay) {
       if (cafeLobbyStopped || cafeLobbyRetryTimer) return;
-      cafeLobbyRetryTimer = setTimeout(() => { cafeLobbyRetryTimer = null; cafeLobbyBoot(); }, delay || (900 + Math.floor(Math.random() * 2200)));
-    }
-
-    function cafeLobbyLost(delay) {
-      if (cafeLobbyStopped) return;
-      cafeLobbyCloseAll();
-      cafeLobbyApplySnapshot([]); // 새 좌석표를 받을 때까지 다른 사람 자리는 비워 둡니다.
-      if (state.viewMode === 'cafe') renderCafeLounge();
-      cafeLobbyScheduleBoot(delay);
+      cafeLobbyRetryTimer = setTimeout(() => {
+        cafeLobbyRetryTimer = null;
+        cafeLobbyBoot();
+      }, delay || 2500);
     }
 
     async function cafeLobbyBoot() {
       if (cafeLobbyStopped || cafeLobbyBooting) return;
-      cafeLobbyBooting = true;
-      try {
-        cafeLobbyPeerCtor = await cafeVoiceLoadPeerLibrary();
-      } catch (err) {
-        cafeLobbyBooting = false;
-        console.warn('카페 로비 라이브러리 로드 실패:', err);
-        cafeLobbyScheduleBoot(8000);
+      if (!serverReady || !fbDb || !fbUser) {
+        cafeLobbyScheduleBoot();
         return;
       }
-      cafeLobbyBooting = false;
-      if (cafeLobbyStopped) return;
-      cafeLobbyCloseAll();
-      cafeLobbyStartHub();
-    }
+      cafeLobbyBooting = true;
+      try {
+        cafeLobbyMyUid = fbUser.uid;
+        cafeLobbyDetachListeners();
 
-    setInterval(cafeLobbyTick, 1000);
+        // 1) 좌석 현황 실시간 구독
+        cafeLobbyUnsubs.push(onSnapshot(
+          collection(fbDb, CAFE_SEATS_COLL),
+          snap => { try { cafeLobbyHandleSeats(snap); } catch (err) { console.warn('좌석 반영 실패:', err); } },
+          cafeLobbyHandleError
+        ));
+        // 2) 창밖 날씨 공용 상태
+        cafeLobbyUnsubs.push(onSnapshot(
+          doc(fbDb, CAFE_ROOM_COLL, CAFE_ROOM_DOC_ID),
+          snap => { try { cafeLobbyHandleRoomDoc(snap); } catch (err) {} },
+          cafeLobbyHandleError
+        ));
+        // 3) 이모지 인사 같은 순간 이벤트
+        try {
+          cafeLobbyUnsubs.push(onSnapshot(
+            query(collection(fbDb, CAFE_EVENTS_COLL), orderBy('createdAt', 'desc'), limit(12)),
+            snap => { try { cafeLobbyHandleEvents(snap); } catch (err) {} },
+            cafeLobbyHandleError
+          ));
+        } catch (err) { console.warn('이벤트 구독 실패:', err); }
+
+        cafeLobbyConnected = true;
+        cafeLobbyStartHeartbeat();
+        await cafeLobbyPushPresence(true);
+        if (state.viewMode === 'cafe') renderCafeLounge();
+      } catch (err) {
+        cafeLobbyLastError = String((err && err.code) || err);
+        console.warn('좌석 동기화 시작 실패:', err);
+        cafeLobbyScheduleBoot(5000);
+      } finally {
+        cafeLobbyBooting = false;
+      }
+    }
 
     window.addEventListener('pagehide', () => {
       cafeLobbyStopped = true;
-      if (cafeLobbyRole === 'guest') cafeLobbySafeSend(cafeLobbyConn, { type: 'bye' });
-      cafeLobbyCloseAll();
+      if (cafeLobbyMyUid && fbDb && cafeLobbyMyClaim) {
+        try { deleteDoc(doc(fbDb, CAFE_SEATS_COLL, cafeLobbyMyUid)).catch(() => {}); } catch (err) {}
+      }
+      cafeLobbyDetachListeners();
     });
     window.addEventListener('pageshow', (e) => {
-      if (e.persisted && cafeLobbyStopped) { cafeLobbyStopped = false; cafeLobbyBoot(); }
+      if (e.persisted) { cafeLobbyStopped = false; cafeLobbyBoot(); }
     });
+
+    // 바깥(검증 스크립트 등)에서 상태를 확인할 수 있는 읽기 전용 창구
+    window.__seojaeCafe = {
+      get firebaseReady() { return serverReady; },
+      get realtime() { return cafeLobbyConnected; },
+      get uid() { return cafeLobbyMyUid; },
+      get lastError() { return cafeLobbyLastError; },
+      get myClaim() { return cafeLobbyMyClaim ? { ...cafeLobbyMyClaim } : null; },
+      occupants() {
+        const room = cafeLobbyRoom();
+        if (!room) return [];
+        return room.seats.filter(seat => seat.occupant).map(seat => ({
+          seat: Number(seat.seatNumber),
+          name: seat.occupant.nickname,
+          mine: Boolean(seat.occupant.isUser)
+        }));
+      }
+    };
 
     /* ---------- 스튜디오 화면의 음성 컨트롤 (앉은 테이블과 계속 연결) ---------- */
     function cafeVoiceZoneLabel(key) {
@@ -7572,7 +7602,7 @@
         });
       } catch (err) { console.warn('좌석 정리 실패:', err); }
 
-      // 다른 기기와 좌석 공유 시작 (별도 서버 설정 없이 PeerJS 로비 사용)
+      // 다른 기기와 좌석 공유 시작 (Firestore 실시간 리스너)
       try { cafeLobbyBoot(); } catch (err) { console.warn('좌석 동기화 시작 실패:', err); }
 
       injectAllCustomFonts();
