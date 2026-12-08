@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>서재(SEOJAE) — 살아있는 집필 스튜디오 & 온라인 카페 라운지</title>
+  <title>observerCAFE</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1837,9 +1837,7 @@
       <div class="max-w-7xl mx-auto space-y-4 pb-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <div class="text-[10px] tracking-[0.22em] font-bold" style="color:var(--accent);">SEOJAE COFFEE & BOOKS</div>
-            <h2 class="text-2xl font-semibold tracking-tight mt-1" style="font-family:'Gowun Batang',serif;">서재 카페</h2>
-            <p class="text-xs mt-1" style="color:var(--text-secondary);">하나의 카페 안에 창가 자리, 책 읽는 자리, 소파, 1인·2인·3인 테이블이 자연스럽게 함께 있어요.</p>
+            <div class="text-[10px] tracking-[0.22em] font-bold" style="color:var(--accent);">observerCAFE</div>
           </div>
           <div class="text-[10px] px-3 py-2 rounded-xl border self-start sm:self-auto" style="background:var(--bg-surface-solid);border-color:var(--border-subtle);color:var(--text-secondary);">
             <span class="font-bold" style="color:var(--accent);">ONE STORE</span> · 하나의 매장 · 30개 좌석
@@ -1995,16 +1993,14 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="flex items-center flex-wrap gap-2">
-                <h3 class="text-sm font-bold"><span class="desktop-floorplan-title">🪑 카페 전체 배치도</span><span class="mobile-floorplan-title">🪑 카페 공간 선택</span></h3>
-                <div class="weather-quick-controls" aria-label="창밖 날씨 변경">
-                  <span id="weather-status-text" class="weather-current-chip">☀️ 맑음</span>
+                <div class="weather-quick-controls">
+                  <span id="weather-status-text" class="weather-current-chip">현재날씨 ☀️</span>
                   <button type="button" data-weather="sunny" class="weather-btn cafe-weather-btn weather-quick-btn" title="맑음" aria-label="창밖 날씨를 맑음으로 변경">☀️</button>
                   <button type="button" data-weather="rain" class="weather-btn cafe-weather-btn weather-quick-btn" title="비" aria-label="창밖 날씨를 비로 변경">🌧️</button>
                   <button type="button" data-weather="snow" class="weather-btn cafe-weather-btn weather-quick-btn" title="눈" aria-label="창밖 날씨를 눈으로 변경">❄️</button>
                   <button type="button" data-weather="sunset" class="weather-btn cafe-weather-btn weather-quick-btn" title="노을" aria-label="창밖 날씨를 노을로 변경">🌅</button>
                 </div>
               </div>
-              <p class="floorplan-help text-[10px] mt-1" style="color:var(--text-muted);">위쪽은 창가 방향, 아래쪽은 카페 입구 방향입니다. 빈 의자를 눌러 원하는 자리에 앉아보세요.</p>
             </div>
             <div class="fp-map-legend">
               <span><i class="fp-legend-dot" style="background:#fffaf2;border:1px solid #a88b6c;"></i>빈 자리</span>
@@ -2027,37 +2023,36 @@
             <div id="mobile-room-people" class="mobile-room-people"></div>
           </div>
           <div class="cafe-floorplan">
-            <div class="fp-window-wall" aria-label="카페 바깥 풍경이 한눈에 이어지는 통창">
+            <div class="fp-window-wall" aria-label="">
               <canvas class="cafe-weather-canvas" aria-hidden="true"></canvas>
-              <span class="fp-window-label">OUTSIDE VIEW · 통창 너머</span>
             </div>
             <div class="fp-floor-grid">
               <article class="fp-zone">
-                <div class="fp-zone-head"><span class="fp-zone-title">01 · 창가 바 좌석</span><span class="fp-zone-sub">창문을 바라보는 1인석 6개</span></div>
+                <div class="fp-zone-head"><span class="fp-zone-title">01 · 창가 좌석</span><span class="fp-zone-sub">창문을 바라보는 1인석 6개</span></div>
                 <div class="fp-zone-furniture"><div class="fp-counter">WINDOW COUNTER · COFFEE</div><div id="fp-window-seats" class="fp-seat-row"></div></div>
               <i class="px-prop zp-pot1"></i>
               </article>
               <article class="fp-zone">
-                <div class="fp-zone-head"><span class="fp-zone-title">02 · 책장 옆 독서 코너</span><span class="fp-zone-sub">안락의자 4석</span></div>
+                <div class="fp-zone-head"><span class="fp-zone-title">02 · 독서 코너</span></div>
                 <div class="fp-zone-furniture"><div class="fp-reading-scene"><div class="fp-bookcase"></div></div><div id="fp-reading-seats" class="fp-seat-row"></div><div class="fp-reading-table"></div></div>
               <i class="px-prop zp-pot2"></i><i class="px-prop zp-stack"></i>
               </article>
               <article class="fp-zone">
-                <div class="fp-zone-head"><span class="fp-zone-title">03 · 소파 라운지</span><span class="fp-zone-sub">낮은 테이블과 소파 4석</span></div>
+                <div class="fp-zone-head"><span class="fp-zone-title">03 · 소파 라운지</span></div>
                 <div class="fp-zone-furniture"><div class="fp-sofa-scene"><div id="fp-sofa-seats" class="fp-seat-row"></div></div><div class="fp-table-top fp-low-table"></div></div>
               <i class="px-prop zp-cat"></i>
               </article>
               <article class="fp-zone">
-                <div class="fp-zone-head"><span class="fp-zone-title">04 · 1인 집중 테이블</span><span class="fp-zone-sub">개인 책상 4개</span></div>
+                <div class="fp-zone-head"><span class="fp-zone-title">04 · 1인 테이블</span></div>
                 <div id="fp-single-seats" class="fp-single-grid fp-zone-furniture"></div>
               <i class="px-prop zp-pot3"></i>
               </article>
               <article class="fp-zone">
-                <div class="fp-zone-head"><span class="fp-zone-title">05 · 2인 테이블</span><span class="fp-zone-sub">두 사람용 테이블 3개</span></div>
+                <div class="fp-zone-head"><span class="fp-zone-title">05 · 2인 테이블</span></div>
                 <div id="fp-double-seats" class="fp-table-clusters fp-zone-furniture"></div>
               </article>
               <article class="fp-zone">
-                <div class="fp-zone-head"><span class="fp-zone-title">06 · 3인 테이블</span><span class="fp-zone-sub">세 사람용 테이블 2개</span></div>
+                <div class="fp-zone-head"><span class="fp-zone-title">06 · 3인 테이블</span></div>
                 <div id="fp-triple-seats" class="fp-three-clusters fp-zone-furniture"></div>
               </article>
               <i class="px-prop s-plantTL"></i><i class="px-prop s-plantTR"></i><i class="px-prop s-clock"></i><i class="px-prop s-plantL"></i><i class="px-prop s-barrelL"></i><i class="px-prop s-lampR"></i><i class="px-prop s-plantR"></i><i class="px-prop s-barrelR"></i>
