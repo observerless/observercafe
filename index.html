@@ -5,6 +5,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>observerCAFE</title>
+  <link rel="icon" type="image/png" href="images/char_fox.png" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1606,6 +1607,141 @@
       #cafe-music-player .lp-radio-note { display:none !important; }
     }
   </style>
+<style id="desk-studio-theme">
+    /* ===================== 공유 집필 스튜디오 · 테이블 채팅 · 닉네임 ===================== */
+    .desk-pencil {
+      cursor: pointer; border: 2px solid #5b3b36; background: #fff6e4; color: #5b3b36;
+      border-radius: 3px; font: 700 11px/1 'Noto Sans KR', sans-serif; padding: 3px 5px;
+      box-shadow: 0 2px 0 rgba(91, 59, 54, 0.35); display: inline-flex; align-items: center; gap: 3px;
+      white-space: nowrap; transition: background-color .12s ease, transform .08s ease;
+    }
+    .desk-pencil:hover { background: #ffe9b8; }
+    .desk-pencil:active { transform: translateY(1px); box-shadow: none; }
+    .desk-pencil .dp-txt { font-size: 9px; letter-spacing: .02em; }
+    .fp-zone-head .desk-pencil { margin-left: auto; }
+    .fp-table-cluster { position: relative; }
+    .fp-table-cluster .desk-pencil { position: absolute; top: -7px; right: 0; z-index: 7; }
+    .fp-mini-desk { position: relative; }
+    .fp-mini-desk .desk-pencil { position: absolute; top: -9px; right: -2px; z-index: 7; padding: 2px 3px; }
+    .fp-mini-desk .desk-pencil .dp-txt { display: none; }
+    @media (max-width: 767px) {
+      .desk-pencil .dp-txt { display: none; }
+      .fp-zone-head .desk-pencil { padding: 2px 4px; }
+    }
+    .mobile-desk-pencils { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+    .mobile-desk-pencils .desk-pencil { position: static; }
+
+    /* ---------- 스튜디오 오버레이 ---------- */
+    #desk-studio { position: fixed; inset: 0; z-index: 2400; background: var(--bg-app); }
+    #desk-studio.hidden { display: none; }
+    .desk-studio-shell { display: flex; flex-direction: column; height: 100%; width: 100%; }
+    .desk-studio-head {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 8px 12px; border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface); backdrop-filter: blur(14px);
+    }
+    .desk-studio-back {
+      border: 1px solid var(--border-strong); background: var(--bg-hover); color: var(--text-primary);
+      border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .desk-studio-back:hover { background: var(--accent-soft); color: var(--accent); }
+    .desk-studio-title { min-width: 0; flex: 1 1 180px; }
+    .desk-studio-kicker { font-size: 10px; font-weight: 800; letter-spacing: .16em; color: var(--accent); }
+    .desk-studio-name { margin: 1px 0 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .desk-live { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--text-secondary); padding: 4px 9px; border-radius: 999px; background: var(--bg-hover); white-space: nowrap; }
+    .desk-live i { width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block; }
+    .desk-live.is-off i { background: #f59e0b; }
+    .desk-studio-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .desk-action {
+      border: 1px solid var(--border-subtle); background: var(--bg-surface-solid); color: var(--text-secondary);
+      border-radius: 9px; padding: 6px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .desk-action:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .desk-action.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .desk-action.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .desk-studio-body { flex: 1; min-height: 0; display: flex; gap: 14px; padding: 14px; overflow: hidden; }
+    .desk-studio-scroll { flex: 1; min-width: 0; overflow: auto; padding: 4px 4px 24px; display: flex; justify-content: center; align-items: flex-start; }
+
+    .desk-paper {
+      position: relative; width: 100%; max-width: 820px; min-height: 1120px;
+      background: #FFFFFF; color: #1B1A18; border-radius: 6px; overflow: hidden;
+      box-shadow: 0 1px 2px rgba(20,18,15,.05), 0 14px 36px -6px rgba(20,18,15,.10), 0 28px 64px -14px rgba(20,18,15,.07);
+      border: 1px solid var(--border-subtle);
+      padding: clamp(26px, 5vw, 58px) clamp(20px, 5vw, 52px);
+    }
+    [data-theme="dark"] .desk-paper { background: #23232a; color: #ECE8E1; }
+    .desk-bg-layer { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; background-repeat: no-repeat; }
+    .desk-bg-layer video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .desk-paper.has-bg .desk-paper-inner {
+      position: relative; background: rgba(255,255,255,.6); border-radius: 10px;
+      padding: 14px 16px 18px; box-shadow: 0 6px 24px -12px rgba(0,0,0,.35);
+      backdrop-filter: blur(9px) saturate(1.05); -webkit-backdrop-filter: blur(9px) saturate(1.05);
+    }
+    [data-theme="dark"] .desk-paper.has-bg .desk-paper-inner { background: rgba(28,28,34,.62); }
+    .desk-paper-inner { position: relative; z-index: 2; }
+    #desk-title {
+      width: 100%; background: transparent; border: none; outline: none; color: inherit;
+      font: 800 26px/1.3 'Gowun Batang', 'Noto Sans KR', serif; letter-spacing: -.02em; margin-bottom: 12px;
+    }
+    #desk-editor {
+      min-height: 880px; outline: none; line-height: 1.95; word-break: keep-all; overflow-wrap: break-word;
+      font-family: 'Gowun Batang', 'Noto Sans KR', serif; font-size: 17px; color: inherit;
+    }
+    #desk-title::placeholder { color: var(--text-muted); opacity: .45; font-weight: 700; }
+    #cafe-lounge-view .max-w-7xl > #cafe-chat-panel { order: 4; }
+    #desk-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; touch-action: none; }
+    #desk-canvas.draw-active { pointer-events: auto; cursor: crosshair; }
+    .desk-draw-bar { display: none; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; margin-bottom: 6px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-surface-solid); }
+    .desk-draw-bar.show { display: flex; }
+    .desk-color { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.18); cursor: pointer; }
+    .desk-color.sel { box-shadow: 0 0 0 2px var(--accent); }
+
+    /* ---------- 테이블 채팅 ---------- */
+    .desk-chat-panel {
+      flex: 0 0 300px; max-width: 34vw; display: flex; flex-direction: column; min-height: 0;
+      background: var(--bg-surface-solid); border: 1px solid var(--border-subtle); border-radius: 14px; overflow: hidden;
+    }
+    @media (max-width: 1023px) {
+      .desk-studio-body { flex-direction: column; padding: 8px; gap: 8px; }
+      .desk-studio-scroll { flex: 1 1 auto; }
+      .desk-chat-panel { flex: 0 0 auto; max-width: none; max-height: 36vh; }
+    }
+    .desk-chat-head { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .desk-chat-kicker { display: block; font-size: 9px; font-weight: 800; letter-spacing: .18em; color: var(--accent); }
+    .desk-chat-title { font-size: 13px; font-weight: 800; }
+    .desk-chat-sub { font-size: 10.5px; color: var(--text-muted); text-align: right; }
+    .desk-chat-messages { flex: 1; min-height: 90px; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+    .desk-chat-empty { font-size: 11.5px; line-height: 1.6; color: var(--text-muted); }
+    .desk-chat-msg { max-width: 92%; display: flex; flex-direction: column; gap: 2px; }
+    .desk-chat-msg .who { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+    .desk-chat-msg .bubble { padding: 7px 10px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; background: var(--bg-hover); color: var(--text-primary); word-break: break-word; white-space: pre-wrap; }
+    .desk-chat-msg.mine { align-self: flex-end; align-items: flex-end; }
+    .desk-chat-msg.mine .bubble { background: var(--accent); color: #fff; }
+    .desk-chat-form { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--border-subtle); }
+    .desk-chat-form input { flex: 1; min-width: 0; border: 1px solid var(--border-subtle); background: var(--bg-app); color: var(--text-primary); border-radius: 9px; padding: 8px 10px; font-size: 12.5px; outline: none; }
+    .desk-chat-form input:focus { border-color: var(--accent); }
+    .desk-chat-form button { border: none; background: var(--accent); color: #fff; border-radius: 9px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .desk-chat-form button:disabled { opacity: .45; cursor: not-allowed; }
+
+    #cafe-chat-panel { display: flex; flex-direction: column; background: var(--bg-surface-solid); border: 1px solid var(--border-subtle); border-radius: 16px; overflow: hidden; min-height: 240px; }
+    #cafe-chat-panel .desk-chat-messages { max-height: 240px; }
+
+    /* ---------- 닉네임 팝업 ---------- */
+    #modal-nickname { z-index: 2650; }
+    #modal-nickname .nk-card { width: min(440px, calc(100vw - 32px)); background: var(--bg-surface-solid); border-radius: 20px; border: 1px solid var(--border-subtle); box-shadow: 0 30px 80px -20px rgba(0,0,0,.45); padding: 22px; }
+    #modal-nickname h3 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+    #modal-nickname p.sub { margin-top: 6px; font-size: 12px; line-height: 1.6; color: var(--text-secondary); word-break: keep-all; }
+    #nickname-input { width: 100%; margin-top: 14px; border: 1.5px solid var(--border-strong); background: var(--bg-app); color: var(--text-primary); border-radius: 12px; padding: 11px 13px; font-size: 15px; font-weight: 600; outline: none; }
+    #nickname-input:focus { border-color: var(--accent); }
+    .nk-avatars { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .nk-avatar { width: 46px; height: 46px; border: 2px solid var(--border-subtle); border-radius: 12px; background: var(--bg-hover); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .nk-avatar img { width: 34px; height: 34px; image-rendering: pixelated; object-fit: contain; }
+    .nk-avatar.sel { border-color: var(--accent); background: var(--accent-soft); }
+    #nickname-save { width: 100%; margin-top: 16px; border: none; border-radius: 12px; background: var(--accent); color: #fff; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    #nickname-save:disabled { opacity: .5; cursor: not-allowed; }
+    .nk-skip { width: 100%; margin-top: 8px; background: none; border: none; color: var(--text-muted); font-size: 11.5px; cursor: pointer; }
+</style>
+
 </head>
 <body class="flex h-screen w-screen overflow-hidden select-none">
 
@@ -1666,6 +1802,9 @@
         <button data-set-theme="sepia" class="theme-btn px-2 py-1 rounded-md text-[11px] font-medium transition">세피아</button>
         <button data-set-theme="dark" class="theme-btn px-2 py-1 rounded-md text-[11px] font-medium transition">다크</button>
       </div>
+      <button id="btn-export-pdf" class="icon-btn w-8 h-8" data-tip="원고 PDF로 저장 (글 + 그림)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+      </button>
       <button id="btn-export-doc" class="icon-btn w-8 h-8" data-tip="원고 텍스트 내보내기 (.txt)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
       </button>
@@ -2018,6 +2157,7 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 min-w-0"><strong id="mobile-room-detail-title">공간</strong><span id="mobile-room-detail-count" class="mobile-room-count">0 / 0명</span></div>
                 <p id="mobile-room-detail-desc">이 공간에 있는 사람들과 빈자리를 확인해 보세요.</p>
+              <div id="mobile-desk-pencils" class="mobile-desk-pencils"></div>
               </div>
             </div>
             <div id="mobile-room-people" class="mobile-room-people"></div>
@@ -2028,17 +2168,17 @@
             </div>
             <div class="fp-floor-grid">
               <article class="fp-zone">
-                <div class="fp-zone-head"><span class="fp-zone-title">01</span></div>
+                <div class="fp-zone-head"><span class="fp-zone-title">01</span><button type="button" class="desk-pencil" data-desk-id="window" title="창가 바 카운터에서 함께 쓰기" aria-label="창가 바 카운터에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div>
                 <div class="fp-zone-furniture"><div class="fp-counter">WINDOW COUNTER · COFFEE</div><div id="fp-window-seats" class="fp-seat-row"></div></div>
               <i class="px-prop zp-pot1"></i>
               </article>
               <article class="fp-zone">
-                <div class="fp-zone-head"><span class="fp-zone-title">02</span></div>
+                <div class="fp-zone-head"><span class="fp-zone-title">02</span><button type="button" class="desk-pencil" data-desk-id="reading" title="책장 옆 독서 테이블에서 함께 쓰기" aria-label="책장 옆 독서 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div>
                 <div class="fp-zone-furniture"><div class="fp-reading-scene"><div class="fp-bookcase"></div></div><div id="fp-reading-seats" class="fp-seat-row"></div><div class="fp-reading-table"></div></div>
               <i class="px-prop zp-pot2"></i><i class="px-prop zp-stack"></i>
               </article>
               <article class="fp-zone">
-                <div class="fp-zone-head"><span class="fp-zone-title">03</span></div>
+                <div class="fp-zone-head"><span class="fp-zone-title">03</span><button type="button" class="desk-pencil" data-desk-id="sofa" title="소파 라운지 테이블에서 함께 쓰기" aria-label="소파 라운지 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div>
                 <div class="fp-zone-furniture"><div class="fp-sofa-scene"><div id="fp-sofa-seats" class="fp-seat-row"></div></div><div class="fp-table-top fp-low-table"></div></div>
               <i class="px-prop zp-cat"></i>
               </article>
@@ -2074,8 +2214,91 @@
             </div>
           </div>
         </section>
+
+        <!-- 같은 테이블 채팅: 좌석표 아래에서 지금 앉은 테이블 사람들과 대화 -->
+        <section id="cafe-chat-panel" aria-label="같은 테이블 채팅">
+          <div class="desk-chat-head">
+            <div>
+              <span class="desk-chat-kicker">TABLE CHAT</span>
+              <strong id="cafe-chat-title" class="desk-chat-title">같은 테이블 채팅</strong>
+            </div>
+            <span id="cafe-chat-sub" class="desk-chat-sub">자리에 앉으면 대화할 수 있어요</span>
+          </div>
+          <div id="cafe-chat-messages" class="desk-chat-messages">
+            <p class="desk-chat-empty">같은 테이블에 앉은 사람끼리 나누는 이야기예요. 보낸 말은 상대 캐릭터 머리 위 말풍선으로도 뜹니다.</p>
+          </div>
+          <form id="cafe-chat-form" class="desk-chat-form" autocomplete="off">
+            <input id="cafe-chat-input" type="text" maxlength="200" placeholder="같은 테이블 사람에게 한마디..." aria-label="테이블 채팅 입력" />
+            <button type="submit" id="cafe-chat-send" disabled>보내기</button>
+          </form>
+        </section>
       </div>
     </section>
+
+    <!-- ======================================================================
+         공유 집필 스튜디오: 책상마다 1개인 ✏️ 연필로 들어오는 실시간 공동 집필 화면
+         ====================================================================== -->
+    <section id="desk-studio" class="hidden" role="dialog" aria-modal="true" aria-label="함께 쓰는 집필 스튜디오">
+      <div class="desk-studio-shell">
+        <header class="desk-studio-head">
+          <button type="button" id="desk-studio-back" class="desk-studio-back">← 카페로</button>
+          <div class="desk-studio-title">
+            <div class="desk-studio-kicker">✏️ SHARED WRITING DESK</div>
+            <h2 id="desk-studio-name" class="desk-studio-name">함께 쓰는 집필 스튜디오</h2>
+          </div>
+          <span id="desk-live" class="desk-live"><i></i><span id="desk-live-text">실시간 연결 중</span></span>
+          <div class="desk-studio-actions">
+            <button type="button" id="desk-draw-toggle" class="desk-action" title="펜으로 그림 그리기">✏️ 그리기</button>
+            <button type="button" id="desk-bg-btn" class="desk-action" title="종이 뒤에 사진이나 영상을 깔기">🖼️ 배경</button>
+            <button type="button" id="desk-bg-reset" class="desk-action" title="종이 배경을 기본으로 되돌리기">배경 초기화</button>
+            <button type="button" id="desk-download-txt" class="desk-action" title="텍스트 파일로 저장">TXT</button>
+            <button type="button" id="desk-download-pdf" class="desk-action primary" title="글과 그림을 종이 그대로 PDF로 저장">PDF 저장</button>
+          </div>
+          <input id="desk-bg-input" type="file" accept="image/*,video/*" class="hidden" aria-label="배경 사진 또는 영상 선택" />
+        </header>
+        <div class="desk-studio-body">
+          <div class="desk-studio-scroll">
+            <article id="desk-paper" class="desk-paper">
+              <div id="desk-bg-layer" class="desk-bg-layer"></div>
+              <div class="desk-paper-inner">
+                <div id="desk-draw-bar" class="desk-draw-bar">
+                  <span style="font-size:11px;font-weight:700;color:var(--text-secondary);">펜</span>
+                  <button type="button" class="desk-color sel" data-desk-color="#1B1A18" style="background:#1B1A18" aria-label="검정"></button>
+                  <button type="button" class="desk-color" data-desk-color="#C0452F" style="background:#C0452F" aria-label="빨강"></button>
+                  <button type="button" class="desk-color" data-desk-color="#2F7A72" style="background:#2F7A72" aria-label="청록"></button>
+                  <button type="button" class="desk-color" data-desk-color="#2F5DA8" style="background:#2F5DA8" aria-label="파랑"></button>
+                  <button type="button" class="desk-color" data-desk-color="#8C5A3C" style="background:#8C5A3C" aria-label="갈색"></button>
+                  <label style="font-size:11px;color:var(--text-secondary);display:flex;align-items:center;gap:5px;">굵기
+                    <input id="desk-pen-size" type="range" min="1" max="16" value="3" class="studio-range" style="width:80px;" />
+                  </label>
+                  <button type="button" id="desk-canvas-clear" class="desk-action" style="padding:3px 8px;font-size:11px;">그림 지우기</button>
+                </div>
+                <input id="desk-title" type="text" placeholder="함께 쓰는 글 제목" maxlength="80" />
+                <div id="desk-editor" contenteditable="true" spellcheck="false" aria-label="공유 집필 본문"></div>
+              </div>
+              <canvas id="desk-canvas"></canvas>
+            </article>
+          </div>
+          <aside class="desk-chat-panel" aria-label="테이블 채팅">
+            <div class="desk-chat-head">
+              <div>
+                <span class="desk-chat-kicker">TABLE CHAT</span>
+                <strong id="desk-chat-title" class="desk-chat-title">같은 테이블 채팅</strong>
+              </div>
+              <span id="desk-chat-sub" class="desk-chat-sub">함께 쓰는 사람들과 이야기</span>
+            </div>
+            <div id="desk-chat-messages" class="desk-chat-messages">
+              <p class="desk-chat-empty">같은 테이블 사람들과 나누는 이야기예요.</p>
+            </div>
+            <form id="desk-chat-form" class="desk-chat-form" autocomplete="off">
+              <input id="desk-chat-input" type="text" maxlength="200" placeholder="함께 쓰는 사람에게..." aria-label="스튜디오 채팅 입력" />
+              <button type="submit" id="desk-chat-send" disabled>보내기</button>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </section>
+
 
     <!-- 하단 상태바 (집필 스튜디오 전용) -->
     <footer id="studio-footer" class="glass-bar border-t px-3 sm:px-5 h-9 shrink-0 flex items-center justify-between text-[11px] z-layer-toolbar" style="color: var(--text-secondary);">
@@ -2567,6 +2790,25 @@
     <button id="voice-hud-mute" type="button" class="voice-hud-btn" title="마이크 켜기/끄기" aria-label="마이크 켜기/끄기">🎙️</button>
     <button id="voice-hud-leave" type="button" class="voice-hud-btn" title="음성 대화 나가기" aria-label="음성 대화 나가기">✕</button>
   </div>
+  <!-- 처음 접속 시 바로 뜨는 닉네임 설정 팝업 -->
+  <div id="modal-nickname" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] items-center justify-center hidden">
+    <div class="nk-card" role="dialog" aria-modal="true" aria-labelledby="nickname-title">
+      <h3 id="nickname-title">어떻게 불러드릴까요?</h3>
+      <p class="sub">카페에 앉은 다른 사람에게 이 이름과 캐릭터가 보여요. 나중에 '캐릭터 · 사진 설정'에서 언제든 바꿀 수 있어요.</p>
+      <input id="nickname-input" type="text" maxlength="16" placeholder="닉네임을 입력해 주세요" autocomplete="off" />
+      <div class="nk-avatars" role="group" aria-label="캐릭터 선택">
+        <button type="button" class="nk-avatar sel" data-emoji="🦊" aria-label="여우"><img src="images/char_fox.png" alt="여우" /></button>
+        <button type="button" class="nk-avatar" data-emoji="🐱" aria-label="고양이"><img src="images/char_cat.png" alt="고양이" /></button>
+        <button type="button" class="nk-avatar" data-emoji="🐻" aria-label="곰"><img src="images/char_bear.png" alt="곰" /></button>
+        <button type="button" class="nk-avatar" data-emoji="🐰" aria-label="토끼"><img src="images/char_rabbit.png" alt="토끼" /></button>
+        <button type="button" class="nk-avatar" data-emoji="🦉" aria-label="부엉이"><img src="images/char_owl.png" alt="부엉이" /></button>
+        <button type="button" class="nk-avatar" data-emoji="🐧" aria-label="펭귄"><img src="images/char_penguin.png" alt="펭귄" /></button>
+      </div>
+      <button id="nickname-save" type="button" disabled>이 이름으로 시작하기</button>
+      <button id="nk-skip" type="button" class="nk-skip">나중에 정할게요</button>
+    </div>
+  </div>
+
   <div id="toast-box" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-layer-toast pointer-events-none flex flex-col items-center gap-2"></div>
 
   <!-- ========================================================================
@@ -3628,6 +3870,7 @@
     const CAFE_LOBBY_TOTAL_SEATS = 30;
 
     let cafeLobbyConnected = false;
+    let cafeLobbyIsPresenceOwner = true;   // 같은 브라우저 여러 탭 중 좌석을 실제로 올리는 대표 탭
     let cafeLobbyMyUid = null;
     let cafeLobbyStopped = false;
     let cafeLobbyBooting = false;
@@ -3688,6 +3931,7 @@
     /* ---------- 내 자리 올리기 / 지우기 ---------- */
     async function cafeLobbyPushPresence(force = false) {
       if (cafeLobbyStopped || !serverReady || !fbDb || !cafeLobbyMyUid) return false;
+      if (!cafeLobbyIsPresenceOwner) return false;   // 같은 브라우저의 다른 탭이 대표로 기록 중
       if (cafeLobbyPushing) {
         // 이미 전송 중이면 잠시 뒤 한 번만 다시 시도합니다.
         if (!cafeLobbyPushQueued) {
@@ -3775,6 +4019,7 @@
         });
       });
       cafeLobbyPeople = people;
+      try { adoptSeatFromServerDoc(people.get(cafeLobbyMyUid)); } catch (err) {}
 
       // 오래된 유령 문서 정리 (규칙상 10분이 지난 문서만 삭제할 수 있습니다)
       if (!cafeLobbyLastPrune || now - cafeLobbyLastPrune > 60000) {
@@ -4023,6 +4268,7 @@
     function cafeLobbyHandleRoomDoc(snap) {
       if (!snap || !snap.exists()) return;
       const data = snap.data() || {};
+      try { applyRemoteDeskDocs(data.desks || {}); } catch (err) {}
       const weather = String(data.weather || '');
       if (!['sunny', 'rain', 'snow', 'sunset'].includes(weather)) return;
       const room = cafeLobbyRoom();
@@ -4044,6 +4290,7 @@
       // 처음 구독했을 때 이미 있던 이벤트는 지나간 인사이므로 말풍선을 띄우지 않습니다.
       if (cafeLobbyEventsPriming) { cafeLobbyEventsPriming = false; return; }
       arrived.forEach(ev => {
+        if (ev.type === 'chat') { try { handleRemoteDeskChat(ev); } catch (err) {} return; }
         const createdAt = cafeLobbyTsToMs(ev.createdAt);
         if (createdAt && Date.now() - createdAt > 120000) return;
         if (ev.fromUid && ev.fromUid === cafeLobbyMyUid) return;
@@ -4182,7 +4429,7 @@
 
     window.addEventListener('pagehide', () => {
       cafeLobbyStopped = true;
-      if (cafeLobbyMyUid && fbDb && cafeLobbyMyClaim) {
+      if (cafeLobbyIsPresenceOwner && cafeLobbyMyUid && fbDb && cafeLobbyMyClaim) {
         try { deleteDoc(doc(fbDb, CAFE_SEATS_COLL, cafeLobbyMyUid)).catch(() => {}); } catch (err) {}
       }
       cafeLobbyDetachListeners();
@@ -4516,6 +4763,7 @@
         if (isDrawMode) setDrawMode(false);
         renderCafeLounge();
         resizeCafeWeatherCanvas();
+        try { refreshDeskChatPanels(); } catch (err) {}
         if (state.cafe.musicPlaying) {
           cafeMusicEngine.start();
         }
@@ -4764,6 +5012,8 @@
       if (!selectedType) {
         lobby.classList.remove('hidden');
         detail.classList.add('hidden');
+        const pencilWrapEmpty = document.getElementById('mobile-desk-pencils');
+        if (pencilWrapEmpty) pencilWrapEmpty.innerHTML = '';
         return;
       }
 
@@ -4773,7 +5023,12 @@
       const people = selectedSeats.filter(seat => Boolean(seat.occupant)).length;
       document.getElementById('mobile-room-detail-title').textContent = selectedType.name;
       document.getElementById('mobile-room-detail-count').textContent = `${people} / ${selectedSeats.length}명`;
-      document.getElementById('mobile-room-detail-desc').textContent = '비어 있는 번호를 누르면 앉을 수 있어요';
+      document.getElementById('mobile-room-detail-desc').textContent = '비어 있는 번호를 누르면 앉을 수 있어요. ✏️를 누르면 그 책상의 함께 쓰는 스튜디오로 들어갑니다.';
+      const pencilWrap = document.getElementById('mobile-desk-pencils');
+      if (pencilWrap) {
+        const deskIds = Array.from(new Set(selectedSeats.map(seat => deskIdForSeat(seat.seatNumber))));
+        pencilWrap.innerHTML = deskIds.map(id => deskPencilHtml(id, false)).join('');
+      }
       const groupSize = selectedType.id === 'double' ? 2 : (selectedType.id === 'triple' ? 3 : 0);
       peopleWrap.style.setProperty('--msr-cols', String((selectedType.id === 'triple' || selectedType.id === 'window') ? 3 : 2));
       peopleWrap.innerHTML = selectedSeats.map((seat, idx) => {
@@ -4865,14 +5120,15 @@
       document.getElementById('fp-window-seats').innerHTML = renderSeats([1,2,3,4,5,6]);
       document.getElementById('fp-reading-seats').innerHTML = renderSeats([7,8,9,10]);
       document.getElementById('fp-sofa-seats').innerHTML = renderSeats([11,12,13,14]);
-      document.getElementById('fp-single-seats').innerHTML = [15,16,17,18].map(n => `<div class="fp-mini-desk">${seatMap.has(n) ? renderCafeSeatButtonHtml(seatMap.get(n), roomData) : ''}<i class="fp-tbl"></i></div>`).join('');
-      document.getElementById('fp-double-seats').innerHTML = [[19,20],[21,22],[23,24]].map((pair,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(pair)}</div><div class="fp-table-top t2">2인 테이블 ${i+1}</div></div>`).join('');
-      document.getElementById('fp-triple-seats').innerHTML = [[25,26,27],[28,29,30]].map((triplet,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(triplet)}</div><div class="fp-table-top t3">3인 테이블 ${i+1}</div></div>`).join('');
+      document.getElementById('fp-single-seats').innerHTML = [15,16,17,18].map(n => `<div class="fp-mini-desk">${seatMap.has(n) ? renderCafeSeatButtonHtml(seatMap.get(n), roomData) : ''}${deskPencilHtml('single-' + n, true)}<i class="fp-tbl"></i></div>`).join('');
+      document.getElementById('fp-double-seats').innerHTML = [[19,20],[21,22],[23,24]].map((pair,i) => `<div class="fp-table-cluster">${deskPencilHtml('double-' + (i+1), true)}<div class="fp-seat-row">${renderSeats(pair)}</div><div class="fp-table-top t2">2인 테이블 ${i+1}</div></div>`).join('');
+      document.getElementById('fp-triple-seats').innerHTML = [[25,26,27],[28,29,30]].map((triplet,i) => `<div class="fp-table-cluster">${deskPencilHtml('triple-' + (i+1), true)}<div class="fp-seat-row">${renderSeats(triplet)}</div><div class="fp-table-top t3">3인 테이블 ${i+1}</div></div>`).join('');
       renderMobileCafeRooms(roomData);
 
       // PC 평면도와 모바일 공간 상세 화면은 같은 좌석 데이터를 공유합니다.
       bindCafeSeatHandlers(roomData);
       resizeCafeWeatherCanvas();
+      try { refreshDeskChatPanels(); } catch (err) {}
     }
 
     // 좌석 버튼 클릭 처리 (PC 평면도 + 모바일 자리 목록 공용)
@@ -7524,6 +7780,9 @@
         showToast('원고를 텍스트 파일로 저장했습니다.');
       };
 
+      const btnExportPdf = document.getElementById('btn-export-pdf');
+      if (btnExportPdf) btnExportPdf.onclick = () => { downloadStudioPdf(); };
+
       document.getElementById('btn-paper-menu').onclick = (e) => { e.stopPropagation(); togglePopover('popover-paper', e.currentTarget); };
       document.getElementById('btn-font-menu').onclick = (e) => { e.stopPropagation(); togglePopover('popover-font', e.currentTarget); };
       document.getElementById('btn-size-menu').onclick = (e) => { e.stopPropagation(); togglePopover('popover-size', e.currentTarget); };
@@ -7880,6 +8139,980 @@
       });
     }
 
+    /* ==========================================================================
+       13-D. 공유 집필 스튜디오 · 같은 테이블 채팅 · 첫 닉네임 팝업 · 다중 탭 1인 처리
+       --------------------------------------------------------------------------
+       - 책상(테이블/공간)마다 ✏️ 연필 1개 → 그 책상 전용 집필 스튜디오
+       - 글·그림은 Firestore `cafe_room/room-1` 문서의 desks.{책상ID} 필드로 실시간 공유
+         (보안 규칙상 새 컬렉션은 permission-denied, cafe_room 문서만 읽기/쓰기가 허용됨)
+       - 채팅은 `cafe_events` 문서(type:'chat')로 주고받고 라운지 말풍선으로도 표시
+       - 같은 브라우저 탭 여러 개는 Web Locks 로 대표 탭 1개만 좌석을 올립니다.
+       ========================================================================== */
+
+    const DESK_TAB_ID = 'tab-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    const DESK_DEFS = (() => {
+      const defs = {
+        'window': { id: 'window', name: '창가 바 카운터', seats: [1, 2, 3, 4, 5, 6] },
+        'reading': { id: 'reading', name: '책장 옆 독서 테이블', seats: [7, 8, 9, 10] },
+        'sofa': { id: 'sofa', name: '소파 라운지 테이블', seats: [11, 12, 13, 14] }
+      };
+      for (let n = 15; n <= 18; n++) defs['single-' + n] = { id: 'single-' + n, name: `1인 집중 테이블 ${n - 14}`, seats: [n] };
+      [[19, 20], [21, 22], [23, 24]].forEach((pair, i) => {
+        defs['double-' + (i + 1)] = { id: 'double-' + (i + 1), name: `2인 테이블 ${i + 1}`, seats: pair };
+      });
+      [[25, 26, 27], [28, 29, 30]].forEach((tri, i) => {
+        defs['triple-' + (i + 1)] = { id: 'triple-' + (i + 1), name: `3인 테이블 ${i + 1}`, seats: tri };
+      });
+      return defs;
+    })();
+
+    function deskIdForSeat(seatNumber) {
+      const n = Number(seatNumber);
+      const type = getCafeSeatType(n);
+      if (type.id === 'window' || type.id === 'reading' || type.id === 'sofa') return type.id;
+      if (type.id === 'single') return 'single-' + n;
+      if (type.id === 'double') return 'double-' + (Math.floor((n - 19) / 2) + 1);
+      if (type.id === 'triple') return 'triple-' + (Math.floor((n - 25) / 3) + 1);
+      return 'window';
+    }
+    function deskDef(deskId) { return DESK_DEFS[deskId] || DESK_DEFS['window']; }
+    function myDeskId() {
+      const room = cafeLobbyRoom();
+      const seat = room ? getMySeatNumberInRoom(room) : null;
+      return seat ? deskIdForSeat(seat) : null;
+    }
+    function deskPencilHtml(deskId, compact) {
+      const def = deskDef(deskId);
+      const label = `${def.name}에서 함께 쓰기`;
+      return `<button type="button" class="desk-pencil" data-desk-id="${deskId}" title="${label}" aria-label="${label}">✏️${compact ? '' : '<span class="dp-txt">함께 쓰기</span>'}</button>`;
+    }
+
+    /* ---------- 상태 ---------- */
+    const deskStudio = {
+      open: false,
+      deskId: null,
+      rev: 0,
+      saveTimer: null,
+      lastInput: 0,
+      lastRemoteAt: 0,
+      remoteBy: '',
+      drawMode: false,
+      dirty: false,
+      drawing: false,
+      penColor: '#1B1A18',
+      penSize: 3,
+      bg: { type: '', src: '', el: null }
+    };
+    const deskRemoteCache = {};
+    const deskChatLogs = new Map();   // deskId -> [{ text, fromName, at, mine }]
+    let nickDraftEmoji = '🦊';
+    let nickPopupShown = false;
+
+    function deskEl(id) { return document.getElementById(id); }
+
+    /* ==========================================================================
+       공유 집필: 열기 / 닫기
+       ========================================================================== */
+    function openDeskStudio(deskId) {
+      const def = deskDef(deskId);
+      deskStudio.deskId = def.id;
+      deskStudio.open = true;
+      deskStudio.rev = 0;
+      deskStudio.remoteBy = '';
+      deskStudio.lastInput = 0;
+      deskEl('desk-studio-name').textContent = def.name;
+      deskEl('desk-title').value = '';
+      deskEl('desk-editor').innerText = '';
+      clearDeskCanvas();
+      restoreDeskBackground(def.id);
+      deskEl('desk-studio').classList.remove('hidden');
+      document.body.classList.add('desk-studio-open');
+      resizeDeskCanvas();
+      bindDeskCanvasOnce();
+      setDeskDrawMode(false);
+      refreshDeskChatPanels();
+      updateDeskLiveBadge();
+      // 이미 받아 둔 공유본이 있으면 바로 채웁니다.
+      if (deskRemoteCache[def.id]) applyRemoteDeskDoc(def.id, deskRemoteCache[def.id], true);
+      setTimeout(() => { try { deskEl('desk-editor').focus(); } catch (err) {} }, 120);
+    }
+
+    function closeDeskStudio() {
+      if (!deskStudio.open) return;
+      flushDeskSave();
+      deskStudio.open = false;
+      deskStudio.deskId = null;
+      setDeskDrawMode(false);
+      deskEl('desk-studio').classList.add('hidden');
+      document.body.classList.remove('desk-studio-open');
+      if (state.viewMode === 'cafe') { try { renderCafeLounge(); } catch (err) {} }
+    }
+
+    function updateDeskLiveBadge() {
+      const badge = deskEl('desk-live');
+      const text = deskEl('desk-live-text');
+      if (!badge || !text) return;
+      if (!serverReady || !cafeLobbyConnected) {
+        badge.classList.add('is-off');
+        text.textContent = '이 기기에 저장 중';
+        return;
+      }
+      badge.classList.remove('is-off');
+      if (deskStudio.remoteBy) text.textContent = `${deskStudio.remoteBy}님과 함께 쓰는 중`;
+      else text.textContent = '실시간 공유 중';
+    }
+
+    /* ==========================================================================
+       공유 집필: 글 저장/불러오기 (cafe_room/room-1 → desks.{책상ID})
+       ========================================================================== */
+    function getDeskText() {
+      const editor = deskEl('desk-editor');
+      if (!editor) return '';
+      return String(editor.innerText || '').replace(/\r/g, '').replace(/\u00a0/g, ' ');
+    }
+
+    function queueDeskSave(delay = 700) {
+      if (!deskStudio.open) return;
+      deskStudio.dirty = true;
+      deskStudio.lastInput = Date.now();
+      clearTimeout(deskStudio.saveTimer);
+      deskStudio.saveTimer = setTimeout(() => { pushDeskDoc(); }, delay);
+    }
+    function flushDeskSave() {
+      clearTimeout(deskStudio.saveTimer);
+      deskStudio.saveTimer = null;
+      if (deskStudio.open) pushDeskDoc(true);
+    }
+
+    function deskDrawingPayload() {
+      const c = deskEl('desk-canvas');
+      if (!c || !c.width || !c.height) return '';
+      const make = (maxWidth) => {
+        const scale = Math.min(1, maxWidth / c.width);
+        const off = document.createElement('canvas');
+        off.width = Math.max(1, Math.round(c.width * scale));
+        off.height = Math.max(1, Math.round(c.height * scale));
+        const ctx = off.getContext('2d');
+        ctx.drawImage(c, 0, 0, off.width, off.height);
+        return off.toDataURL('image/png');
+      };
+      let png = make(640);
+      if (png.length > 240000) png = make(420);
+      if (png.length > 400000) return '';
+      return png;
+    }
+
+    async function pushDeskDoc(immediate) {
+      if (!deskStudio.open) return;
+      const deskId = deskStudio.deskId;
+      if (!deskId) return;
+      const rev = Date.now();
+      deskStudio.rev = rev;
+      const payload = {
+        text: getDeskText().slice(0, 24000),
+        draw: deskDrawingPayload(),
+        rev,
+        tab: DESK_TAB_ID,
+        uid: String(cafeLobbyMyUid || ''),
+        by: String((state.profile && state.profile.nickname) || '작가님').slice(0, 20),
+        at: Date.now()
+      };
+      deskRemoteCache[deskId] = payload;
+      if (!serverReady || !fbDb) { updateDeskLiveBadge(); return; }
+      try {
+        await setDoc(doc(fbDb, CAFE_ROOM_COLL, CAFE_ROOM_DOC_ID), { desks: { [deskId]: payload } }, { merge: true });
+        if (deskStudio.rev === rev) deskStudio.dirty = false;
+        const live = deskEl('desk-live');
+        if (live) live.classList.remove('is-off');
+      } catch (err) {
+        console.warn('공유 집필 저장 실패:', err);
+        const live = deskEl('desk-live');
+        if (live) live.classList.add('is-off');
+        const liveText = deskEl('desk-live-text');
+        if (liveText) liveText.textContent = '이 기기에만 저장됨';
+        if (immediate) showToast('공유 저장이 잠시 지연되고 있어요. 이 기기에는 저장했습니다.');
+      }
+    }
+
+    function applyRemoteDeskDocs(desks) {
+      if (!desks || typeof desks !== 'object') return;
+      Object.keys(desks).forEach(id => {
+        const data = desks[id];
+        if (data && typeof data === 'object') deskRemoteCache[id] = data;
+      });
+      if (!deskStudio.open) return;
+      const remote = desks[deskStudio.deskId];
+      if (!remote) return;
+      applyRemoteDeskDoc(deskStudio.deskId, remote, false);
+    }
+
+    function applyRemoteDeskDoc(deskId, data, force) {
+      if (!deskStudio.open || deskStudio.deskId !== deskId) return;
+      if (!force && String(data.tab || '') === DESK_TAB_ID) return;
+      const rev = Number(data.rev || 0);
+      if (!force && rev <= deskStudio.rev) return;
+      // 내가 지금 타이핑 중이거나 아직 올리지 못한 편집이 있으면 미뤄 내 입력을 지키고, 손을 뗀 뒤에 적용합니다.
+      if (!force && (deskStudio.dirty || Date.now() - deskStudio.lastInput < 1600)) {
+        setTimeout(() => {
+          const latest = deskRemoteCache[deskId];
+          if (latest && latest !== data) applyRemoteDeskDoc(deskId, latest, false);
+          else if (latest) applyRemoteDeskDoc(deskId, latest, false);
+        }, 1700);
+        return;
+      }
+      deskStudio.rev = Math.max(deskStudio.rev, rev);
+      const editor = deskEl('desk-editor');
+      const text = String(data.text || '');
+      if (editor && getDeskText().trim() !== text.trim()) {
+        const focused = document.activeElement === editor;
+        const caret = focused ? deskCaretOffset(editor) : null;
+        editor.innerText = text;
+        if (focused && caret !== null) deskSetCaretOffset(editor, Math.min(caret, text.length));
+      }
+      if (typeof data.draw === 'string') loadDeskDrawing(data.draw);
+      deskStudio.remoteBy = String(data.by || '');
+      deskStudio.lastRemoteAt = Number(data.at || 0);
+      updateDeskLiveBadge();
+    }
+
+    function deskCaretOffset(root) {
+      try {
+        const sel = window.getSelection();
+        if (!sel || !sel.rangeCount) return null;
+        const range = sel.getRangeAt(0);
+        if (!root.contains(range.startContainer)) return null;
+        const pre = range.cloneRange();
+        pre.selectNodeContents(root);
+        pre.setEnd(range.startContainer, range.startOffset);
+        return pre.toString().length;
+      } catch (err) { return null; }
+    }
+
+    function deskSetCaretOffset(root, offset) {
+      try {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let acc = 0, node = null;
+        while ((node = walker.nextNode())) {
+          const len = node.nodeValue ? node.nodeValue.length : 0;
+          if (acc + len >= offset) {
+            const range = document.createRange();
+            range.setStart(node, Math.max(0, offset - acc));
+            range.collapse(true);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            return;
+          }
+          acc += len;
+        }
+        const range = document.createRange();
+        range.selectNodeContents(root);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (err) {}
+    }
+
+    function loadDeskDrawing(dataUrl) {
+      const c = deskEl('desk-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      if (!dataUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        try { ctx.drawImage(img, 0, 0, c.width, c.height); } catch (err) {}
+      };
+      img.src = dataUrl;
+    }
+
+    /* ==========================================================================
+       공유 집필: 캔버스 그리기
+       ========================================================================== */
+    function resizeDeskCanvas() {
+      const c = deskEl('desk-canvas');
+      if (!c) return;
+      // 기기와 상관없이 같은 좌표계를 쓰도록 고정 크기 (A4 비율)
+      if (c.width !== 900 || c.height !== 1270) {
+        const prev = c.width ? c.toDataURL('image/png') : '';
+        c.width = 900;
+        c.height = 1270;
+        if (prev) loadDeskDrawing(prev);
+      }
+    }
+    function clearDeskCanvas() {
+      const c = deskEl('desk-canvas');
+      if (!c) return;
+      c.getContext('2d').clearRect(0, 0, c.width, c.height);
+    }
+    function setDeskDrawMode(active) {
+      deskStudio.drawMode = Boolean(active);
+      const c = deskEl('desk-canvas');
+      if (c) c.classList.toggle('draw-active', deskStudio.drawMode);
+      const bar = deskEl('desk-draw-bar');
+      if (bar) bar.classList.toggle('show', deskStudio.drawMode);
+      const btn = deskEl('desk-draw-toggle');
+      if (btn) btn.classList.toggle('active', deskStudio.drawMode);
+      const editor = deskEl('desk-editor');
+      if (editor) editor.setAttribute('contenteditable', deskStudio.drawMode ? 'false' : 'true');
+    }
+    let deskCanvasBound = false;
+    function bindDeskCanvasOnce() {
+      if (deskCanvasBound) return;
+      deskCanvasBound = true;
+      const c = deskEl('desk-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const pos = (e) => {
+        const rect = c.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) / Math.max(1, rect.width) * c.width,
+          y: (e.clientY - rect.top) / Math.max(1, rect.height) * c.height
+        };
+      };
+      let last = null;
+      c.addEventListener('pointerdown', (e) => {
+        if (!deskStudio.drawMode) return;
+        c.setPointerCapture(e.pointerId);
+        deskStudio.drawing = true;
+        last = pos(e);
+        ctx.strokeStyle = deskStudio.penColor;
+        ctx.fillStyle = deskStudio.penColor;
+        ctx.lineWidth = deskStudio.penSize * 1.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      c.addEventListener('pointermove', (e) => {
+        if (!deskStudio.drawing || !deskStudio.drawMode) return;
+        const p = pos(e);
+        ctx.strokeStyle = deskStudio.penColor;
+        ctx.lineWidth = deskStudio.penSize * 1.6;
+        ctx.beginPath();
+        ctx.moveTo(last.x, last.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        last = p;
+        deskStudio.lastInput = Date.now();
+      });
+      const end = () => {
+        if (!deskStudio.drawing) return;
+        deskStudio.drawing = false;
+        queueDeskSave(500);
+      };
+      c.addEventListener('pointerup', end);
+      c.addEventListener('pointercancel', end);
+      c.addEventListener('pointerleave', end);
+    }
+
+    /* ==========================================================================
+       공유 집필: 종이 뒷배경 사진/영상
+       ========================================================================== */
+    function deskBgStorageKey(deskId) { return 'seojae.deskBg.' + deskId; }
+
+    function applyDeskBackground(type, src) {
+      const layer = deskEl('desk-bg-layer');
+      const paper = deskEl('desk-paper');
+      if (!layer || !paper) return;
+      layer.innerHTML = '';
+      layer.style.backgroundImage = 'none';
+      deskStudio.bg = { type: '', src: '', el: null, img: null };
+      if (!type || !src) {
+        paper.classList.remove('has-bg');
+        return;
+      }
+      paper.classList.add('has-bg');
+      if (type === 'video') {
+        const v = document.createElement('video');
+        v.src = src;
+        v.autoplay = true;
+        v.loop = true;
+        v.muted = true;
+        v.playsInline = true;
+        v.setAttribute('playsinline', '');
+        layer.appendChild(v);
+        deskStudio.bg = { type, src, el: v };
+      } else {
+        layer.style.backgroundImage = `url("${src}")`;
+        const img = new Image();
+        img.src = src;
+        deskStudio.bg = { type, src, el: null, img };
+      }
+      deskStudio.bg.type = type;
+      deskStudio.bg.src = src;
+    }
+
+    function restoreDeskBackground(deskId) {
+      let src = '';
+      try { src = localStorage.getItem(deskBgStorageKey(deskId)) || ''; } catch (err) {}
+      if (src) applyDeskBackground('image', src);
+      else applyDeskBackground('', '');
+    }
+
+    function compressDeskImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxW = 1600;
+            const scale = Math.min(1, maxW / img.width);
+            const off = document.createElement('canvas');
+            off.width = Math.round(img.width * scale);
+            off.height = Math.round(img.height * scale);
+            off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
+            URL.revokeObjectURL(url);
+            resolve(off.toDataURL('image/jpeg', 0.85));
+          } catch (err) { reject(err); }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지를 읽지 못했습니다.')); };
+        img.src = url;
+      });
+    }
+
+    async function attachDeskBackground(file) {
+      if (!file) return;
+      const isVideo = /^video\//.test(file.type || '');
+      if (isVideo) {
+        const url = URL.createObjectURL(file);
+        applyDeskBackground('video', url);
+        showToast('영상을 종이 배경으로 깔았어요. (이 기기에서만 보입니다)');
+        return;
+      }
+      try {
+        const dataUrl = await compressDeskImage(file);
+        applyDeskBackground('image', dataUrl);
+        try {
+          if (dataUrl.length < 1200000) localStorage.setItem(deskBgStorageKey(deskStudio.deskId), dataUrl);
+          else localStorage.removeItem(deskBgStorageKey(deskStudio.deskId));
+        } catch (err) { /* 저장 공간이 없으면 이번 화면에서만 사용 */ }
+        showToast('사진을 종이 배경으로 깔았어요.');
+      } catch (err) {
+        showToast('사진을 불러오지 못했어요. 다른 파일로 시도해 주세요.');
+      }
+    }
+
+    /* ==========================================================================
+       같은 테이블 채팅
+       ========================================================================== */
+    function deskChatList(deskId) {
+      if (!deskChatLogs.has(deskId)) deskChatLogs.set(deskId, []);
+      return deskChatLogs.get(deskId);
+    }
+    function pushDeskChat(deskId, message) {
+      const list = deskChatList(deskId);
+      list.push(message);
+      while (list.length > 80) list.shift();
+    }
+
+    function renderChatMessages(container, deskId, emptyText) {
+      if (!container) return;
+      const list = deskId ? deskChatList(deskId) : [];
+      if (!list.length) {
+        container.innerHTML = `<p class="desk-chat-empty">${escapeHtml(emptyText)}</p>`;
+        return;
+      }
+      const nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 40;
+      container.innerHTML = list.slice(-60).map(msg => `
+        <div class="desk-chat-msg ${msg.mine ? 'mine' : ''}">
+          <span class="who">${escapeHtml(msg.fromName || '손님')}</span>
+          <span class="bubble">${escapeHtml(msg.text)}</span>
+        </div>`).join('');
+      if (nearBottom) container.scrollTop = container.scrollHeight;
+    }
+
+    function refreshDeskChatPanels() {
+      const seatedDesk = myDeskId();
+      const openDesk = deskStudio.open ? deskStudio.deskId : null;
+      const loungeDesk = seatedDesk;
+      const loungeTitle = loungeDesk ? deskDef(loungeDesk).name : '같은 테이블 채팅';
+      const loungeSub = loungeDesk ? '같은 테이블 사람끼리' : '자리에 앉으면 대화할 수 있어요';
+      const t1 = deskEl('cafe-chat-title'), s1 = deskEl('cafe-chat-sub');
+      if (t1) t1.textContent = loungeTitle;
+      if (s1) s1.textContent = loungeSub;
+      renderChatMessages(deskEl('cafe-chat-messages'), loungeDesk,
+        '같은 테이블에 앉은 사람끼리 나누는 이야기예요. 보낸 말은 상대 캐릭터 머리 위 말풍선으로도 뜹니다.');
+      const i1 = deskEl('cafe-chat-input'), b1 = deskEl('cafe-chat-send');
+      if (i1) i1.disabled = !loungeDesk;
+      if (b1) b1.disabled = !loungeDesk;
+
+      const t2 = deskEl('desk-chat-title'), s2 = deskEl('desk-chat-sub');
+      if (t2) t2.textContent = openDesk ? `${deskDef(openDesk).name} 채팅` : '같은 테이블 채팅';
+      if (s2) s2.textContent = openDesk ? '함께 쓰는 사람들과' : '함께 쓰는 사람들과 이야기';
+      renderChatMessages(deskEl('desk-chat-messages'), openDesk, '같은 테이블 사람들과 나누는 이야기예요.');
+      const i2 = deskEl('desk-chat-input'), b2 = deskEl('desk-chat-send');
+      const canChat = Boolean(openDesk || loungeDesk);
+      if (i2) i2.disabled = !canChat;
+      if (b2) b2.disabled = !canChat;
+    }
+
+    function sendDeskChat(text) {
+      const msg = String(text || '').trim().slice(0, 200);
+      if (!msg) return false;
+      const deskId = deskStudio.open ? deskStudio.deskId : myDeskId();
+      if (!deskId) { showToast('먼저 자리에 앉으면 같은 테이블 사람과 대화할 수 있어요.'); return false; }
+      const me = state.profile || {};
+      const mySeat = (() => { const room = cafeLobbyRoom(); return room ? getMySeatNumberInRoom(room) : null; })();
+      const payload = {
+        deskId,
+        text: msg,
+        fromName: String(me.nickname || '작가님').slice(0, 20),
+        fromUid: String(cafeLobbyMyUid || me.clientId || ''),
+        seat: mySeat || null,
+        at: Date.now()
+      };
+      pushDeskChat(deskId, { ...payload, mine: true });
+      refreshDeskChatPanels();
+      if (state.viewMode === 'cafe' && mySeat) showEmojiBubbleOnSeat(mySeat, msg.slice(0, 24));
+      if (serverReady && fbDb) {
+        try {
+          setDoc(doc(collection(fbDb, CAFE_EVENTS_COLL)), {
+            type: 'chat',
+            deskId,
+            text: msg,
+            fromName: payload.fromName,
+            fromUid: payload.fromUid,
+            seat: payload.seat,
+            createdAt: serverTimestamp()
+          }).catch(err => console.warn('채팅 전송 실패:', err));
+        } catch (err) { console.warn('채팅 전송 실패:', err); }
+      }
+      return true;
+    }
+
+    function handleRemoteDeskChat(ev) {
+      const createdAt = cafeLobbyTsToMs(ev.createdAt);
+      if (createdAt && Date.now() - createdAt > 10 * 60000) return;
+      const deskId = String(ev.deskId || '');
+      if (!deskId || !DESK_DEFS[deskId]) return;
+      if (ev.fromUid && ev.fromUid === cafeLobbyMyUid) return;   // 같은 사람의 다른 탭은 내 화면에서 한 번만
+      const text = String(ev.text || '').slice(0, 200);
+      if (!text) return;
+      pushDeskChat(deskId, {
+        text,
+        fromName: String(ev.fromName || '손님').slice(0, 20),
+        at: createdAt || Date.now(),
+        mine: false
+      });
+      refreshDeskChatPanels();
+      const seat = Number(ev.seat);
+      if (state.viewMode === 'cafe' && Number.isInteger(seat) && seat > 0) {
+        showEmojiBubbleOnSeat(seat, text.slice(0, 24), { fallbackToToast: true });
+      }
+    }
+
+    /* ==========================================================================
+       PDF 저장 (글 + 그림 + 종이 배경)
+       ========================================================================== */
+    function loadJsPdfLib() {
+      if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+      if (window.__jspdfLoading) return window.__jspdfLoading;
+      window.__jspdfLoading = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+        s.async = true;
+        s.onload = () => (window.jspdf && window.jspdf.jsPDF) ? resolve(window.jspdf.jsPDF) : reject(new Error('PDF 라이브러리를 불러오지 못했습니다.'));
+        s.onerror = () => reject(new Error('PDF 라이브러리를 불러오지 못했습니다.'));
+        document.head.appendChild(s);
+      });
+      return window.__jspdfLoading;
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const lines = [];
+      String(text).split('\n').forEach(para => {
+        if (!para.trim()) { lines.push(''); return; }
+        let line = '';
+        for (const ch of para) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = ch;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+      });
+      return lines;
+    }
+
+    function drawDeskBackgroundOnCanvas(ctx, W, H) {
+      const bg = deskStudio.bg;
+      if (!bg || !bg.type) return false;
+      try {
+        if (bg.type === 'image') {
+          const img = bg.img && bg.img.complete ? bg.img : new Image();
+          if (!bg.img) img.src = bg.src;
+          if (!img.complete) return false;
+          const ratio = Math.max(W / img.width, H / img.height);
+          const w = img.width * ratio, h = img.height * ratio;
+          ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+          return true;
+        }
+        if (bg.type === 'video' && bg.el && bg.el.videoWidth) {
+          const v = bg.el;
+          const ratio = Math.max(W / v.videoWidth, H / v.videoHeight);
+          const w = v.videoWidth * ratio, h = v.videoHeight * ratio;
+          ctx.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
+          return true;
+        }
+      } catch (err) {}
+      return false;
+    }
+
+    async function renderPaperPages(opts) {
+      await (document.fonts ? document.fonts.ready : Promise.resolve());
+      const W = 1000, H = 1414;
+      const padX = 80, padTop = 92, padBottom = 88;
+      const font = opts.fontFamily || "'Gowun Batang', 'Noto Sans KR', serif";
+      const titleSize = 36, bodySize = 23, lineHeight = 42;
+      const probe = document.createElement('canvas').getContext('2d');
+      probe.font = `${bodySize}px ${font}`;
+      const lines = wrapCanvasText(probe, opts.text || '', W - padX * 2);
+      const contentTop = padTop + (opts.title ? 68 : 0);
+      const perPage = Math.max(8, Math.floor((H - contentTop - padBottom) / lineHeight));
+      const pages = [];
+      if (!lines.length) lines.push('');
+      for (let i = 0; i < lines.length; i += perPage) pages.push(lines.slice(i, i + perPage));
+
+      const canvases = pages.map((pageLines, pageIndex) => {
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+        if (opts.drawBackground) drawDeskBackgroundOnCanvas(ctx, W, H);
+        ctx.fillStyle = '#1B1A18';
+        let y = padTop;
+        if (pageIndex === 0 && opts.title) {
+          ctx.font = `800 ${titleSize}px ${font}`;
+          ctx.fillText(String(opts.title).slice(0, 60), padX, y + titleSize);
+          y += 66;
+        }
+        ctx.font = `${bodySize}px ${font}`;
+        pageLines.forEach(line => {
+          y += lineHeight;
+          if (line) ctx.fillText(line, padX, y);
+        });
+        if (pageIndex === 0 && opts.drawingCanvas) {
+          try { ctx.drawImage(opts.drawingCanvas, 0, 0, W, H); } catch (err) {}
+        }
+        return c;
+      });
+      return canvases;
+    }
+
+    async function savePaperPdf(opts) {
+      const JsPDF = await loadJsPdfLib();
+      const pages = await renderPaperPages(opts);
+      const pdf = new JsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+      pages.forEach((canvas, i) => {
+        if (i > 0) pdf.addPage();
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 595.28, 841.89);
+      });
+      pdf.save(`${sanitizeFileName(opts.title || '서재_원고')}.pdf`);
+      return pages.length;
+    }
+
+    function sanitizeFileName(name) {
+      return String(name || '서재_원고').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60) || '서재_원고';
+    }
+
+    async function downloadDeskPdf() {
+      if (!deskStudio.open) return;
+      const btn = deskEl('desk-download-pdf');
+      const prev = btn ? btn.textContent : '';
+      if (btn) { btn.textContent = 'PDF 만드는 중…'; btn.disabled = true; }
+      try {
+        await savePaperPdf({
+          title: deskEl('desk-title').value.trim() || deskDef(deskStudio.deskId).name,
+          text: getDeskText(),
+          drawingCanvas: deskEl('desk-canvas'),
+          drawBackground: true,
+          fontFamily: "'Gowun Batang', 'Noto Sans KR', serif"
+        });
+        showToast('글과 그림을 PDF로 저장했어요.');
+      } catch (err) {
+        console.warn('PDF 저장 실패:', err);
+        showToast('PDF를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      } finally {
+        if (btn) { btn.textContent = prev || 'PDF 저장'; btn.disabled = false; }
+      }
+    }
+
+    async function downloadStudioPdf() {
+      const doc = getCurrentDoc();
+      if (!doc) return;
+      const bodyTxt = manuscriptEngine.active ? manuscriptEngine.getText() : document.getElementById('editor-content').innerText;
+      showToast('PDF를 만들고 있어요…');
+      try {
+        await savePaperPdf({
+          title: doc.title || '제목 없음',
+          text: bodyTxt || '',
+          drawingCanvas: document.getElementById('drawing-canvas'),
+          drawBackground: false,
+          fontFamily: doc.fontFamily || "'Gowun Batang', 'Noto Sans KR', serif"
+        });
+        showToast('원고를 PDF로 저장했어요.');
+      } catch (err) {
+        console.warn('PDF 저장 실패:', err);
+        showToast('PDF를 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
+      }
+    }
+
+    /* ==========================================================================
+       닉네임 팝업 (처음 접속 시 바로)
+       ========================================================================== */
+    function nicknameNeedsSetup() {
+      try { if (localStorage.getItem('seojae.nicknameChosen') === '1') return false; } catch (err) {}
+      const nick = String((state.profile && state.profile.nickname) || '').trim();
+      return !nick || nick === '작가님';
+    }
+
+    function openNicknameModal() {
+      if (nickPopupShown) return;
+      nickPopupShown = true;
+      nickDraftEmoji = (state.profile && state.profile.avatarEmoji) || '🦊';
+      const modal = deskEl('modal-nickname');
+      if (!modal) return;
+      const input = deskEl('nickname-input');
+      if (input) {
+        input.value = (state.profile.nickname && state.profile.nickname !== '작가님') ? state.profile.nickname : '';
+      }
+      document.querySelectorAll('#modal-nickname .nk-avatar').forEach(btn => {
+        btn.classList.toggle('sel', btn.dataset.emoji === nickDraftEmoji);
+      });
+      updateNicknameSaveState();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => { try { input && input.focus(); } catch (err) {} }, 150);
+    }
+
+    function closeNicknameModal() {
+      const modal = deskEl('modal-nickname');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateNicknameSaveState() {
+      const input = deskEl('nickname-input');
+      const btn = deskEl('nickname-save');
+      if (btn) btn.disabled = !(input && input.value.trim());
+    }
+
+    function saveNicknameFromModal() {
+      const input = deskEl('nickname-input');
+      const value = String((input && input.value) || '').trim().slice(0, 16);
+      if (!value) { if (input) input.focus(); return; }
+      state.profile.nickname = value;
+      state.profile.avatarEmoji = nickDraftEmoji;
+      try { localStorage.setItem('seojae.nicknameChosen', '1'); } catch (err) {}
+      closeNicknameModal();
+      try { persistState(true); } catch (err) {}
+      try { cafeVoiceRefreshIdentity(); } catch (err) {}
+      try { if (state.viewMode === 'cafe') renderCafeLounge(); } catch (err) {}
+      try { renderCafeMiniPreview(true); } catch (err) {}
+      try { refreshDeskChatPanels(); } catch (err) {}
+      showToast(`${value}님, 어서 오세요. 이제 카페에서 이 이름으로 보여요.`);
+    }
+
+    /* ==========================================================================
+       같은 브라우저 여러 탭 = 1명 (대표 탭만 좌석을 올립니다)
+       ========================================================================== */
+    function startPresenceLeaderElection() {
+      if (!navigator.locks || !navigator.locks.request) {
+        cafeLobbyIsPresenceOwner = true;
+        return;
+      }
+      cafeLobbyIsPresenceOwner = false;
+      navigator.locks.request('seojae-cafe-presence', { mode: 'exclusive' }, () => new Promise(() => {
+        cafeLobbyIsPresenceOwner = true;
+        try { cafeLobbyPushPresence(true); } catch (err) {}
+        if (state.viewMode === 'cafe') { try { renderCafeLounge(); } catch (err) {} }
+      })).catch(() => { cafeLobbyIsPresenceOwner = true; });
+    }
+
+    function adoptSeatFromServerDoc(mine) {
+      if (cafeLobbyIsPresenceOwner) return;
+      const room = cafeLobbyRoom();
+      if (!room || !mine || !mine.seat) return;
+      const current = getMySeatNumberInRoom(room);
+      if (current && Number(current) === Number(mine.seat)) return;
+      room.seats.forEach(seat => { if (seat.occupant && seat.occupant.isUser) seat.occupant = null; });
+      const target = room.seats.find(seat => Number(seat.seatNumber) === Number(mine.seat));
+      if (!target) return;
+      const p = state.profile || {};
+      target.occupant = {
+        id: p.clientId, nickname: p.nickname || '작가님', status: p.status || '집필 집중 중 ✍️',
+        avatarEmoji: p.avatarEmoji || '🦊', photoDataUrl: p.photoDataUrl || '', isUser: true, isLiveTab: true
+      };
+      try { persistState(); } catch (err) {}
+      if (state.viewMode === 'cafe') {
+        try { cafeLobbyApplySeatDom(new Set([current, target.seatNumber].filter(Boolean))); } catch (err) {}
+      }
+    }
+
+    let cafeSeatBroadcast = null;
+    try { cafeSeatBroadcast = new BroadcastChannel('seojae-cafe-seat'); } catch (err) {}
+    if (cafeSeatBroadcast) {
+      cafeSeatBroadcast.onmessage = (event) => {
+        const msg = event.data || {};
+        if (msg.type !== 'seat-move' || !cafeLobbyIsPresenceOwner) return;
+        const room = cafeLobbyRoom();
+        if (!room) return;
+        const seat = room.seats.find(item => Number(item.seatNumber) === Number(msg.seat));
+        if (!seat || seat.occupant) return;
+        try { handleCafeSeatSelect(Number(msg.seat), room); } catch (err) {}
+      };
+    }
+
+    /* ==========================================================================
+       이벤트 연결 & 초기화
+       ========================================================================== */
+    function bindDeskStudioEvents() {
+      const back = deskEl('desk-studio-back');
+      if (back) back.addEventListener('click', closeDeskStudio);
+      const drawBtn = deskEl('desk-draw-toggle');
+      if (drawBtn) drawBtn.addEventListener('click', () => setDeskDrawMode(!deskStudio.drawMode));
+      const bgBtn = deskEl('desk-bg-btn');
+      const bgInput = deskEl('desk-bg-input');
+      if (bgBtn && bgInput) {
+        bgBtn.addEventListener('click', () => bgInput.click());
+        bgInput.addEventListener('change', async () => {
+          const file = bgInput.files && bgInput.files[0];
+          bgInput.value = '';
+          if (file) await attachDeskBackground(file);
+        });
+      }
+      const bgReset = deskEl('desk-bg-reset');
+      if (bgReset) bgReset.addEventListener('click', () => {
+        applyDeskBackground('', '');
+        try { localStorage.removeItem(deskBgStorageKey(deskStudio.deskId)); } catch (err) {}
+        showToast('종이 배경을 기본으로 되돌렸어요.');
+      });
+      const txtBtn = deskEl('desk-download-txt');
+      if (txtBtn) txtBtn.addEventListener('click', () => {
+        const title = deskEl('desk-title').value.trim() || deskDef(deskStudio.deskId).name;
+        const blob = new Blob([`${title}\n\n${getDeskText()}`], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${sanitizeFileName(title)}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('텍스트 파일로 저장했어요.');
+      });
+      const pdfBtn = deskEl('desk-download-pdf');
+      if (pdfBtn) pdfBtn.addEventListener('click', downloadDeskPdf);
+      const clearBtn = deskEl('desk-canvas-clear');
+      if (clearBtn) clearBtn.addEventListener('click', () => { clearDeskCanvas(); queueDeskSave(300); });
+      document.querySelectorAll('#desk-draw-bar .desk-color').forEach(btn => {
+        btn.addEventListener('click', () => {
+          deskStudio.penColor = btn.dataset.deskColor || '#1B1A18';
+          document.querySelectorAll('#desk-draw-bar .desk-color').forEach(b => b.classList.toggle('sel', b === btn));
+        });
+      });
+      const sizeRange = deskEl('desk-pen-size');
+      if (sizeRange) sizeRange.addEventListener('input', () => { deskStudio.penSize = Number(sizeRange.value) || 3; });
+
+      const editor = deskEl('desk-editor');
+      if (editor) {
+        editor.addEventListener('input', () => { if (!deskStudio.drawMode) queueDeskSave(700); });
+        editor.addEventListener('blur', () => flushDeskSave());
+      }
+      const title = deskEl('desk-title');
+      if (title) title.addEventListener('input', () => queueDeskSave(700));
+      const df = deskEl('desk-chat-form');
+      if (df) df.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = deskEl('desk-chat-input');
+        if (input && sendDeskChat(input.value)) input.value = '';
+      });
+      const cf = deskEl('cafe-chat-form');
+      if (cf) cf.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = deskEl('cafe-chat-input');
+        if (input && sendDeskChat(input.value)) input.value = '';
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && deskStudio.open) closeDeskStudio();
+      });
+
+      // 좌석표의 연필은 다시 그려져도 살아 있도록 문서 단위로 한 번만 위임합니다.
+      document.addEventListener('click', (e) => {
+        const pencil = e.target.closest && e.target.closest('.desk-pencil');
+        if (!pencil) return;
+        const deskId = pencil.dataset.deskId;
+        if (!deskId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openDeskStudio(deskId);
+      }, true);
+
+      // 여러 탭 중 대표 탭만 좌석을 올리도록 하고, 다른 탭에서 자리를 고르면 대표 탭에 알립니다.
+      document.addEventListener('click', (e) => {
+        if (cafeLobbyIsPresenceOwner) return;
+        const seatBtn = e.target.closest && e.target.closest('.fp-seat-btn[data-seat-num]');
+        if (!seatBtn) return;
+        const room = cafeLobbyRoom();
+        if (!room) return;
+        const seat = room.seats.find(item => Number(item.seatNumber) === Number(seatBtn.dataset.seatNum));
+        if (!seat || seat.occupant) return;
+        try { cafeSeatBroadcast && cafeSeatBroadcast.postMessage({ type: 'seat-move', seat: Number(seatBtn.dataset.seatNum) }); } catch (err) {}
+      }, true);
+    }
+
+    function initNicknamePopup() {
+      const modal = deskEl('modal-nickname');
+      if (!modal) return;
+      const input = deskEl('nickname-input');
+      if (input) input.addEventListener('input', updateNicknameSaveState);
+      document.querySelectorAll('#modal-nickname .nk-avatar').forEach(btn => {
+        btn.addEventListener('click', () => {
+          nickDraftEmoji = btn.dataset.emoji || '🦊';
+          document.querySelectorAll('#modal-nickname .nk-avatar').forEach(b => b.classList.toggle('sel', b === btn));
+        });
+      });
+      const save = deskEl('nickname-save');
+      if (save) save.addEventListener('click', saveNicknameFromModal);
+      if (input) input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveNicknameFromModal(); } });
+      const skip = deskEl('nk-skip');
+      if (skip) skip.addEventListener('click', () => {
+        try { localStorage.setItem('seojae.nicknameChosen', '1'); } catch (err) {}
+        closeNicknameModal();
+      });
+      if (nicknameNeedsSetup()) {
+        // 화면이 그려진 직후 바로 팝업이 뜨도록 합니다.
+        setTimeout(openNicknameModal, 350);
+      }
+    }
+
+    // 바깥(검증 스크립트)에서 상태를 확인할 수 있는 창구
+    window.__seojaeDesk = {
+      get open() { return deskStudio.open; },
+      get deskId() { return deskStudio.deskId; },
+      get rev() { return deskStudio.rev; },
+      get text() { return getDeskText(); },
+      get hasBackground() { return Boolean(deskStudio.bg && deskStudio.bg.src); },
+      get bgType() { return deskStudio.bg ? deskStudio.bg.type : ''; },
+      get chats() { const id = deskStudio.open ? deskStudio.deskId : myDeskId(); return id ? deskChatList(id).slice() : []; },
+      get desks() { return Object.keys(deskRemoteCache); },
+      get nickname() { return String((state.profile && state.profile.nickname) || ''); },
+      get mySeat() { const room = cafeLobbyRoom(); return room ? getMySeatNumberInRoom(room) : null; },
+      get presenceOwner() { return Boolean(cafeLobbyIsPresenceOwner); },
+      openDesk(id) { openDeskStudio(id); },
+      closeDesk() { closeDeskStudio(); },
+      chat(text) { return sendDeskChat(text); },
+      pdf() { return downloadDeskPdf(); }
+    };
+
+
     /* ========================================================================
        14. 앱 부트스트랩
        ======================================================================== */
@@ -7923,6 +9156,8 @@
         });
       } catch (err) { console.warn('좌석 정리 실패:', err); }
 
+      // 같은 브라우저의 여러 탭 중 대표 탭 하나만 좌석을 올리도록 먼저 선출합니다.
+      try { startPresenceLeaderElection(); } catch (err) {}
       // 다른 기기와 좌석 공유 시작 (Firestore 실시간 리스너)
       try { cafeLobbyBoot(); } catch (err) { console.warn('좌석 동기화 시작 실패:', err); }
 
@@ -7935,6 +9170,8 @@
       syncEffectsUI();
       updateStorageBadgeUI('saved');
       bindEvents();
+      bindDeskStudioEvents();
+      initNicknamePopup();
       setCafePlayerMode(state.cafe.playerMode || 'vinyl', false);
       syncMusicUI();
 
