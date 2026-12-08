@@ -3867,7 +3867,9 @@
           || mineDoc.peerId !== profile.peerId
           || mineDoc.voiceRoom !== profile.voiceRoom
           || mineDoc.voiceOn !== profile.voiceOn;
-        if (drift) cafeLobbyPushPresence(true);
+        // 방금 누군가(같은 계정의 다른 탭 등) 쓴 문서를 곧바로 덮어써서 서로 밀어내지 않도록 잠깐 기다립니다.
+        const justWritten = mineDoc && mineDoc.updatedMs && (now - mineDoc.updatedMs < 2000);
+        if (drift && !justWritten) cafeLobbyPushPresence(true);
       } else if (mineDoc) {
         cafeLobbyPushPresence(false);
       }
