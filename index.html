@@ -81,6 +81,8 @@
     .z-layer-popover { z-index: 2000; }
     .z-layer-modal { z-index: 2500; }
     .z-layer-toast { z-index: 3000; }
+    /* 토스트 문장이 단어 중간에서 끊기지 않도록 */
+    #toast-box > div { max-width: calc(100vw - 28px); word-break: keep-all; text-align: center; }
 
     * {
       box-sizing: border-box;
