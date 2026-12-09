@@ -1021,7 +1021,9 @@
       #cafe-lounge-view > .max-w-7xl > * { margin-top:0 !important; }
       #cafe-profile-card { order:1; padding:10px !important; gap:9px !important; }
       #cafe-spaces-section { order:2; padding:11px !important; }
-      #cafe-focus-tools { order:3; }
+      /* 좌석 바로 아래에 테이블 채팅, 사운드룸·뽀모도로는 그 다음 */
+      #cafe-chat-panel { order:3; }
+      #cafe-focus-tools { order:4; }
       .mobile-floorplan-title { display:inline; }
       .desktop-floorplan-title { display:none; }
       .floorplan-help, .fp-map-legend { display:none !important; }
@@ -1558,6 +1560,19 @@
 
       /* 뽀모도로: 토마토 + LCD 한 줄, 큰 버튼 */
       #cafe-pomodoro { padding:20px 12px 12px; gap:12px; }
+
+      /* 뽀모도로 접기/펼치기 — 사운드룸과 같은 헤더 화살표 */
+      #cafe-pomodoro .pomodoro-head { gap:6px; }
+      #cafe-pomodoro .pomodoro-head-copy { flex:1 1 auto; min-width:0; }
+      #cafe-pomodoro .pomodoro-fold-btn { display:flex; align-items:center; justify-content:center; flex:0 0 28px; width:28px; height:28px; padding:0; border:3px solid var(--px-ink); background:#fff6e4; cursor:pointer; }
+      #cafe-pomodoro .pomodoro-fold-btn::before { content:''; border:4px solid transparent; border-top:5px solid var(--px-ink); border-bottom:0; margin-top:1px; }
+      #cafe-pomodoro.is-folded .pomodoro-fold-btn::before { border-top:0; border-bottom:5px solid var(--px-ink); margin-top:0; margin-bottom:1px; }
+      #cafe-pomodoro.is-folded .pomodoro-main, #cafe-pomodoro.is-folded .pomodoro-settings, #cafe-pomodoro.is-folded .pomodoro-actions { display:none !important; }
+      #cafe-pomodoro.is-folded { padding:14px 12px 12px; gap:0; }
+      #cafe-pomodoro.is-folded .pomodoro-head { align-items:center; }
+      #cafe-pomodoro.is-folded .pomodoro-kicker { display:none; }
+      #cafe-pomodoro.is-folded .pomodoro-head h3 { margin-top:0; }
+      #cafe-pomodoro.is-folded .pomodoro-fold-time { display:inline-block; flex:0 0 auto; padding:3px 6px; border:2px solid var(--px-ink); background:#c9d29c; color:#3d4a2e; font-family:var(--px-font); font-size:13px; line-height:1; letter-spacing:0; font-variant-numeric:tabular-nums; }
       #cafe-pomodoro .pomodoro-head h3 { font-size:15px; }
       #cafe-pomodoro .pomodoro-phase { padding:4px 8px; font-size:10px; }
       #cafe-pomodoro .pomodoro-main { gap:12px; }
@@ -1577,6 +1592,7 @@
        다듬기 ④ 모바일 — 날씨 버튼 숨김 / 좌석 박스 격자 / 음악 플레이어 축소·접기
        ===================================================================== */
     .lp-fold-btn { display:none; }
+    .pomodoro-fold-btn, .pomodoro-fold-time { display:none; }
     #mobile-room-people { display:grid; grid-template-columns:repeat(var(--msr-cols,2),minmax(0,1fr)); gap:8px; border:0; background:none; box-shadow:none; }
     #mobile-room-people .msr-group { grid-column:1 / -1; margin-top:2px; padding:4px 10px; border:2px solid var(--px-ink); }
     #mobile-room-people .msr-group:not(:first-child) { border-top:2px solid var(--px-ink); }
@@ -1734,7 +1750,7 @@
       font-family: 'Gowun Batang', 'Noto Sans KR', serif; font-size: 17px; color: inherit;
     }
     #desk-title::placeholder { color: var(--text-muted); opacity: .45; font-weight: 700; }
-    #cafe-lounge-view .max-w-7xl > #cafe-chat-panel { order: 4; }
+    #cafe-lounge-view .max-w-7xl > #cafe-chat-panel { order: 3; }
     #desk-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; touch-action: none; }
     #desk-canvas.draw-active { pointer-events: auto; cursor: crosshair; }
     .desk-draw-bar { display: none; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; margin-bottom: 6px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-surface-solid); }
@@ -2165,8 +2181,10 @@
         </div>
         <section id="cafe-pomodoro" class="cafe-pomodoro" aria-label="뽀모도로 타이머">
           <div class="pomodoro-head">
-            <div><div class="pomodoro-kicker"><i class="px-ico ico-sprout" aria-hidden="true"></i>SEOJAE LITTLE GARDEN</div><h3>토마토 뽀모도로</h3></div>
+            <div class="pomodoro-head-copy"><div class="pomodoro-kicker"><i class="px-ico ico-sprout" aria-hidden="true"></i>SEOJAE LITTLE GARDEN</div><h3>토마토 뽀모도로</h3></div>
+            <span id="pomodoro-fold-time" class="pomodoro-fold-time">25:00</span>
             <span id="pomodoro-phase" class="pomodoro-phase">집중 시간</span>
+            <button type="button" id="pomodoro-fold-btn" class="pomodoro-fold-btn" aria-label="뽀모도로 접기/펼치기" aria-expanded="true" title="접기/펼치기"></button>
           </div>
           <div class="pomodoro-main">
             <div class="pomodoro-tomato" aria-hidden="true"></div>
@@ -4639,6 +4657,8 @@
       const pomoBox = document.getElementById('cafe-pomodoro');
       if (pomoBox) { pomoBox.dataset.phase = pomodoroState.phase; pomoBox.classList.toggle('is-running', pomodoroState.running); }
       display.textContent = pomodoroFormat(pomodoroState.remaining);
+      const foldTime = document.getElementById('pomodoro-fold-time');
+      if (foldTime) foldTime.textContent = pomodoroFormat(pomodoroState.remaining);
       phase.textContent = pomodoroState.phase === 'focus' ? '집중 시간' : '휴식 시간';
       start.textContent = pomodoroState.running ? '일시정지' : (pomodoroState.remaining === pomodoroDuration(pomodoroState.phase) ? '시작' : '계속');
       status.textContent = pomodoroState.running ? '지금은 타이머가 진행 중이에요.' : (pomodoroState.phase === 'focus' ? '집중할 시간을 설정하고 시작해 보세요.' : '잠시 쉬어가세요. 준비되면 시작을 눌러 주세요.');
@@ -4980,6 +5000,28 @@
       btn.addEventListener('click', () => {
         folded = !folded;
         try { localStorage.setItem('seojae.lpFolded', folded ? '1' : '0'); } catch (err) {}
+        apply();
+      });
+    })();
+
+    /* 모바일: 토마토 뽀모도로 접기 (사운드룸처럼 처음엔 접힌 상태, 선택은 기억) */
+    (function bindPomodoroFold() {
+      const box = document.getElementById('cafe-pomodoro');
+      const btn = document.getElementById('pomodoro-fold-btn');
+      if (!box || !btn) return;
+      let folded = false;
+      try {
+        const saved = localStorage.getItem('seojae.pomodoroFolded');
+        folded = saved === null ? window.matchMedia('(max-width:767px)').matches : saved === '1';
+      } catch (err) {}
+      const apply = () => {
+        box.classList.toggle('is-folded', folded);
+        btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      };
+      apply();
+      btn.addEventListener('click', () => {
+        folded = !folded;
+        try { localStorage.setItem('seojae.pomodoroFolded', folded ? '1' : '0'); } catch (err) {}
         apply();
       });
     })();
