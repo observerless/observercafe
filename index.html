@@ -1839,6 +1839,119 @@
     #nickname-save { width: 100%; margin-top: 16px; border: none; border-radius: 12px; background: var(--accent); color: #fff; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
     #nickname-save:disabled { opacity: .5; cursor: not-allowed; }
     .nk-skip { width: 100%; margin-top: 8px; background: none; border: none; color: var(--text-muted); font-size: 11.5px; cursor: pointer; }
+
+    /* ===================== 계정 (게스트 · 로그인 · 회원가입) ===================== */
+    #modal-account .acct-card { width: min(420px, calc(100vw - 28px)); max-height: calc(100vh - 40px); overflow-y: auto; background: var(--bg-surface-solid); border-radius: 20px; border: 1px solid var(--border-subtle); box-shadow: 0 30px 80px -20px rgba(0,0,0,.45); padding: 20px; }
+    .acct-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    #account-title { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+    .acct-close { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border-subtle); background: var(--bg-hover); color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+    .acct-status { margin-top: 8px; font-size: 11.5px; line-height: 1.65; color: var(--text-secondary); word-break: keep-all; }
+    .acct-tabs { display: flex; gap: 6px; margin-top: 14px; padding: 4px; border-radius: 12px; background: var(--bg-hover); }
+    .acct-tabs.hidden { display: none; }
+    .acct-tab { flex: 1 1 0; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: var(--text-secondary); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .acct-tab.is-active { background: var(--bg-surface-solid); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.10); }
+    .acct-form { margin-top: 13px; display: flex; flex-direction: column; gap: 9px; }
+    .acct-form.hidden { display: none; }
+    .acct-field { display: flex; flex-direction: column; gap: 4px; }
+    .acct-field.hidden { display: none; }
+    .acct-field > span { font-size: 10.5px; font-weight: 800; color: var(--text-secondary); letter-spacing: .02em; }
+    .acct-field > span em { font-style: normal; font-weight: 600; color: var(--text-muted); }
+    .acct-field input { width: 100%; border: 1.5px solid var(--border-strong); background: var(--bg-app); color: var(--text-primary); border-radius: 11px; padding: 10px 12px; font-size: 14px; font-weight: 600; outline: none; }
+    .acct-field input:focus { border-color: var(--accent); }
+    .acct-error { margin: 0; font-size: 11px; line-height: 1.5; color: #b23a2f; word-break: keep-all; }
+    .acct-error:empty { display: none; }
+    .acct-primary { width: 100%; margin-top: 2px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .acct-primary:disabled { opacity: .55; cursor: progress; }
+    .acct-signed { margin-top: 14px; }
+    .acct-signed.hidden { display: none; }
+    .acct-user { display: flex; align-items: center; gap: 10px; padding: 11px; border-radius: 13px; background: var(--bg-hover); }
+    .acct-user-avatar { width: 38px; height: 38px; flex: 0 0 38px; display: flex; align-items: center; justify-content: center; border-radius: 11px; background: var(--accent-soft); font-size: 20px; }
+    .acct-user-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+    .acct-user-copy b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .acct-user-copy small { font-size: 10.5px; color: var(--text-muted); line-height: 1.4; }
+    .acct-ghost { width: 100%; margin-top: 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--bg-surface-solid); color: var(--text-primary); padding: 11px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .acct-hint { margin-top: 9px; font-size: 10.5px; line-height: 1.6; color: var(--text-muted); word-break: keep-all; }
+
+    /* ===================== 카페 층 전환 탭 ===================== */
+    .cafe-floor-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--bg-hover); width: max-content; max-width: 100%; }
+    .cafe-floor-tab { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border: 0; border-radius: 999px; background: none; color: var(--text-secondary); font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: background-color .12s, color .12s; }
+    .cafe-floor-tab b { padding: 2px 7px; border-radius: 999px; background: var(--bg-surface-solid); color: var(--text-muted); font-size: 10.5px; font-weight: 800; }
+    .cafe-floor-tab.is-active { background: var(--accent); color: #fff; }
+    .cafe-floor-tab.is-active b { background: rgba(255,255,255,.22); color: #fff; }
+    @media (max-width: 767px) { .cafe-floor-tabs { width: 100%; } .cafe-floor-tab { flex: 1 1 0; justify-content: center; padding: 8px 9px; font-size: 11.5px; } }
+
+    /* ===================== 카페 2층 · 옥상 다락 서재 (31~60번) ===================== */
+    .cafe-floorplan-upper { padding: 6px; border-color: #3f2c22; background-color: #6b4a34; background-image: repeating-linear-gradient(90deg, rgba(43,30,24,.22) 0 4px, transparent 4px 118px), linear-gradient(160deg,#7a573d,#5a3f2e); box-shadow: 4px 4px 0 rgba(30,20,16,.34); }
+    .fp2-roof-sign { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 5px 9px; background: #3f2c22; border: 3px solid #2b1e18; color: #ffe9c4; }
+    .fp2-roof-sign b { font: 800 13px/1 var(--px-font,'Press Start 2P',monospace); letter-spacing: .04em; color: #ffd77a; }
+    .fp2-roof-sign span { font-size: 9px; letter-spacing: .12em; }
+    .fp2-roof-sign em { margin-left: auto; font-style: normal; font-size: 8px; letter-spacing: .18em; color: #c9a887; }
+
+    /* 2층 통창: 밤하늘 · 별 · 도시 불빛 */
+    #cafe-floor-2 .fp2-sky { height: 96px; min-height: 0; border-color: #2b1e18; background: #141b33; }
+    #cafe-floor-2 .fp2-sky::before {
+      background-image:
+        radial-gradient(circle at 12% 20%, rgba(255,247,214,.95) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 27% 33%, rgba(255,247,214,.7) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 41% 16%, rgba(255,247,214,.9) 0 1.2px, transparent 1.8px),
+        radial-gradient(circle at 58% 27%, rgba(255,247,214,.7) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 72% 13%, rgba(255,247,214,.95) 0 1.2px, transparent 1.8px),
+        radial-gradient(circle at 86% 31%, rgba(255,247,214,.8) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 93% 18%, rgba(255,247,214,.65) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 66% 40%, rgba(255,214,150,.55) 0 1.4px, transparent 2px),
+        radial-gradient(circle at 34% 8%, rgba(255,247,214,.85) 0 1.1px, transparent 1.7px),
+        linear-gradient(180deg,#141b33 0%,#222c4d 42%,#3d3a60 68%,#6b4a58 88%,#8a5a4b 100%);
+      background-size: cover; background-position: center;
+    }
+    #cafe-floor-2 .fp2-sky::after {
+      background: linear-gradient(180deg, rgba(12,16,30,.08), rgba(12,16,30,.34)), linear-gradient(115deg, rgba(255,255,255,.10), transparent 26%, transparent 74%, rgba(255,255,255,.06));
+      box-shadow: inset 0 0 0 2px rgba(255,214,150,.26);
+    }
+    .fp2-skyline { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 42%; pointer-events: none; opacity: .95;
+      background: linear-gradient(180deg, transparent 0 46%, #1a1f33 46% 100%), repeating-linear-gradient(90deg, #232a42 0 12px, transparent 12px 18px, #1c2136 18px 28px, transparent 28px 36px, #2a3049 36px 48px, transparent 48px 58px);
+      background-size: 100% 100%, 100% 58%; background-position: 0 100%, 0 100%; background-repeat: no-repeat, repeat-x; }
+    .fp2-skyline::after { content: ''; position: absolute; left: 0; right: 0; bottom: 12%; height: 36%;
+      background-image: radial-gradient(circle, rgba(255,206,120,.95) 0 1.3px, transparent 1.9px);
+      background-size: 21px 10px; opacity: .8; }
+
+    /* 2층 마루: 들보 그림자 + 전구 줄 */
+    #cafe-floor-2 .fp2-grid { background-color: #8a6244; box-shadow: inset 0 12px 0 rgba(43,30,24,.42), inset 0 -10px 0 rgba(43,30,24,.20); }
+    #cafe-floor-2 .fp2-grid::after { content: ''; position: absolute; left: 6%; right: 6%; top: 1px; height: 18px; pointer-events: none; z-index: 0;
+      background-image: radial-gradient(circle, #ffdf9c 0 2.6px, rgba(255,223,156,.45) 3.4px, transparent 4.2px);
+      background-size: 52px 18px; background-position: 0 50%; background-repeat: repeat-x; opacity: .95; }
+
+    /* 07 테라스 창가석 */
+    #cafe-floor-2 .fp2-ledge { height: 44px; margin-top: 0; background-image: none; background: linear-gradient(#b58a5b,#8a6244); border: 3px solid #4a3324; box-shadow: inset 0 -6px 0 rgba(43,30,24,.25); font-size: 0; }
+    #cafe-floor-2 #fp2-terrace-seats { position: relative; margin-top: -22px; height: 90px; min-height: 90px; padding-top: 0; z-index: 3; justify-content: space-between; gap: 2px; }
+    #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn { flex-direction: column; justify-content: flex-start; height: 90px; min-height: 90px; max-height: 90px; background-image: none !important; }
+    #cafe-floor-2 #fp2-terrace-seats .fp-seat-avatar { margin-bottom: 28px; }
+    #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn { --seat-img: url(images/chair_back_g1.png); }
+    #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn:nth-child(3n+2) { --seat-img: url(images/chair_back_g2.png); }
+    #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn:nth-child(3n) { --seat-img: url(images/chair_back_g3.png); }
+    #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn::after { content: ''; position: absolute; left: 0; top: 28px; width: 48px; height: 48px; z-index: 4; pointer-events: none; background: var(--seat-img) center/100% 100% no-repeat; image-rendering: pixelated; }
+
+#cafe-floor-2 .fp-desk-surface-counter .desk-pencil .dp-txt { display: none !important; }
+    /* 08 다락 큰 테이블 */
+    .fp2-attic-cluster { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 2px 0; }
+    .fp2-attic-cluster .fp-seat-row { gap: 3px; }
+    .fp2-attic-cluster .fp-table-top { width: 150px; background-image: url(images/table_3.png); }
+    .fp2-attic-cluster .fp-desk-surface { margin: 2px 0; }
+    .fp2-attic-cluster::before { content: ''; position: absolute; left: 50%; top: 54px; width: 200px; height: 98px; transform: translateX(-50%); pointer-events: none; background: url(images/rug_o3.png) center/100% 100% no-repeat; }
+
+    /* 09 빈백 코너 */
+    #cafe-floor-2 .fp2-bean-scene::after { background-image: url(images/rug_y.png); }
+    #cafe-floor-2 .fp2-low-table { background-image: url(images/table_2.png); width: 108px; }
+
+    /* 11 · 12 테이블 러그 */
+    #cafe-floor-2 #fp2-double-seats .fp-table-cluster::before { content: ''; position: absolute; left: 50%; top: 70px; width: 120px; height: 84px; transform: translateX(-50%); pointer-events: none; background: url(images/rug_p.png) center/100% 100% no-repeat; }
+    #cafe-floor-2 #fp2-triple-seats .fp-table-cluster::before { content: ''; position: absolute; left: 50%; top: 70px; width: 168px; height: 84px; transform: translateX(-50%); pointer-events: none; background: url(images/rug_b.png) center/100% 100% no-repeat; }
+
+    /* 2층 작은 소품 */
+    .zp2-lantern { right: 0; top: -4px; width: 24px; height: 84px; background-image: url(images/lamp.png); z-index: 3; }
+    .zp2-stack { left: 2px; top: 30px; width: 30px; height: 24px; background-image: url(images/stack.png); z-index: 3; }
+    .zp2-cat { right: 2px; bottom: 2px; width: 72px; height: 42px; background-image: url(images/cat.png); z-index: 3; }
+    .zp2-pot { left: 0; bottom: 0; width: 30px; height: 36px; background-image: url(images/pot.png); z-index: 3; }
+    @media (max-width: 767px) { .fp2-roof-sign { display: none; } }
 </style>
 
 </head>
@@ -1974,6 +2087,12 @@
 
         <!-- 우측: 카페 라운지 전환 버튼 + 저장소 + 그리기 + 감성 효과 -->
         <div class="flex items-center gap-1 sm:gap-1.5">
+          <!-- 계정: 게스트 모드 / 이메일 계정으로 다른 기기와 원고 이어쓰기 -->
+          <button id="btn-account" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="계정 · 다른 기기와 원고 이어쓰기" aria-haspopup="dialog" aria-controls="modal-account">
+            <span id="account-icon" aria-hidden="true">👤</span>
+            <span id="account-label" class="hidden sm:inline max-w-[112px] truncate">게스트 모드</span>
+          </button>
+
           <!-- 온라인 카페 라운지 / 집필 스튜디오 전환 버튼 -->
           <button id="btn-toggle-cafe" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-semibold border transition" style="border-color: var(--accent); background: var(--accent-soft); color: var(--accent);" data-tip="집필 스튜디오 ↔ 온라인 카페 라운지">
             <span id="cafe-switch-icon">☕</span>
@@ -2078,7 +2197,7 @@
             <div class="text-[10px] tracking-[0.22em] font-bold" style="color:var(--accent);">observerCAFE</div>
           </div>
           <div class="text-[10px] px-3 py-2 rounded-xl border self-start sm:self-auto" style="background:var(--bg-surface-solid);border-color:var(--border-subtle);color:var(--text-secondary);">
-            <span class="font-bold" style="color:var(--accent);">ONE STORE</span> · 하나의 매장 · 30개 좌석
+            <span class="font-bold" style="color:var(--accent);">TWO FLOORS</span> · 1층 30석 + 2층 30석 · 모두 60석
           </div>
         </div>
         <div id="cafe-room-tabs" class="hidden"></div>
@@ -2246,9 +2365,10 @@
               <span><i class="fp-legend-dot" style="background:#fffaf2;border:1px solid #a88b6c;"></i>빈 자리</span>
               <span><i class="fp-legend-dot" style="background:#d6b99c;border:1px solid #8c5a3c;"></i>내 자리</span>
               <span><i class="fp-legend-dot" style="background:#aaa092;"></i>이용 중</span>
-              <strong id="room-occupancy-text" class="text-xs px-2 py-1 rounded-full" style="background:var(--accent-soft);color:var(--accent);">0 / 30석</strong>
+              <strong id="room-occupancy-text" class="text-xs px-2 py-1 rounded-full" style="background:var(--accent-soft);color:var(--accent);">0 / 60석</strong>
             </div>
           </div>
+          <div id="cafe-floor-tabs" class="cafe-floor-tabs" role="tablist" aria-label="카페 층 선택"></div>
           <div id="mobile-room-lobby" class="mobile-room-lobby hidden" aria-label="카페 공간 목록">
             <div class="mobile-room-grid" id="mobile-room-grid"></div>
           </div>
@@ -2263,7 +2383,7 @@
             </div>
             <div id="mobile-room-people" class="mobile-room-people"></div>
           </div>
-          <div class="cafe-floorplan">
+          <div id="cafe-floor-1" class="cafe-floorplan">
             <div class="fp-window-wall" aria-label="">
               <canvas class="cafe-weather-canvas" aria-hidden="true"></canvas>
             </div>
@@ -2302,6 +2422,54 @@
               <i class="px-prop s-plantTL"></i><i class="px-prop s-plantTR"></i><i class="px-prop s-clock"></i><i class="px-prop s-plantL"></i><i class="px-prop s-barrelL"></i><i class="px-prop s-lampR"></i><i class="px-prop s-plantR"></i><i class="px-prop s-barrelR"></i>
             </div>
             <!-- <div class="fp-door">ENTRANCE · 입구</div> -->
+          </div>
+
+          <!-- ==================================================================
+               2층 · 옥상 다락 서재 (31~60번 · 30석)
+               - 1층과 같은 픽셀아트 규칙 위에 밤하늘 통창·도시 불빛·전구 줄로 2층만의 분위기를 냅니다.
+               - 1인 집중석(45~48번)은 연필·필담이 없습니다.
+               ================================================================== -->
+          <div id="cafe-floor-2" class="cafe-floorplan cafe-floorplan-upper hidden">
+            <div class="fp2-roof-sign"><b>2F</b><span>ROOFTOP ATTIC · 옥상 다락 서재</span><em>31 — 60</em></div>
+            <div class="fp-window-wall fp2-sky" aria-label="">
+              <canvas class="cafe-weather-canvas" aria-hidden="true"></canvas>
+              <div class="fp2-skyline" aria-hidden="true"></div>
+              <span class="fp-window-label">SEOJAE ROOFTOP · 2F</span>
+            </div>
+            <div class="fp-floor-grid fp2-grid">
+              <article class="fp-zone fp2-zone">
+                <div class="fp-zone-head"><span class="fp-zone-title">07</span><span class="fp-zone-sub">테라스 창가석 · 6석</span></div>
+                <div class="fp-zone-furniture">
+                  <div class="fp-desk-surface fp-desk-surface-counter"><div class="fp-counter fp2-ledge">ROOFTOP TERRACE</div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="2f-terrace" title="2층 테라스 창가석에서 함께 쓰기" aria-label="2층 테라스 창가석에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div>
+                  <div id="fp2-terrace-seats" class="fp-seat-row fp2-terrace-seats"></div>
+                </div>
+                <i class="px-prop zp2-lantern" aria-hidden="true"></i>
+              </article>
+              <article class="fp-zone fp2-zone">
+                <div class="fp-zone-head"><span class="fp-zone-title">08</span><span class="fp-zone-sub">다락 큰 테이블 · 4석</span></div>
+                <div id="fp2-attic-seats" class="fp2-attic-cluster fp-zone-furniture"></div>
+                <i class="px-prop zp2-stack" aria-hidden="true"></i>
+              </article>
+              <article class="fp-zone fp2-zone fp2-corner-zone">
+                <div class="fp-zone-head"><span class="fp-zone-title">09</span><span class="fp-zone-sub">빈백 코너 · 4석</span></div>
+                <div class="fp-zone-furniture"><div class="fp-sofa-scene fp2-bean-scene"><div id="fp2-corner-seats" class="fp-seat-row"></div></div><div class="fp-desk-surface"><div class="fp-table-top fp-low-table fp2-low-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="2f-corner" title="2층 빈백 코너 라운지에서 함께 쓰기" aria-label="2층 빈백 코너 라운지에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
+                <i class="px-prop zp2-cat" aria-hidden="true"></i>
+              </article>
+              <article class="fp-zone fp2-zone">
+                <div class="fp-zone-head"><span class="fp-zone-title">10</span><span class="fp-zone-sub">1인 집중석 · 4석</span></div>
+                <div id="fp2-single-seats" class="fp-single-grid fp-zone-furniture"></div>
+                <i class="px-prop zp2-pot" aria-hidden="true"></i>
+              </article>
+              <article class="fp-zone fp2-zone">
+                <div class="fp-zone-head"><span class="fp-zone-title">11</span><span class="fp-zone-sub">2인 테이블 ×3 · 6석</span></div>
+                <div id="fp2-double-seats" class="fp-table-clusters fp-zone-furniture"></div>
+              </article>
+              <article class="fp-zone fp2-zone">
+                <div class="fp-zone-head"><span class="fp-zone-title">12</span><span class="fp-zone-sub">3인 테이블 ×2 · 6석</span></div>
+                <div id="fp2-triple-seats" class="fp-three-clusters fp-zone-furniture"></div>
+              </article>
+              <i class="px-prop s-plantTL" aria-hidden="true"></i><i class="px-prop s-plantTR" aria-hidden="true"></i><i class="px-prop s-barrelL" aria-hidden="true"></i><i class="px-prop s-barrelR" aria-hidden="true"></i><i class="px-prop s-lampR" aria-hidden="true"></i>
+            </div>
           </div>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
             <p id="seat-filter-caption" class="text-[10px]" style="color:var(--text-muted);">빈 의자를 누르면 내 캐릭터가 그 자리에 앉습니다. 다른 손님이 앉은 자리는 이모지로 인사할 수 있어요.</p>
@@ -2917,6 +3085,40 @@
     </div>
   </div>
 
+  <!-- 계정 모달: 로그인 / 회원가입 / 로그아웃 -->
+  <div id="modal-account" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] items-center justify-center hidden" style="z-index:2600;">
+    <div class="acct-card" role="dialog" aria-modal="true" aria-labelledby="account-title">
+      <div class="acct-head">
+        <h3 id="account-title">계정</h3>
+        <button id="account-close" type="button" class="acct-close" aria-label="계정 창 닫기">✕</button>
+      </div>
+      <p id="account-status" class="acct-status">게스트 모드예요.</p>
+
+      <div id="account-tabs" class="acct-tabs" role="tablist" aria-label="로그인 또는 회원가입">
+        <button type="button" class="acct-tab is-active" data-acct-tab="login" role="tab" aria-selected="true">로그인</button>
+        <button type="button" class="acct-tab" data-acct-tab="signup" role="tab" aria-selected="false">회원가입</button>
+      </div>
+
+      <form id="account-form" class="acct-form" autocomplete="on">
+        <label class="acct-field"><span>이메일</span><input id="account-email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" /></label>
+        <label class="acct-field"><span>비밀번호</span><input id="account-password" type="password" autocomplete="current-password" placeholder="6자 이상" /></label>
+        <label id="account-pw2-field" class="acct-field hidden"><span>비밀번호 확인</span><input id="account-password2" type="password" autocomplete="new-password" placeholder="한 번 더 입력" /></label>
+        <label id="account-nick-field" class="acct-field hidden"><span>닉네임 <em>(선택)</em></span><input id="account-nickname" type="text" maxlength="16" autocomplete="nickname" placeholder="카페에서 보일 이름" /></label>
+        <p id="account-error" class="acct-error" role="alert"></p>
+        <button id="account-submit" type="submit" class="acct-primary">로그인</button>
+      </form>
+
+      <div id="account-signed" class="acct-signed hidden">
+        <div class="acct-user">
+          <span id="account-avatar" class="acct-user-avatar">🦊</span>
+          <div class="acct-user-copy"><b id="account-user-email"></b><small id="account-user-note">다른 기기에서도 이 계정으로 이어서 쓸 수 있어요.</small></div>
+        </div>
+        <button id="account-signout" type="button" class="acct-ghost">로그아웃</button>
+        <p class="acct-hint">로그아웃하면 이 기기는 게스트 모드로 돌아가고, 계정에 저장된 원고는 서버에 그대로 남아 있어요.</p>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-box" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-layer-toast pointer-events-none flex flex-col items-center gap-2"></div>
 
   <!-- ========================================================================
@@ -2941,11 +3143,11 @@
        ======================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, EmailAuthProvider, linkWithCredential } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, deleteDoc, deleteField, collection, getDocs, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /* ========================================================================
-       1. 기본 폰트 & 초기 상태 (스튜디오 + 단일 카페 평면도 · 30석)
+       1. 기본 폰트 & 초기 상태 (스튜디오 + 2층 카페 평면도 · 60석)
        ======================================================================== */
     const BUILTIN_FONTS = [
       { name: '고운바탕', family: "'Gowun Batang', serif", tag: '명조 · 감성' },
@@ -2962,26 +3164,42 @@
     ];
 
     const CAFE_SEAT_TYPES = [
-      { id:'window', name:'창가 바 좌석', description:'여러 창문을 따라 놓인 긴 카운터 자리', capacity:'1인 좌석', seats:[1,2,3,4,5,6] },
-      { id:'reading', name:'책장 옆 독서석', description:'책장과 안락의자가 있는 작은 독서 코너', capacity:'1인 좌석', seats:[7,8,9,10] },
-      { id:'sofa', name:'소파 라운지', description:'낮은 테이블과 푹신한 소파가 있는 휴식 코너', capacity:'라운지 좌석', seats:[11,12,13,14] },
-      { id:'single', name:'1인 집중 테이블', description:'혼자 공부하거나 노트북을 펼치는 책상', capacity:'1인 테이블', seats:[15,16,17,18] },
-      { id:'double', name:'2인 테이블', description:'마주 앉을 수 있는 두 사람용 테이블 세 개', capacity:'2인 테이블 3개', seats:[19,20,21,22,23,24] },
-      { id:'triple', name:'3인 테이블', description:'함께 이야기하거나 공부할 수 있는 테이블 두 개', capacity:'3인 테이블 2개', seats:[25,26,27,28,29,30] }
+      { id:'window', code:'01', floor:1, name:'창가 바 좌석', description:'여러 창문을 따라 놓인 긴 카운터 자리', capacity:'1인 좌석', seats:[1,2,3,4,5,6] },
+      { id:'reading', code:'02', floor:1, name:'책장 옆 독서석', description:'책장과 안락의자가 있는 작은 독서 코너', capacity:'1인 좌석', seats:[7,8,9,10] },
+      { id:'sofa', code:'03', floor:1, name:'소파 라운지', description:'낮은 테이블과 푹신한 소파가 있는 휴식 코너', capacity:'라운지 좌석', seats:[11,12,13,14] },
+      { id:'single', code:'04', floor:1, name:'1인 집중 테이블', description:'혼자 공부하거나 노트북을 펼치는 책상', capacity:'1인 테이블', seats:[15,16,17,18] },
+      { id:'double', code:'05', floor:1, name:'2인 테이블', description:'마주 앉을 수 있는 두 사람용 테이블 세 개', capacity:'2인 테이블 3개', seats:[19,20,21,22,23,24] },
+      { id:'triple', code:'06', floor:1, name:'3인 테이블', description:'함께 이야기하거나 공부할 수 있는 테이블 두 개', capacity:'3인 테이블 2개', seats:[25,26,27,28,29,30] },
+      /* ---- 2층 (옥상 다락 서재) · 31~60번 ---- */
+      { id:'terrace', code:'07', floor:2, name:'테라스 창가석', description:'옥상 하늘을 마주 보는 긴 창가 카운터', capacity:'1인 좌석 6개', seats:[31,32,33,34,35,36] },
+      { id:'attic', code:'08', floor:2, name:'다락 큰 테이블', description:'들보 아래 놓인 여섯 사람용 원목 큰 테이블', capacity:'큰 테이블 1개', seats:[37,38,39,40] },
+      { id:'corner', code:'09', floor:2, name:'빈백 코너 라운지', description:'낮은 테이블과 빈백이 있는 다락 구석', capacity:'라운지 좌석', seats:[41,42,43,44] },
+      { id:'single2', code:'10', floor:2, name:'2층 1인 집중석', description:'등받이 칸으로 나뉜 조용한 1인 집중 자리', capacity:'1인 테이블', seats:[45,46,47,48] },
+      { id:'double2', code:'11', floor:2, name:'2층 2인 테이블', description:'창가를 따라 놓인 두 사람용 테이블 세 개', capacity:'2인 테이블 3개', seats:[49,50,51,52,53,54] },
+      { id:'triple2', code:'12', floor:2, name:'2층 3인 테이블', description:'다락 한가운데 놓인 세 사람용 테이블 두 개', capacity:'3인 테이블 2개', seats:[55,56,57,58,59,60] }
     ];
     function getCafeSeatType(seatNumber) {
       return CAFE_SEAT_TYPES.find(type => type.seats.includes(Number(seatNumber))) || CAFE_SEAT_TYPES[0];
+    }
+    // 1층 1~30번 · 2층 31~60번
+    function cafeFloorOfSeat(seatNumber) {
+      return Number(seatNumber) > 30 ? 2 : 1;
+    }
+    function cafeSeatTypesOfFloor(floor) {
+      return CAFE_SEAT_TYPES.filter(type => (type.floor || 1) === Number(floor));
     }
 
     function buildInitialCafeRooms() {
       const rooms = {};
       CAFE_ROOMS_META.forEach((rm, rIdx) => {
-        // 가상 손님 없이 30석을 모두 비워 둡니다. (실제 접속자만 앉음)
-        const seats = Array.from({ length: 30 }, (_, idx) => {
-          const zone = idx < 10 ? '창가석' : (idx < 20 ? '테이블석' : '라운지석');
+        // 가상 손님 없이 1·2층 60석을 모두 비워 둡니다. (실제 접속자만 앉음)
+        const seats = Array.from({ length: 60 }, (_, idx) => {
+          const seatNumber = idx + 1;
+          const type = getCafeSeatType(seatNumber);
           return {
-            seatNumber: idx + 1,
-            zone,
+            seatNumber,
+            floor: type.floor || 1,
+            zone: type.name,
             occupant: null // { id, nickname, status, avatarEmoji, photoDataUrl, isUser, isLiveTab }
           };
         });
@@ -3067,6 +3285,7 @@
         },
         cafe: {
           activeRoomId: 'room-1',
+          activeFloor: 1,
           selectedEmoji: '☕',
           musicTrack: 'lofi',
           playerMode: 'vinyl',
@@ -3150,6 +3369,26 @@
     let firebaseAuthRetryDelay = 5000;      // 인증 재시도 간격(지수 backoff)
     let firebaseNextAuthAttempt = 0;
 
+    // 저장된 로그인 세션이 복원될 때까지 잠깐 기다립니다. (없으면 null)
+    function fbRestoredUser(auth) {
+      if (!auth) return Promise.resolve(null);
+      if (auth.currentUser) return Promise.resolve(auth.currentUser);
+      return new Promise(resolve => {
+        let settled = false;
+        let unsub = null;
+        const finish = (user) => {
+          if (settled) return;
+          settled = true;
+          try { if (unsub) unsub(); } catch (err) {}
+          resolve(user || null);
+        };
+        try {
+          unsub = onAuthStateChanged(auth, user => finish(user), () => finish(null));
+        } catch (err) { finish(null); return; }
+        setTimeout(() => finish(auth.currentUser || null), 2500);
+      });
+    }
+
     async function initFirebaseServer() {
       try {
         const rawConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
@@ -3170,7 +3409,12 @@
         fbDb = fbDb || getFirestore(app);
         fbAuth = fbAuth || getAuth(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        // 이 브라우저에 남아 있는 로그인 세션(이메일 계정/익명)을 먼저 확인합니다.
+        // 세션이 있으면 익명 로그인으로 덮지 않고 그 계정으로 이어갑니다.
+        const restored = await fbRestoredUser(fbAuth);
+        if (restored) {
+          fbUser = restored;
+        } else if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(fbAuth, __initial_auth_token);
           fbUser = cred.user;
         } else {
@@ -3279,6 +3523,8 @@
     }
 
     function getEffectiveStorageTarget() {
+      // 이메일 계정으로 로그인한 경우에는 기기와 상관없이 계정(서버) 원고에 저장합니다.
+      if (typeof accountIsMember === 'function' && accountIsMember()) return 'server';
       if (state.storageMode === 'server') return 'server';
       if (state.storageMode === 'device') return 'device';
       return IS_MOBILE_ENV ? 'device' : 'server';
@@ -3331,13 +3577,16 @@
     let cafeVoiceRoomKeyValue = '';     // 위 ID에서 구역 키만 뗀 값 (좌석 문서의 voiceRoom)
 
     // 음성 그룹: 창가 바(6명)·독서코너(4명)·소파 라운지(4명)는 구역 전체, 2인/3인은 테이블별, 1인 집중은 음성 없음
+    // 2층도 같은 방식으로 구역·테이블 ID를 'terrace/attic/corner/double2-N/triple2-N'으로 분리해 1층과 섞이지 않습니다.
     function cafeVoiceGroupKey(seatNumber) {
       const n = Number(seatNumber);
       const type = getCafeSeatType(n).id;
-      if (type === 'single') return '';
+      if (type === 'single' || type === 'single2') return '';
       if (type === 'double') return 'double-' + (Math.floor((n - 19) / 2) + 1); // 19-20 / 21-22 / 23-24
       if (type === 'triple') return 'triple-' + (Math.floor((n - 25) / 3) + 1); // 25-27 / 28-30
-      return type; // window / reading / sofa
+      if (type === 'double2') return 'double2-' + (Math.floor((n - 49) / 2) + 1); // 49-50 / 51-52 / 53-54
+      if (type === 'triple2') return 'triple2-' + (Math.floor((n - 55) / 3) + 1); // 55-57 / 58-60
+      return type; // window / reading / sofa / terrace / attic / corner
     }
     function cafeVoiceRoomKeyOf(roomId) {
       const id = String(roomId || '');
@@ -3348,8 +3597,8 @@
       if (!k) return 0;
       if (k.startsWith('double')) return 2;
       if (k.startsWith('triple')) return 3;
-      if (k === 'window') return 6;
-      if (k === 'reading' || k === 'sofa') return 4;
+      if (k === 'window' || k === 'terrace') return 6;
+      if (k === 'reading' || k === 'sofa' || k === 'attic' || k === 'corner') return 4;
       return 6;
     }
     function cafeVoiceMaxPeople() {
@@ -3476,9 +3725,10 @@
       if (!roomId) {
         const room = state.cafe && state.cafe.rooms && state.cafe.rooms[state.cafe.activeRoomId || 'room-1'];
         const seatNumber = room ? getMySeatNumberInRoom(room) : null;
-        const isQuietDesk = seatNumber && getCafeSeatType(seatNumber).id === 'single';
+        const quietType = seatNumber ? getCafeSeatType(seatNumber).id : '';
+        const isQuietDesk = quietType === 'single' || quietType === 'single2';
         const message = isQuietDesk
-          ? '1인 집중 테이블은 무음 구역이라 마이크를 사용할 수 없어요.'
+          ? '1인 집중 자리는 무음 구역이라 마이크를 사용할 수 없어요.'
           : '먼저 카페 좌석을 선택해 주세요. 대기 모드에서는 음성 연결이 되지 않습니다.';
         cafeVoiceSetStatus(message, 'idle');
         showToast(message);
@@ -3975,7 +4225,22 @@
     const CAFE_EVENTS_COLL = 'cafe_events';
     const CAFE_PRESENCE_TTL_MS = 70000;      // 갱신이 이 시간 넘게 없으면 빈 자리로 표시(탭을 닫으면 즉시 삭제)
     const CAFE_HEARTBEAT_MS = 20000;         // 내 자리 갱신 주기(동시 접속이 많을 때 읽기 비용을 줄임)
-    const CAFE_LOBBY_TOTAL_SEATS = 30;
+    const CAFE_LOBBY_TOTAL_SEATS = 60;       // 1층 30석 + 2층 30석
+    const CAFE_FLOOR_SEAT_MAX = 30;          // 층마다 30석
+
+    /* 보안 규칙이 좌석 번호를 1~30으로 제한하고 있습니다. 그래서 2층 자리도 문서에는
+       { floor: 2, seat: 1~30 }으로 기록하고, 화면에서는 31~60번으로 보여 줍니다.
+       (규칙을 바꾸지 않고도 2층이 1층과 같은 방식으로 실시간 동기화됩니다) */
+    function cafeSeatDocFields(displaySeat) {
+      const n = Number(displaySeat) || 0;
+      const floor = cafeFloorOfSeat(n);
+      return { seat: floor === 2 ? n - CAFE_FLOOR_SEAT_MAX : n, floor };
+    }
+    function cafeDisplaySeatFromDoc(data) {
+      const raw = Number((data || {}).seat);
+      if (!Number.isInteger(raw) || raw < 1 || raw > CAFE_FLOOR_SEAT_MAX) return null;
+      return Number((data || {}).floor) === 2 ? raw + CAFE_FLOOR_SEAT_MAX : raw;
+    }
 
     let cafeLobbyConnected = false;
     let cafeLobbyIsPresenceOwner = true;   // 같은 브라우저 여러 탭 중 좌석을 실제로 올리는 대표 탭
@@ -4069,7 +4334,7 @@
         }
         await setDoc(ref, {
           uid: cafeLobbyMyUid,
-          seat: Number(mySeat),
+          ...cafeSeatDocFields(mySeat),
           claimedAt: Number(cafeLobbyMyClaim.claimedAt) || Date.now(),
           ...cafeLobbyProfilePayload(),
           updatedAt: serverTimestamp()
@@ -4109,7 +4374,7 @@
         const data = entry.data || {};
         const uid = String(data.uid || entry.id || '');
         if (!uid) return;
-        const seatNum = Number(data.seat);
+        const seatNum = cafeDisplaySeatFromDoc(data);
         const updatedMs = cafeLobbyTsToMs(data.updatedAt);
         const isMe = uid === cafeLobbyMyUid;
         const fresh = isMe ? true : Boolean(updatedMs) && (now - updatedMs <= CAFE_PRESENCE_TTL_MS);
@@ -4268,10 +4533,13 @@
       }
       let groupKey = '';
       try { groupKey = cafeVoiceGroupKey(deniedNum); } catch (err) { groupKey = ''; }
+      // 같은 층의 빈자리를 먼저 찾습니다. (층을 넘어 옮겨지지 않도록)
+      const sameFloor = freeSeats.filter(n => cafeFloorOfSeat(n) === cafeFloorOfSeat(deniedNum));
+      const floorPool = sameFloor.length ? sameFloor : freeSeats;
       const sameGroup = groupKey
-        ? freeSeats.filter(n => { try { return cafeVoiceGroupKey(n) === groupKey; } catch (err) { return false; } })
+        ? floorPool.filter(n => { try { return cafeVoiceGroupKey(n) === groupKey; } catch (err) { return false; } })
         : [];
-      const pool = sameGroup.length ? sameGroup : freeSeats;
+      const pool = sameGroup.length ? sameGroup : floorPool;
       // 여러 명이 동시에 밀려나도 같은 자리로 몰리지 않도록, 내 UID로 자리를 고르게 나눕니다.
       const targetNum = pool[cafeLobbyHash(cafeLobbyMyUid || state.profile.clientId || '') % pool.length];
       const target = room.seats.find(seat => Number(seat.seatNumber) === targetNum);
@@ -4301,6 +4569,7 @@
       const mySeat = getMySeatNumberInRoom(room);
       const badge = document.getElementById('my-seat-badge');
       if (badge) badge.textContent = mySeat ? `${mySeat}번 좌석 착석 중` : (state.cafe.waitingMode ? '대기 모드' : '좌석 선택 중');
+      try { renderCafeFloorTabs(); } catch (err) {}
     }
 
     function cafeLobbyUpdateSeatNode(node, seat, room) {
@@ -4377,11 +4646,12 @@
     }
 
     /* ---------- 창밖 날씨 / 이모지 인사 ---------- */
-    function cafeLobbyHandleRoomDoc(snap) {
+    function cafeLobbyHandleRoomDoc(snap, floor) {
       if (!snap || !snap.exists()) return;
       const data = snap.data() || {};
       try { applyRemoteDeskDocs(data.desks || {}); } catch (err) {}
       try { syncSharedDeskPresence(); } catch (err) {}
+      if (Number(floor) === 2) return;   // 2층 문서는 필담·소품만 담당합니다. (창밖 날씨는 한 하늘로 공유)
       const weather = String(data.weather || '');
       if (!['sunny', 'rain', 'snow', 'sunset'].includes(weather)) return;
       const room = cafeLobbyRoom();
@@ -4515,7 +4785,13 @@
         // 2) 창밖 날씨 공용 상태
         cafeLobbyUnsubs.push(onSnapshot(
           doc(fbDb, CAFE_ROOM_COLL, CAFE_ROOM_DOC_ID),
-          snap => { try { cafeLobbyHandleRoomDoc(snap); } catch (err) {} },
+          snap => { try { cafeLobbyHandleRoomDoc(snap, 1); } catch (err) {} },
+          cafeLobbyHandleError
+        ));
+        // 2-b) 2층 책상별 공유 필담 (cafe_room/room-2) — 1층과 섮이지 않습니다.
+        cafeLobbyUnsubs.push(onSnapshot(
+          doc(fbDb, CAFE_ROOM_COLL, 'room-2'),
+          snap => { try { cafeLobbyHandleRoomDoc(snap, 2); } catch (err) {} },
           cafeLobbyHandleError
         ));
         // 3) 이모지 인사 같은 순간 이벤트
@@ -4561,7 +4837,8 @@
       get seatDocs() {
         return cafeLobbySeatDocs.map(entry => ({
           id: entry.id,
-          seat: Number((entry.data || {}).seat) || null,
+          seat: cafeDisplaySeatFromDoc(entry.data) || null,
+          floor: Number((entry.data || {}).floor) === 2 ? 2 : 1,
           nickname: (entry.data || {}).nickname || '',
           avatarEmoji: (entry.data || {}).avatarEmoji || '',
           voiceRoom: (entry.data || {}).voiceRoom || '',
@@ -4626,6 +4903,11 @@
       if (k === 'window') return '창가 바';
       if (k === 'reading') return '독서 코너';
       if (k === 'sofa') return '소파 라운지';
+      if (k === 'terrace') return '2층 테라스 창가';
+      if (k === 'attic') return '2층 다락 큰 테이블';
+      if (k === 'corner') return '2층 빈백 코너';
+      if (k.startsWith('double2-')) return `2층 2인 테이블 ${k.slice(8)}`;
+      if (k.startsWith('triple2-')) return `2층 3인 테이블 ${k.slice(8)}`;
       if (k.startsWith('double-')) return `2인 테이블 ${k.slice(7)}`;
       if (k.startsWith('triple-')) return `3인 테이블 ${k.slice(7)}`;
       return '카페';
@@ -4768,8 +5050,8 @@
 
       if (target === 'server') {
         iconEl.textContent = '☁️';
-        textEl.textContent = serverReady ? '서버 저장 (PC)' : '기기 캐시 (오프라인)';
-        connPill.textContent = serverReady ? '서버 연결됨' : '오프라인 폴백';
+        textEl.textContent = accountIsMember() ? '계정 동기화' : (serverReady ? '서버 저장 (PC)' : '기기 캐시 (오프라인)');
+        connPill.textContent = serverReady ? (accountIsMember() ? '계정 서버 연결됨' : '서버 연결됨') : '오프라인 폴백';
       } else {
         iconEl.textContent = '📱';
         textEl.textContent = IS_MOBILE_ENV ? '기기 저장 (모바일)' : '기기 저장';
@@ -4899,7 +5181,7 @@
     }
 
     /* ========================================================================
-       5. 온라인 카페 라운지: 4개 방 · 30석 · 캐릭터/상태메시지 · 이모지 말 걸기
+       5. 온라인 카페 라운지: 1·2층 60석 · 캐릭터/상태메시지 · 이모지 말 걸기
        ======================================================================== */
 
     /* ========================================================================
@@ -4943,7 +5225,8 @@
       if (!room || !Array.isArray(room.seats)) return;
 
       const weather = ['sunny', 'rain', 'snow', 'sunset'].includes(room.weather) ? room.weather : 'sunny';
-      const sig = [weather, state.cafe.waitingMode ? 'w' : 'a', cafeMiniFolded ? 'f' : 'o',
+      const floor = activeCafeFloor();
+      const sig = [weather, floor, state.cafe.waitingMode ? 'w' : 'a', cafeMiniFolded ? 'f' : 'o',
         room.seats.map(seat => seat.occupant ? `${seat.seatNumber}:${seat.occupant.id}:${seat.occupant.avatarEmoji}:${seat.occupant.isUser ? 1 : 0}` : '').join('|')].join('#');
       if (!force && sig === cafeMiniLastSig) return;
       cafeMiniLastSig = sig;
@@ -4965,11 +5248,16 @@
       const cushion = () => 'cushion';
       const zone = (no, body) => `<div class="cm-zone"><b>${no}</b><div class="cm-row">${body}</div></div>`;
 
-      document.getElementById('cafe-mini-map').innerHTML =
-        `<div class="cm-win cm-w-${weather}"></div>` +
-        `<div class="cm-line">${zone('01', range(1, 6, stool))}${zone('02', range(7, 10, chair))}${zone('03', `<div class="cm-sofa">${range(11, 14, cushion)}</div>`)}</div>` +
-        `<div class="cm-line">${zone('04', range(15, 18, chair))}${zone('05', table(19, 20, chair) + table(21, 22, chair) + table(23, 24, chair))}${zone('06', table(25, 27, chair) + table(28, 30, chair))}</div>` +
-        `<div class="cm-me">${(() => { const my = getMySeatNumberInRoom(room); return my ? `내 자리 · ${my}번` : (state.cafe.waitingMode ? '대기 모드' : '자리 선택 전'); })()}</div>`;
+      document.getElementById('cafe-mini-map').innerHTML = floor === 2
+        ? `<div class="cm-win cm-w-${weather} cm-win-up"></div>` +
+          `<div class="cm-line">${zone('07', range(31, 36, stool))}${zone('08', table(37, 40, chair))}</div>` +
+          `<div class="cm-line">${zone('09', `<div class="cm-sofa">${range(41, 44, cushion)}</div>`)}${zone('10', range(45, 48, chair))}</div>` +
+          `<div class="cm-line">${zone('11', table(49, 50, chair) + table(51, 52, chair) + table(53, 54, chair))}${zone('12', table(55, 57, chair) + table(58, 60, chair))}</div>` +
+          `<div class="cm-me">${(() => { const my = getMySeatNumberInRoom(room); return my ? `2층 · 내 자리 ${my}번` : (state.cafe.waitingMode ? '대기 모드' : '2층 자리 선택 전'); })()}</div>`
+        : `<div class="cm-win cm-w-${weather}"></div>` +
+          `<div class="cm-line">${zone('01', range(1, 6, stool))}${zone('02', range(7, 10, chair))}${zone('03', `<div class="cm-sofa">${range(11, 14, cushion)}</div>`)}</div>` +
+          `<div class="cm-line">${zone('04', range(15, 18, chair))}${zone('05', table(19, 20, chair) + table(21, 22, chair) + table(23, 24, chair))}${zone('06', table(25, 27, chair) + table(28, 30, chair))}</div>` +
+          `<div class="cm-me">${(() => { const my = getMySeatNumberInRoom(room); return my ? `내 자리 · ${my}번` : (state.cafe.waitingMode ? '대기 모드' : '자리 선택 전'); })()}</div>`;
 
       document.getElementById('cafe-mini-count').textContent = `${room.seats.filter(seat => seat.occupant).length}/${room.seats.length}`;
       applyCafeMiniScale();
@@ -5126,13 +5414,14 @@
       const peopleWrap = document.getElementById('mobile-room-people');
       if (!lobby || !detail || !grid || !peopleWrap) return;
 
-      const icons = { window:'🪟', reading:'📚', sofa:'🛋️', single:'✍️', double:'☕', triple:'💬' };
-      grid.innerHTML = CAFE_SEAT_TYPES.map((type, index) => {
+      const icons = { window:'🪟', reading:'📚', sofa:'🛋️', single:'✍️', double:'☕', triple:'💬', terrace:'🌙', attic:'🪵', corner:'🫧', single2:'✍️', double2:'☕', triple2:'💬' };
+      const floorTypes = cafeSeatTypesOfFloor(activeCafeFloor());
+      grid.innerHTML = floorTypes.map((type) => {
         const seats = roomData.seats.filter(seat => type.seats.includes(Number(seat.seatNumber)));
         const people = seats.filter(seat => Boolean(seat.occupant)).map(seat => seat.occupant);
         const avatars = people.slice(0, 4).map(person => `<span class="mobile-room-card-avatar">${renderAvatarHtml(person, 'w-full h-full text-[11px]')}</span>`).join('');
         return `<button type="button" class="mobile-room-card" data-mobile-zone="${type.id}" aria-label="${escapeHtml(type.name)}, ${people.length}명 이용 중">
-          <span class="mobile-room-card-top"><span class="mobile-room-card-number">${String(index + 1).padStart(2, '0')} · ${icons[type.id] || '☕'}</span><span class="mobile-room-card-count">${people.length}/${seats.length}</span></span>
+          <span class="mobile-room-card-top"><span class="mobile-room-card-number">${type.code || ''} · ${icons[type.id] || '☕'}</span><span class="mobile-room-card-count">${people.length}/${seats.length}</span></span>
           <strong class="mobile-room-card-title">${escapeHtml(type.name)}</strong>
           <span class="mobile-room-card-bottom"><span class="mobile-room-card-avatars">${avatars}</span></span>
         </button>`;
@@ -5145,7 +5434,7 @@
         };
       });
 
-      const selectedType = CAFE_SEAT_TYPES.find(type => type.id === mobileCafeSelectedZoneId);
+      const selectedType = floorTypes.find(type => type.id === mobileCafeSelectedZoneId);
       if (!selectedType) {
         lobby.classList.remove('hidden');
         detail.classList.add('hidden');
@@ -5170,8 +5459,8 @@
         const deskIds = Array.from(new Set(selectedSeats.map(seat => deskIdForSeat(seat.seatNumber)))).filter(deskSupportsChat);
         pencilWrap.innerHTML = deskIds.map(id => deskPencilHtml(id, false)).join('');
       }
-      const groupSize = selectedType.id === 'double' ? 2 : (selectedType.id === 'triple' ? 3 : 0);
-      peopleWrap.style.setProperty('--msr-cols', String((selectedType.id === 'triple' || selectedType.id === 'window') ? 3 : 2));
+      const groupSize = (selectedType.id === 'double' || selectedType.id === 'double2') ? 2 : ((selectedType.id === 'triple' || selectedType.id === 'triple2') ? 3 : 0);
+      peopleWrap.style.setProperty('--msr-cols', String((selectedType.id === 'triple' || selectedType.id === 'triple2' || selectedType.id === 'window' || selectedType.id === 'terrace') ? 3 : 2));
       peopleWrap.innerHTML = selectedSeats.map((seat, idx) => {
         const occ = seat.occupant;
         const head = (groupSize && idx % groupSize === 0) ? `<div class="msr-group">테이블 ${idx / groupSize + 1}</div>` : '';
@@ -5191,6 +5480,58 @@
       bindCafeSeatHandlers(roomData);
       try { redrawCafeSpeakingDots(); } catch (err) {}
     }
+
+    /* ==========================================================================
+       카페 층 전환 (1층 1~30번 · 2층 31~60번)
+       ========================================================================== */
+    function activeCafeFloor() {
+      return Number(state.cafe && state.cafe.activeFloor) === 2 ? 2 : 1;
+    }
+    function cafeFloorOccupancy(room, floor) {
+      if (!room || !Array.isArray(room.seats)) return { used: 0, total: 30 };
+      const seats = room.seats.filter(seat => cafeFloorOfSeat(seat.seatNumber) === Number(floor));
+      return { used: seats.filter(seat => Boolean(seat.occupant)).length, total: seats.length };
+    }
+    function renderCafeFloorTabs() {
+      const wrap = document.getElementById('cafe-floor-tabs');
+      const room = cafeLobbyRoom();
+      if (!wrap || !room) return;
+      const current = activeCafeFloor();
+      wrap.innerHTML = [1, 2].map(floor => {
+        const occ = cafeFloorOccupancy(room, floor);
+        const act = floor === current;
+        return `<button type="button" class="cafe-floor-tab${act ? ' is-active' : ''}" data-floor-tab="${floor}" role="tab" aria-selected="${act ? 'true' : 'false'}" aria-label="${floor}층, ${occ.total}석 중 ${occ.used}석 이용 중">${floor}층 <b>${occ.used}/${occ.total}</b></button>`;
+      }).join('');
+    }
+    function applyCafeFloorView() {
+      const floor = activeCafeFloor();
+      const lower = document.getElementById('cafe-floor-1');
+      const upper = document.getElementById('cafe-floor-2');
+      if (lower) lower.classList.toggle('hidden', floor !== 1);
+      if (upper) upper.classList.toggle('hidden', floor !== 2);
+      renderCafeFloorTabs();
+      try { resizeCafeWeatherCanvas(); } catch (err) {}
+    }
+    function setCafeFloor(floor, opts) {
+      state.cafe.activeFloor = Number(floor) === 2 ? 2 : 1;
+      mobileCafeSelectedZoneId = null;
+      applyCafeFloorView();
+      const room = cafeLobbyRoom();
+      if (room) { try { renderMobileCafeRooms(room); } catch (err) {} }
+      try { refreshDeskChatPanels(); } catch (err) {}
+      try { refreshDeskPencilStates(); } catch (err) {}
+      try { renderCafeMiniPreview(true); } catch (err) {}
+      if (!opts || opts.persist !== false) { try { persistState(); } catch (err) {} }
+    }
+    (function bindCafeFloorTabs() {
+      const wrap = document.getElementById('cafe-floor-tabs');
+      if (!wrap) return;
+      wrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-floor-tab]');
+        if (!btn) return;
+        setCafeFloor(Number(btn.dataset.floorTab));
+      });
+    })();
 
     function renderCafeSeatButtonHtml(seat, roomData) {
       const occ = seat.occupant;
@@ -5231,10 +5572,11 @@
       const seatLeaveButton = document.getElementById('btn-cafe-seat-leave');
       if (seatLeaveButton) seatLeaveButton.classList.toggle('hidden', !mySeatNum);
       const voiceToggleButton = document.getElementById('btn-cafe-voice-toggle');
-      const isQuietDesk = mySeatNum && getCafeSeatType(mySeatNum).id === 'single';
+      const quietSeatType = mySeatNum ? getCafeSeatType(mySeatNum).id : '';
+      const isQuietDesk = quietSeatType === 'single' || quietSeatType === 'single2';
       if (voiceToggleButton) {
         voiceToggleButton.disabled = !!isQuietDesk && !cafeVoiceOn;
-        voiceToggleButton.title = isQuietDesk ? '1인 집중 테이블은 마이크를 사용할 수 없습니다.' : (cafeVoiceOn ? '음성 대화 끄기' : '음성 대화 켜기');
+        voiceToggleButton.title = isQuietDesk ? '1인 집중 자리는 마이크를 사용할 수 없습니다.' : (cafeVoiceOn ? '음성 대화 끄기' : '음성 대화 켜기');
         voiceToggleButton.setAttribute('aria-label', voiceToggleButton.title);
         voiceToggleButton.style.opacity = isQuietDesk ? '.35' : '';
         voiceToggleButton.style.cursor = isQuietDesk ? 'not-allowed' : '';
@@ -5265,6 +5607,18 @@
       document.getElementById('fp-single-seats').innerHTML = [15,16,17,18].map(n => `<div class="fp-mini-desk">${seatMap.has(n) ? renderCafeSeatButtonHtml(seatMap.get(n), roomData) : ''}<div class="fp-desk-surface"><i class="fp-tbl"></i>${deskPencilHtml('single-' + n, true, true)}</div></div>`).join('');
       document.getElementById('fp-double-seats').innerHTML = [[19,20],[21,22],[23,24]].map((pair,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(pair)}</div><div class="fp-desk-surface"><div class="fp-table-top t2">2인 테이블 ${i+1}</div>${deskPencilHtml('double-' + (i+1), true, true)}</div></div>`).join('');
       document.getElementById('fp-triple-seats').innerHTML = [[25,26,27],[28,29,30]].map((triplet,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(triplet)}</div><div class="fp-desk-surface"><div class="fp-table-top t3">3인 테이블 ${i+1}</div>${deskPencilHtml('triple-' + (i+1), true, true)}</div></div>`).join('');
+
+      // ---- 2층 (옥상 다락 서재) 31~60번 : 1층과 같은 좌석 데이터 구조를 쓰고 구역·책상 ID만 분리 ----
+      const fp2 = (id) => document.getElementById(id);
+      if (fp2('fp2-terrace-seats')) fp2('fp2-terrace-seats').innerHTML = renderSeats([31,32,33,34,35,36]);
+      if (fp2('fp2-attic-seats')) fp2('fp2-attic-seats').innerHTML = `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats([37,38])}</div><div class="fp-desk-surface"><div class="fp-table-top">다락 큰 테이블</div>${deskPencilHtml('2f-attic', true, true)}</div><div class="fp-seat-row">${renderSeats([39,40])}</div></div>`;
+      if (fp2('fp2-corner-seats')) fp2('fp2-corner-seats').innerHTML = renderSeats([41,42,43,44]);
+      // 2층 1인 집중석(45~48번)은 연필·필담을 두지 않습니다.
+      if (fp2('fp2-single-seats')) fp2('fp2-single-seats').innerHTML = [45,46,47,48].map(n => `<div class="fp-mini-desk">${seatMap.has(n) ? renderCafeSeatButtonHtml(seatMap.get(n), roomData) : ''}<div class="fp-desk-surface"><i class="fp-tbl"></i></div></div>`).join('');
+      if (fp2('fp2-double-seats')) fp2('fp2-double-seats').innerHTML = [[49,50],[51,52],[53,54]].map((pair,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(pair)}</div><div class="fp-desk-surface"><div class="fp-table-top t2">2층 2인 테이블 ${i+1}</div>${deskPencilHtml('2f-double-' + (i+1), true, true)}</div></div>`).join('');
+      if (fp2('fp2-triple-seats')) fp2('fp2-triple-seats').innerHTML = [[55,56,57],[58,59,60]].map((triplet,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(triplet)}</div><div class="fp-desk-surface"><div class="fp-table-top t3">2층 3인 테이블 ${i+1}</div>${deskPencilHtml('2f-triple-' + (i+1), true, true)}</div></div>`).join('');
+
+      applyCafeFloorView();
       renderMobileCafeRooms(roomData);
 
       // PC 평면도와 모바일 공간 상세 화면은 같은 좌석 데이터를 공유합니다.
@@ -8455,6 +8809,17 @@
       [[25, 26, 27], [28, 29, 30]].forEach((tri, i) => {
         defs['triple-' + (i + 1)] = { id: 'triple-' + (i + 1), name: `3인 테이블 ${i + 1}`, seats: tri };
       });
+      /* ---- 2층 다락 서재 (31~60번) ---- */
+      defs['2f-terrace'] = { id: '2f-terrace', name: '2층 테라스 창가석', seats: [31, 32, 33, 34, 35, 36] };
+      defs['2f-attic'] = { id: '2f-attic', name: '2층 다락 큰 테이블', seats: [37, 38, 39, 40] };
+      defs['2f-corner'] = { id: '2f-corner', name: '2층 빈백 코너 라운지', seats: [41, 42, 43, 44] };
+      for (let n = 45; n <= 48; n++) defs['2f-single-' + n] = { id: '2f-single-' + n, name: `2층 1인 집중석 ${n - 44}`, seats: [n] };
+      [[49, 50], [51, 52], [53, 54]].forEach((pair, i) => {
+        defs['2f-double-' + (i + 1)] = { id: '2f-double-' + (i + 1), name: `2층 2인 테이블 ${i + 1}`, seats: pair };
+      });
+      [[55, 56, 57], [58, 59, 60]].forEach((tri, i) => {
+        defs['2f-triple-' + (i + 1)] = { id: '2f-triple-' + (i + 1), name: `2층 3인 테이블 ${i + 1}`, seats: tri };
+      });
       return defs;
     })();
 
@@ -8465,7 +8830,16 @@
       if (type.id === 'single') return 'single-' + n;
       if (type.id === 'double') return 'double-' + (Math.floor((n - 19) / 2) + 1);
       if (type.id === 'triple') return 'triple-' + (Math.floor((n - 25) / 3) + 1);
+      if (type.id === 'terrace' || type.id === 'attic' || type.id === 'corner') return '2f-' + type.id;
+      if (type.id === 'single2') return '2f-single-' + n;
+      if (type.id === 'double2') return '2f-double-' + (Math.floor((n - 49) / 2) + 1);
+      if (type.id === 'triple2') return '2f-triple-' + (Math.floor((n - 55) / 3) + 1);
       return 'window';
+    }
+    // 2층 책상의 필담은 cafe_room/room-2 문서에 따로 보관해 1층과 섮이지 않게 합니다. (규칙상 두 문서 모두 쓰기 허용)
+    function deskRoomDocId(deskId) {
+      const id = String(deskId || '');
+      return (id.startsWith('2f-') || id.startsWith('2f')) ? 'room-2' : CAFE_ROOM_DOC_ID;
     }
     function deskDef(deskId) { return DESK_DEFS[deskId] || DESK_DEFS['window']; }
     // 정원이 1명인 1인 집중 테이블(15~18번)은 연필 아이콘도 필담도 제공하지 않습니다.
@@ -8652,7 +9026,7 @@
       deskHasContent[deskId] = Boolean(String(payload.title).trim() || String(payload.text).trim() || String(payload.draw).trim());
       if (!serverReady || !fbDb) { updateDeskLiveBadge(); return; }
       try {
-        await setDoc(doc(fbDb, CAFE_ROOM_COLL, CAFE_ROOM_DOC_ID), { desks: { [deskId]: payload } }, { merge: true });
+        await setDoc(doc(fbDb, CAFE_ROOM_COLL, deskRoomDocId(deskId)), { desks: { [deskId]: payload } }, { merge: true });
         if (deskStudio.rev === rev) deskStudio.dirty = false;
         const live = deskEl('desk-live');
         if (live) live.classList.remove('is-off');
@@ -8754,7 +9128,7 @@
       if (deskClearedAt[deskId] && Date.now() - deskClearedAt[deskId] < 4000) return false;
       deskClearing.add(deskId);
       try {
-        await setDoc(doc(fbDb, CAFE_ROOM_COLL, CAFE_ROOM_DOC_ID), { desks: { [deskId]: deleteField() } }, { merge: true });
+        await setDoc(doc(fbDb, CAFE_ROOM_COLL, deskRoomDocId(deskId)), { desks: { [deskId]: deleteField() } }, { merge: true });
         deskHasContent[deskId] = false;
         delete deskRemoteCache[deskId];
         deskClearedAt[deskId] = Date.now();
@@ -9571,6 +9945,10 @@
       get nickname() { return String((state.profile && state.profile.nickname) || ''); },
       get mySeat() { const room = cafeLobbyRoom(); return room ? getMySeatNumberInRoom(room) : null; },
       get myDesk() { return myDeskId(); },
+      get floor() { return activeCafeFloor(); },
+      setFloor(floor) { setCafeFloor(floor); return activeCafeFloor(); },
+      get pencils() { return Array.from(document.querySelectorAll('.desk-pencil')).map(btn => btn.dataset.deskId).filter(Boolean); },
+      get seatNumbers() { const room = cafeLobbyRoom(); return room ? room.seats.map(seat => Number(seat.seatNumber)) : []; },
       get tool() { return deskStudio.tool; },
       get deskCounts() { const out = {}; Object.keys(DESK_DEFS).forEach(id => { out[id] = deskOccupantCount(id); }); return out; },
       get deskContentFlags() { return { ...deskHasContent }; },
@@ -9580,7 +9958,7 @@
       clearCanvas() { clearDeskCanvas(); queueDeskSave(200); },
       async deskDoc(id) {
         if (!serverReady || !fbDb) return null;
-        const snap = await getDoc(doc(fbDb, CAFE_ROOM_COLL, CAFE_ROOM_DOC_ID));
+        const snap = await getDoc(doc(fbDb, CAFE_ROOM_COLL, deskRoomDocId(id)));
         const desks = snap.exists() ? ((snap.data() || {}).desks || {}) : {};
         const has = Object.prototype.hasOwnProperty.call(desks, id);
         const v = has ? desks[id] : null;
@@ -9597,6 +9975,343 @@
     };
 
 
+    /* ==========================================================================
+       13-E. 계정 (이메일 · 비밀번호) — 한 번 가입하면 어느 기기에서든 원고를 이어서 쓰기
+       --------------------------------------------------------------------------
+       - 게스트(익명)로 쓰던 원고는 회원가입 때 linkWithCredential로 같은 uid에 이메일을
+         붙여 그대로 승계합니다. (Firestore uid가 바뀌지 않아 원고가 사라지지 않습니다)
+       - 다른 기기에서 로그인하면 그 계정의 seojae_meta/workspace · seojae_docs를 바로
+         불러와 사이드바·폴더·에디터·닉네임·캐릭터까지 갈아끼웁니다. 이후 저장은
+         디바운스 자동 저장(persistState → saveToServerDB)으로 계정에 계속 쌓입니다.
+       - 로그아웃하면 이 기기의 화면과 로컬 저장을 게스트 상태로 초기화합니다.
+       ========================================================================== */
+    let accountTab = 'login';
+    let accountBusy = false;
+    let accountSwitchConfirmed = false;
+
+    function accountIsMember() {
+      return Boolean(fbUser && fbUser.isAnonymous !== true && fbUser.email);
+    }
+    function accountEmailOf() { return accountIsMember() ? String(fbUser.email || '') : ''; }
+
+    function accountErrorText(err) {
+      const code = String((err && err.code) || '');
+      const map = {
+        'auth/invalid-email': '이메일 형식이 올바르지 않아요.',
+        'auth/missing-password': '비밀번호를 입력해 주세요.',
+        'auth/missing-email': '이메일을 입력해 주세요.',
+        'auth/weak-password': '비밀번호는 6자 이상으로 정해 주세요.',
+        'auth/email-already-in-use': '이미 가입된 이메일이에요. 로그인으로 이어서 들어와 주세요.',
+        'auth/credential-already-in-use': '이미 가입된 이메일이에요. 로그인으로 이어서 들어와 주세요.',
+        'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않아요.',
+        'auth/wrong-password': '비밀번호가 맞지 않아요.',
+        'auth/user-not-found': '이 이메일로 가입된 계정이 없어요. 회원가입으로 시작해 주세요.',
+        'auth/too-many-requests': '시도가 잠시 제한됐어요. 잠시 뒤 다시 시도해 주세요.',
+        'auth/network-request-failed': '네트워크 연결을 확인해 주세요.',
+        'auth/operation-not-allowed': '이메일 로그인이 꺼져 있어요. 잠시 뒤 다시 시도해 주세요.',
+        'auth/requires-recent-login': '보안을 위해 다시 로그인한 뒤 시도해 주세요.'
+      };
+      return map[code] || '잠시 문제가 생겼어요. 다시 시도해 주세요.';
+    }
+
+    function guestWorkspaceHasWork() {
+      try {
+        const docs = Array.isArray(state.docs) ? state.docs : [];
+        const hasDoc = docs.some(d => String(d.title || '').trim() || String(d.plainText || '').trim()
+          || String(d.content || '').trim() || String(d.drawingDataUrl || '').trim());
+        return hasDoc || (Array.isArray(state.folders) && state.folders.length > 0);
+      } catch (err) { return false; }
+    }
+
+    function renderAccountUI() {
+      const member = accountIsMember();
+      const label = document.getElementById('account-label');
+      const icon = document.getElementById('account-icon');
+      if (label) label.textContent = member ? accountEmailOf() : '게스트 모드';
+      if (icon) icon.textContent = member ? '🔐' : '👤';
+      const btn = document.getElementById('btn-account');
+      if (btn) {
+        btn.style.borderColor = member ? 'var(--accent)' : 'var(--border-subtle)';
+        btn.style.background = member ? 'var(--accent-soft)' : 'transparent';
+        btn.title = member ? `${accountEmailOf()} · 다른 기기와 원고 이어쓰기` : '게스트 모드 · 로그인하고 다른 기기와 원고 이어쓰기';
+      }
+      const status = document.getElementById('account-status');
+      if (status) {
+        status.textContent = member
+          ? `${accountEmailOf()}(으)로 로그인되어 있어요. 이 계정의 원고는 어느 기기에서든 이어서 쓸 수 있어요.`
+          : (serverReady
+            ? '게스트 모드예요. 지금 쓴 원고는 이 기기에만 저장돼요. 회원가입하면 쓰던 원고 그대로 어느 기기에서든 이어쓸 수 있어요.'
+            : '게스트 모드예요. 서버에 연결되면 계정으로 원고를 이어서 쓸 수 있어요.');
+      }
+      const tabs = document.getElementById('account-tabs');
+      const form = document.getElementById('account-form');
+      const signed = document.getElementById('account-signed');
+      if (tabs) tabs.classList.toggle('hidden', member);
+      if (form) form.classList.toggle('hidden', member);
+      if (signed) signed.classList.toggle('hidden', !member);
+      const userEmail = document.getElementById('account-user-email');
+      const avatar = document.getElementById('account-avatar');
+      if (userEmail) userEmail.textContent = accountEmailOf();
+      if (avatar) avatar.textContent = (state.profile && state.profile.avatarEmoji) || '🦊';
+      if (member) setAccountTab(accountTab, false);
+    }
+
+    function setAccountTab(tab, resetError = true) {
+      accountTab = tab === 'signup' ? 'signup' : 'login';
+      document.querySelectorAll('#account-tabs [data-acct-tab]').forEach(btn => {
+        const act = btn.dataset.acctTab === accountTab;
+        btn.classList.toggle('is-active', act);
+        btn.setAttribute('aria-selected', act ? 'true' : 'false');
+      });
+      const pw2 = document.getElementById('account-pw2-field');
+      const nick = document.getElementById('account-nick-field');
+      const submit = document.getElementById('account-submit');
+      const pw = document.getElementById('account-password');
+      if (pw2) pw2.classList.toggle('hidden', accountTab !== 'signup');
+      if (nick) nick.classList.toggle('hidden', accountTab !== 'signup');
+      if (submit) submit.textContent = accountTab === 'signup' ? '이 계정으로 시작하기' : '로그인';
+      if (pw) pw.setAttribute('autocomplete', accountTab === 'signup' ? 'new-password' : 'current-password');
+      if (resetError) { const err = document.getElementById('account-error'); if (err) err.textContent = ''; }
+      accountSwitchConfirmed = false;
+    }
+
+    function openAccountModal(tab) {
+      const modal = document.getElementById('modal-account');
+      if (!modal) return;
+      if (tab) setAccountTab(tab, true);
+      renderAccountUI();
+      const err = document.getElementById('account-error');
+      if (err) err.textContent = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (!accountIsMember()) {
+        setTimeout(() => { try { document.getElementById('account-email').focus(); } catch (e) {} }, 120);
+      }
+    }
+
+    function closeAccountModal() {
+      const modal = document.getElementById('modal-account');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      const err = document.getElementById('account-error'); if (err) err.textContent = '';
+      const pw = document.getElementById('account-password'); if (pw) pw.value = '';
+      const pw2 = document.getElementById('account-password2'); if (pw2) pw2.value = '';
+      const submit = document.getElementById('account-submit');
+      if (submit) { submit.disabled = false; submit.textContent = accountTab === 'signup' ? '이 계정으로 시작하기' : '로그인'; }
+      accountBusy = false;
+      accountSwitchConfirmed = false;
+    }
+
+    // 계정을 바꾸면 좌석 동기화(uid 기반)도 새 uid로 다시 붙입니다.
+    async function rebootCafeLobby() {
+      try {
+        cafeLobbyStopped = false;
+        cafeLobbyDetachListeners();
+        cafeLobbyMyUid = null;
+        cafeLobbyMyClaim = null;
+        cafeLobbyPeople = new Map();
+        cafeLobbyWinners = new Map();
+        cafeLobbySeatDocs = [];
+        cafeLobbySeatsAuthoritative = false;
+        cafeLobbyDeniedSeat = 0;
+        cafeLobbySeenEvents = new Set();
+        cafeLobbyEventsPriming = true;
+        cafeLobbyBooting = false;
+        cafeLobbyConnected = false;
+      } catch (err) {}
+      if (serverReady && fbUser) {
+        try { await cafeLobbyBoot(); } catch (err) { console.warn('카페 동기화 재시작 실패:', err); }
+      }
+    }
+
+    async function accountSignUp(email, password, nickname) {
+      if (!fbAuth) throw Object.assign(new Error('auth unavailable'), { code: 'auth/network-request-failed' });
+      const current = fbAuth.currentUser || fbUser;
+      let cred = null;
+      let linked = false;
+      if (current && current.isAnonymous) {
+        // 기존 게스트 uid에 이메일을 붙입니다. (쓰던 Firestore 원고·좌석 기록 그대로 승계)
+        cred = await linkWithCredential(current, EmailAuthProvider.credential(email, password));
+        linked = true;
+      } else if (current) {
+        throw Object.assign(new Error('already member'), { code: 'auth/email-already-in-use' });
+      } else {
+        cred = await createUserWithEmailAndPassword(fbAuth, email, password);
+      }
+      fbUser = cred.user;
+      if (nickname) {
+        state.profile.nickname = String(nickname).slice(0, 16);
+        try { localStorage.setItem('seojae.nicknameChosen', '1'); } catch (err) {}
+      }
+      try { saveCurrentDocFromDOM(); } catch (err) {}
+      await saveToServerDB(state);
+      updateStorageBadgeUI('saved');
+      renderAccountUI();
+      if (state.viewMode === 'cafe') renderCafeLounge();
+      try { renderCafeMiniPreview(true); } catch (err) {}
+      try { refreshDeskChatPanels(); } catch (err) {}
+      showToast(linked ? '가입 완료! 쓰던 원고가 그대로 이 계정에 이어집니다.' : '가입 완료! 이제 어느 기기에서든 이어서 쓸 수 있어요.');
+      await rebootCafeLobby();
+      return linked;
+    }
+
+    async function applyAccountWorkspace(loaded) {
+      const fresh = createFreshInitialState();
+      const prevNickname = String((state.profile && state.profile.nickname) || '').trim();
+      if (loaded && Array.isArray(loaded.docs) && loaded.docs.length > 0) {
+        state = {
+          ...fresh,
+          ...loaded,
+          profile: { ...fresh.profile, ...(loaded.profile || {}) },
+          effects: { ...fresh.effects, ...(loaded.effects || {}) },
+          cafe: {
+            ...fresh.cafe,
+            ...(loaded.cafe || {}),
+            activeFloor: fresh.cafe.activeFloor,
+            rooms: (loaded.cafe && loaded.cafe.rooms && loaded.cafe.rooms['room-1']) ? loaded.cafe.rooms : fresh.cafe.rooms
+          }
+        };
+      } else {
+        state = { ...fresh };
+        if (prevNickname && prevNickname !== '작가님') state.profile.nickname = prevNickname;
+      }
+      mobileCafeSelectedZoneId = null;
+      injectAllCustomFonts();
+      applyTheme(state.theme || 'light');
+      renderSidebar();
+      renderFontList();
+      renderPngList();
+      syncEffectsUI();
+      loadDocIntoEditor(getCurrentDoc());
+      applyViewMode(state.viewMode || 'studio', false);
+      updateStorageBadgeUI('saved');
+      try { renderCafeMiniPreview(true); } catch (err) {}
+      try { refreshDeskChatPanels(); } catch (err) {}
+      persistState(true);
+      closeAllPopovers();
+    }
+
+    async function accountSignIn(email, password) {
+      const cred = await signInWithEmailAndPassword(fbAuth, email, password);
+      fbUser = cred.user;
+      const loaded = await loadFromServerDB();
+      await applyAccountWorkspace(loaded);
+      renderAccountUI();
+      showToast(loaded ? '로그인했어요. 계정에 저장된 원고를 그대로 이어서 씁니다.' : '로그인했어요. 이 계정에는 아직 원고가 없어 새 원고로 시작합니다.');
+      await rebootCafeLobby();
+      return loaded;
+    }
+
+    async function accountSignOut() {
+      if (!accountIsMember()) { closeAccountModal(); return; }
+      showToast('로그아웃하는 중…');
+      try { saveCurrentDocFromDOM(); } catch (err) {}
+      try { await saveToServerDB(state); } catch (err) {}
+      try { await signOut(fbAuth); } catch (err) { console.warn('로그아웃 실패:', err); }
+      fbUser = null;
+      serverReady = false;
+      window.__seojaeServerReady = false;
+      try { cafeLobbyStopped = true; cafeLobbyDetachListeners(); } catch (err) {}
+      // 이 기기에 남은 계정 원고를 지우고 게스트 화면으로 초기화합니다.
+      state = createFreshInitialState();
+      mobileCafeSelectedZoneId = null;
+      try { localStorage.removeItem('seojae.nicknameChosen'); } catch (err) {}
+      renderSidebar();
+      renderFontList();
+      renderPngList();
+      syncEffectsUI();
+      loadDocIntoEditor(getCurrentDoc());
+      applyViewMode('studio', false);
+      persistState(true);
+      // 게스트(익명)로 다시 연결합니다.
+      try { await initFirebaseServer(); } catch (err) {}
+      renderAccountUI();
+      updateStorageBadgeUI('saved');
+      applyCafeFloorView();
+      try { renderCafeMiniPreview(true); } catch (err) {}
+      closeAccountModal();
+      showToast('로그아웃했어요. 이 기기는 게스트 모드로 돌아갑니다.');
+      await rebootCafeLobby();
+    }
+
+    async function submitAccountForm(event) {
+      if (event) event.preventDefault();
+      if (accountBusy) return;
+      const emailEl = document.getElementById('account-email');
+      const pwEl = document.getElementById('account-password');
+      const pw2El = document.getElementById('account-password2');
+      const nickEl = document.getElementById('account-nickname');
+      const errEl = document.getElementById('account-error');
+      const submitEl = document.getElementById('account-submit');
+      const email = String((emailEl && emailEl.value) || '').trim();
+      const password = String((pwEl && pwEl.value) || '');
+      const fail = (msg) => { if (errEl) errEl.textContent = msg; };
+      if (errEl) errEl.textContent = '';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fail('이메일을 정확히 입력해 주세요.'); if (emailEl) emailEl.focus(); return; }
+      if (password.length < 6) { fail('비밀번호는 6자 이상으로 정해 주세요.'); if (pwEl) pwEl.focus(); return; }
+      if (accountTab === 'signup') {
+        if (String((pw2El && pw2El.value) || '') !== password) { fail('비밀번호 확인이 일치하지 않아요.'); if (pw2El) pw2El.focus(); return; }
+      } else if (!accountIsMember() && !accountSwitchConfirmed && guestWorkspaceHasWork()) {
+        // 게스트 원고가 있는데 다른 계정으로 들어가면 그 원고는 이 화면에서 사라집니다. 한 번 더 확인합니다.
+        accountSwitchConfirmed = true;
+        fail('이 기기의 게스트 원고는 로그인하면 이 화면에서 보이지 않아요. 그대로 로그인하려면 한 번 더 눌러 주세요.');
+        if (submitEl) submitEl.textContent = '게스트 원고 두고 로그인';
+        return;
+      }
+      accountBusy = true;
+      if (submitEl) { submitEl.disabled = true; submitEl.textContent = '잠시만 기다려 주세요…'; }
+      try {
+        if (accountTab === 'signup') {
+          await accountSignUp(email, password, String((nickEl && nickEl.value) || '').trim());
+        } else {
+          await accountSignIn(email, password);
+        }
+        closeAccountModal();
+      } catch (err) {
+        console.warn('계정 처리 실패:', err);
+        setAccountTab(accountTab, false);
+        fail(accountErrorText(err));
+      } finally {
+        accountBusy = false;
+        if (submitEl) {
+          submitEl.disabled = false;
+          submitEl.textContent = accountTab === 'signup' ? '이 계정으로 시작하기' : '로그인';
+        }
+      }
+    }
+
+    function bindAccountUI() {
+      const openBtn = document.getElementById('btn-account');
+      if (openBtn) openBtn.addEventListener('click', () => openAccountModal());
+      const closeBtn = document.getElementById('account-close');
+      if (closeBtn) closeBtn.addEventListener('click', closeAccountModal);
+      const modal = document.getElementById('modal-account');
+      if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeAccountModal(); });
+      document.querySelectorAll('#account-tabs [data-acct-tab]').forEach(btn => {
+        btn.addEventListener('click', () => setAccountTab(btn.dataset.acctTab));
+      });
+      const form = document.getElementById('account-form');
+      if (form) form.addEventListener('submit', submitAccountForm);
+      const out = document.getElementById('account-signout');
+      if (out) out.addEventListener('click', accountSignOut);
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const box = document.getElementById('modal-account');
+        if (box && !box.classList.contains('hidden')) closeAccountModal();
+      });
+    }
+
+    window.__seojaeAccount = {
+      get mode() { return accountIsMember() ? 'member' : 'guest'; },
+      get email() { return accountEmailOf(); },
+      get uid() { return (fbUser && fbUser.uid) || null; },
+      get busy() { return accountBusy; },
+      hasWork() { return guestWorkspaceHasWork(); },
+      open() { openAccountModal(); },
+      signOut() { return accountSignOut(); }
+    };
+
     /* ========================================================================
        14. 앱 부트스트랩
        ======================================================================== */
@@ -9604,7 +10319,7 @@
       await initFirebaseServer();
 
       let loaded = null;
-      if (!IS_MOBILE_ENV && serverReady) {
+      if (serverReady && (!IS_MOBILE_ENV || accountIsMember())) {
         loaded = await loadFromServerDB();
       }
       if (!loaded) {
@@ -9655,17 +10370,20 @@
       updateStorageBadgeUI('saved');
       bindEvents();
       bindDeskStudioEvents();
+      bindAccountUI();
+      renderAccountUI();
       initNicknamePopup();
       setCafePlayerMode(state.cafe.playerMode || 'vinyl', false);
       syncMusicUI();
 
       loadDocIntoEditor(getCurrentDoc());
       applyViewMode(state.viewMode || 'studio', false);
+      try { applyCafeFloorView(); } catch (err) {}
       resizeCanvases();
       resizeCafeWeatherCanvas();
       startAnimationLoop();
     });
   </script>
-<script>(function(){var g=document.querySelector('.fp-floor-grid');if(!g||!window.ResizeObserver)return;function fit(){var z=g.querySelector('.fp-zone');if(!z||z.clientWidth<50)return;g.style.setProperty('--fpz',Math.max(.6,Math.min(1,(z.clientWidth-6)/312)).toFixed(3));}fit();addEventListener('resize',fit);new ResizeObserver(fit).observe(g);})();</script>
+<script>(function(){if(!window.ResizeObserver)return;document.querySelectorAll('.cafe-floorplan .fp-floor-grid').forEach(function(g){function fit(){var z=g.querySelector('.fp-zone');if(!z||z.clientWidth<50)return;g.style.setProperty('--fpz',Math.max(.6,Math.min(1,(z.clientWidth-6)/312)).toFixed(3));}fit();addEventListener('resize',fit);new ResizeObserver(fit).observe(g);});})();</script>
 </body>
 </html>
