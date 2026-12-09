@@ -586,6 +586,30 @@
     .seat-bubble-layer .seat-emoji-bubble.is-emoji {
       display: block; font-size: 17px; line-height: 1.1; padding: 3px 8px 4px; max-width: 90px;
     }
+    /* 다른 테이블 사람이 이야기 중일 때: 내용 없이 움직이는 ··· 만 (점 3개가 차례로 통통 튐) */
+    .seat-bubble-layer .seat-emoji-bubble.is-dots {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      width: auto; min-width: 46px; max-width: none;
+      padding: 9px 11px 10px; -webkit-line-clamp: unset; overflow: visible;
+    }
+    .seat-bubble-layer .seat-emoji-bubble.is-dots .chat-dot {
+      display: block; width: 6px; height: 6px; border-radius: 50%; background: #5b3b36;
+      animation: chatDotsBounce 1.1s ease-in-out infinite;
+    }
+    .seat-bubble-layer .seat-emoji-bubble.is-dots .chat-dot:nth-child(2) { animation-delay: .16s; }
+    .seat-bubble-layer .seat-emoji-bubble.is-dots .chat-dot:nth-child(3) { animation-delay: .32s; }
+    .seat-bubble-layer .seat-emoji-bubble.is-in-row.is-dots { min-width: 40px; gap: 3px; padding: 6px 9px 7px; }
+    .seat-bubble-layer .seat-emoji-bubble.is-in-row.is-dots .chat-dot { width: 5px; height: 5px; }
+    .seat-bubble-layer .seat-emoji-bubble.is-on-card.is-dots { min-width: 38px; padding: 6px 8px 7px; border-width: 2px; }
+    .seat-bubble-layer .seat-emoji-bubble.is-on-card::after { display: none; }
+    @keyframes chatDotsBounce {
+      0%, 100% { transform: translateY(0); opacity: .38; }
+      30% { transform: translateY(-4px); opacity: 1; }
+      60% { transform: translateY(0); opacity: .6; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .seat-bubble-layer .seat-emoji-bubble.is-dots .chat-dot { animation-duration: 2.4s; }
+    }
     @keyframes seatBubbleIn { from { opacity: 0; } to { opacity: 1; } }
     .fp-map-legend { display:flex; flex-wrap:wrap; align-items:center; gap:12px; color:var(--text-secondary); font-size:10px; }
     .fp-legend-dot { width:9px; height:9px; display:inline-block; border-radius:50%; margin-right:4px; }
@@ -5161,6 +5185,7 @@
       }).join('');
       // 공간 카드를 눌러 목록을 새로 그렸으므로 좌석 클릭 리스너를 다시 연결합니다.
       bindCafeSeatHandlers(roomData);
+      try { redrawCafeSpeakingDots(); } catch (err) {}
     }
 
     function renderCafeSeatButtonHtml(seat, roomData) {
@@ -5243,6 +5268,7 @@
       try { refreshDeskPencilStates(); } catch (err) {}
       resizeCafeWeatherCanvas();
       try { refreshDeskChatPanels(); } catch (err) {}
+      try { redrawCafeSpeakingDots(); } catch (err) {}
     }
 
     // 좌석 버튼 클릭 처리 (PC 평면도 + 모바일 자리 목록 공용)
@@ -5310,17 +5336,64 @@
       return seatBubbleLayerEl;
     }
 
+    function isVisibleSeatCard(card) {
+      if (!card || !card.getClientRects().length) return false;
+      const r = card.getBoundingClientRect();
+      return r.width > 8 && r.height > 8;
+    }
+
+    /* 다른 테이블 사람이 말할 때: 자리 위에 움직이는 ··· 만 (말은 어디에도 싣지 않음) */
+    const cafeSpeakingSeats = new Map();       // seatNumber -> 표시가 끝나는 시각(ms)
+    function markCafeSeatSpeaking(seatNumber, ms) {
+      const n = Number(seatNumber);
+      if (!Number.isInteger(n) || n <= 0) return;
+      cafeSpeakingSeats.set(n, Date.now() + (ms || 5400));
+      if (cafeSpeakingSeats.size > 40) {
+        const now = Date.now();
+        cafeSpeakingSeats.forEach((until, key) => { if (until <= now) cafeSpeakingSeats.delete(key); });
+      }
+    }
+    function cafeSeatIsSpeaking(seatNumber) {
+      const n = Number(seatNumber);
+      const until = cafeSpeakingSeats.get(n);
+      if (!until) return false;
+      if (until <= Date.now()) { cafeSpeakingSeats.delete(n); return false; }
+      return true;
+    }
+    function showCafeSpeakingDots(seatNumber) {
+      if (state.viewMode !== 'cafe') return;
+      if (!cafeSeatIsSpeaking(seatNumber)) return;
+      showEmojiBubbleOnSeat(seatNumber, '', { dots: true, zoneCard: true, duration: Math.max(1200, cafeSpeakingSeats.get(Number(seatNumber)) - Date.now()) });
+    }
+    // 화면을 다시 그린 뒤(모바일 공간 전환 등)에도 아직 말하는 중인 자리에 ··· 를 다시 붙입니다.
+    function redrawCafeSpeakingDots() {
+      if (state.viewMode !== 'cafe' || !cafeSpeakingSeats.size) return;
+      const now = Date.now();
+      cafeSpeakingSeats.forEach((until, seat) => {
+        if (until <= now) { cafeSpeakingSeats.delete(seat); return; }
+        // 화면이 새로 그려지면 말풍선이 붙어 있던 자리(행·카드)도 사라지므로 한 번 지우고 다시 붙입니다.
+        const layer = seatBubbleLayer();
+        layer.querySelectorAll(`.seat-emoji-bubble.is-dots[data-seat="${seat}"]`).forEach(old => old.remove());
+        showCafeSpeakingDots(seat);
+      });
+    }
+
     function showEmojiBubbleOnSeat(seatNumber, text, opts = {}) {
+      const dots = Boolean(opts && opts.dots);
       const seatCards = Array.from(document.querySelectorAll(`.fp-seat-btn[data-seat-num="${seatNumber}"]`));
       // 화면에 실제로 그려진 자리(PC 평면도 또는 모바일 자리 목록)에만 말풍선을 띄웁니다.
-      const seatCard = seatCards.find(card => {
-        if (!card.getClientRects().length) return false;
-        const r = card.getBoundingClientRect();
-        return r.width > 8 && r.height > 8;
-      });
+      let seatCard = seatCards.find(isVisibleSeatCard);
+      let onMobileCard = false;
+      if (!seatCard && dots && opts && opts.zoneCard) {
+        // 모바일에서 그 공간의 자리 목록을 열어 두지 않았을 때는 공간 카드 위에만 ··· 를 붙입니다. (내용은 어디에도 없음)
+        const zoneId = getCafeSeatType(Number(seatNumber)).id;
+        const zoneCard = Array.from(document.querySelectorAll(`#mobile-room-grid [data-mobile-zone="${zoneId}"]`)).find(isVisibleSeatCard);
+        if (zoneCard) { seatCard = zoneCard; onMobileCard = true; }
+      }
       if (!seatCard) {
         // 모바일 공간 목록처럼 그 자리가 화면에 없을 때는 토스트로 알려 줍니다.
-        if (opts && opts.fallbackToToast) {
+        // (··· 표시는 내용이 없으므로 토스트로 대신하지 않고, 자리가 보일 때만 띄웁니다.)
+        if (opts && opts.fallbackToToast && !dots) {
           const room = cafeLobbyRoom();
           const seat = room ? room.seats.find(item => Number(item.seatNumber) === Number(seatNumber)) : null;
           const who = seat && seat.occupant ? `${seat.occupant.nickname}님 자리` : `${seatNumber}번 자리`;
@@ -5330,21 +5403,29 @@
       }
       const layer = seatBubbleLayer();
       // 모바일 자리 목록은 행이 커서 말풍선을 머리 위에 띄우면 방 이름을 가립니다. 그때는 행 오른쪽 위에 한 줄로 붙입니다.
-      const inMobileList = Boolean(seatCard.closest('#mobile-room-people'));
+      const inMobileList = !onMobileCard && Boolean(seatCard.closest('#mobile-room-people'));
       const maxLines = inMobileList ? 1 : 2;
       // 같은 자리에 말풍선이 여러 개 쌓이지 않게 마지막 하나만 보여 줍니다.
       layer.querySelectorAll(`.seat-emoji-bubble[data-seat="${seatNumber}"]`).forEach(old => old.remove());
       const bubble = document.createElement('div');
       const raw = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
-      const isEmojiOnly = raw.length <= 4 && !/[가-힣a-zA-Z0-9]/.test(raw);
-      bubble.className = 'seat-emoji-bubble' + (isEmojiOnly ? ' is-emoji' : '') + (inMobileList ? ' is-in-row' : '');
+      const isEmojiOnly = !dots && raw.length <= 4 && !/[가-힣a-zA-Z0-9]/.test(raw);
+      bubble.className = 'seat-emoji-bubble' + (dots ? ' is-dots' : '') + (isEmojiOnly ? ' is-emoji' : '') + (inMobileList ? ' is-in-row' : '') + (onMobileCard ? ' is-on-card' : '');
       bubble.dataset.seat = String(seatNumber);
-      bubble.textContent = raw.slice(0, 120);
-      bubble.title = raw.slice(0, 120);
+      if (dots) {
+        // 다른 테이블 사람의 말은 절대 싣지 않습니다. 점 3개만.
+        bubble.innerHTML = '<span class="chat-dot"></span><span class="chat-dot"></span><span class="chat-dot"></span>';
+        bubble.setAttribute('role', 'status');
+        bubble.setAttribute('aria-label', '다른 테이블에서 대화 중');
+      } else {
+        bubble.textContent = raw.slice(0, 120);
+        bubble.title = raw.slice(0, 120);
+      }
       layer.appendChild(bubble);
 
       // 두 줄을 넘으면 앞부분만 남기고 … 를 붙입니다. (말풍선 밖으로 글자가 새지 않게)
-      if (!isEmojiOnly) {
+      let clampText = null;
+      if (!dots && !isEmojiOnly) {
         const lineCount = () => {
           const range = document.createRange();
           range.selectNodeContents(bubble);
@@ -5352,7 +5433,11 @@
           for (const r of range.getClientRects()) if (r.height > 1) tops.add(Math.round(r.top));
           return tops.size;
         };
-        if (lineCount() > maxLines) {
+        // 글꼴이 늦게 적용되면 같은 글도 다르게 접힙니다. 원문에서 다시 계산해 … 를 풀어 줍니다.
+        clampText = () => {
+          if (!bubble.isConnected) return;
+          bubble.textContent = raw.slice(0, 120);
+          if (lineCount() <= maxLines) return;
           let lo = 4;
           let hi = raw.length;
           let best = '';
@@ -5362,7 +5447,8 @@
             if (lineCount() <= maxLines) { best = bubble.textContent; lo = mid + 1; } else { hi = mid - 1; }
           }
           bubble.textContent = best || (raw.slice(0, 6).trimEnd() + '…');
-        }
+        };
+        clampText();
       }
 
       // 캐릭터 머리 위(또는 목록 행 오른쪽 위)에 맞춰 놓고, 스크롤해도 따라다니게 합니다.
@@ -5374,7 +5460,11 @@
         const h = bubble.offsetHeight;
         let left;
         let top;
-        if (inMobileList) {
+        if (onMobileCard) {
+          const cardRect = seatCard.getBoundingClientRect();
+          left = cardRect.right - w - 6;
+          top = cardRect.bottom - h - 6;
+        } else if (inMobileList) {
           const row = seatCard.getBoundingClientRect();
           left = row.right - w - 8;
           top = row.top + 6;
@@ -5388,11 +5478,14 @@
         bubble.style.top = `${Math.round(top)}px`;
       };
       place();
-      requestAnimationFrame(place);
+      requestAnimationFrame(() => { if (clampText) clampText(); place(); });
+      if (clampText && document.fonts && document.fonts.status !== 'loaded') {
+        document.fonts.ready.then(() => { if (!bubble.isConnected) return; clampText(); place(); }).catch(() => {});
+      }
       const onMove = () => place();
       window.addEventListener('scroll', onMove, true);
       window.addEventListener('resize', onMove);
-      const life = opts && opts.duration ? opts.duration : (isEmojiOnly ? 2600 : 4800);
+      const life = opts && opts.duration ? opts.duration : (dots ? 5400 : (isEmojiOnly ? 2600 : 4800));
       setTimeout(() => {
         window.removeEventListener('scroll', onMove, true);
         window.removeEventListener('resize', onMove);
@@ -9026,6 +9119,18 @@
       if (ev.fromUid && ev.fromUid === cafeLobbyMyUid) return;   // 같은 사람의 다른 탭은 내 화면에서 한 번만
       const text = String(ev.text || '').slice(0, 200);
       if (!text) return;
+      const seat = Number(ev.seat);
+      const myDesk = myDeskId();
+      const sameTable = Boolean(myDesk) && myDesk === deskId;
+      if (!sameTable) {
+        // 다른 테이블 사람의 필담: 내용은 TABLE CHAT·말풍선·토스트 어디에도 싣지 않고,
+        // 그 사람 머리 위에 움직이는 ··· 만 띄워 '저 테이블에서 이야기 중'만 보여 줍니다.
+        if (Number.isInteger(seat) && seat > 0) {
+          markCafeSeatSpeaking(seat);
+          showCafeSpeakingDots(seat);
+        }
+        return;
+      }
       pushDeskChat(deskId, {
         text,
         fromName: String(ev.fromName || '손님').slice(0, 20),
@@ -9033,7 +9138,6 @@
         mine: false
       });
       refreshDeskChatPanels();
-      const seat = Number(ev.seat);
       if (state.viewMode === 'cafe' && Number.isInteger(seat) && seat > 0) {
         showEmojiBubbleOnSeat(seat, text, { fallbackToToast: true });
       }
@@ -9469,6 +9573,9 @@
       openDesk(id) { openDeskStudio(id); },
       closeDesk() { closeDeskStudio(); },
       chat(text) { return sendDeskChat(text); },
+      // 검증용: 다른 기기에서 온 채팅 이벤트를 그대로 흘려 넣습니다. (내용 누출 여부 확인)
+      simulateChat(ev) { try { handleRemoteDeskChat(ev || {}); return true; } catch (err) { return false; } },
+      get speakingSeats() { return Array.from(cafeSpeakingSeats.keys()); },
       pdf() { return downloadDeskPdf(); }
     };
 
