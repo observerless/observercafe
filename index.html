@@ -4467,7 +4467,7 @@
       // 내 프로필(닉네임·상태·음성)만 얹습니다. → 카페에 캐릭터는 언제나 1명
       const yielding = cafeLobbyYieldDoc;
       const seatDoc = yielding
-        ? { seat: Number(yielding.seat) || null, floor: Number(yielding.floor) || 1 }
+        ? cafeSeatDocFields(yielding.seat)
         : (mySeat ? cafeSeatDocFields(mySeat) : null);
       cafeLobbyPushing = true;
       try {
@@ -4493,11 +4493,6 @@
           seatUpdatedAt: yielding ? (Number(yielding.seatUpdatedAt) || Date.now()) : (cafeLobbySeatUpdatedAt || Date.now()),
           updatedAt: serverTimestamp()
         };
-        if (yielding) {
-          // 양보 중이면 자리 관련 필드는 서버(다른 기기) 쪽 값을 그대로 유지
-          payload.seat = Number(yielding.seat) || payload.seat;
-          payload.floor = Number(yielding.floor) || payload.floor;
-        }
         await setDoc(ref, payload);
         if (!cafeLobbyConnected) {
           cafeLobbyConnected = true;
