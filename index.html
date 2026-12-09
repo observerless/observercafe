@@ -1922,7 +1922,7 @@
 
     /* 07 테라스 창가석 */
     #cafe-floor-2 .fp2-ledge { height: 44px; margin-top: 0; background-image: none; background: linear-gradient(#b58a5b,#8a6244); border: 3px solid #4a3324; box-shadow: inset 0 -6px 0 rgba(43,30,24,.25); font-size: 0; }
-    #cafe-floor-2 #fp2-terrace-seats { position: relative; margin-top: -22px; height: 90px; min-height: 90px; padding-top: 0; z-index: 3; justify-content: space-between; gap: 2px; }
+    #cafe-floor-2 #fp2-terrace-seats { position: relative; margin: -22px -8px 0; width: calc(100% + 16px); height: 90px; min-height: 90px; padding-top: 0; z-index: 3; justify-content: space-between; gap: 1px; }
     #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn { flex-direction: column; justify-content: flex-start; height: 90px; min-height: 90px; max-height: 90px; background-image: none !important; }
     #cafe-floor-2 #fp2-terrace-seats .fp-seat-avatar { margin-bottom: 28px; }
     #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn { --seat-img: url(images/chair_back_g1.png); }
@@ -1934,6 +1934,8 @@
     /* 08 다락 큰 테이블 */
     .fp2-attic-cluster { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 2px 0; }
     .fp2-attic-cluster .fp-seat-row { gap: 3px; }
+    /* 위쪽 두 자리는 이름표가 테이블 쪽을 향하도록 */
+    .fp2-attic-cluster .fp-seat-row:first-child .fp-seat-btn { flex-direction: column; justify-content: flex-start; }
     .fp2-attic-cluster .fp-table-top { width: 150px; background-image: url(images/table_3.png); }
     .fp2-attic-cluster .fp-desk-surface { margin: 2px 0; }
     .fp2-attic-cluster::before { content: ''; position: absolute; left: 50%; top: 54px; width: 200px; height: 98px; transform: translateX(-50%); pointer-events: none; background: url(images/rug_o3.png) center/100% 100% no-repeat; }
