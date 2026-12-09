@@ -5160,10 +5160,14 @@
       const people = selectedSeats.filter(seat => Boolean(seat.occupant)).length;
       document.getElementById('mobile-room-detail-title').textContent = selectedType.name;
       document.getElementById('mobile-room-detail-count').textContent = `${people} / ${selectedSeats.length}명`;
-      document.getElementById('mobile-room-detail-desc').textContent = '비어 있는 번호를 누르면 앉을 수 있어요. ✏️를 누르면 그 책상의 함께 쓰는 스튜디오로 들어갑니다.';
+      // 1인 집중 테이블은 정원이 1명이라 필담(함께 쓰기)을 지원하지 않습니다.
+      const isSingleDesk = !deskSupportsChat(deskIdForSeat(selectedType.seats[0]));
+      document.getElementById('mobile-room-detail-desc').textContent = isSingleDesk
+        ? '비어 있는 번호를 누르면 앉을 수 있어요. 1인 집중 테이블은 필담을 지원하지 않아요.'
+        : '비어 있는 번호를 누르면 앉을 수 있어요. ✏️를 누르면 그 책상의 함께 쓰는 스튜디오로 들어갑니다.';
       const pencilWrap = document.getElementById('mobile-desk-pencils');
       if (pencilWrap) {
-        const deskIds = Array.from(new Set(selectedSeats.map(seat => deskIdForSeat(seat.seatNumber))));
+        const deskIds = Array.from(new Set(selectedSeats.map(seat => deskIdForSeat(seat.seatNumber)))).filter(deskSupportsChat);
         pencilWrap.innerHTML = deskIds.map(id => deskPencilHtml(id, false)).join('');
       }
       const groupSize = selectedType.id === 'double' ? 2 : (selectedType.id === 'triple' ? 3 : 0);
@@ -8464,6 +8468,11 @@
       return 'window';
     }
     function deskDef(deskId) { return DESK_DEFS[deskId] || DESK_DEFS['window']; }
+    // 정원이 1명인 1인 집중 테이블(15~18번)은 연필 아이콘도 필담도 제공하지 않습니다.
+    function deskSupportsChat(deskId) {
+      const def = DESK_DEFS[deskId];
+      return Boolean(def && def.seats.length >= 2);
+    }
     function myDeskId() {
       const room = cafeLobbyRoom();
       const seat = room ? getMySeatNumberInRoom(room) : null;
@@ -8481,6 +8490,7 @@
     // 필담은 내가 앉은 책상에서만, 같은 책상에 2명 이상 모였을 때만 쓸 수 있습니다.
     function deskAccess(deskId) {
       const def = deskDef(deskId);
+      if (!deskSupportsChat(def.id)) return { ok: false, reason: 'single-desk', count: deskOccupantCount(def.id), message: '1인 집중 테이블은 필담을 지원하지 않아요.' };
       const mine = myDeskId();
       if (!mine) return { ok: false, reason: 'no-seat', count: 0, message: '먼저 자리에 앉으면 그 책상의 필담을 쓸 수 있어요.' };
       if (mine !== def.id) return { ok: false, reason: 'other-desk', count: deskOccupantCount(def.id), message: '필담은 내가 앉은 책상에서만 열 수 있어요.' };
@@ -8489,6 +8499,7 @@
       return { ok: true, reason: '', count, message: '' };
     }
     function deskPencilHtml(deskId, compact, onDesk) {
+      if (!deskSupportsChat(deskId)) return '';
       const def = deskDef(deskId);
       const label = `${def.name}에서 함께 쓰기`;
       const cls = 'desk-pencil' + (onDesk ? ' dp-on-desk' : '');
@@ -8720,6 +8731,7 @@
       document.querySelectorAll('.desk-pencil').forEach(btn => {
         const deskId = btn.dataset.deskId;
         if (!deskId || !DESK_DEFS[deskId]) return;
+        if (!deskSupportsChat(deskId)) { btn.remove(); return; }
         const def = deskDef(deskId);
         const access = deskAccess(deskId);
         btn.classList.toggle('is-locked', !access.ok);
@@ -8761,6 +8773,7 @@
         return;
       }
       Object.keys(DESK_DEFS).forEach(deskId => {
+        if (!deskSupportsChat(deskId)) return;
         if (deskOccupantCount(deskId) !== 0) return;
         if (!deskHasContent[deskId]) return;
         clearSharedDesk(deskId);
@@ -8768,7 +8781,11 @@
       if (deskStudio.open) {
         const deskId = deskStudio.deskId;
         const count = deskOccupantCount(deskId);
-        if (count < 2) {
+        if (!deskSupportsChat(deskId)) {
+          closeDeskStudio({ discard: count === 0 });
+          if (count === 0) clearSharedDesk(deskId);
+          showToast('1인 집중 테이블은 필담을 지원하지 않아요. 필담을 닫았습니다.');
+        } else if (count < 2) {
           closeDeskStudio({ discard: count === 0 });
           if (count === 0) clearSharedDesk(deskId);
           showToast('같은 책상에 2명 이상 모여야 필담을 쓸 수 있어요. 필담을 닫았습니다.');
