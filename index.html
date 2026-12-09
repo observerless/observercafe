@@ -5255,11 +5255,11 @@
           `<div class="cm-line">${zone('07', range(31, 36, stool))}${zone('08', table(37, 40, chair))}</div>` +
           `<div class="cm-line">${zone('09', `<div class="cm-sofa">${range(41, 44, cushion)}</div>`)}${zone('10', range(45, 48, chair))}</div>` +
           `<div class="cm-line">${zone('11', table(49, 50, chair) + table(51, 52, chair) + table(53, 54, chair))}${zone('12', table(55, 57, chair) + table(58, 60, chair))}</div>` +
-          `<div class="cm-me">${(() => { const my = getMySeatNumberInRoom(room); return my ? `2층 · 내 자리 ${my}번` : (state.cafe.waitingMode ? '대기 모드' : '2층 자리 선택 전'); })()}</div>`
+          `<div class="cm-me">${(() => { const my = getMySeatNumberInRoom(room); if (!my) return state.cafe.waitingMode ? '대기 모드' : '2층 자리 선택 전'; return my > 30 ? `2층 · 내 자리 ${my}번` : `1층 ${my}번에 앉아 있어요`; })()}</div>`
         : `<div class="cm-win cm-w-${weather}"></div>` +
           `<div class="cm-line">${zone('01', range(1, 6, stool))}${zone('02', range(7, 10, chair))}${zone('03', `<div class="cm-sofa">${range(11, 14, cushion)}</div>`)}</div>` +
           `<div class="cm-line">${zone('04', range(15, 18, chair))}${zone('05', table(19, 20, chair) + table(21, 22, chair) + table(23, 24, chair))}${zone('06', table(25, 27, chair) + table(28, 30, chair))}</div>` +
-          `<div class="cm-me">${(() => { const my = getMySeatNumberInRoom(room); return my ? `내 자리 · ${my}번` : (state.cafe.waitingMode ? '대기 모드' : '자리 선택 전'); })()}</div>`;
+          `<div class="cm-me">${(() => { const my = getMySeatNumberInRoom(room); if (!my) return state.cafe.waitingMode ? '대기 모드' : '자리 선택 전'; return my <= 30 ? `내 자리 · ${my}번` : `2층 ${my}번에 앉아 있어요`; })()}</div>`;
 
       document.getElementById('cafe-mini-count').textContent = `${room.seats.filter(seat => seat.occupant).length}/${room.seats.length}`;
       applyCafeMiniScale();
