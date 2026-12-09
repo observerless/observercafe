@@ -3162,7 +3162,7 @@
         <p id="account-aux-msg" class="acct-error" role="alert"></p>
         <p id="account-aux-ok" class="acct-aux-ok" role="status"></p>
         <button type="button" id="account-aux-submit" class="acct-primary">재설정 메일 받기</button>
-        <p class="acct-hint">서재는 가입하신 이메일 주소가 곧 아이디예요. 이메일을 모르신다면 자주 쓰는 메일함의 받은편지함·스팸함에서 ‘observerCAFE’ 또는 ‘비밀번호 재설정’ 메일을 찾아보세요.</p>
+        <p class="acct-hint" id="account-aux-note">서재는 가입하신 이메일 주소가 곧 아이디예요. 이메일을 모르신다면 자주 쓰는 메일함의 받은편지함·스팸함에서 ‘observerCAFE’ 또는 ‘비밀번호 재설정’ 메일을 찾아보세요.</p>
         <button type="button" id="account-aux-back" class="acct-ghost">로그인으로 돌아가기</button>
       </div>
 
@@ -10311,6 +10311,7 @@
       const hintEmail = document.getElementById('account-idhint-email');
       const emailEl = document.getElementById('account-aux-email');
       const submit = document.getElementById('account-aux-submit');
+      const note = document.getElementById('account-aux-note');
       const opened = Boolean(accountAuxMode);
       if (box) box.classList.toggle('hidden', !opened);
       if (links) links.classList.toggle('hidden', opened || accountIsMember());
@@ -10324,6 +10325,7 @@
         if (desc) desc.textContent = '가입한 이메일 주소로 비밀번호 재설정 메일을 보내 드려요.';
         if (submit) submit.textContent = '재설정 메일 받기';
         if (hint) hint.classList.add('hidden');
+        if (note) note.classList.remove('hidden');
       } else {
         if (title) title.textContent = '아이디(이메일) 찾기';
         if (desc) desc.textContent = '서재는 가입하신 이메일 주소가 곧 아이디예요.';
@@ -10331,6 +10333,7 @@
         const known = lastAccountEmail();
         if (hint) hint.classList.toggle('hidden', !known);
         if (hintEmail) hintEmail.textContent = known ? maskAccountEmail(known) : '';
+        if (note) note.classList.add('hidden');
       }
       if (emailEl) {
         const known = lastAccountEmail() || String((document.getElementById('account-email') || {}).value || '');
