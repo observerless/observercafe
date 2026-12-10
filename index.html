@@ -2321,6 +2321,8 @@
             </div>
 
             <section id="lp-vinyl-view" class="lp-view" aria-label="LP 음악 플레이어">
+              <!-- 실제 음원 트랙(아침 어쿠스틱·심야 첼로 & 로즈·보사노바 재즈)용 오디오. 선택 시에만 불러옵니다. -->
+              <audio id="lp-audio" preload="none" loop playsinline></audio>
               <div class="lp-deck">
                 <div class="lp-deck-topline"><span>SEOJAE • ANALOG SOUND</span><span>33⅓ RPM</span></div>
                 <div class="lp-turntable-area">
@@ -2350,9 +2352,9 @@
                 <div class="lp-record-shelf lp-record-stations">
                   <button type="button" data-track="lofi" class="music-track-btn lp-radio-station lp-track-station is-selected" aria-label="로파이 피아노 선택"><span class="lp-track-stamp lp-record-amber">A1</span><span class="lp-track-copy"><b>SEOJAE</b><strong>로파이 피아노</strong><small>따뜻한 오후 · FOCUS</small></span></button>
                   <button type="button" data-track="raincafe" class="music-track-btn lp-radio-station lp-track-station" aria-label="빗소리와 재즈 선택"><span class="lp-track-stamp lp-record-blue">B1</span><span class="lp-track-copy"><b>RAINY</b><strong>빗소리와 재즈</strong><small>비 오는 창가 · CHILL</small></span></button>
-                  <button type="button" data-track="acoustic" class="music-track-btn lp-radio-station lp-track-station" aria-label="아침 어쿠스틱 선택"><span class="lp-track-stamp lp-record-green">A2</span><span class="lp-track-copy"><b>MORNING</b><strong>아침 어쿠스틱</strong><small>초록빛 산책 · FRESH</small></span></button>
-                  <button type="button" data-track="nightbreeze" class="music-track-btn lp-radio-station lp-track-station" aria-label="심야 앰비언트 선택"><span class="lp-track-stamp lp-record-violet">B2</span><span class="lp-track-copy"><b>MIDNIGHT</b><strong>심야 앰비언트</strong><small>느린 밤 · DEEP</small></span></button>
-                  <button type="button" data-track="softjazz" class="music-track-btn lp-radio-station lp-track-station" aria-label="소프트 재즈 선택"><span class="lp-track-stamp lp-record-rose">A3</span><span class="lp-track-copy"><b>BLUE NOTE</b><strong>소프트 재즈</strong><small>잔잔한 카페 · JAZZ</small></span></button>
+                  <button type="button" data-track="acoustic" class="music-track-btn lp-radio-station lp-track-station" aria-label="아침 어쿠스틱 선택"><span class="lp-track-stamp lp-record-green">A2</span><span class="lp-track-copy"><b>MORNING</b><strong>아침 어쿠스틱</strong><small>포크 기타 &amp; 플루트 · FRESH</small></span></button>
+                  <button type="button" data-track="nightbreeze" class="music-track-btn lp-radio-station lp-track-station" aria-label="심야 첼로 &amp; 로즈 선택"><span class="lp-track-stamp lp-record-violet">B2</span><span class="lp-track-copy"><b>MIDNIGHT</b><strong>심야 첼로 &amp; 로즈</strong><small>첼로 녹턴 · DEEP</small></span></button>
+                  <button type="button" data-track="softjazz" class="music-track-btn lp-radio-station lp-track-station" aria-label="보사노바 재즈 선택"><span class="lp-track-stamp lp-record-rose">A3</span><span class="lp-track-copy"><b>BLUE NOTE</b><strong>보사노바 재즈</strong><small>나일론 기타 트리오 · JAZZ</small></span></button>
                   <button type="button" data-track="libraryrain" class="music-track-btn lp-radio-station lp-track-station" aria-label="도서관의 빗소리 선택"><span class="lp-track-stamp lp-record-sage">B3</span><span class="lp-track-copy"><b>QUIET ROOM</b><strong>도서관의 빗소리</strong><small>빗소리와 여백 · AMBIENT</small></span></button>
                 </div>
               </div>
@@ -5380,6 +5382,8 @@
         try { refreshDeskChatPanels(); } catch (err) {}
         if (state.cafe.musicPlaying) {
           cafeMusicEngine.start();
+        } else {
+          cafeMp3Player.stop();
         }
       } else {
         switchIcon.textContent = '☕';
@@ -6564,8 +6568,103 @@
     }
 
     /* ========================================================================
-       7. 내장 카페 음악 플레이어 (Web Audio API 잔잔한 코드/빗소리/아르페지오)
+       7. 내장 카페 음악 플레이어
+          · lofi / raincafe / libraryrain : Web Audio API 아르페지오 루프
+          · acoustic / nightbreeze / softjazz : audio/*.mp3 실제 연주 음원
        ======================================================================== */
+    const MP3_TRACKS = {
+      acoustic: 'audio/acoustic.mp3',
+      nightbreeze: 'audio/nightbreeze.mp3',
+      softjazz: 'audio/softjazz.mp3'
+    };
+
+    const cafeMp3Player = {
+      el: null,
+      track: null,
+      ctx: null,
+      gain: null,
+      source: null,
+
+      ensure() {
+        if (!this.el) {
+          this.el = document.getElementById('lp-audio');
+          if (!this.el) return null;
+          this.el.addEventListener('error', () => {
+            if (state.cafe.musicPlaying) showToast('음원을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+          });
+        }
+        return this.el;
+      },
+
+      // 아이폰 사파리는 <audio>.volume 변경을 무시하므로 GainNode로 음량을 조절합니다.
+      ensureAudioGraph() {
+        if (!this.el || this.gain) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        try {
+          this.ctx = new AudioCtx();
+          this.source = this.ctx.createMediaElementSource(this.el);
+          this.gain = this.ctx.createGain();
+          this.source.connect(this.gain);
+          this.gain.connect(this.ctx.destination);
+          this.el.volume = 1;
+        } catch (err) {
+          this.ctx = null;
+          this.source = null;
+          this.gain = null;
+        }
+      },
+
+      isTrack(track) {
+        return Object.prototype.hasOwnProperty.call(MP3_TRACKS, track);
+      },
+
+      applyVolume() {
+        const pct = Math.max(0, Math.min(100, Number(state.cafe.musicVolume) || 0));
+        // 마스터된 음원은 웹오디오 루프보다 크게 들리므로 0.55배로 낮춰 배경음으로 맞춥니다.
+        const level = (pct / 100) * 0.55;
+        if (this.gain && this.ctx) {
+          this.gain.gain.setTargetAtTime(level, this.ctx.currentTime, 0.05);
+        } else if (this.el) {
+          this.el.volume = level;
+        }
+      },
+
+      play(track) {
+        const el = this.ensure();
+        if (!el) return;
+        if (!this.isTrack(track)) { this.stop(); return; }
+        this.ensureAudioGraph();
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        if (this.track !== track) {
+          el.pause();
+          el.src = MP3_TRACKS[track];
+          this.track = track;
+          try { el.currentTime = 0; } catch (err) {}
+        }
+        el.loop = true;
+        this.applyVolume();
+        const p = el.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            if (state.cafe.musicPlaying) showToast('음원을 재생하지 못했어요. 재생 버튼을 한 번 더 눌러 주세요.');
+          });
+        }
+      },
+
+      stop() {
+        if (!this.el) return;
+        this.el.pause();
+        try { this.el.currentTime = 0; } catch (err) {}
+      },
+
+      setVolume() {
+        this.applyVolume();
+      }
+    };
+
     const cafeMusicEngine = {
       ctx: null,
       masterGain: null,
@@ -6592,6 +6691,7 @@
         if (this.masterGain && this.ctx) {
           this.masterGain.gain.setTargetAtTime((state.cafe.musicVolume / 100) * 0.25, this.ctx.currentTime, 0.05);
         }
+        cafeMp3Player.setVolume();
         document.getElementById('music-volume-val').textContent = `${state.cafe.musicVolume}%`;
       },
 
@@ -6709,16 +6809,32 @@
       },
 
       start() {
+        const track = state.cafe.musicTrack || 'lofi';
+        state.cafe.musicPlaying = true;
+
+        if (cafeMp3Player.isTrack(track)) {
+          // MP3 트랙: 웹오디오 아르페지오는 완전히 멈추고 음원만 재생합니다.
+          this.stopTimerOnly();
+          this.stepIndex = 0;
+          cafeMp3Player.play(track);
+          syncMusicUI();
+          return;
+        }
+
+        // 웹오디오 트랙: MP3는 즉시 정지하고 루프를 재생합니다.
+        cafeMp3Player.stop();
         if (!this.ensureContext()) {
+          state.cafe.musicPlaying = false;
+          syncMusicUI();
           showToast('이 브라우저에서는 오디오 재생을 지원하지 않습니다.');
           return;
         }
         this.stopTimerOnly();
-        state.cafe.musicPlaying = true;
-        syncMusicUI();
+        this.stepIndex = 0;
         this.tickPattern();
-        const intervalMs = state.cafe.musicTrack === 'acoustic' ? 420 : 620;
+        const intervalMs = 620;
         this.timerId = setInterval(() => this.tickPattern(), intervalMs);
+        syncMusicUI();
       },
 
       stopTimerOnly() {
@@ -6730,6 +6846,8 @@
 
       stop() {
         this.stopTimerOnly();
+        this.stepIndex = 0;
+        cafeMp3Player.stop();
         state.cafe.musicPlaying = false;
         syncMusicUI();
       }
@@ -6740,9 +6858,9 @@
       const trackMeta = {
         lofi: { title: '로파이 피아노', subtitle: '따뜻한 코드 진행 · SIDE A', label: 'DUSK STUDY' },
         raincafe: { title: '빗소리와 재즈', subtitle: '차분한 빗방울 + 패드 · SIDE B', label: 'RAINY WINDOW' },
-        acoustic: { title: '아침 어쿠스틱', subtitle: '맑은 아르페지오 · SIDE A', label: 'MORNING LEAF' },
-        nightbreeze: { title: '심야 앰비언트', subtitle: '깊은 밤의 잔향 · SIDE B', label: 'MIDNIGHT TAPE' },
-        softjazz: { title: '소프트 재즈', subtitle: '부드러운 재즈 코드 · SIDE A', label: 'BLUE NOTE' },
+        acoustic: { title: '아침 어쿠스틱', subtitle: '포크 기타 · 플루트 · SIDE A', label: 'MORNING LEAF' },
+        nightbreeze: { title: '심야 첼로 & 로즈', subtitle: '첼로와 로즈 피아노 녹턴 · SIDE B', label: 'MIDNIGHT TAPE' },
+        softjazz: { title: '보사노바 재즈', subtitle: '나일론 기타 트리오 · SIDE A', label: 'BLUE NOTE' },
         libraryrain: { title: '도서관의 빗소리', subtitle: '잔잔한 빗소리와 피아노 · SIDE B', label: 'QUIET ROOM' }
       };
       const selected = trackMeta[state.cafe.musicTrack] || trackMeta.lofi;
@@ -6768,6 +6886,7 @@
       document.querySelectorAll('.music-track-btn').forEach(btn => {
         const act = btn.dataset.track === state.cafe.musicTrack;
         btn.classList.toggle('is-active', act);
+        btn.classList.toggle('is-selected', act);
         btn.setAttribute('aria-pressed', act ? 'true' : 'false');
       });
     }
@@ -6783,6 +6902,7 @@
       document.getElementById('lp-vinyl-view').classList.toggle('hidden', nextMode !== 'vinyl');
       document.getElementById('lp-radio-view').classList.toggle('hidden', nextMode !== 'radio');
       if (nextMode === 'radio' && state.cafe.musicPlaying) cafeMusicEngine.stop();
+      if (nextMode === 'radio') cafeMp3Player.stop();
       const statusBadge = document.getElementById('music-playing-badge');
       if (nextMode === 'radio') {
         statusBadge.textContent = 'RADIO READY';
@@ -8861,6 +8981,8 @@
       });
       document.querySelectorAll('.lp-radio-station').forEach(link => {
         link.addEventListener('click', () => {
+          // LP 트랙 버튼은 같은 클래스를 쓰지만 라디오 채널이 아니므로 건너뜁니다.
+          if (link.classList.contains('music-track-btn')) return;
           document.querySelectorAll('.lp-radio-station').forEach(item => item.classList.toggle('is-selected', item === link));
           document.getElementById('lp-radio-current-name').textContent = link.dataset.radioName || '라디오';
           document.getElementById('lp-radio-current-desc').textContent = link.dataset.radioDesc || '공식 방송 페이지에서 청취';
@@ -8872,11 +8994,18 @@
       // 카페 음악 플레이어 컨트롤
       document.querySelectorAll('.music-track-btn').forEach(btn => {
         btn.onclick = () => {
-          state.cafe.musicTrack = btn.dataset.track;
-          syncMusicUI();
-          if (state.cafe.musicPlaying) {
-            cafeMusicEngine.start();
+          const nextTrack = btn.dataset.track;
+          const wasPlaying = Boolean(state.cafe.musicPlaying);
+          if (state.cafe.musicTrack === nextTrack) {
+            // 같은 트랙을 다시 누르면 재생 상태만 유지합니다.
+            if (wasPlaying) syncMusicUI();
+            return;
           }
+          // 웹오디오 루프와 MP3가 겹치지 않도록 현재 트랙을 먼저 완전히 멈춥니다.
+          cafeMusicEngine.stop();
+          state.cafe.musicTrack = nextTrack;
+          syncMusicUI();
+          if (wasPlaying) cafeMusicEngine.start();
           persistState();
         };
       });

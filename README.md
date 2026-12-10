@@ -3,6 +3,7 @@
 ## 폴더 구조
 ```
 index.html
+audio/         ← 사운드룸 실제 음원 (acoustic·nightbreeze·softjazz MP3, 128kbps)
 images/        ← 도트 이미지 (바닥, 테이블, 의자, 캐릭터 등)
 tools/         ← 이미지 생성 스크립트 (선택, 올려도 되고 안 올려도 됨)
 ```
