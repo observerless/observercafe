@@ -10940,8 +10940,11 @@ ${navList}
       const doc = getCurrentDoc();
       if (doc && doc.title !== title) {
         doc.title = title;
+        doc.updatedAt = Date.now();
         const titleField = document.getElementById('doc-title');
         if (titleField) titleField.value = title;
+        renderSidebar();
+        persistState();
       }
       if (author && state.profile) {
         state.profile.penName = author;
