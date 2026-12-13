@@ -12358,11 +12358,11 @@ ${navList}
             // 같은 브라우저의 다른 탭이 같은 사람으로 로그인했습니다 → 이 탭의 게스트 자리는 내려놓습니다.
             cafeLobbySeatRetired = true;
             cafeLobbySeatReleased = true;
-            cafeLobbyHiddenUids.set(uid, Date.now());
+            cafeLobbyHiddenUids.set(uid, Number.MAX_SAFE_INTEGER);   // 이 게스트 자리는 다시 보이지 않습니다
             cafeForgetGuestUid(uid);
             if (fbDb) { try { deleteDoc(doc(fbDb, CAFE_SEATS_COLL, uid)).catch(() => {}); } catch (err) {} }
           } else {
-            cafeLobbyHiddenUids.set(uid, Date.now());
+            cafeLobbyHiddenUids.set(uid, Number.MAX_SAFE_INTEGER);
             cafeLobbyPeople.delete(uid);
           }
           try { cafeLobbyResolveSeats(); } catch (err) {}
@@ -12870,7 +12870,7 @@ ${navList}
       if (fbUser && fbUser.isAnonymous === true) return;   // 아직 게스트면 지우지 않습니다
       const uids = cafeGuestUids().filter(uid => uid && uid !== cafeLobbyMyUid);
       for (const uid of uids) {
-        cafeLobbyHiddenUids.set(uid, Date.now());
+        cafeLobbyHiddenUids.set(uid, Number.MAX_SAFE_INTEGER);
         try { await deleteDoc(doc(fbDb, CAFE_SEATS_COLL, uid)); } catch (err) { /* 보안 규칙상 남의 문서는 못 지울 수 있음 — 화면에서는 감춥니다 */ }
         cafeForgetGuestUid(uid);
         try { cafeLobbyAnnounceLeave(uid); } catch (err) {}
@@ -12900,7 +12900,8 @@ ${navList}
       cafeLobbySeatReleasedTimer = setTimeout(() => { if (cafeLobbySeatSwitch) cafeLobbyEndSeatSwitch(); }, 60000);
       if (wasGuest) {
         cafeRememberGuestUid(uid);
-        cafeLobbyHiddenUids.set(uid, Date.now());
+        // 이 기기의 비로그인 자리는 계정으로 바뀌는 순간 사라진 것으로 봅니다. (시계 차이와 상관없이 다시 보이지 않게)
+        cafeLobbyHiddenUids.set(uid, Number.MAX_SAFE_INTEGER);
       }
       // 진행 중이던 좌석 쓰기가 끝날 때까지 기다립니다. (삭제 뒤에 늦게 도착해 다시 살아나는 것을 막음)
       for (let i = 0; i < 30 && cafeLobbyPushing; i++) {
