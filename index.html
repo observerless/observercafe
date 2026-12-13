@@ -7747,10 +7747,12 @@
       }
 
       if (isMs) manuscriptEngine.render();
+      try { if (window.__spellRenderMarks) window.__spellRenderMarks(); } catch (err) {}
 
       setTimeout(() => {
         resizeCanvases();
         effectsEngine.scanTextRects();
+        try { if (window.__spellRenderMarks) window.__spellRenderMarks(); } catch (err) {}
       }, 340);
     }
 
@@ -7764,6 +7766,7 @@
       }
       if (manuscriptEngine.active) manuscriptEngine.render();
       renderFontList();
+      try { if (window.__spellRenderMarks) window.__spellRenderMarks(); } catch (err) {}
       setTimeout(() => effectsEngine.scanTextRects(), 80);
     }
 
@@ -7783,6 +7786,7 @@
           if (doc) { doc.fontSize = clamped; persistState(); }
         }
         if (manuscriptEngine.active) manuscriptEngine.render();
+        try { if (window.__spellRenderMarks) window.__spellRenderMarks(); } catch (err) {}
       }
 
       document.getElementById('size-label').textContent = `${clamped}px`;
@@ -9688,6 +9692,7 @@
         resizeCanvases();
         resizeCafeWeatherCanvas();
         if (manuscriptEngine.active) manuscriptEngine.render();
+        try { if (window.__spellRenderMarks) window.__spellRenderMarks(); } catch (err) {}
         effectsEngine.scanTextRects();
       });
       ro.observe(document.getElementById('paper-stage'));
@@ -9697,6 +9702,7 @@
         resizeCanvases();
         resizeCafeWeatherCanvas();
         if (manuscriptEngine.active) manuscriptEngine.render();
+        try { if (window.__spellRenderMarks) window.__spellRenderMarks(); } catch (err) {}
       });
 
       try { bindSpellExportUI(); } catch (err) { console.warn('맞춤법·내보내기 초기화 실패:', err); }
@@ -11787,6 +11793,7 @@ ${navList}
       });
 
       window.__spellMarkMs = spellMarkManuscript;
+      window.__spellRenderMarks = spellRenderMarks;
 
       const liveEditor = document.getElementById('editor-content');
       if (liveEditor && !liveEditor.dataset.spellBound) {
