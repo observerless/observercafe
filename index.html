@@ -11584,9 +11584,10 @@ ${navList}
         // 모바일: 키보드가 올라와도 잘리지 않도록 보이는 화면 아래쪽에 붙여 띄웁니다.
         const width = Math.min(cardRect.width || 264, vw - 16);
         card.style.width = width + 'px';
-        card.style.maxHeight = Math.max(140, vh - 24) + 'px';
+        card.style.maxHeight = Math.max(140, vh - 64) + 'px';
         left = Math.max(8, Math.round((vw - width) / 2));
-        top = vTop + vh - cardRect.height - 12;
+        // 하단 글자 수 바(#studio-footer, 30px)에 가리지 않게 그 위로 띄움니다.
+        top = vTop + vh - cardRect.height - 46;
         if (top < vTop + 8) top = vTop + 8;
       } else {
         card.style.width = '264px';
