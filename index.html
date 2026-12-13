@@ -3145,6 +3145,7 @@
         <p class="text-[10px] leading-relaxed" style="color: var(--text-secondary);">
           정밀 검사는 바른한글(부산대) 검사기를 부릅니다. 그 서버가 다른 사이트의 호출을 열어 두지 않아(CORS) 중계 서버 주소가 있어야 동작해요. 아래에 내 중계 주소를 넣으면 켜집니다. <code class="px-1 rounded" style="background: var(--bg-hover);">tools/spell-proxy-worker.js</code> 안내를 참고하세요.
         </p>
+        <button id="btn-spell-retry-precise" type="button" class="hidden w-full py-1.5 rounded-lg text-[11px] font-semibold mb-1.5" style="background: var(--accent-soft); color: var(--accent);">정밀 검사 다시 시도</button>
         <div class="flex gap-1.5">
           <input id="spell-proxy-input" type="text" placeholder="https://내-중계.workers.dev/?url={url}" class="flex-1 px-2 py-1.5 text-[11px] rounded-lg outline-none" style="background: var(--bg-app); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
           <button id="btn-spell-proxy-save" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold shrink-0" style="background: var(--bg-hover); color: var(--text-secondary);">저장</button>
@@ -11167,7 +11168,7 @@ ${navList}
     async function spellFetchViaProxy(proxy, chunkText) {
       const body = new URLSearchParams({ text1: chunkText.replace(/\r\n?/g, '\n').replace(/\n/g, '\r') });
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 6000);
+      const timer = setTimeout(() => ctrl.abort(), 5000);
       try {
         const res = await fetch(proxy.build(SPELL_NARA_URL), {
           method: 'POST',
@@ -11241,7 +11242,8 @@ ${navList}
       shown: true,
       running: false,
       docId: '',
-      activeIssueId: null
+      activeIssueId: null,
+      precisionBlocked: false   // 이번 세션에서 정밀 검사 서버가 막혔는지
     };
 
     const SPELL_BLOCK_TAGS = /^(DIV|P|LI|H[1-6]|BLOCKQUOTE|SECTION|ARTICLE|PRE|TR)$/;
@@ -11591,6 +11593,10 @@ ${navList}
           spellState.issues = spellLocalCheck(text);
           spellState.note = '인터넷이 끊겨 있어요. 연결되면 바른한글(부산대) 정밀 검사까지 쓸 수 있고, 지금은 기기 안의 기본 검사로 확인했어요.';
           showToast('오프라인이에요 — 기기 안의 기본 검사로 확인했어요.');
+        } else if (spellState.precisionBlocked) {
+          spellState.source = 'local';
+          spellState.issues = spellLocalCheck(text);
+          spellState.note = '이번에는 정밀 검사 서버에 연결하지 못해 기기 안 기본 검사로 확인했어요. 중계 서버 주소를 넣었거나 연결이 회복되면 [정밀 검사 다시 시도]를 눌러 주세요.';
         } else {
           try {
             const result = await spellNaraCheck(text, (i, total) => {
@@ -11603,6 +11609,8 @@ ${navList}
               spellState.note = `글이 길어 앞부분 ${result.checkedChars.toLocaleString()}자까지 검사했어요. 나머지는 나눠서 검사해 주세요.`;
             }
           } catch (err) {
+            spellState.precisionBlocked = true;
+            refreshPrecisionRetryButton();
             spellState.source = 'local';
             spellState.issues = spellLocalCheck(text);
             const hasCustom = Boolean(String((state && state.spellProxy) || '').trim());
@@ -11646,6 +11654,12 @@ ${navList}
       }
     }
 
+    function refreshPrecisionRetryButton() {
+      const btn = document.getElementById('btn-spell-retry-precise');
+      if (!btn) return;
+      btn.classList.toggle('hidden', !spellState.precisionBlocked);
+    }
+
     function bindSpellExportUI() {
       const spellBtn = document.getElementById('btn-spell');
       if (spellBtn && !spellBtn.dataset.bound) {
@@ -11684,11 +11698,23 @@ ${navList}
         proxySave.dataset.bound = '1';
         proxySave.onclick = () => {
           state.spellProxy = (proxyInput.value || '').trim();
+          spellState.precisionBlocked = false;
+          refreshPrecisionRetryButton();
           persistState();
-          showToast(state.spellProxy ? '중계 서버 주소를 저장했어요.' : '중계 서버 주소를 비웠어요.');
+          showToast(state.spellProxy ? '중계 서버 주소를 저장했어요. 다음 검사부터 이 주소로 정밀 검사를 시도해요.' : '중계 서버 주소를 비웠어요.');
         };
       }
       if (proxyInput) proxyInput.value = state.spellProxy || '';
+      const retryPrecise = document.getElementById('btn-spell-retry-precise');
+      if (retryPrecise && !retryPrecise.dataset.bound) {
+        retryPrecise.dataset.bound = '1';
+        retryPrecise.onclick = () => {
+          spellState.precisionBlocked = false;
+          refreshPrecisionRetryButton();
+          spellCheckNow();
+        };
+      }
+      refreshPrecisionRetryButton();
 
       const overlay = document.getElementById('spell-overlay');
       if (overlay && !overlay.dataset.bound) {
