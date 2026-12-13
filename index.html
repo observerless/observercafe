@@ -13095,8 +13095,27 @@ ${navList}
       mobileViewportRaf = requestAnimationFrame(mobileSyncAppViewport);
     }
 
-    function bindMobileViewportFitting() {
-      mobileSyncAppViewport();
+    /* 예전에 올린 큰 사진(240px)은 좌석 문서에 실을 수 없어 다른 사람 화면에 보이지 않았습니다.
+       부팅할 때 한 번 작게 다시 줄여 두면 다시 올리지 않아도 다른 사람 화면에 보입니다. */
+    function cafeMigrateProfilePhoto() {
+      const cur = String((state.profile && state.profile.photoDataUrl) || '');
+      if (!cur || cur.indexOf('data:image/') !== 0 || cur.length <= 16000) return;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const small = cafeCompactPhotoDataUrl(img);
+          if (!small || small.length >= cur.length) return;
+          state.profile.photoDataUrl = small;
+          try { persistState(true); } catch (err) {}
+          try { cafeLobbyPushPresence(true); } catch (err) {}
+          try { renderAccountUI(); } catch (err) {}
+          try { if (state.viewMode === 'cafe') renderCafeLounge(); } catch (err) {}
+        } catch (err) {}
+      };
+      img.src = cur;
+    }
+
+    function bindMobileViewportFitting() {      mobileSyncAppViewport();
       window.addEventListener('resize', mobileScheduleViewportSync);
       window.addEventListener('orientationchange', mobileScheduleViewportSync);
       if (window.visualViewport) {
@@ -13186,6 +13205,7 @@ ${navList}
       bindDeskStudioEvents();
       bindAccountUI();
       try { bindMobileViewportFitting(); } catch (err) { console.warn('모바일 화면 맞춤 실패:', err); }
+      try { cafeMigrateProfilePhoto(); } catch (err) {}
       setCafePlayerMode(state.cafe.playerMode || 'vinyl', false);
       syncMusicUI();
       startAnimationLoop();
