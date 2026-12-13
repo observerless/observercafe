@@ -2283,13 +2283,13 @@
               <span id="storage-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             </button>
 
-            <button id="btn-spell" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-medium border" style="border-color: var(--border-subtle);" data-tip="맞춤법 검사 (빨간 줄 · 눌러서 교정)" aria-haspopup="dialog" aria-controls="popover-spell">
+            <button id="btn-spell" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-medium border" style="border-color: var(--border-subtle);" data-tip="맞춤법 검사 (빨간 줄 · 눌러서 교정)" aria-label="맞춤법 검사" aria-haspopup="dialog" aria-controls="popover-spell">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11.5 2.4 2.4L10 9"/><path d="M13.5 14.6c1.1 0 1.1 1.5 2.2 1.5s1.1-1.5 2.2-1.5 1.1 1.5 2.2 1.5"/><path d="M13.5 19c1.1 0 1.1 1.5 2.2 1.5s1.1-1.5 2.2-1.5 1.1 1.5 2.2 1.5"/></svg>
               <span class="hidden 2xl:inline whitespace-nowrap">맞춤법</span>
               <span id="spell-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full" style="background: rgba(220,38,38,.12); color:#DC2626;">0</span>
             </button>
 
-            <button id="btn-export-book" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-medium border" style="border-color: var(--border-subtle);" data-tip="원고 내보내기 (EPUB · DOCX · Markdown · TXT)" aria-haspopup="dialog" aria-controls="modal-export">
+            <button id="btn-export-book" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-medium border" style="border-color: var(--border-subtle);" data-tip="원고 내보내기 (EPUB · DOCX · Markdown · TXT)" aria-label="원고 내보내기" aria-haspopup="dialog" aria-controls="modal-export">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 7.5v5"/><path d="m9.6 10.4 2.4 2.4 2.4-2.4"/></svg>
               <span class="hidden 2xl:inline whitespace-nowrap">내보내기</span>
             </button>
@@ -11501,7 +11501,14 @@ ${navList}
       updateSpellRun();
       spellRenderMarks();
       spellMarkManuscript();
-      showToast(candidate ? `'${candidate.trim() || candidate}'(으)로 고쳤어요.` : '지웠어요.');
+      if (candidate) {
+        const tail = candidate.trim().slice(-1);
+        const code = tail.charCodeAt(0) - 0xAC00;
+        const particle = (code >= 0 && code < 11172 && (code % 28)) ? '으로' : '로';
+        showToast(`‘${candidate.trim()}’${particle} 고쳤어요.`);
+      } else {
+        showToast('지웠어요.');
+      }
     }
 
     function updateSpellRun() {
