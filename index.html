@@ -386,6 +386,124 @@
     }
     #editor-content p, #editor-content div { margin-bottom: 0.5em; }
 
+    /* ==========================================================================
+       맞춤법 검사 — 빨간 물결줄 오버레이 · 교정 카드 · 원고 내보내기 메뉴
+       ========================================================================== */
+    #spell-overlay {
+      position: absolute;
+      left: 0; top: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 11;
+      display: none;
+    }
+    /* 미러 레이어의 글자는 보이지 않게 — 물결줄만 보입니다. */
+    #spell-overlay * {
+      color: transparent !important;
+      -webkit-text-fill-color: transparent !important;
+      background: none !important;
+      text-shadow: none !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    #spell-overlay .sp-mark {
+      pointer-events: auto;
+      cursor: pointer;
+      text-decoration: underline wavy #DC2626 !important;
+      -webkit-text-decoration: underline wavy #DC2626 !important;
+      text-decoration-color: #DC2626 !important;
+      text-decoration-thickness: 1.5px;
+      text-decoration-skip-ink: none;
+      text-underline-offset: 2px;
+      border-radius: 2px;
+    }
+    #spell-overlay .sp-mark:hover,
+    #spell-overlay .sp-mark.is-active {
+      background: rgba(220, 38, 38, 0.10) !important;
+    }
+
+    .ms-cell.sp-mark-ms {
+      cursor: pointer;
+      text-decoration: underline wavy #DC2626;
+      text-decoration-thickness: 1.5px;
+      text-decoration-skip-ink: none;
+    }
+    .ms-cell.sp-mark-ms:hover { background-color: rgba(220, 38, 38, 0.10); }
+
+    #spell-card {
+      z-index: 3200;
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: 0 18px 50px -10px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    #spell-card .sp-cand {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      transition: transform .12s ease, opacity .12s ease;
+    }
+    #spell-card .sp-cand:hover { transform: translateY(-1px); opacity: .92; }
+    #spell-card .sp-orig {
+      font-size: 11px;
+      text-decoration: line-through;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+    #spell-card .sp-help {
+      font-size: 10.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-height: 96px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .spell-result-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      width: 100%;
+      text-align: left;
+      padding: 5px 7px;
+      border-radius: 8px;
+      font-size: 11px;
+      transition: background .12s ease;
+    }
+    .spell-result-item:hover { background: var(--bg-hover); }
+    .spell-result-item .bad { text-decoration: line-through; color: #DC2626; }
+    .spell-result-item .good { color: var(--accent); font-weight: 600; }
+
+    .export-format-btn {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      transition: border-color .15s ease, background .15s ease, transform .12s ease;
+    }
+    .export-format-btn:hover { transform: translateY(-1px); }
+    .export-format-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    #modal-export input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      outline: none;
+    }
+    #modal-export input[type="text"]:focus { border-color: var(--accent); }
+
     .hl-under-amber  { background: linear-gradient(transparent 58%, rgba(251, 191, 36, 0.45) 58%); border-radius: 2px; padding: 0 2px; }
     .hl-under-rose   { background: linear-gradient(transparent 58%, rgba(251, 113, 133, 0.4) 58%); border-radius: 2px; padding: 0 2px; }
     .hl-under-sage   { background: linear-gradient(transparent 58%, rgba(74, 222, 128, 0.38) 58%); border-radius: 2px; padding: 0 2px; }
@@ -2155,7 +2273,7 @@
           <!-- 온라인 카페 라운지 / 집필 스튜디오 전환 버튼 -->
           <button id="btn-toggle-cafe" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-semibold border transition" style="border-color: var(--accent); background: var(--accent-soft); color: var(--accent);" data-tip="집필 스튜디오 ↔ 온라인 카페 라운지">
             <span id="cafe-switch-icon">☕</span>
-            <span id="cafe-switch-label">카페 라운지</span>
+            <span id="cafe-switch-label" class="whitespace-nowrap">카페 라운지</span>
           </button>
 
           <div id="studio-right-group" class="flex items-center gap-1 sm:gap-1.5">
@@ -2163,6 +2281,17 @@
               <span id="storage-badge-icon">☁️</span>
               <span id="storage-badge-text" class="hidden sm:inline">서버 저장</span>
               <span id="storage-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            </button>
+
+            <button id="btn-spell" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-medium border" style="border-color: var(--border-subtle);" data-tip="맞춤법 검사 (빨간 줄 · 눌러서 교정)" aria-haspopup="dialog" aria-controls="popover-spell">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11.5 2.4 2.4L10 9"/><path d="M13.5 14.6c1.1 0 1.1 1.5 2.2 1.5s1.1-1.5 2.2-1.5 1.1 1.5 2.2 1.5"/><path d="M13.5 19c1.1 0 1.1 1.5 2.2 1.5s1.1-1.5 2.2-1.5 1.1 1.5 2.2 1.5"/></svg>
+              <span class="hidden 2xl:inline whitespace-nowrap">맞춤법</span>
+              <span id="spell-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full" style="background: rgba(220,38,38,.12); color:#DC2626;">0</span>
+            </button>
+
+            <button id="btn-export-book" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-medium border" style="border-color: var(--border-subtle);" data-tip="원고 내보내기 (EPUB · DOCX · Markdown · TXT)" aria-haspopup="dialog" aria-controls="modal-export">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 7.5v5"/><path d="m9.6 10.4 2.4 2.4 2.4-2.4"/></svg>
+              <span class="hidden 2xl:inline whitespace-nowrap">내보내기</span>
             </button>
 
             <button id="btn-draw-mode" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-medium border" style="border-color: var(--border-subtle);" data-tip="자유 그리기 (Ctrl+D)">
@@ -2235,6 +2364,7 @@
 
         <div id="standard-editor-wrap" class="relative z-10">
           <div class="editor-body-wrap">
+            <div id="spell-overlay" aria-hidden="true"></div>
             <div id="editor-content" contenteditable="true" spellcheck="false"></div>
           </div>
         </div>
@@ -2977,6 +3107,108 @@
             <input id="fx-png-flip" type="checkbox" checked class="accent-[var(--accent)] w-3.5 h-3.5" />
           </label>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 맞춤법 검사 패널 -->
+  <div id="popover-spell" class="popover-panel fixed z-layer-popover w-80 max-w-[92vw] p-4 hidden" role="dialog" aria-label="맞춤법 검사">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <div>
+        <h3 class="text-xs font-bold">맞춤법 검사</h3>
+        <p class="text-[10px] mt-0.5" style="color: var(--text-muted);">틀린 곳에 빨간 물결줄을 긋고, 줄을 누르면 바로 고칠 수 있어요.</p>
+      </div>
+      <span id="spell-net-pill" class="text-[10px] px-2 py-0.5 rounded-full font-semibold shrink-0" style="background: var(--bg-hover); color: var(--text-secondary);">연결 확인 중</span>
+    </div>
+
+    <div id="spell-engine-line" class="text-[11px] leading-relaxed p-2.5 rounded-xl mb-2.5" style="background: var(--bg-hover); color: var(--text-secondary);"></div>
+
+    <div class="flex items-center gap-1.5">
+      <button id="btn-spell-run" class="flex-1 py-2 rounded-xl text-xs font-semibold transition" style="background: var(--accent); color: #FFFFFF;">검사하기</button>
+      <button id="btn-spell-clear" class="px-2.5 py-2 rounded-xl text-xs font-medium transition" style="background: var(--bg-hover); color: var(--text-secondary);">줄 지우기</button>
+    </div>
+
+    <div class="flex items-center justify-between mt-2.5">
+      <label class="flex items-center gap-1.5 text-[11px] cursor-pointer" style="color: var(--text-secondary);">
+        <input id="spell-show-toggle" type="checkbox" checked style="accent-color: var(--accent);" />
+        빨간 줄 표시
+      </label>
+      <span id="spell-source-badge" class="text-[10px] px-2 py-0.5 rounded-full hidden" style="background: var(--bg-hover); color: var(--text-muted);">—</span>
+    </div>
+
+    <div id="spell-summary" class="mt-2 hidden"></div>
+    <div id="spell-results" class="mt-1 overflow-y-auto space-y-0.5 hidden" style="max-height:34vh;"></div>
+
+    <details class="mt-2.5 pt-2 border-t" style="border-color: var(--border-subtle);">
+      <summary class="text-[10px] cursor-pointer select-none" style="color: var(--text-muted);">정밀 검사 서버 · 고급</summary>
+      <div class="mt-1.5 space-y-1.5">
+        <p class="text-[10px] leading-relaxed" style="color: var(--text-secondary);">
+          정밀 검사는 바른한글(부산대) 검사기를 부릅니다. 그 서버가 다른 사이트의 호출을 열어 두지 않아(CORS) 중계 서버 주소가 있어야 동작해요. 아래에 내 중계 주소를 넣으면 켜집니다. <code class="px-1 rounded" style="background: var(--bg-hover);">tools/spell-proxy-worker.js</code> 안내를 참고하세요.
+        </p>
+        <div class="flex gap-1.5">
+          <input id="spell-proxy-input" type="text" placeholder="https://내-중계.workers.dev/?url={url}" class="flex-1 px-2 py-1.5 text-[11px] rounded-lg outline-none" style="background: var(--bg-app); border: 1px solid var(--border-subtle); color: var(--text-primary);" />
+          <button id="btn-spell-proxy-save" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold shrink-0" style="background: var(--bg-hover); color: var(--text-secondary);">저장</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- 빨간 줄을 누르면 뜨는 교정 카드 -->
+  <div id="spell-card" class="fixed hidden p-3" style="width:264px; max-width:86vw;" role="dialog" aria-label="맞춤법 교정 제안"></div>
+
+  <!-- 원고 내보내기 -->
+  <div id="modal-export" class="fixed inset-0 z-layer-modal hidden items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]" role="dialog" aria-label="원고 내보내기">
+    <div class="popover-panel w-full max-w-md p-5 overflow-y-auto" style="max-height:92vh;">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-sm font-bold">원고 내보내기</h2>
+          <p class="text-[10px] mt-0.5" style="color: var(--text-muted);">전자책·출판 투고·보관용 파일로 바로 내려받아요.</p>
+        </div>
+        <button data-close-modal="modal-export" class="icon-btn w-7 h-7">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="block">
+          <span class="text-[11px] font-semibold" style="color: var(--text-secondary);">제목</span>
+          <input id="export-title" type="text" placeholder="제목 없음" class="mt-1" />
+        </label>
+        <label class="block">
+          <span class="text-[11px] font-semibold" style="color: var(--text-secondary);">필명 · 작성자</span>
+          <input id="export-author" type="text" placeholder="필명을 적어 주세요" class="mt-1" />
+        </label>
+
+        <div>
+          <span class="text-[11px] font-semibold" style="color: var(--text-secondary);">형식</span>
+          <div id="export-format-grid" class="grid grid-cols-2 gap-1.5 mt-1">
+            <button type="button" data-export-format="epub" class="export-format-btn">
+              <div class="text-xs font-bold">EPUB <span class="text-[9px] font-medium opacity-60">.epub</span></div>
+              <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">리디북스 · 부크크 · 유페이퍼</div>
+            </button>
+            <button type="button" data-export-format="docx" class="export-format-btn">
+              <div class="text-xs font-bold">DOCX <span class="text-[9px] font-medium opacity-60">.docx</span></div>
+              <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">출판사 투고 · 워드</div>
+            </button>
+            <button type="button" data-export-format="md" class="export-format-btn">
+              <div class="text-xs font-bold">Markdown <span class="text-[9px] font-medium opacity-60">.md</span></div>
+              <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">원고 보관 · 블로그</div>
+            </button>
+            <button type="button" data-export-format="txt" class="export-format-btn">
+              <div class="text-xs font-bold">텍스트 <span class="text-[9px] font-medium opacity-60">.txt</span></div>
+              <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">가장 가벼운 원고</div>
+            </button>
+            <button type="button" data-export-format="pdf" class="export-format-btn col-span-2">
+              <div class="text-xs font-bold">PDF <span class="text-[9px] font-medium opacity-60">.pdf</span></div>
+              <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">지금 종이 그대로 (글 + 그림)</div>
+            </button>
+          </div>
+        </div>
+
+        <p id="export-note" class="text-[10px] leading-relaxed p-2.5 rounded-xl" style="background: var(--bg-hover); color: var(--text-secondary);"></p>
+      </div>
+
+      <div class="flex items-center justify-end gap-1.5 mt-4">
+        <button data-close-modal="modal-export" class="px-3.5 py-2 rounded-xl text-xs font-medium" style="background: var(--bg-hover); color: var(--text-secondary);">취소</button>
+        <button id="btn-export-run" class="px-4 py-2 rounded-xl text-xs font-semibold transition" style="background: var(--accent); color: #FFFFFF;">내려받기</button>
       </div>
     </div>
   </div>
@@ -7080,6 +7312,7 @@
               const cellData = rowData[c];
               const cellEl = document.createElement('span');
               cellEl.className = 'ms-cell';
+              cellEl.dataset.index = String(cellData.index);
               cellEl.style.fontFamily = fontFamily;
               cellEl.style.fontSize = `${fontSize}px`;
 
@@ -7123,6 +7356,8 @@
           sheetEl.appendChild(boxEl);
           container.appendChild(sheetEl);
         }
+
+        try { if (window.__spellMarkMs) window.__spellMarkMs(); } catch (err) {}
       }
     };
 
@@ -7427,6 +7662,7 @@
       if (!doc) return;
       document.getElementById('doc-title').value = doc.title || '';
       document.getElementById('editor-content').innerHTML = doc.content || '';
+      try { spellClear(); } catch (err) {}
       document.getElementById('ms-hidden-input').value = doc.plainText ?? htmlToPlainText(doc.content || '');
       document.getElementById('doc-date-label').textContent = formatFullDate(doc.updatedAt);
 
@@ -9461,6 +9697,8 @@
         resizeCafeWeatherCanvas();
         if (manuscriptEngine.active) manuscriptEngine.render();
       });
+
+      try { bindSpellExportUI(); } catch (err) { console.warn('맞춤법·내보내기 초기화 실패:', err); }
     }
 
     /* ==========================================================================
@@ -10210,6 +10448,1316 @@
       if (state.viewMode === 'cafe' && Number.isInteger(seat) && seat > 0) {
         showEmojiBubbleOnSeat(seat, text, { fallbackToToast: true });
       }
+    }
+
+    /* ==========================================================================
+       13-E. 원고 내보내기 (EPUB · DOCX · Markdown · TXT) + 맞춤법 검사
+       --------------------------------------------------------------------------
+       - EPUB/DOCX 는 브라우저 안에서 직접 만듭니다. (작은 ZIP 빌더 하나만 쓰고
+         외부 라이브러리는 쓰지 않아 첫 로딩 속도에 영향이 없습니다)
+       - 맞춤법 검사는 ① 정밀: 바른한글(부산대, nara-speller) 검사기를 중계 서버로
+         호출하고 ② 안 되면 기기 안의 기본 규칙 검사로 확인합니다.
+         오프라인이면 정밀 검사는 건너뛰고 안내를 띄웁니다.
+       ========================================================================== */
+
+    /* ---------- 1) 최소 ZIP 빌더 (무압축 stored) ---------- */
+    const ZipBuilder = (() => {
+      const CRC = (() => {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+      const crc32 = (bytes) => {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      };
+      const enc = new TextEncoder();
+      const dosTime = (d) => ((d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2)) & 0xFFFF;
+      const dosDate = (d) => (((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+
+      function build(entries) {
+        const now = new Date();
+        const locals = [];
+        const centrals = [];
+        let offset = 0;
+        entries.forEach((entry) => {
+          const nameBytes = enc.encode(entry.name);
+          const dataBytes = typeof entry.data === 'string' ? enc.encode(entry.data) : entry.data;
+          const crc = crc32(dataBytes);
+
+          const head = new Uint8Array(30 + nameBytes.length);
+          const hv = new DataView(head.buffer);
+          hv.setUint32(0, 0x04034B50, true);
+          hv.setUint16(4, 20, true);
+          hv.setUint16(6, 0x0800, true);   // UTF-8 파일명
+          hv.setUint16(8, 0, true);        // stored
+          hv.setUint16(10, dosTime(now), true);
+          hv.setUint16(12, dosDate(now), true);
+          hv.setUint32(14, crc, true);
+          hv.setUint32(18, dataBytes.length, true);
+          hv.setUint32(22, dataBytes.length, true);
+          hv.setUint16(26, nameBytes.length, true);
+          hv.setUint16(28, 0, true);
+          head.set(nameBytes, 30);
+          locals.push(head, dataBytes);
+
+          const cd = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(cd.buffer);
+          cv.setUint32(0, 0x02014B50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, dosTime(now), true);
+          cv.setUint16(14, dosDate(now), true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          cd.set(nameBytes, 46);
+          centrals.push(cd);
+          offset += head.length + dataBytes.length;
+        });
+
+        const centralSize = centrals.reduce((n, c) => n + c.length, 0);
+        const end = new Uint8Array(22);
+        const ev = new DataView(end.buffer);
+        ev.setUint32(0, 0x06054B50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+        return new Blob([...locals, ...centrals, end], { type: 'application/octet-stream' });
+      }
+      return { build };
+    })();
+
+    /* ---------- 2) 원고 내용 뽑기 ---------- */
+    function exportSafeName(name) {
+      return String(name || '서재_원고').replace(/[\\/:*?"<>|\n\r\t]/g, '_').trim().slice(0, 60) || '서재_원고';
+    }
+
+    function exportXmlEscape(text) {
+      return String(text == null ? '' : text)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    }
+
+    function exportPlainText() {
+      if (manuscriptEngine.active) return manuscriptEngine.getText() || '';
+      const el = document.getElementById('editor-content');
+      return htmlToPlainText(el.innerHTML || '');
+    }
+
+    function exportParagraphs() {
+      return exportPlainText()
+        .replace(/\u00a0/g, ' ')
+        .replace(/\r\n?/g, '\n')
+        .split(/\n/)
+        .map((line) => line.replace(/[ \t]+$/g, '').trim())
+        .filter((line) => line.length > 0);
+    }
+
+    function exportBookInfo() {
+      const doc = getCurrentDoc() || {};
+      const titleInput = document.getElementById('export-title');
+      const authorInput = document.getElementById('export-author');
+      const title = (titleInput && titleInput.value.trim()) || doc.title || '제목 없음';
+      const author = (authorInput && authorInput.value.trim()) || (state.profile && (state.profile.penName || state.profile.nickname)) || '작가님';
+      return { title, author, doc };
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function exportUuid() {
+      try {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      } catch (err) {}
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : ((r & 0x3) | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    /* ---------- 3) EPUB 3 (mimetype · container.xml · content.opf · toc.ncx · xhtml) ---------- */
+    function buildEpubMedia(chapters) {
+      const nowIso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+      const css = [
+        'body { font-family: "Noto Serif KR", "Nanum Myeongjo", serif; line-height: 1.9; margin: 6% 7%; color: #1B1A18; }',
+        'h1.book-title { font-size: 1.9em; line-height: 1.4; text-align: center; margin: 28% 0 0.5em; letter-spacing: -0.02em; }',
+        'p.book-author { text-align: center; color: #6B6660; margin: 0 0 3em; font-size: 0.95em; }',
+        'p.book-publisher { text-align: center; color: #9A948C; font-size: 0.8em; margin-top: 4em; letter-spacing: 0.08em; }',
+        'h2.chapter-title { font-size: 1.15em; margin: 2.2em 0 1.1em; color: #8C5A3C; letter-spacing: 0.02em; }',
+        'p { text-indent: 1em; margin: 0 0 0.85em; }',
+        'p.first { text-indent: 0; }'
+      ].join('\n');
+
+      const chapterFiles = chapters.map((ch) => {
+        const heading = ch.title ? `<h2 class="chapter-title">${exportXmlEscape(ch.title)}</h2>\n` : '';
+        let inner = '';
+        if (ch.kind === 'cover') {
+          inner = `<h1 class="book-title">${exportXmlEscape(chapters.bookTitle)}</h1>
+<p class="book-author">${exportXmlEscape(chapters.author)}</p>
+<p class="book-publisher">observerCAFE</p>`;
+        } else {
+          const body = ch.paragraphs.map((para, idx) =>
+            `<p${idx === 0 && ch.title ? ' class="first"' : ''}>${exportXmlEscape(para)}</p>`
+          ).join('\n');
+          inner = heading + body;
+        }
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="ko" lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>${exportXmlEscape(ch.title || chapters.bookTitle || '본문')}</title>
+<link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+<body>
+<section epub:type="${ch.kind === 'cover' ? 'cover' : 'chapter'}">
+${inner}
+</section>
+</body>
+</html>`;
+      });
+
+      const manifestItems = chapters.map((ch, i) =>
+        `    <item id="ch${i + 1}" href="${ch.file}" media-type="application/xhtml+xml" />`
+      ).join('\n');
+      const spineItems = chapters.map((ch, i) => `    <itemref idref="ch${i + 1}" />`).join('\n');
+      const navPoints = chapters.map((ch, i) => `    <navPoint id="np${i + 1}" playOrder="${i + 1}">
+      <navLabel><text>${exportXmlEscape(ch.navTitle)}</text></navLabel>
+      <content src="${ch.file}" />
+    </navPoint>`).join('\n');
+      const navList = chapters.map((ch) =>
+        `      <li><a href="${ch.file}">${exportXmlEscape(ch.navTitle)}</a></li>`
+      ).join('\n');
+
+      const bookId = `urn:uuid:${exportUuid()}`;
+
+      const contentOpf = `<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="ko">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="bookid">${bookId}</dc:identifier>
+    <dc:title>${exportXmlEscape(chapters.bookTitle)}</dc:title>
+    <dc:creator>${exportXmlEscape(chapters.author)}</dc:creator>
+    <dc:language>ko</dc:language>
+    <dc:publisher>observerCAFE</dc:publisher>
+    <dc:date>${nowIso.slice(0, 10)}</dc:date>
+    <meta property="dcterms:modified">${nowIso}</meta>
+  </metadata>
+  <manifest>
+    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav" />
+    <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml" />
+    <item id="css" href="style.css" media-type="text/css" />
+${manifestItems}
+  </manifest>
+  <spine toc="ncx">
+${spineItems}
+  </spine>
+</package>`;
+
+      const tocNcx = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE ncx PUBLIC "-//NISO//DTD ncx 2005-1//EN" "http://www.daisy.org/z3986/2005/ncx-2005-1.dtd">
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1" xml:lang="ko">
+  <head>
+    <meta name="dtb:uid" content="${bookId}" />
+    <meta name="dtb:depth" content="1" />
+    <meta name="dtb:totalPageCount" content="0" />
+    <meta name="dtb:maxPageNumber" content="0" />
+  </head>
+  <docTitle><text>${exportXmlEscape(chapters.bookTitle)}</text></docTitle>
+  <docAuthor><text>${exportXmlEscape(chapters.author)}</text></docAuthor>
+  <navMap>
+${navPoints}
+  </navMap>
+</ncx>`;
+
+      const navXhtml = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="ko" lang="ko">
+<head><meta charset="utf-8" /><title>목차</title><link rel="stylesheet" type="text/css" href="style.css" /></head>
+<body>
+<nav epub:type="toc" id="toc">
+  <h2 class="chapter-title">목차</h2>
+  <ol>
+${navList}
+  </ol>
+</nav>
+</body>
+</html>`;
+
+      const containerXml = `<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles>
+    <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml" />
+  </rootfiles>
+</container>`;
+
+      const entries = [
+        { name: 'mimetype', data: 'application/epub+zip' },   // 반드시 첫 항목, 무압축
+        { name: 'META-INF/container.xml', data: containerXml },
+        { name: 'OEBPS/content.opf', data: contentOpf },
+        { name: 'OEBPS/toc.ncx', data: tocNcx },
+        { name: 'OEBPS/nav.xhtml', data: navXhtml },
+        { name: 'OEBPS/style.css', data: css }
+      ];
+      chapters.forEach((ch, i) => entries.push({ name: 'OEBPS/' + ch.file, data: chapterFiles[i] }));
+      return ZipBuilder.build(entries);
+    }
+
+    function exportEpub() {
+      const { title, author } = exportBookInfo();
+      const paragraphs = exportParagraphs();
+      if (!paragraphs.length) { showToast('내보낼 본문이 아직 없어요.'); return false; }
+
+      const groups = [];
+      let buf = [];
+      let size = 0;
+      paragraphs.forEach((para) => {
+        buf.push(para);
+        size += para.length;
+        if (size > 3000) { groups.push(buf); buf = []; size = 0; }
+      });
+      if (buf.length || !groups.length) groups.push(buf.length ? buf : ['']);
+
+      const built = groups.map((paras, i) => ({
+        kind: 'chapter',
+        file: `ch${i + 1}.xhtml`,
+        title: groups.length > 1 ? `${i + 1}장` : '',
+        navTitle: groups.length > 1 ? `${i + 1}장` : title,
+        paragraphs: paras
+      }));
+      built.unshift({ kind: 'cover', file: 'cover.xhtml', title: '', navTitle: '표지', paragraphs: [] });
+      built.bookTitle = title;
+      built.author = author;
+
+      const blob = buildEpubMedia(built);
+      triggerBlobDownload(blob, `${exportSafeName(title)}.epub`);
+      return true;
+    }
+
+    /* ---------- 4) DOCX (워드) ---------- */
+    function buildDocxMedia({ title, author, paragraphs }) {
+      const nowIso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml" />
+  <Default Extension="xml" ContentType="application/xml" />
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml" />
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml" />
+  <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml" />
+  <Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml" />
+</Types>`;
+
+      const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml" />
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml" />
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml" />
+</Relationships>`;
+
+      const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml" />
+</Relationships>`;
+
+      const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault><w:rPr>
+      <w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="맑은 고딕" />
+      <w:sz w:val="22" /><w:szCs w:val="22" />
+    </w:rPr></w:rPrDefault>
+    <w:pPrDefault><w:pPr><w:spacing w:line="360" w:lineRule="auto" /><w:jc w:val="both" /></w:pPr></w:pPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+    <w:name w:val="Normal" />
+    <w:pPr><w:ind w:firstLine="240" /><w:spacing w:after="120" w:line="360" w:lineRule="auto" /></w:pPr>
+    <w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="맑은 고딕" /><w:sz w:val="22" /></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BookTitle">
+    <w:name w:val="Book Title" />
+    <w:basedOn w:val="Normal" />
+    <w:pPr><w:ind w:firstLine="0" /><w:jc w:val="center" /><w:spacing w:before="2400" w:after="240" /><w:outlineLvl w:val="0" /></w:pPr>
+    <w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="맑은 고딕" /><w:b /><w:sz w:val="48" /></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BookAuthor">
+    <w:name w:val="Book Author" />
+    <w:basedOn w:val="Normal" />
+    <w:pPr><w:ind w:firstLine="0" /><w:jc w:val="center" /><w:spacing w:after="2400" /></w:pPr>
+    <w:rPr><w:color w:val="6B6660" /><w:sz w:val="24" /></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="ChapterTitle">
+    <w:name w:val="Chapter Title" />
+    <w:basedOn w:val="Normal" />
+    <w:pPr><w:ind w:firstLine="0" /><w:spacing w:before="360" w:after="160" /><w:outlineLvl w:val="1" /></w:pPr>
+    <w:rPr><w:b /><w:color w:val="8C5A3C" /><w:sz w:val="28" /></w:rPr>
+  </w:style>
+</w:styles>`;
+
+      const bodyParas = paragraphs.map((para) =>
+        `<w:p><w:pPr><w:pStyle w:val="Normal" /></w:pPr><w:r><w:t xml:space="preserve">${exportXmlEscape(para)}</w:t></w:r></w:p>`
+      ).join('');
+
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:pPr><w:pStyle w:val="BookTitle" /></w:pPr><w:r><w:t xml:space="preserve">${exportXmlEscape(title)}</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="BookAuthor" /></w:pPr><w:r><w:t xml:space="preserve">${exportXmlEscape(author)}</w:t></w:r></w:p>
+    ${bodyParas}
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838" />
+      <w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0" />
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+      const coreXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <dc:title>${exportXmlEscape(title)}</dc:title>
+  <dc:creator>${exportXmlEscape(author)}</dc:creator>
+  <cp:lastModifiedBy>${exportXmlEscape(author)}</cp:lastModifiedBy>
+  <dcterms:created xsi:type="dcterms:W3CDTF">${nowIso}</dcterms:created>
+  <dcterms:modified xsi:type="dcterms:W3CDTF">${nowIso}</dcterms:modified>
+</cp:coreProperties>`;
+
+      const appXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
+  <Application>observerCAFE</Application>
+</Properties>`;
+
+      return ZipBuilder.build([
+        { name: '[Content_Types].xml', data: contentTypes },
+        { name: '_rels/.rels', data: rels },
+        { name: 'word/document.xml', data: documentXml },
+        { name: 'word/_rels/document.xml.rels', data: docRels },
+        { name: 'word/styles.xml', data: styles },
+        { name: 'docProps/core.xml', data: coreXml },
+        { name: 'docProps/app.xml', data: appXml }
+      ]);
+    }
+
+    function exportDocx() {
+      const { title, author } = exportBookInfo();
+      const paragraphs = exportParagraphs();
+      if (!paragraphs.length) { showToast('내보낼 본문이 아직 없어요.'); return false; }
+      triggerBlobDownload(buildDocxMedia({ title, author, paragraphs }), `${exportSafeName(title)}.docx`);
+      return true;
+    }
+
+    /* ---------- 5) Markdown · TXT ---------- */
+    function exportMarkdown() {
+      const { title, author } = exportBookInfo();
+      const paragraphs = exportParagraphs();
+      if (!paragraphs.length) { showToast('내보낼 본문이 아직 없어요.'); return false; }
+      const body = paragraphs.map((para) => para.replace(/\n+/g, '  \n')).join('\n\n');
+      const md = `# ${title}\n\n> ${author}\n\n---\n\n${body}\n`;
+      triggerBlobDownload(new Blob([md], { type: 'text/markdown;charset=utf-8' }), `${exportSafeName(title)}.md`);
+      return true;
+    }
+
+    function exportTxtFile() {
+      const { title, author } = exportBookInfo();
+      const paragraphs = exportParagraphs();
+      if (!paragraphs.length) { showToast('내보낼 본문이 아직 없어요.'); return false; }
+      const txt = `${title}\n${author}\n\n${paragraphs.join('\n\n')}\n`;
+      triggerBlobDownload(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `${exportSafeName(title)}.txt`);
+      return true;
+    }
+
+    const EXPORT_FORMATS = {
+      epub: { label: 'EPUB', note: '리디북스·부크크·유페이퍼 같은 전자책 플랫폼에 그대로 올릴 수 있는 표준 EPUB 3 파일이에요. 목차와 표지 제목 페이지가 함께 들어갑니다.' },
+      docx: { label: 'DOCX', note: '출판사 투고나 워드에서 이어 쓸 때 좋아요. 제목·필명과 본문 문단이 문서 스타일로 들어갑니다.' },
+      md: { label: 'Markdown', note: '원고 보관이나 블로그 붙여넣기에 좋은 가벼운 텍스트 파일이에요.' },
+      txt: { label: '텍스트', note: '서식 없는 가장 가벼운 원고 파일이에요.' },
+      pdf: { label: 'PDF', note: '지금 화면의 종이와 그림 그대로 PDF로 저장해요.' }
+    };
+    let exportChosenFormat = 'epub';
+
+    function syncExportFormatUI() {
+      document.querySelectorAll('[data-export-format]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.exportFormat === exportChosenFormat);
+      });
+      const note = document.getElementById('export-note');
+      if (note) note.textContent = (EXPORT_FORMATS[exportChosenFormat] || {}).note || '';
+    }
+
+    function openExportModal() {
+      const doc = getCurrentDoc();
+      if (!doc) return;
+      const modal = document.getElementById('modal-export');
+      const titleInput = document.getElementById('export-title');
+      const authorInput = document.getElementById('export-author');
+      titleInput.value = doc.title || '';
+      authorInput.value = (state.profile && (state.profile.penName || state.profile.nickname)) || '';
+      if (!EXPORT_FORMATS[exportChosenFormat]) exportChosenFormat = 'epub';
+      syncExportFormatUI();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      titleInput.focus();
+    }
+
+    function closeExportModal() {
+      const modal = document.getElementById('modal-export');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function runExport() {
+      const btn = document.getElementById('btn-export-run');
+      const format = exportChosenFormat;
+      const title = document.getElementById('export-title').value.trim();
+      const author = document.getElementById('export-author').value.trim();
+      if (!title) { showToast('제목을 적어 주세요.'); return; }
+
+      const doc = getCurrentDoc();
+      if (doc && doc.title !== title) {
+        doc.title = title;
+        const titleField = document.getElementById('doc-title');
+        if (titleField) titleField.value = title;
+      }
+      if (author && state.profile) {
+        state.profile.penName = author;
+        persistState();
+      }
+
+      const prev = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '만드는 중…';
+      try {
+        if (format === 'pdf') {
+          closeExportModal();
+          await downloadStudioPdf();
+          return;
+        }
+        let ok = false;
+        if (format === 'epub') ok = exportEpub();
+        else if (format === 'docx') ok = exportDocx();
+        else if (format === 'md') ok = exportMarkdown();
+        else ok = exportTxtFile();
+        if (ok) {
+          showToast(`${EXPORT_FORMATS[format].label} 파일을 내려받았어요.`);
+          closeExportModal();
+        }
+      } catch (err) {
+        console.warn('원고 내보내기 실패:', err);
+        showToast('파일을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prev;
+      }
+    }
+
+    /* ---------- 6) 맞춤법 검사 — 기기 내 기본 규칙 ---------- */
+    // 상대적으로 확실한 것만 담습니다. (빨간 줄이 맞는 글에 그이면 안 되므로)
+    const SPELL_LOCAL_RULES = [
+      { re: /됬/g, cands: ['됐'], help: "'됐'은 '되었'의 준말입니다. '됬'이라는 표기는 없어요." },
+      { re: /됀/g, cands: ['된'], help: "'된'은 '되다'의 관형사형입니다." },
+      { re: /됄/g, cands: ['될'], help: "'될'은 '되다'의 관형사형입니다." },
+      { re: /됍니다/g, cands: ['됩니다'], help: "'되다'의 어미는 '됩니다'로 적습니다." },
+      { re: /되요/g, cands: ['돼요'], help: "'되어요'의 준말은 '돼요'입니다." },
+      { re: /되서/g, cands: ['돼서'], help: "'되어서'의 준말은 '돼서'입니다." },
+      { re: /뵈요/g, cands: ['봬요'], help: "'뵈어요'의 준말은 '봬요'입니다." },
+      { re: /뵐게요/g, cands: ['봴게요'], help: "'뵈어'의 준말은 '봬'입니다." },
+      { re: /않(?=(해|하|했|합|할|해서|하면|했다))/g, cands: ['안 '], help: "'않다'는 서술어입니다. '하-' 앞의 부사는 '안'으로 띄어 씁니다." },
+      { re: /않되/g, cands: ['안 되'], help: "'되지 않다'의 뜻은 '안 되다'로 띄어 씁니다." },
+      { re: /않돼/g, cands: ['안 돼'], help: "'안 돼'로 띄어 씁니다." },
+      { re: /않됨/g, cands: ['안 됨'], help: "'안 됨'으로 띄어 씁니다." },
+      { re: /웬지/g, cands: ['왠지'], help: "'왜인지'의 준말은 '왠지'입니다." },
+      { re: /왠일/g, cands: ['웬일'], help: "뜻이 '어찌 된 일'일 때는 '웬일'로 씁니다." },
+      { re: /왠만/g, cands: ['웬만'], help: "'웬만하다'의 '웬'은 '웬만'으로 씁니다." },
+      { re: /오랫만/g, cands: ['오랜만'], help: "'오래간만'의 준말은 '오랜만'입니다." },
+      { re: /오랜동안/g, cands: ['오랫동안'], help: "'오래'와 '동안' 사이에 'ㅅ'이 들어갑니다." },
+      { re: /금새/g, cands: ['금세'], help: "'금시에'의 준말은 '금세'입니다." },
+      { re: /몇일/g, cands: ['며칠'], help: "'며칠'이 바른 표기입니다." },
+      { re: /몇(번|개|명|시|가지|년|월|날|군데|권|장)/g, matchCands: ['몇 $1'], help: "'몇'과 단위 명사는 띄어 씁니다." },
+      { re: /역활/g, cands: ['역할'], help: "'역할'이 바른 표기입니다." },
+      { re: /설겆이/g, cands: ['설거지'], help: "'설거지'가 바른 표기입니다." },
+      { re: /어짜피/g, cands: ['어차피'], help: "'어차피'가 바른 표기입니다." },
+      { re: /어떻해/g, cands: ['어떡해', '어떻게'], help: "'어떡해'는 '어떻게 해'의 준말, '어떻게'는 '어떠하다'의 부사형입니다." },
+      { re: /어떡게/g, cands: ['어떻게'], help: "'어떻게'가 바른 표기입니다." },
+      { re: /(이|그|저)렇케/g, matchCands: ['$1렇게'], help: "'이렇게·그렇게·저렇게'로 씁니다." },
+      { re: /이예요/g, cands: ['이에요'], help: "받침 있는 말 뒤에는 '이에요'를 씁니다." },
+      { re: /아니예요/g, cands: ['아니에요'], help: "'아니에요'가 바른 표기입니다." },
+      { re: /예를들어/g, cands: ['예를 들어'], help: "'예를 들어'로 띄어 씁니다." },
+      { re: /(할|갈|볼|줄|올|먹을|드릴|알려드릴)께(요)?/g, matchCands: ['$1게$2'], help: "어미는 '-ㄹ게'로 적습니다. ('-ㄹ께'는 틀린 표기)" },
+      { re: /(할|갈|볼|줄|먹을|마실)려고/g, matchCands: ['$1려고'], help: "'하다'에 '-려고'가 붙으면 '하려고'입니다." },
+      { re: /(할|갈|볼|줄|먹을|마실)려면/g, matchCands: ['$1려면'], help: "어간에 '-려면'이 붙습니다. ('할려면'→'하려면')" },
+      { re: /일일히/g, cands: ['일일이'], help: "'일일이'가 바른 표기입니다." },
+      { re: /틈틈히/g, cands: ['틈틈이'], help: "'틈틈이'가 바른 표기입니다." },
+      { re: /번번히/g, cands: ['번번이'], help: "'번번이'가 바른 표기입니다." },
+      { re: /간간히/g, cands: ['간간이'], help: "'간간이'가 바른 표기입니다." },
+      { re: /곰곰히/g, cands: ['곰곰이'], help: "'곰곰이'가 바른 표기입니다." },
+      { re: /깨끗히/g, cands: ['깨끗이'], help: "'깨끗이'가 바른 표기입니다." },
+      { re: /느긋히/g, cands: ['느긋이'], help: "'느긋이'가 바른 표기입니다." },
+      { re: /따뜻히/g, cands: ['따뜻이'], help: "'따뜻이'가 바른 표기입니다." },
+      { re: /데이타/g, cands: ['데이터'], help: "외래어 표기는 '데이터'입니다." },
+      { re: /메세지/g, cands: ['메시지'], help: "외래어 표기는 '메시지'입니다." },
+      { re: /컨텐츠/g, cands: ['콘텐츠'], help: "외래어 표기는 '콘텐츠'입니다." },
+      { re: /케릭터/g, cands: ['캐릭터'], help: "외래어 표기는 '캐릭터'입니다." },
+      { re: /스케쥴/g, cands: ['스케줄'], help: "외래어 표기는 '스케줄'입니다." },
+      { re: /(김치|된장|순두부|동태|부대|청국장)찌게/g, matchCands: ['$1찌개'], help: "'찌개'가 바른 표기입니다." },
+      { re: /설레임/g, cands: ['설렘'], help: "'설레다'의 명사형은 '설렘'입니다." },
+      { re: /어의없/g, cands: ['어이없'], help: "'어이없다'가 바른 표기입니다." },
+      { re: /띄워쓰기/g, cands: ['띄어쓰기'], help: "'띄어쓰기'가 바른 표기입니다." },
+      { re: /바램/g, cands: ['바람'], help: "'바라다'의 명사형은 '바람'입니다." },
+      { re: /희안하/g, cands: ['희한하'], help: "'희한하다'가 바른 표기입니다." },
+      { re: /알맞는/g, cands: ['알맞은'], help: "형용사 '알맞다'의 관형사형은 '알맞은'입니다." },
+      { re: /것(?=같(다|아|아요|습니다|네요|죠|은|을))/g, cands: ['것 '], help: "의존 명사 '것'은 뒤 말과 띄어 씁니다. ('것 같다')" },
+      { re: /[ \t]{2,}/g, cands: [' '], help: "띄어쓰기가 여러 칸입니다. 한 칸으로 줄입니다." },
+      { re: /[ \t]+(?=[,.!?])/g, cands: [''], help: "마침표·쉼표 앞에는 띄어 쓰지 않습니다." },
+      { re: /([.!?])(?=[가-힣])/g, matchCands: ['$1 '], help: "마침표 뒤에는 띄어 씁니다." }
+    ];
+
+    function spellLocalCheck(text) {
+      const issues = [];
+      const push = (start, end, cands, help) => {
+        if (end <= start) return;
+        issues.push({ start, end, text: text.slice(start, end), candidates: cands, help });
+      };
+
+      SPELL_LOCAL_RULES.forEach((rule) => {
+        const re = new RegExp(rule.re.source, rule.re.flags.includes('g') ? rule.re.flags : rule.re.flags + 'g');
+        let m;
+        let guard = 0;
+        while ((m = re.exec(text)) !== null && guard++ < 400) {
+          if (m[0] === '') { re.lastIndex++; continue; }
+          let cands = rule.cands || [];
+          if (rule.matchCands) {
+            cands = rule.matchCands.map((tpl) => {
+              return tpl.replace(/\$(\d)/g, (_, i) => m[Number(i)] || '');
+            });
+            // '할려고'→'하려고' 같은 예외를 정확히
+            if (/할려/.test(m[0])) cands = cands.map((c) => c.replace(/^할/, '하'));
+          }
+          push(m.index, m.index + m[0].length, cands.filter(Boolean), rule.help);
+        }
+      });
+
+      // 'ㄹ' 받침 + 수 있다/없다 는 띄어 씁니다. (갈수록·할수록 같은 말은 제외)
+      const suRe = /([가-힣])수(있|없)(다|어|어요|습니다|죠|네요|음|는|게|고|지만)/g;
+      let sm;
+      while ((sm = suRe.exec(text)) !== null) {
+        const prev = sm[1];
+        const code = prev.charCodeAt(0) - 0xAC00;
+        const jong = code >= 0 && code < 11172 ? code % 28 : -1;
+        if (jong === 8) {
+          push(sm.index, sm.index + 2, [prev + ' 수 '], "의존 명사 '수'는 앞말과 띄어 씁니다. ('할 수 있다')");
+        }
+      }
+
+      return mergeSpellIssues(issues);
+    }
+
+    function mergeSpellIssues(issues) {
+      const sorted = issues.slice().sort((a, b) => (a.start - b.start) || (b.end - a.end));
+      const out = [];
+      let lastEnd = -1;
+      sorted.forEach((issue) => {
+        if (issue.end <= lastEnd) return;                    // 겹치는 제안은 버림
+        if (issue.start < lastEnd) issue.start = lastEnd;
+        if (issue.end <= issue.start) return;
+        out.push(issue);
+        lastEnd = issue.end;
+      });
+      return out;
+    }
+
+    /* ---------- 7) 맞춤법 검사 — 정밀(바른한글·부산대) ---------- */
+    const SPELL_NARA_URL = 'https://nara-speller.co.kr/old_speller/results';
+    const SPELL_BUILTIN_PROXIES = [
+      { name: 'allorigins', build: (t) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(t) },
+      { name: 'cors.eu.org', build: (t) => 'https://cors.eu.org/' + t },
+      { name: 'cors.workers.dev', build: (t) => 'https://test.cors.workers.dev/?' + t }
+    ];
+
+    function spellProxyList() {
+      const list = [];
+      const custom = String((state && state.spellProxy) || '').trim();
+      if (custom) {
+        list.push({
+          name: '내 중계 서버',
+          build: (t) => {
+            if (custom.includes('{url}')) return custom.replace(/\{url\}/g, encodeURIComponent(t));
+            return custom + (custom.includes('?') ? '&' : '?') + 'url=' + encodeURIComponent(t);
+          }
+        });
+      }
+      return list.concat(SPELL_BUILTIN_PROXIES);
+    }
+
+    function spellDecodeHelp(html) {
+      if (!html) return '';
+      const tmp = document.createElement('div');
+      tmp.innerHTML = String(html).replace(/<br\s*\/?>/gi, '\n');
+      return (tmp.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function spellParseNara(html, chunkText) {
+      const marker = html.indexOf('data = [');
+      if (marker < 0) return null;
+      const from = marker + 'data = '.length;
+      const to = html.indexOf('];', from);
+      if (to < 0) return null;
+      let payload;
+      try { payload = JSON.parse(html.slice(from, to + 1)); } catch (err) { return null; }
+      const first = Array.isArray(payload) ? payload[0] : null;
+      if (!first || !Array.isArray(first.errInfo)) return null;
+      // 서버가 줄바꿈을 줄이면 위치가 어긋납니다. 길이가 같은지 확인합니다.
+      const returned = typeof first.str === 'string' ? first.str : '';
+      if (returned && returned.length !== chunkText.length) return null;
+
+      return first.errInfo.map((e) => {
+        const cands = String(e.candWord || '').split('|').map((s) => s.trim()).filter(Boolean);
+        return {
+          start: Number(e.start) || 0,
+          end: Number(e.end) || 0,
+          text: e.orgStr || chunkText.slice(e.start, e.end),
+          candidates: cands,
+          help: spellDecodeHelp(e.help || e.errMsg || '')
+        };
+      }).filter((it) => it.end > it.start);
+    }
+
+    function spellSplitChunks(text, max = 600) {
+      const chunks = [];
+      let i = 0;
+      while (i < text.length) {
+        let end = Math.min(text.length, i + max);
+        if (end < text.length) {
+          const slice = text.slice(i, end);
+          const cut = Math.max(
+            slice.lastIndexOf('. '), slice.lastIndexOf('? '),
+            slice.lastIndexOf('! '), slice.lastIndexOf('\n')
+          );
+          if (cut > max * 0.4) end = i + cut + 1;
+        }
+        chunks.push({ start: i, text: text.slice(i, end) });
+        i = end;
+      }
+      return chunks;
+    }
+
+    async function spellFetchViaProxy(proxy, chunkText) {
+      const body = new URLSearchParams({ text1: chunkText.replace(/\r\n?/g, '\n').replace(/\n/g, '\r') });
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6000);
+      try {
+        const res = await fetch(proxy.build(SPELL_NARA_URL), {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const html = await res.text();
+        const issues = spellParseNara(html, body.get('text1'));
+        if (!issues) throw new Error('검사 결과를 읽지 못했습니다');
+        return issues;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function spellNaraCheck(text, onProgress) {
+      const chunks = spellSplitChunks(text);
+      const CAP = 16;                                   // 한 번에 너무 많이 보내지 않습니다
+      const used = chunks.slice(0, CAP);
+      const issues = [];
+      let via = '';
+      const failures = [];
+
+      for (let i = 0; i < used.length; i++) {
+        const chunk = used[i];
+        if (onProgress) onProgress(i + 1, used.length);
+        const attempts = spellProxyList().map(async (proxy) => {
+          try {
+            const found = await spellFetchViaProxy(proxy, chunk.text);
+            return { found, name: proxy.name };
+          } catch (err) {
+            failures.push(`${proxy.name}: ${(err && err.message) || '실패'}`);
+            throw err;
+          }
+        });
+        let result;
+        try {
+          result = await Promise.any(attempts);
+        } catch (err) {
+          // 한 조각이라도 실패하면 정밀 검사 전체를 접고 기본 검사로 넘깁니다
+          const e = new Error('정밀 검사 서버에 연결하지 못했습니다');
+          e.failures = failures.slice(0, 6);
+          throw e;
+        }
+        via = result.name;
+        result.found.forEach((it) => issues.push({
+          ...it,
+          start: it.start + chunk.start,
+          end: it.end + chunk.start
+        }));
+        if (i < used.length - 1) await new Promise((r) => setTimeout(r, 250));
+      }
+
+      return {
+        issues: mergeSpellIssues(issues),
+        via,
+        truncated: chunks.length > used.length,
+        checkedChars: used.length ? used[used.length - 1].start + used[used.length - 1].text.length : 0
+      };
+    }
+
+    /* ---------- 8) 미러 레이어(빨간 물결줄) ---------- */
+    const spellState = {
+      issues: [],
+      source: '',
+      note: '',
+      shown: true,
+      running: false,
+      docId: '',
+      activeIssueId: null
+    };
+
+    const SPELL_BLOCK_TAGS = /^(DIV|P|LI|H[1-6]|BLOCKQUOTE|SECTION|ARTICLE|PRE|TR)$/;
+
+    function spellWalkRichText(root) {
+      const parts = [];
+      const segs = [];
+      let pos = 0;
+      const add = (t) => { if (!t) return; parts.push(t); pos += t.length; };
+      const visit = (node) => {
+        Array.from(node.childNodes).forEach((child) => {
+          if (child.nodeType === 3) {
+            const value = child.nodeValue || '';
+            if (value) {
+              segs.push({ node: child, start: pos, end: pos + value.length });
+              add(value);
+            }
+            return;
+          }
+          if (child.nodeType !== 1) return;
+          if (child.tagName === 'BR') { add('\n'); return; }
+          const isBlock = SPELL_BLOCK_TAGS.test(child.tagName);
+          if (isBlock && pos > 0 && !/\n$/.test(parts[parts.length - 1] || '')) add('\n');
+          visit(child);
+        });
+      };
+      visit(root);
+      return { text: parts.join(''), segs };
+    }
+
+    function spellRichWrap(segs, issues) {
+      const byId = {};
+      issues.forEach((it, i) => { byId[i] = it; });
+      segs.forEach((seg) => {
+        const hits = [];
+        issues.forEach((issue, idx) => {
+          if (issue.end <= seg.start || issue.start >= seg.end) return;
+          hits.push({
+            from: Math.max(0, issue.start - seg.start),
+            to: Math.min(seg.end - seg.start, issue.end - seg.start),
+            id: idx
+          });
+        });
+        hits.sort((a, b) => a.from - b.from);
+        for (let i = hits.length - 1; i >= 0; i--) {
+          const hit = hits[i];
+          let node = seg.node;
+          if (!node.parentNode) continue;
+          const curLen = node.nodeValue.length;
+          const to = Math.min(hit.to, curLen);
+          const from = Math.max(0, Math.min(hit.from, to));
+          if (to < curLen) node.splitText(to);
+          if (from > 0) node = node.splitText(from);
+          const mark = document.createElement('span');
+          mark.className = 'sp-mark';
+          mark.dataset.issue = String(hit.id);
+          node.parentNode.insertBefore(mark, node);
+          mark.appendChild(node);
+        }
+      });
+    }
+
+    function spellClear() {
+      spellState.issues = [];
+      spellState.activeIssueId = null;
+      const overlay = document.getElementById('spell-overlay');
+      if (overlay) { overlay.innerHTML = ''; overlay.style.display = 'none'; }
+      document.querySelectorAll('.ms-cell.sp-mark-ms').forEach((cell) => cell.classList.remove('sp-mark-ms'));
+      spellHideCard();
+      const badge = document.getElementById('spell-badge');
+      if (badge) badge.classList.add('hidden');
+      const summary = document.getElementById('spell-summary');
+      if (summary) summary.classList.add('hidden');
+      const results = document.getElementById('spell-results');
+      if (results) { results.classList.add('hidden'); results.innerHTML = ''; }
+      const sourceBadge = document.getElementById('spell-source-badge');
+      if (sourceBadge) sourceBadge.classList.add('hidden');
+    }
+
+    function spellRenderMarks() {
+      const overlay = document.getElementById('spell-overlay');
+      const editor = document.getElementById('editor-content');
+      if (!overlay || !editor) return;
+
+      if (!spellState.issues.length || !spellState.shown || manuscriptEngine.active) {
+        overlay.innerHTML = '';
+        overlay.style.display = 'none';
+        return;
+      }
+
+      const cs = getComputedStyle(editor);
+      const copy = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'lineHeight',
+        'letterSpacing', 'wordSpacing', 'textAlign', 'textIndent', 'textTransform', 'wordBreak',
+        'overflowWrap', 'whiteSpace', 'direction', 'padding', 'margin', 'borderWidth', 'borderStyle',
+        'boxSizing', 'minHeight'];
+      copy.forEach((prop) => { overlay.style[prop] = cs[prop]; });
+      overlay.style.borderColor = 'transparent';
+      overlay.style.position = 'absolute';
+      overlay.style.top = editor.offsetTop + 'px';
+      overlay.style.left = editor.offsetLeft + 'px';
+      overlay.style.width = editor.offsetWidth + 'px';
+      overlay.style.height = editor.offsetHeight + 'px';
+      overlay.style.display = 'block';
+      overlay.innerHTML = editor.innerHTML;
+
+      const walk = spellWalkRichText(overlay);
+      // 본문이 바뀌었으면 위치가 어긋나므로 표시하지 않습니다.
+      if (walk.text.length !== spellState.checkedLength) {
+        overlay.innerHTML = '';
+        overlay.style.display = 'none';
+        return;
+      }
+      spellRichWrap(walk.segs, spellState.issues);
+    }
+
+    function spellMarkManuscript() {
+      if (!spellState.issues.length || !spellState.shown || !manuscriptEngine.active) return;
+      const cells = document.querySelectorAll('#ms-sheets-container .ms-cell');
+      cells.forEach((cell) => {
+        cell.classList.remove('sp-mark-ms');
+        const idx = Number(cell.dataset.index);
+        if (!Number.isFinite(idx)) return;
+        const hit = spellState.issues.find((it) => idx >= it.start && idx < it.end);
+        if (!hit) return;
+        cell.classList.add('sp-mark-ms');
+        cell.dataset.issue = String(spellState.issues.indexOf(hit));
+      });
+    }
+
+    function spellHideCard() {
+      const card = document.getElementById('spell-card');
+      if (card) { card.classList.add('hidden'); card.innerHTML = ''; }
+      document.querySelectorAll('#spell-overlay .sp-mark.is-active').forEach((el) => el.classList.remove('is-active'));
+    }
+
+    function spellShowCard(issueIndex, anchor) {
+      const card = document.getElementById('spell-card');
+      const issue = spellState.issues[issueIndex];
+      if (!card || !issue) return;
+      spellHideCard();
+      spellState.activeIssueId = issueIndex;
+
+      const head = document.createElement('div');
+      head.className = 'flex items-start justify-between gap-2 mb-1.5';
+      const label = document.createElement('div');
+      label.className = 'sp-orig';
+      label.textContent = issue.text.length > 40 ? issue.text.slice(0, 40) + '…' : issue.text;
+      head.appendChild(label);
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'text-[11px] leading-none opacity-50 hover:opacity-90';
+      close.textContent = '✕';
+      close.onclick = spellHideCard;
+      head.appendChild(close);
+      card.appendChild(head);
+
+      const list = document.createElement('div');
+      list.className = 'space-y-1';
+      (issue.candidates.length ? issue.candidates : []).slice(0, 4).forEach((cand) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sp-cand';
+        btn.textContent = cand === '' ? '지우기' : (/\s/.test(cand) ? `‘${cand}’` : cand);
+        btn.onclick = () => spellApplyIssue(issueIndex, cand);
+        list.appendChild(btn);
+      });
+      if (!issue.candidates.length) {
+        const p = document.createElement('p');
+        p.className = 'text-[11px]';
+        p.style.color = 'var(--text-muted)';
+        p.textContent = '추천 교정어가 없어요.';
+        list.appendChild(p);
+      }
+      card.appendChild(list);
+
+      if (issue.help) {
+        const help = document.createElement('p');
+        help.className = 'sp-help mt-2 pt-2 border-t';
+        help.style.borderColor = 'var(--border-subtle)';
+        help.textContent = issue.help;
+        card.appendChild(help);
+      }
+
+      card.classList.remove('hidden');
+      const rect = anchor.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      let left = rect.left;
+      let top = rect.bottom + 8;
+      if (left + cardRect.width > window.innerWidth - 10) left = window.innerWidth - cardRect.width - 10;
+      if (left < 10) left = 10;
+      if (top + cardRect.height > window.innerHeight - 10) top = Math.max(10, rect.top - cardRect.height - 8);
+      card.style.left = left + 'px';
+      card.style.top = top + 'px';
+
+      if (anchor.classList && anchor.classList.contains('sp-mark')) anchor.classList.add('is-active');
+    }
+
+    function spellLocateRich(segs, pos) {
+      for (let i = 0; i < segs.length; i++) {
+        const seg = segs[i];
+        if (pos <= seg.start) return { node: seg.node, offset: 0 };
+        if (pos <= seg.end) return { node: seg.node, offset: pos - seg.start };
+      }
+      const last = segs[segs.length - 1];
+      return last ? { node: last.node, offset: last.node.nodeValue.length } : null;
+    }
+
+    function spellApplyIssue(issueIndex, candidate) {
+      const issue = spellState.issues[issueIndex];
+      if (!issue) return;
+
+      if (manuscriptEngine.active) {
+        const input = document.getElementById('ms-hidden-input');
+        const value = input.value || '';
+        input.value = value.slice(0, issue.start) + candidate + value.slice(issue.end);
+        input.setSelectionRange(issue.start + candidate.length, issue.start + candidate.length);
+        manuscriptEngine.render();
+        if (typeof saveCurrentDocFromDOM === 'function') saveCurrentDocFromDOM();
+        persistState();
+      } else {
+        const editor = document.getElementById('editor-content');
+        const walk = spellWalkRichText(editor);
+        const startAt = spellLocateRich(walk.segs, issue.start);
+        const endAt = spellLocateRich(walk.segs, issue.end);
+        if (!startAt || !endAt) return;
+        const range = document.createRange();
+        range.setStart(startAt.node, startAt.offset);
+        range.setEnd(endAt.node, endAt.offset);
+        range.deleteContents();
+        range.insertNode(document.createTextNode(candidate));
+        editor.normalize();
+        if (typeof saveCurrentDocFromDOM === 'function') saveCurrentDocFromDOM();
+        persistState();
+      }
+
+      // 남은 오류들의 위치를 새 글자 수만큼 옮겨 줍니다.
+      const delta = candidate.length - (issue.end - issue.start);
+      spellState.issues.splice(issueIndex, 1);
+      spellState.issues.forEach((it) => {
+        if (it.start >= issue.end) { it.start += delta; it.end += delta; }
+      });
+      spellState.checkedLength = (spellState.checkedLength || 0) + delta;
+      spellHideCard();
+      updateSpellRun();
+      spellRenderMarks();
+      spellMarkManuscript();
+      showToast(candidate ? `'${candidate.trim() || candidate}'(으)로 고쳤어요.` : '지웠어요.');
+    }
+
+    function updateSpellRun() {
+      const badge = document.getElementById('spell-badge');
+      const summary = document.getElementById('spell-summary');
+      const results = document.getElementById('spell-results');
+      const sourceBadge = document.getElementById('spell-source-badge');
+      const count = spellState.issues.length;
+
+      if (badge) {
+        badge.textContent = String(count);
+        badge.classList.toggle('hidden', count === 0);
+      }
+      if (sourceBadge) {
+        if (!spellState.source) sourceBadge.classList.add('hidden');
+        else {
+          sourceBadge.classList.remove('hidden');
+          sourceBadge.textContent = spellState.source === 'nara' ? `정밀 검사 · ${spellState.via || '바른한글'}` : '기기 내 기본 검사';
+        }
+      }
+      if (!summary || !results) return;
+
+      if (!spellState.source) { summary.classList.add('hidden'); results.classList.add('hidden'); return; }
+
+      summary.classList.remove('hidden');
+      if (count === 0) {
+        summary.innerHTML = `<div class="text-[11px] font-semibold" style="color: var(--accent);">고칠 곳을 찾지 못했어요.</div>` +
+          (spellState.note ? `<div class="text-[10px] mt-1 leading-relaxed" style="color: var(--text-muted);">${spellState.note}</div>` : '');
+        results.classList.add('hidden');
+        results.innerHTML = '';
+        return;
+      }
+
+      summary.innerHTML = `<div class="flex items-baseline justify-between">
+          <span class="text-[11px] font-semibold">고칠 곳 <span style="color:#DC2626;">${count}</span>군데</span>
+          <span class="text-[10px]" style="color: var(--text-muted);">눌러서 그 자리로</span>
+        </div>` +
+        (spellState.note ? `<div class="text-[10px] mt-1 leading-relaxed" style="color: var(--text-muted);">${spellState.note}</div>` : '');
+
+      results.classList.remove('hidden');
+      results.innerHTML = '';
+      spellState.issues.slice(0, 60).forEach((issue, idx) => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'spell-result-item';
+        const bad = document.createElement('span');
+        bad.className = 'bad';
+        bad.textContent = issue.text.length > 16 ? issue.text.slice(0, 16) + '…' : issue.text;
+        const arrow = document.createElement('span');
+        arrow.textContent = '→';
+        arrow.style.opacity = '.5';
+        const good = document.createElement('span');
+        good.className = 'good';
+        good.textContent = (issue.candidates[0] || '—');
+        row.append(bad, arrow, good);
+        row.onclick = () => {
+          spellHighlightIssue(idx, true);
+        };
+        results.appendChild(row);
+      });
+    }
+
+    function spellHighlightIssue(idx, scroll) {
+      const issue = spellState.issues[idx];
+      if (!issue) return;
+      let anchor = null;
+      if (manuscriptEngine.active) {
+        anchor = document.querySelector(`.ms-cell.sp-mark-ms[data-issue="${idx}"]`);
+      } else {
+        anchor = document.querySelector(`#spell-overlay .sp-mark[data-issue="${idx}"]`);
+      }
+      if (anchor) {
+        if (scroll) anchor.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        spellShowCard(idx, anchor);
+      } else {
+        // 미러가 없을 때(글자가 바뀐 경우)는 리스트에서 바로 고칠 수 있게 안내합니다.
+        showToast('본문이 바뀌어 표시 위치를 다시 잡아야 해요. 다시 검사해 주세요.');
+      }
+    }
+
+    async function spellCheckNow() {
+      if (spellState.running) return;
+      const editor = document.getElementById('editor-content');
+      const doc = getCurrentDoc();
+      const text = manuscriptEngine.active ? (manuscriptEngine.getText() || '') : spellWalkRichText(editor).text;
+      if (!text.trim()) { showToast('검사할 글이 아직 없어요.'); return; }
+
+      spellState.running = true;
+      spellState.note = '';
+      spellState.via = '';
+      spellClear();
+      const runBtn = document.getElementById('btn-spell-run');
+      const prevLabel = runBtn ? runBtn.textContent : '';
+      if (runBtn) { runBtn.disabled = true; runBtn.textContent = '검사 중…'; }
+
+      const online = navigator.onLine !== false;
+      try {
+        if (!online) {
+          spellState.source = 'local';
+          spellState.issues = spellLocalCheck(text);
+          spellState.note = '인터넷이 끊겨 있어요. 연결되면 바른한글(부산대) 정밀 검사까지 쓸 수 있고, 지금은 기기 안의 기본 검사로 확인했어요.';
+          showToast('오프라인이에요 — 기기 안의 기본 검사로 확인했어요.');
+        } else {
+          try {
+            const result = await spellNaraCheck(text, (i, total) => {
+              if (runBtn) runBtn.textContent = `검사 중 ${i}/${total}`;
+            });
+            spellState.source = 'nara';
+            spellState.issues = result.issues;
+            spellState.via = result.via;
+            if (result.truncated) {
+              spellState.note = `글이 길어 앞부분 ${result.checkedChars.toLocaleString()}자까지 검사했어요. 나머지는 나눠서 검사해 주세요.`;
+            }
+          } catch (err) {
+            spellState.source = 'local';
+            spellState.issues = spellLocalCheck(text);
+            const hasCustom = Boolean(String((state && state.spellProxy) || '').trim());
+            spellState.note = hasCustom
+              ? '내 중계 서버가 응답하지 않아 기기 안 기본 검사로 확인했어요. 주소와 동작을 확인해 주세요.'
+              : '바른한글(부산대) 검사기가 다른 사이트의 호출을 열어 두지 않아(CORS) 정밀 검사는 연결되지 않았어요. 지금은 기기 안 기본 검사로 확인했습니다.';
+          }
+        }
+        spellState.docId = doc ? doc.id : '';
+        spellState.checkedLength = text.length;
+        spellRenderMarks();
+        spellMarkManuscript();
+        updateSpellRun();
+      } finally {
+        spellState.running = false;
+        if (runBtn) { runBtn.disabled = false; runBtn.textContent = prevLabel || '검사하기'; }
+      }
+    }
+
+    function updateSpellNetUI() {
+      const pill = document.getElementById('spell-net-pill');
+      const line = document.getElementById('spell-engine-line');
+      const online = navigator.onLine !== false;
+      if (pill) {
+        pill.textContent = online ? '온라인' : '오프라인';
+        pill.style.background = online ? 'rgba(16,185,129,.14)' : 'var(--bg-hover)';
+        pill.style.color = online ? '#0F766E' : 'var(--text-secondary)';
+      }
+      if (line && !spellState.source) {
+        line.innerHTML = online
+          ? '인터넷이 연결돼 있어요. <b>검사하기</b>를 누르면 바른한글(부산대) 정밀 검사 → 안 되면 기기 안 기본 검사 순서로 확인합니다.'
+          : '지금은 오프라인이라 정밀 검사는 쓸 수 없어요. 연결되면 정밀 검사가 켜지고, 지금은 기기 안 기본 검사만 돌아갑니다.';
+      } else if (line && spellState.source) {
+        if (spellState.source === 'nara') {
+          line.innerHTML = '바른한글(부산대) 검사기로 확인한 결과예요. 빨간 줄을 누르면 추천 교정어가 뜹니다.';
+        } else if (!online) {
+          line.innerHTML = '오프라인이라 기기 안 기본 검사로 확인했어요. 인터넷이 연결되면 정밀 검사도 함께 쓸 수 있어요.';
+        } else {
+          line.innerHTML = '기기 안 기본 검사 결과예요. 정밀 검사 서버에 연결되지 않았습니다.';
+        }
+      }
+    }
+
+    function bindSpellExportUI() {
+      const spellBtn = document.getElementById('btn-spell');
+      if (spellBtn && !spellBtn.dataset.bound) {
+        spellBtn.dataset.bound = '1';
+        spellBtn.onclick = (e) => {
+          e.stopPropagation();
+          updateSpellNetUI();
+          togglePopover('popover-spell', e.currentTarget);
+        };
+      }
+      if (POPOVERS && !POPOVERS.includes('popover-spell')) POPOVERS.push('popover-spell');
+
+      const runBtn = document.getElementById('btn-spell-run');
+      if (runBtn && !runBtn.dataset.bound) {
+        runBtn.dataset.bound = '1';
+        runBtn.onclick = () => spellCheckNow();
+      }
+      const clearBtn = document.getElementById('btn-spell-clear');
+      if (clearBtn && !clearBtn.dataset.bound) {
+        clearBtn.dataset.bound = '1';
+        clearBtn.onclick = () => { spellClear(); showToast('빨간 줄을 지웠어요.'); };
+      }
+      const toggle = document.getElementById('spell-show-toggle');
+      if (toggle && !toggle.dataset.bound) {
+        toggle.dataset.bound = '1';
+        toggle.checked = spellState.shown;
+        toggle.onchange = () => {
+          spellState.shown = toggle.checked;
+          spellRenderMarks();
+          spellMarkManuscript();
+        };
+      }
+      const proxyInput = document.getElementById('spell-proxy-input');
+      const proxySave = document.getElementById('btn-spell-proxy-save');
+      if (proxySave && !proxySave.dataset.bound) {
+        proxySave.dataset.bound = '1';
+        proxySave.onclick = () => {
+          state.spellProxy = (proxyInput.value || '').trim();
+          persistState();
+          showToast(state.spellProxy ? '중계 서버 주소를 저장했어요.' : '중계 서버 주소를 비웠어요.');
+        };
+      }
+      if (proxyInput) proxyInput.value = state.spellProxy || '';
+
+      const overlay = document.getElementById('spell-overlay');
+      if (overlay && !overlay.dataset.bound) {
+        overlay.dataset.bound = '1';
+        overlay.addEventListener('click', (e) => {
+          const mark = e.target.closest ? e.target.closest('.sp-mark') : null;
+          if (!mark) return;
+          e.preventDefault();
+          e.stopPropagation();
+          spellShowCard(Number(mark.dataset.issue), mark);
+        });
+      }
+
+      const msContainer = document.getElementById('ms-sheets-container');
+      if (msContainer && !msContainer.dataset.spellBound) {
+        msContainer.dataset.spellBound = '1';
+        msContainer.addEventListener('click', (e) => {
+          const cell = e.target.closest ? e.target.closest('.ms-cell.sp-mark-ms') : null;
+          if (!cell) return;
+          e.preventDefault();
+          e.stopPropagation();
+          spellShowCard(Number(cell.dataset.issue), cell);
+        }, true);
+      }
+
+      const exportBtn = document.getElementById('btn-export-book');
+      if (exportBtn && !exportBtn.dataset.bound) {
+        exportBtn.dataset.bound = '1';
+        exportBtn.onclick = (e) => { e.stopPropagation(); closeAllPopovers(); openExportModal(); };
+      }
+      const exRun = document.getElementById('btn-export-run');
+      if (exRun && !exRun.dataset.bound) {
+        exRun.dataset.bound = '1';
+        exRun.onclick = () => runExport();
+      }
+      document.querySelectorAll('[data-export-format]').forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.onclick = () => { exportChosenFormat = btn.dataset.exportFormat; syncExportFormatUI(); };
+      });
+
+      document.addEventListener('click', (e) => {
+        const card = document.getElementById('spell-card');
+        if (!card || card.classList.contains('hidden')) return;
+        if (e.target.closest('#spell-card') || e.target.closest('.sp-mark') || e.target.closest('.ms-cell.sp-mark-ms')) return;
+        spellHideCard();
+      });
+
+      window.__spellMarkMs = spellMarkManuscript;
+
+      const liveEditor = document.getElementById('editor-content');
+      if (liveEditor && !liveEditor.dataset.spellBound) {
+        liveEditor.dataset.spellBound = '1';
+        let spellEditTimer = null;
+        liveEditor.addEventListener('input', () => {
+          if (!spellState.issues.length) return;
+          clearTimeout(spellEditTimer);
+          spellEditTimer = setTimeout(() => {
+            spellClear();
+            updateSpellNetUI();
+            if (!document.getElementById('popover-spell').classList.contains('hidden')) {
+              showToast('본문이 바뀌어 빨간 줄을 잠시 지웠어요. 다시 검사해 주세요.');
+            }
+          }, 350);
+        });
+      }
+      window.addEventListener('online', () => { updateSpellNetUI(); showToast('인터넷이 연결됐어요. 정밀 맞춤법 검사를 쓸 수 있어요.'); });
+      window.addEventListener('offline', () => { updateSpellNetUI(); showToast('인터넷이 끊겼어요. 지금은 기기 안 기본 검사만 쓸 수 있어요.'); });
+      updateSpellNetUI();
     }
 
     /* ==========================================================================
