@@ -11110,7 +11110,9 @@ ${navList}
           }
         });
       }
-      return list.concat(SPELL_BUILTIN_PROXIES);
+      // 내 중계 서버를 넣었으면 그곳으로만 보냅니다. (글을 여러 곳에 뿌리지 않도록)
+      if (list.length) return list;
+      return SPELL_BUILTIN_PROXIES.slice();
     }
 
     function spellDecodeHelp(html) {
@@ -11571,7 +11573,11 @@ ${navList}
       }
     }
 
-    async function spellCheckNow() {
+    function spellHasCustomProxy() {
+      return Boolean(String((state && state.spellProxy) || '').trim());
+    }
+
+    async function spellCheckNow(forcePrecise = false) {
       if (spellState.running) return;
       const editor = document.getElementById('editor-content');
       const doc = getCurrentDoc();
@@ -11587,16 +11593,19 @@ ${navList}
       if (runBtn) { runBtn.disabled = true; runBtn.textContent = '검사 중…'; }
 
       const online = navigator.onLine !== false;
+      const tryPrecise = online && (forcePrecise || spellHasCustomProxy());
       try {
         if (!online) {
           spellState.source = 'local';
           spellState.issues = spellLocalCheck(text);
-          spellState.note = '인터넷이 끊겨 있어요. 연결되면 바른한글(부산대) 정밀 검사까지 쓸 수 있고, 지금은 기기 안의 기본 검사로 확인했어요.';
-          showToast('오프라인이에요 — 기기 안의 기본 검사로 확인했어요.');
-        } else if (spellState.precisionBlocked) {
+          spellState.note = '인터넷이 끊겨 있어요. 바른한글(부산대) 정밀 검사는 연결된 뒤 중계 서버로 쓸 수 있고, 지금은 기기 안 기본 검사로 확인했어요.';
+          showToast('오프라인이에요 — 기기 안 기본 검사로 확인했어요.');
+        } else if (!tryPrecise) {
           spellState.source = 'local';
           spellState.issues = spellLocalCheck(text);
-          spellState.note = '이번에는 정밀 검사 서버에 연결하지 못해 기기 안 기본 검사로 확인했어요. 중계 서버 주소를 넣었거나 연결이 회복되면 [정밀 검사 다시 시도]를 눌러 주세요.';
+          spellState.note = spellState.precisionBlocked
+            ? '정밀 검사 서버에 연결되지 않아 기기 안 기본 검사로 확인했어요. 다시 해 보려면 [정밀 검사 다시 시도]를 눌러 주세요.'
+            : '바른한글(부산대) 정밀 검사는 중계 서버 주소를 넣어야 켜져요. 지금은 기기 안 기본 검사로 확인했습니다.';
         } else {
           try {
             const result = await spellNaraCheck(text, (i, total) => {
@@ -11605,6 +11614,8 @@ ${navList}
             spellState.source = 'nara';
             spellState.issues = result.issues;
             spellState.via = result.via;
+            spellState.precisionBlocked = false;
+            refreshPrecisionRetryButton();
             if (result.truncated) {
               spellState.note = `글이 길어 앞부분 ${result.checkedChars.toLocaleString()}자까지 검사했어요. 나머지는 나눠서 검사해 주세요.`;
             }
@@ -11613,9 +11624,8 @@ ${navList}
             refreshPrecisionRetryButton();
             spellState.source = 'local';
             spellState.issues = spellLocalCheck(text);
-            const hasCustom = Boolean(String((state && state.spellProxy) || '').trim());
-            spellState.note = hasCustom
-              ? '내 중계 서버가 응답하지 않아 기기 안 기본 검사로 확인했어요. 주소와 동작을 확인해 주세요.'
+            spellState.note = spellHasCustomProxy()
+              ? '중계 서버가 응답하지 않아 기기 안 기본 검사로 확인했어요. 주소와 동작을 확인해 주세요.'
               : '바른한글(부산대) 검사기가 다른 사이트의 호출을 열어 두지 않아(CORS) 정밀 검사는 연결되지 않았어요. 지금은 기기 안 기본 검사로 확인했습니다.';
           }
         }
@@ -11624,6 +11634,7 @@ ${navList}
         spellRenderMarks();
         spellMarkManuscript();
         updateSpellRun();
+        updateSpellNetUI();
       } finally {
         spellState.running = false;
         if (runBtn) { runBtn.disabled = false; runBtn.textContent = prevLabel || '검사하기'; }
@@ -11634,23 +11645,31 @@ ${navList}
       const pill = document.getElementById('spell-net-pill');
       const line = document.getElementById('spell-engine-line');
       const online = navigator.onLine !== false;
+      const custom = spellHasCustomProxy();
       if (pill) {
         pill.textContent = online ? '온라인' : '오프라인';
         pill.style.background = online ? 'rgba(16,185,129,.14)' : 'var(--bg-hover)';
         pill.style.color = online ? '#0F766E' : 'var(--text-secondary)';
       }
-      if (line && !spellState.source) {
-        line.innerHTML = online
-          ? '인터넷이 연결돼 있어요. <b>검사하기</b>를 누르면 바른한글(부산대) 정밀 검사 → 안 되면 기기 안 기본 검사 순서로 확인합니다.'
-          : '지금은 오프라인이라 정밀 검사는 쓸 수 없어요. 연결되면 정밀 검사가 켜지고, 지금은 기기 안 기본 검사만 돌아갑니다.';
-      } else if (line && spellState.source) {
-        if (spellState.source === 'nara') {
-          line.innerHTML = '바른한글(부산대) 검사기로 확인한 결과예요. 빨간 줄을 누르면 추천 교정어가 뜹니다.';
-        } else if (!online) {
-          line.innerHTML = '오프라인이라 기기 안 기본 검사로 확인했어요. 인터넷이 연결되면 정밀 검사도 함께 쓸 수 있어요.';
+      if (!line) return;
+      if (!spellState.source) {
+        if (!online) {
+          line.innerHTML = '지금은 오프라인이라 <b>기기 안 기본 검사</b>만 돌아갑니다. 연결되면 정밀 검사도 쓸 수 있어요.';
+        } else if (custom) {
+          line.innerHTML = '인터넷이 연결돼 있어요. <b>검사하기</b>를 누르면 내 중계 서버로 <b>바른한글(부산대)</b> 정밀 검사를 시도합니다.';
         } else {
-          line.innerHTML = '기기 안 기본 검사 결과예요. 정밀 검사 서버에 연결되지 않았습니다.';
+          line.innerHTML = '인터넷이 연결돼 있어요. 지금은 <b>기기 안 기본 검사</b>로 확인합니다. <b>바른한글(부산대)</b> 정밀 검사는 중계 서버 주소를 넣으면 켜져요.';
         }
+        return;
+      }
+      if (spellState.source === 'nara') {
+        line.innerHTML = '<b>바른한글(부산대)</b> 검사기로 확인한 결과예요. 빨간 줄을 누르면 추천 교정어가 뜹니다.';
+      } else if (!online) {
+        line.innerHTML = '오프라인이라 <b>기기 안 기본 검사</b>로 확인했어요. 연결되면 정밀 검사도 함께 쓸 수 있어요.';
+      } else if (spellState.precisionBlocked) {
+        line.innerHTML = '정밀 검사 서버에 연결되지 않아 <b>기기 안 기본 검사</b>로 확인했습니다.';
+      } else {
+        line.innerHTML = '<b>기기 안 기본 검사</b> 결과예요. 정밀 검사(바른한글)는 중계 서버 주소를 넣으면 켜집니다.';
       }
     }
 
@@ -11701,6 +11720,7 @@ ${navList}
           spellState.precisionBlocked = false;
           refreshPrecisionRetryButton();
           persistState();
+          try { updateSpellNetUI(); } catch (err) {}
           showToast(state.spellProxy ? '중계 서버 주소를 저장했어요. 다음 검사부터 이 주소로 정밀 검사를 시도해요.' : '중계 서버 주소를 비웠어요.');
         };
       }
@@ -11711,7 +11731,7 @@ ${navList}
         retryPrecise.onclick = () => {
           spellState.precisionBlocked = false;
           refreshPrecisionRetryButton();
-          spellCheckNow();
+          spellCheckNow(true);
         };
       }
       refreshPrecisionRetryButton();
