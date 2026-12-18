@@ -1872,7 +1872,7 @@
 
     /* ===================== 책상 쪽지(포스트잇) ===================== */
     .desk-note-sticker {
-      position: absolute; right: 8px; top: 50%; margin: -11px 0 0; z-index: 9;
+      position: absolute; right: 8px; top: 3px; z-index: 9;
       width: 22px; height: 22px; padding: 0;
       border: 2px solid #8a6239; border-radius: 2px;
       background: #ffe98a; color: #5b3b36;
@@ -1898,8 +1898,6 @@
     }
     .desk-note-sticker.is-empty::after { display: none; }
     .desk-note-sticker.is-empty:hover { opacity: 1; background: #fff3c4; }
-    /* 카운터는 오른쪽 위 소품(커피머신)을 가리지 않게 오른쪽 아래에 */
-    .fp-counter .desk-note-sticker { top: auto; bottom: 4px; margin: 0; }
     @media (max-width: 767px) { .desk-note-sticker { display: none; } }
 
     .mobile-desk-notes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 9px; }
