@@ -1870,6 +1870,116 @@
     .mobile-desk-pencils { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
     .mobile-desk-pencils .desk-pencil { position: static; }
 
+    /* ===================== 책상 쪽지(포스트잇) ===================== */
+    .desk-note-sticker {
+      position: absolute; right: 4px; top: 50%; margin: -11px 0 0; z-index: 9;
+      width: 22px; height: 22px; padding: 0;
+      border: 2px solid #8a6239; border-radius: 2px;
+      background: #ffe98a; color: #5b3b36;
+      font: 800 10px/1 'Noto Sans KR', sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transform: rotate(-4deg);
+      box-shadow: 0 2px 0 rgba(91, 59, 54, .32), 0 3px 5px rgba(60, 40, 25, .16);
+      transition: background-color .12s ease, transform .1s ease;
+    }
+    .desk-note-sticker::after {
+      content: ''; position: absolute; right: -2px; top: -2px; width: 7px; height: 7px;
+      background: linear-gradient(225deg, #fffbe0 0 50%, #e0c264 50%);
+      border-left: 1px solid #b8955f; border-bottom: 1px solid #b8955f;
+    }
+    .desk-note-sticker:hover { background: #fff3a8; transform: rotate(-4deg) scale(1.09); }
+    .desk-note-sticker:active { transform: rotate(-4deg) translateY(1px); box-shadow: none; }
+    .desk-note-sticker .dns-n { position: relative; z-index: 1; }
+    /* 아직 쪽지가 없는 책상: 쪽지를 남길 수 있다는 표시로 흐리게 */
+    .desk-note-sticker.is-empty {
+      background: #fffaf0; border-style: dashed; border-color: #c9b48e;
+      color: #b8955f; opacity: .62; box-shadow: 0 1px 0 rgba(91, 59, 54, .15);
+    }
+    .desk-note-sticker.is-empty::after { display: none; }
+    .desk-note-sticker.is-empty:hover { opacity: 1; background: #fff3c4; }
+    /* 카운터는 오른쪽 위 소품(커피머신)을 가리지 않게 오른쪽 아래에 */
+    .fp-counter .desk-note-sticker { top: auto; bottom: 4px; margin: 0; }
+    @media (max-width: 767px) { .desk-note-sticker { display: none; } }
+
+    .mobile-desk-notes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 9px; }
+    .mobile-desk-note-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px;
+      border: 2px solid #b8955f; border-radius: 8px; background: #fff8dd; color: #7a5528;
+      font: 800 11px/1 'Noto Sans KR', sans-serif; cursor: pointer; min-height: 32px;
+      box-shadow: 0 2px 0 rgba(91, 59, 54, .22);
+    }
+    .mobile-desk-note-chip.has-notes { background: #ffe98a; border-color: #8a6239; color: #5b3b36; }
+    .mobile-desk-note-chip:active { transform: translateY(1px); box-shadow: none; }
+    .mobile-room-card-notes { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px; background: #fff3c4; color: #7a5528; font-size: 9px; font-weight: 800; white-space: nowrap; }
+
+    /* ---------- 쪽지 읽기/쓰기 창 ---------- */
+    #modal-desk-notes { z-index: 2580; }
+    #modal-desk-notes .dnotes-card {
+      display: flex; flex-direction: column; width: min(540px, calc(100vw - 24px));
+      max-height: min(88vh, 720px); padding: 16px 16px 14px;
+      border: 1px solid var(--border-subtle); border-radius: 18px;
+      background: #fdf6e6; color: var(--text-primary);
+      box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .45);
+    }
+    #modal-desk-notes .dnotes-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    #modal-desk-notes .dnotes-kicker { color: #a8693b; font: 800 9.5px 'Inter', sans-serif; letter-spacing: .14em; }
+    #modal-desk-notes h3 { margin-top: 3px; color: #4a3222; font-size: 18px; font-weight: 800; letter-spacing: -.02em; word-break: keep-all; }
+    #modal-desk-notes .dnotes-close {
+      flex: 0 0 auto; width: 30px; height: 30px; border: 2px solid #b8955f; border-radius: 8px;
+      background: #fff8e6; color: #7a5528; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    #modal-desk-notes .dnotes-sub { margin-top: 6px; color: #8a6a4a; font-size: 11.5px; line-height: 1.55; word-break: keep-all; }
+    #modal-desk-notes .dnotes-list {
+      flex: 1 1 auto; min-height: 74px; margin: 10px 0 8px; padding: 2px;
+      overflow-y: auto; overscroll-behavior: contain;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    #modal-desk-notes .dnotes-empty { padding: 18px 8px; color: #9a8163; font-size: 12px; line-height: 1.6; text-align: center; word-break: keep-all; }
+    .dnote {
+      position: relative; padding: 9px 10px 10px;
+      border: 2px solid #d9b969; border-radius: 4px;
+      background: #fffbe0;
+      box-shadow: 0 2px 0 rgba(122, 85, 40, .16);
+    }
+    .dnote.is-latest { border-color: #c59a3c; background: #fff6c2; }
+    .dnote-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dnote-name { color: #5b3b36; font-size: 12px; font-weight: 800; }
+    .dnote-time { color: #a58a67; font-size: 10px; font-weight: 600; }
+    .dnote-tag { padding: 1px 5px; border-radius: 999px; background: #e9c96c; color: #5b3b36; font-size: 8.5px; font-weight: 800; letter-spacing: .04em; }
+    .dnote-del {
+      margin-left: auto; padding: 4px 7px; border: 1px solid #d8b0a2; border-radius: 6px;
+      background: #fff4ef; color: #b05a42; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .dnote-del:hover { background: #ffe6da; }
+    .dnote-del.is-confirm { background: #f3c0ae; border-color: #b05a42; color: #7d2f1d; }
+    .dnote-text { margin-top: 5px; color: #3f2f22; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+    #modal-desk-notes .dnotes-form { flex: 0 0 auto; padding-top: 8px; border-top: 1px dashed #d9c39a; }
+    #modal-desk-notes .dnotes-form-label { display: block; margin-bottom: 5px; color: #8a6a4a; font-size: 10.5px; font-weight: 700; }
+    #modal-desk-notes textarea {
+      width: 100%; min-height: 62px; max-height: 140px; resize: vertical;
+      padding: 9px 10px; border: 2px solid #d9c39a; border-radius: 10px;
+      background: #fffdf5; color: #3f2f22; font: 500 13px/1.5 'Noto Sans KR', sans-serif;
+    }
+    #modal-desk-notes textarea:focus { outline: none; border-color: #c59a3c; }
+    #modal-desk-notes .dnotes-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; }
+    #modal-desk-notes #dnotes-count { color: #a58a67; font-size: 10.5px; font-weight: 700; }
+    #modal-desk-notes #dnotes-send {
+      padding: 9px 14px; border: 2px solid #8a6239; border-radius: 10px;
+      background: #e9c96c; color: #4a3222; font: 800 12px 'Noto Sans KR', sans-serif;
+      cursor: pointer; box-shadow: 0 2px 0 rgba(91, 59, 54, .3);
+    }
+    #modal-desk-notes #dnotes-send:active { transform: translateY(1px); box-shadow: none; }
+    #modal-desk-notes #dnotes-send:disabled { opacity: .55; cursor: default; box-shadow: none; }
+    @media (max-width: 767px) {
+      #modal-desk-notes .dnotes-card { width: calc(100vw - 16px); max-height: 86vh; padding: 14px 12px 12px; }
+      #modal-desk-notes h3 { font-size: 16px; }
+      .dnote-text { font-size: 13.5px; }
+      #modal-desk-notes textarea { font-size: 16px; min-height: 58px; }
+      #modal-desk-notes #dnotes-send { min-height: 42px; padding: 10px 16px; font-size: 13px; }
+      .dnote-del { min-height: 30px; padding: 5px 9px; font-size: 11px; }
+    }
+
     /* ---------- 스튜디오 오버레이 ---------- */
     #desk-studio { position: fixed; inset: 0; z-index: 2400; background: var(--bg-app); }
     #desk-studio.hidden { display: none; }
@@ -2629,6 +2739,7 @@
               <div id="mobile-desk-pencils" class="mobile-desk-pencils"></div>
               </div>
             </div>
+            <div id="mobile-desk-notes" class="mobile-desk-notes"></div>
             <div id="mobile-room-people" class="mobile-room-people"></div>
           </div>
           <div id="cafe-floor-1" class="cafe-floorplan">
@@ -2639,19 +2750,19 @@
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">01</span></div>
                 <div class="fp-zone-furniture">
-                  <div class="fp-desk-surface fp-desk-surface-counter"><div class="fp-counter">WINDOW COUNTER · COFFEE</div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="window" title="창가 바 카운터에서 함께 쓰기" aria-label="창가 바 카운터에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div>
+                  <div class="fp-desk-surface fp-desk-surface-counter" data-desk-id="window"><div class="fp-counter">WINDOW COUNTER · COFFEE</div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="window" title="창가 바 카운터에서 함께 쓰기" aria-label="창가 바 카운터에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div>
                   <div id="fp-window-seats" class="fp-seat-row"></div>
                 </div>
               <i class="px-prop zp-pot1"></i>
               </article>
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">02</span></div>
-                <div class="fp-zone-furniture"><div class="fp-reading-scene"><div class="fp-bookcase"></div></div><div id="fp-reading-seats" class="fp-seat-row"></div><div class="fp-desk-surface"><div class="fp-reading-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="reading" title="책장 옆 독서 테이블에서 함께 쓰기" aria-label="책장 옆 독서 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
+                <div class="fp-zone-furniture"><div class="fp-reading-scene"><div class="fp-bookcase"></div></div><div id="fp-reading-seats" class="fp-seat-row"></div><div class="fp-desk-surface" data-desk-id="reading"><div class="fp-reading-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="reading" title="책장 옆 독서 테이블에서 함께 쓰기" aria-label="책장 옆 독서 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
               <i class="px-prop zp-pot2"></i><i class="px-prop zp-stack"></i>
               </article>
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">03</span></div>
-                <div class="fp-zone-furniture"><div class="fp-sofa-scene"><div id="fp-sofa-seats" class="fp-seat-row"></div></div><div class="fp-desk-surface"><div class="fp-table-top fp-low-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="sofa" title="소파 라운지 테이블에서 함께 쓰기" aria-label="소파 라운지 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
+                <div class="fp-zone-furniture"><div class="fp-sofa-scene"><div id="fp-sofa-seats" class="fp-seat-row"></div></div><div class="fp-desk-surface" data-desk-id="sofa"><div class="fp-table-top fp-low-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="sofa" title="소파 라운지 테이블에서 함께 쓰기" aria-label="소파 라운지 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
               </article>
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">04</span></div>
@@ -2690,7 +2801,7 @@
               <article class="fp-zone fp2-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">07</span><span class="fp-zone-sub">테라스 창가석 · 6석</span></div>
                 <div class="fp-zone-furniture">
-                  <div class="fp-desk-surface fp-desk-surface-counter"><div class="fp-counter fp2-ledge">ROOFTOP TERRACE</div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="2f-terrace" title="2층 테라스 창가석에서 함께 쓰기" aria-label="2층 테라스 창가석에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div>
+                  <div class="fp-desk-surface fp-desk-surface-counter" data-desk-id="2f-terrace"><div class="fp-counter fp2-ledge">ROOFTOP TERRACE</div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="2f-terrace" title="2층 테라스 창가석에서 함께 쓰기" aria-label="2층 테라스 창가석에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div>
                   <div id="fp2-terrace-seats" class="fp-seat-row fp2-terrace-seats"></div>
                 </div>
                 <i class="px-prop zp2-lantern" aria-hidden="true"></i>
@@ -2702,7 +2813,7 @@
               </article>
               <article class="fp-zone fp2-zone fp2-corner-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">09</span><span class="fp-zone-sub">빈백 코너 · 4석</span></div>
-                <div class="fp-zone-furniture"><div class="fp-sofa-scene fp2-bean-scene"><div id="fp2-corner-seats" class="fp-seat-row"></div></div><div class="fp-desk-surface"><div class="fp-table-top fp-low-table fp2-low-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="2f-corner" title="2층 빈백 코너 라운지에서 함께 쓰기" aria-label="2층 빈백 코너 라운지에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
+                <div class="fp-zone-furniture"><div class="fp-sofa-scene fp2-bean-scene"><div id="fp2-corner-seats" class="fp-seat-row"></div></div><div class="fp-desk-surface" data-desk-id="2f-corner"><div class="fp-table-top fp-low-table fp2-low-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="2f-corner" title="2층 빈백 코너 라운지에서 함께 쓰기" aria-label="2층 빈백 코너 라운지에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
               </article>
               <article class="fp-zone fp2-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">10</span><span class="fp-zone-sub">1인 집중석 · 4석</span></div>
@@ -3442,6 +3553,29 @@
       </div>
       <button id="nickname-save" type="button" disabled>이 이름으로 시작하기</button>
       <button id="nk-skip" type="button" class="nk-skip">나중에 정할게요</button>
+    </div>
+  </div>
+
+  <!-- 책상 쪽지: 책상 위 포스트잇을 누르면 열리는 쪽지 읽기·쓰기 창 -->
+  <div id="modal-desk-notes" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] items-center justify-center hidden">
+    <div class="dnotes-card" role="dialog" aria-modal="true" aria-labelledby="dnotes-title">
+      <div class="dnotes-head">
+        <div>
+          <div class="dnotes-kicker">DESK NOTES · 쪽지</div>
+          <h3 id="dnotes-title">책상 쪽지</h3>
+        </div>
+        <button id="dnotes-close" type="button" class="dnotes-close" aria-label="쪽지 창 닫기">✕</button>
+      </div>
+      <p id="dnotes-sub" class="dnotes-sub">최근에 남긴 쪽지부터 보여요.</p>
+      <div id="dnotes-list" class="dnotes-list" aria-live="polite"></div>
+      <form id="dnotes-form" class="dnotes-form" autocomplete="off">
+        <label id="dnotes-form-label" class="dnotes-form-label" for="dnotes-input">이 자리에 쪽지 남기기</label>
+        <textarea id="dnotes-input" maxlength="200" rows="2" placeholder="이 자리에 앉을 다음 사람에게 한마디..." aria-label="쪽지 내용"></textarea>
+        <div class="dnotes-form-foot">
+          <span id="dnotes-count">0 / 200</span>
+          <button type="submit" id="dnotes-send">쪽지 붙이기</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -5228,6 +5362,7 @@
       if (!snap || !snap.exists()) return;
       const data = snap.data() || {};
       try { applyRemoteDeskDocs(data.desks || {}); } catch (err) {}
+      try { applyRemoteDeskNotes(data.notes || {}, floor); } catch (err) {}
       try { syncSharedDeskPresence(); } catch (err) {}
       if (Number(floor) === 2) return;   // 2층 문서는 필담·소품만 담당합니다. (창밖 날씨는 한 하늘로 공유)
       const weather = String(data.weather || '');
@@ -5449,6 +5584,18 @@
           peerId: (entry.data || {}).peerId || ''
         }));
       },
+      get notes() {
+        const out = {};
+        Object.keys(deskNotesCache).forEach(deskId => {
+          out[deskId] = deskNotesCache[deskId].map(note => ({
+            id: note.id, text: note.text, by: note.authorName, uid: note.authorUid, createdAt: note.createdAt
+          }));
+        });
+        return out;
+      },
+      get notesOpen() { return deskNotesModal.open ? deskNotesModal.deskId : null; },
+      get noteOwner() { return isCafeNoteOwner(); },
+      openNotes(deskId) { openDeskNotes(deskId); return deskNotesModal.open ? deskNotesModal.deskId : null; },
       get voice() {
         return {
           on: cafeVoiceOn,
@@ -6064,10 +6211,13 @@
         const seats = roomData.seats.filter(seat => type.seats.includes(Number(seat.seatNumber)));
         const people = seats.filter(seat => Boolean(seat.occupant)).map(seat => seat.occupant);
         const avatars = people.slice(0, 4).map(person => `<span class="mobile-room-card-avatar">${renderAvatarHtml(person, 'w-full h-full text-[11px]')}</span>`).join('');
-        return `<button type="button" class="mobile-room-card" data-mobile-zone="${type.id}" aria-label="${escapeHtml(type.name)}, ${people.length}명 이용 중">
+        const noteDeskIds = Array.from(new Set(seats.map(seat => deskIdForSeat(seat.seatNumber))));
+        const noteCount = noteDeskIds.reduce((sum, id) => sum + deskNotesOf(id).length, 0);
+        const noteBadge = noteCount ? `<span class="mobile-room-card-notes">📝 ${noteCount}</span>` : '';
+        return `<button type="button" class="mobile-room-card" data-mobile-zone="${type.id}" aria-label="${escapeHtml(type.name)}, ${people.length}명 이용 중${noteCount ? `, 쪽지 ${noteCount}장` : ''}">
           <span class="mobile-room-card-top"><span class="mobile-room-card-number">${type.code || ''} · ${icons[type.id] || '☕'}</span><span class="mobile-room-card-count">${people.length}/${seats.length}</span></span>
           <strong class="mobile-room-card-title">${escapeHtml(type.name)}</strong>
-          <span class="mobile-room-card-bottom"><span class="mobile-room-card-avatars">${avatars}</span></span>
+          <span class="mobile-room-card-bottom"><span class="mobile-room-card-avatars">${avatars}</span>${noteBadge}</span>
         </button>`;
       }).join('');
 
@@ -6084,6 +6234,8 @@
         detail.classList.add('hidden');
         const pencilWrapEmpty = document.getElementById('mobile-desk-pencils');
         if (pencilWrapEmpty) pencilWrapEmpty.innerHTML = '';
+        const noteWrapEmpty = document.getElementById('mobile-desk-notes');
+        if (noteWrapEmpty) noteWrapEmpty.innerHTML = '';
         return;
       }
 
@@ -6103,6 +6255,7 @@
         const deskIds = Array.from(new Set(selectedSeats.map(seat => deskIdForSeat(seat.seatNumber)))).filter(deskSupportsChat);
         pencilWrap.innerHTML = deskIds.map(id => deskPencilHtml(id, false)).join('');
       }
+      try { refreshMobileDeskNoteChips(); } catch (err) {}
       const groupSize = (selectedType.id === 'double' || selectedType.id === 'double2') ? 2 : ((selectedType.id === 'triple' || selectedType.id === 'triple2') ? 3 : 0);
       peopleWrap.style.setProperty('--msr-cols', String((selectedType.id === 'triple' || selectedType.id === 'triple2' || selectedType.id === 'window' || selectedType.id === 'terrace') ? 3 : 2));
       peopleWrap.innerHTML = selectedSeats.map((seat, idx) => {
@@ -6539,19 +6692,19 @@
       document.getElementById('fp-window-seats').innerHTML = renderSeats([1,2,3,4,5,6]);
       document.getElementById('fp-reading-seats').innerHTML = renderSeats([7,8,9,10]);
       document.getElementById('fp-sofa-seats').innerHTML = renderSeats([11,12,13,14]);
-      document.getElementById('fp-single-seats').innerHTML = [15,16,17,18].map(n => `<div class="fp-mini-desk">${seatMap.has(n) ? renderCafeSeatButtonHtml(seatMap.get(n), roomData) : ''}<div class="fp-desk-surface"><i class="fp-tbl"></i>${deskPencilHtml('single-' + n, true, true)}</div></div>`).join('');
-      document.getElementById('fp-double-seats').innerHTML = [[19,20],[21,22],[23,24]].map((pair,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(pair)}</div><div class="fp-desk-surface"><div class="fp-table-top t2">2인 테이블 ${i+1}</div>${deskPencilHtml('double-' + (i+1), true, true)}</div></div>`).join('');
-      document.getElementById('fp-triple-seats').innerHTML = [[25,26,27],[28,29,30]].map((triplet,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(triplet)}</div><div class="fp-desk-surface"><div class="fp-table-top t3">3인 테이블 ${i+1}</div>${deskPencilHtml('triple-' + (i+1), true, true)}</div></div>`).join('');
+      document.getElementById('fp-single-seats').innerHTML = [15,16,17,18].map(n => `<div class="fp-mini-desk">${seatMap.has(n) ? renderCafeSeatButtonHtml(seatMap.get(n), roomData) : ''}<div class="fp-desk-surface" data-desk-id="single-${n}"><i class="fp-tbl"></i>${deskPencilHtml('single-' + n, true, true)}</div></div>`).join('');
+      document.getElementById('fp-double-seats').innerHTML = [[19,20],[21,22],[23,24]].map((pair,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(pair)}</div><div class="fp-desk-surface" data-desk-id="double-${i+1}"><div class="fp-table-top t2">2인 테이블 ${i+1}</div>${deskPencilHtml('double-' + (i+1), true, true)}</div></div>`).join('');
+      document.getElementById('fp-triple-seats').innerHTML = [[25,26,27],[28,29,30]].map((triplet,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(triplet)}</div><div class="fp-desk-surface" data-desk-id="triple-${i+1}"><div class="fp-table-top t3">3인 테이블 ${i+1}</div>${deskPencilHtml('triple-' + (i+1), true, true)}</div></div>`).join('');
 
       // ---- 2층 (옥상 다락 서재) 31~60번 : 1층과 같은 좌석 데이터 구조를 쓰고 구역·책상 ID만 분리 ----
       const fp2 = (id) => document.getElementById(id);
       if (fp2('fp2-terrace-seats')) fp2('fp2-terrace-seats').innerHTML = renderSeats([31,32,33,34,35,36]);
-      if (fp2('fp2-attic-seats')) fp2('fp2-attic-seats').innerHTML = `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats([37,38])}</div><div class="fp-desk-surface"><div class="fp-table-top">다락 큰 테이블</div>${deskPencilHtml('2f-attic', true, true)}</div><div class="fp-seat-row">${renderSeats([39,40])}</div></div>`;
+      if (fp2('fp2-attic-seats')) fp2('fp2-attic-seats').innerHTML = `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats([37,38])}</div><div class="fp-desk-surface" data-desk-id="2f-attic"><div class="fp-table-top">다락 큰 테이블</div>${deskPencilHtml('2f-attic', true, true)}</div><div class="fp-seat-row">${renderSeats([39,40])}</div></div>`;
       if (fp2('fp2-corner-seats')) fp2('fp2-corner-seats').innerHTML = renderSeats([41,42,43,44]);
       // 2층 1인 집중석(45~48번)은 연필·필담을 두지 않습니다.
-      if (fp2('fp2-single-seats')) fp2('fp2-single-seats').innerHTML = [45,46,47,48].map(n => `<div class="fp-mini-desk">${seatMap.has(n) ? renderCafeSeatButtonHtml(seatMap.get(n), roomData) : ''}<div class="fp-desk-surface"><i class="fp-tbl"></i></div></div>`).join('');
-      if (fp2('fp2-double-seats')) fp2('fp2-double-seats').innerHTML = [[49,50],[51,52],[53,54]].map((pair,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(pair)}</div><div class="fp-desk-surface"><div class="fp-table-top t2">2층 2인 테이블 ${i+1}</div>${deskPencilHtml('2f-double-' + (i+1), true, true)}</div></div>`).join('');
-      if (fp2('fp2-triple-seats')) fp2('fp2-triple-seats').innerHTML = [[55,56,57],[58,59,60]].map((triplet,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(triplet)}</div><div class="fp-desk-surface"><div class="fp-table-top t3">2층 3인 테이블 ${i+1}</div>${deskPencilHtml('2f-triple-' + (i+1), true, true)}</div></div>`).join('');
+      if (fp2('fp2-single-seats')) fp2('fp2-single-seats').innerHTML = [45,46,47,48].map(n => `<div class="fp-mini-desk">${seatMap.has(n) ? renderCafeSeatButtonHtml(seatMap.get(n), roomData) : ''}<div class="fp-desk-surface" data-desk-id="2f-single-${n}"><i class="fp-tbl"></i></div></div>`).join('');
+      if (fp2('fp2-double-seats')) fp2('fp2-double-seats').innerHTML = [[49,50],[51,52],[53,54]].map((pair,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(pair)}</div><div class="fp-desk-surface" data-desk-id="2f-double-${i+1}"><div class="fp-table-top t2">2층 2인 테이블 ${i+1}</div>${deskPencilHtml('2f-double-' + (i+1), true, true)}</div></div>`).join('');
+      if (fp2('fp2-triple-seats')) fp2('fp2-triple-seats').innerHTML = [[55,56,57],[58,59,60]].map((triplet,i) => `<div class="fp-table-cluster"><div class="fp-seat-row">${renderSeats(triplet)}</div><div class="fp-desk-surface" data-desk-id="2f-triple-${i+1}"><div class="fp-table-top t3">2층 3인 테이블 ${i+1}</div>${deskPencilHtml('2f-triple-' + (i+1), true, true)}</div></div>`).join('');
 
       applyCafeFloorView();
       renderMobileCafeRooms(roomData);
@@ -6559,6 +6712,8 @@
       // PC 평면도와 모바일 공간 상세 화면은 같은 좌석 데이터를 공유합니다.
       bindCafeSeatHandlers(roomData);
       try { refreshDeskPencilStates(); } catch (err) {}
+      try { syncDeskNoteStickers(); } catch (err) {}
+      try { refreshMobileDeskNoteChips(); } catch (err) {}
       resizeCafeWeatherCanvas();
       try { refreshDeskChatPanels(); } catch (err) {}
       try { redrawCafeSpeakingDots(); } catch (err) {}
@@ -9949,6 +10104,356 @@
       const label = `${def.name}에서 함께 쓰기`;
       const cls = 'desk-pencil' + (onDesk ? ' dp-on-desk' : '');
       return `<button type="button" class="${cls}" data-desk-id="${deskId}" title="${label}" aria-label="${label}">✏️${compact ? '' : '<span class="dp-txt">함께 쓰기</span>'}</button>`;
+    }
+
+    /* ==========================================================================
+       책상 쪽지(포스트잇) · 앉았던 자리에 남기는 짧은 글
+       --------------------------------------------------------------------------
+       - 새 컬렉션을 만들 수 없어(보안 규칙) `cafe_room/room-1`(2층은 room-2) 문서의
+         `notes.{책상ID}.{쪽지ID}` 필드로 저장합니다. (setDoc merge라 다른 쪽지는 남습니다)
+       - 읽기는 이미 구독 중인 cafe_room 문서 스냅숏을 그대로 씁니다.
+       - 지우기는 쪽지를 쓴 사람(UID)과 주인(등록 이메일 계정)에게만 보입니다.
+       ========================================================================== */
+    const CAFE_NOTE_MAX = 200;
+    const CAFE_NOTE_NAME_MAX = 16;
+    // 쪽지를 지울 수 있는 주인 계정(김예린님). 필요하면 UID 목록도 더할 수 있습니다.
+    const CAFE_NOTE_OWNER_EMAILS = ['observerkim503@gmail.com', 'yerin0509@naver.com'];
+    const CAFE_NOTE_OWNER_UIDS = [];
+    const deskNotesCache = {};          // deskId -> [{ id, text, authorName, authorUid, createdAt }] (최신순)
+    const deskNotesModal = { open: false, deskId: null, bound: false };
+
+    function cafeNoteMyUid() {
+      return String(cafeLobbyMyUid || (fbUser && fbUser.uid) || '');
+    }
+    function isCafeNoteOwner() {
+      const email = String((fbUser && fbUser.email) || '').trim().toLowerCase();
+      if (email && CAFE_NOTE_OWNER_EMAILS.includes(email)) return true;
+      if (fbUser && fbUser.isAnonymous === true) return false;
+      const uid = cafeNoteMyUid();
+      return Boolean(uid && CAFE_NOTE_OWNER_UIDS.includes(uid));
+    }
+    function cafeNoteAuthorName() {
+      const p = state.profile || {};
+      const name = String(p.nickname || '').trim();
+      if (name) return name.slice(0, CAFE_NOTE_NAME_MAX);
+      return (fbUser && fbUser.isAnonymous === true) ? '게스트' : '작가님';
+    }
+    function cafeNoteCanDelete(note) {
+      if (!note) return false;
+      const uid = cafeNoteMyUid();
+      if (uid && String(note.authorUid || '') === uid) return true;
+      return isCafeNoteOwner();
+    }
+    function cafeNoteCanWrite() {
+      return Boolean(serverReady && fbDb && cafeNoteMyUid());
+    }
+    function deskNotesOf(deskId) {
+      return deskNotesCache[String(deskId || '')] || [];
+    }
+    function cafeNoteTimeLabel(ms) {
+      const at = Number(ms) || 0;
+      if (!at) return '방금';
+      const diff = Date.now() - at;
+      if (diff < 60000) return '방금 전';
+      if (diff < 3600000) return `${Math.max(1, Math.floor(diff / 60000))}분 전`;
+      if (diff < 86400000) return `${Math.floor(diff / 3600000)}시간 전`;
+      const d = new Date(at);
+      const today = new Date();
+      const sameYear = d.getFullYear() === today.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return sameYear ? `${d.getMonth() + 1}월 ${d.getDate()}일 ${hh}:${mm}` : `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${hh}:${mm}`;
+    }
+    function cafeNoteSort(list) {
+      return list.slice().sort((a, b) => {
+        const d = (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+        if (d) return d;
+        return String(b.id) < String(a.id) ? -1 : 1;   // 같은 시각이면 늦게 만든 id가 위로
+      });
+    }
+
+    // cafe_room 문서 스냅숏의 notes 맵을 받아 그 층의 책상 쪽지를 다시 채웁운니다.
+    function applyRemoteDeskNotes(notes, floor) {
+      const docId = Number(floor) === 2 ? 'room-2' : CAFE_ROOM_DOC_ID;
+      const before = {};
+      Object.keys(deskNotesCache).forEach(deskId => {
+        if (deskRoomDocId(deskId) === docId) { before[deskId] = JSON.stringify(deskNotesCache[deskId]); delete deskNotesCache[deskId]; }
+      });
+      const source = (notes && typeof notes === 'object') ? notes : {};
+      Object.keys(source).forEach(deskId => {
+        if (deskRoomDocId(deskId) !== docId) return;
+        const bucket = source[deskId];
+        if (!bucket || typeof bucket !== 'object') return;
+        const list = Object.keys(bucket).map(key => {
+          const value = bucket[key];
+          if (!value || typeof value !== 'object') return null;
+          const text = String(value.text || '').slice(0, CAFE_NOTE_MAX);
+          if (!text.trim()) return null;
+          return {
+            id: String(value.id || key),
+            text,
+            authorName: String(value.authorName || '손님').slice(0, CAFE_NOTE_NAME_MAX),
+            authorUid: String(value.authorUid || ''),
+            createdAt: Number(value.createdAt) || 0,
+            deskId
+          };
+        }).filter(Boolean);
+        if (list.length) deskNotesCache[deskId] = cafeNoteSort(list);
+      });
+      // 바뀐 게 없으면 화면을 다시 그리지 않습니다. (쪽지를 읽는 중 스크롤이 튀지 않게)
+      const touched = new Set([...Object.keys(before), ...Object.keys(deskNotesCache)]);
+      let changed = false;
+      touched.forEach(deskId => {
+        if (changed) return;
+        if (String(before[deskId] || '') !== JSON.stringify(deskNotesCache[deskId] || null)) changed = true;
+      });
+      if (!changed) return;
+      try { syncDeskNoteStickers(); } catch (err) {}
+      try { refreshMobileDeskNoteChips(); } catch (err) {}
+      if (deskNotesModal.open) { try { renderDeskNotesList(); } catch (err) {} }
+    }
+
+    // 책상 윗면 모서리에 쪽지 그림을 달고, 쪽지 수를 보여 줍니다.
+    function syncDeskNoteStickers() {
+      document.querySelectorAll('.fp-desk-surface[data-desk-id]').forEach(surface => {
+        const deskId = surface.dataset.deskId;
+        if (!deskId) return;
+        const list = deskNotesOf(deskId);
+        // 실제로 그려진 책상(카운터·테이블·독서 테이블·1인 책상) 위에 붙입니다.
+        const drawn = surface.querySelector('.fp-counter, .fp-table-top, .fp-reading-table, .fp-tbl');
+        const anchor = drawn || surface;
+        let btn = anchor.querySelector(':scope > .desk-note-sticker');
+        if (!btn) {
+          btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'desk-note-sticker';
+          btn.innerHTML = '<span class="dns-n"></span>';
+          anchor.appendChild(btn);
+        }
+        btn.dataset.deskId = deskId;
+        btn.classList.toggle('is-empty', !list.length);
+        const label = list.length
+          ? `${deskDef(deskId).name} 쪽지 ${list.length}장 · 최근 순으로 읽기`
+          : `${deskDef(deskId).name}에 쪽지 남기기`;
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+        const num = btn.querySelector('.dns-n');
+        const text = !list.length ? '+' : (list.length > 9 ? '9+' : String(list.length));
+        if (num && num.textContent !== text) num.textContent = text;
+      });
+    }
+
+    // 모바일 공간 상세의 쪽지 칩 (연필 옆에 붙습니다)
+    function refreshMobileDeskNoteChips() {
+      const wrap = document.getElementById('mobile-desk-notes');
+      if (!wrap) return;
+      const type = cafeSeatTypesOfFloor(activeCafeFloor()).find(item => item.id === mobileCafeSelectedZoneId);
+      if (!type) { wrap.innerHTML = ''; return; }
+      const deskIds = Array.from(new Set(type.seats.map(n => deskIdForSeat(n))));
+      wrap.innerHTML = deskIds.map(deskId => {
+        const count = deskNotesOf(deskId).length;
+        const name = deskDef(deskId).name;
+        const label = `${name} 쪽지 ${count ? count + '장 보기' : '남기기'}`;
+        return `<button type="button" class="mobile-desk-note-chip${count ? ' has-notes' : ''}" data-note-desk="${deskId}" aria-label="${escapeHtml(label)}">📝 <span>${count ? `쪽지 ${count}` : '쪽지 남기기'}</span></button>`;
+      }).join('');
+    }
+
+    function openDeskNotes(deskId) {
+      const id = String(deskId || '');
+      if (!DESK_DEFS[id]) { showToast('이 책상의 쪽지를 찾지 못했어요.'); return false; }
+      const def = deskDef(id);
+      deskNotesModal.open = true;
+      deskNotesModal.deskId = id;
+      const title = deskEl('dnotes-title');
+      if (title) title.textContent = `${def.name} 쪽지`;
+      const sub = deskEl('dnotes-sub');
+      if (sub) {
+        const owner = isCafeNoteOwner();
+        sub.textContent = !cafeNoteCanWrite()
+          ? '지금은 서버에 연결되어 있지 않아요. 잠시 뒤 다시 열면 쪽지를 남길 수 있어요.'
+          : (owner
+            ? '최근에 남긴 쪽지부터 보여요. 쪽지는 적은 사람과 주인만 지울 수 있어요.'
+            : '최근에 남긴 쪽지부터 보여요. 내가 쓴 쪽지에만 지우기가 보여요.');
+      }
+      const label = deskEl('dnotes-form-label');
+      if (label) label.textContent = `${cafeNoteAuthorName()}님 이름으로 쪽지를 남겨요.`;
+      const input = deskEl('dnotes-input');
+      if (input) { input.value = ''; input.disabled = !cafeNoteCanWrite(); }
+      const count = deskEl('dnotes-count');
+      if (count) count.textContent = `0 / ${CAFE_NOTE_MAX}`;
+      const send = deskEl('dnotes-send');
+      if (send) send.disabled = !cafeNoteCanWrite();
+      renderDeskNotesList();
+      const modal = deskEl('modal-desk-notes');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+      document.body.classList.add('desk-notes-open');
+      if (!window.matchMedia || !window.matchMedia('(max-width: 767px)').matches) {
+        setTimeout(() => { try { if (input && !input.disabled) input.focus(); } catch (err) {} }, 150);
+      }
+      return true;
+    }
+
+    function closeDeskNotes() {
+      deskNotesModal.open = false;
+      deskNotesModal.deskId = null;
+      const modal = deskEl('modal-desk-notes');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      document.body.classList.remove('desk-notes-open');
+    }
+
+    function renderDeskNotesList() {
+      const wrap = deskEl('dnotes-list');
+      if (!wrap) return;
+      const deskId = deskNotesModal.deskId;
+      const list = deskId ? deskNotesOf(deskId) : [];
+      if (!list.length) {
+        wrap.innerHTML = '<p class="dnotes-empty">아직 이 책상에 쪽지가 없어요.<br>이 자리에 앉을 다음 사람에게 첫 쪽지를 남겨 보세요.</p>';
+        return;
+      }
+      wrap.innerHTML = list.map((note, index) => {
+        const latest = index === 0 ? '<span class="dnote-tag">최근</span>' : '';
+        const canDelete = cafeNoteCanDelete(note);
+        const del = canDelete
+          ? `<button type="button" class="dnote-del" data-note-del="${escapeHtml(note.id)}" data-note-desk="${escapeHtml(deskId)}" aria-label="${escapeHtml(note.authorName)}님 쪽지 지우기">지우기</button>`
+          : '';
+        return `<article class="dnote${index === 0 ? ' is-latest' : ''}" data-note-id="${escapeHtml(note.id)}">
+          <div class="dnote-top"><span class="dnote-name">${escapeHtml(note.authorName)}</span>${latest}<span class="dnote-time">${escapeHtml(cafeNoteTimeLabel(note.createdAt))}</span>${del}</div>
+          <p class="dnote-text">${escapeHtml(note.text)}</p>
+        </article>`;
+      }).join('');
+    }
+
+    async function pushDeskNote(deskId, rawText) {
+      const text = String(rawText || '').replace(/\r/g, '').replace(/\u00a0/g, ' ').replace(/[ \t]+$/gm, '').trim().slice(0, CAFE_NOTE_MAX);
+      if (!text) { showToast('쪽지에 남길 내용을 적어 주세요.'); return false; }
+      if (!cafeNoteCanWrite()) { showToast('연결이 잠시 끊겼어요. 조금 뒤 다시 시도해 주세요.'); return false; }
+      const deskKey = String(deskId || '');
+      if (!DESK_DEFS[deskKey]) return false;
+      const uid = cafeNoteMyUid();
+      const id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const note = {
+        id,
+        text,
+        authorName: cafeNoteAuthorName(),
+        authorUid: uid,
+        createdAt: Date.now()
+      };
+      const before = deskNotesOf(deskKey);
+      deskNotesCache[deskKey] = cafeNoteSort([note, ...before]);
+      try { syncDeskNoteStickers(); } catch (err) {}
+      try { refreshMobileDeskNoteChips(); } catch (err) {}
+      if (deskNotesModal.open && deskNotesModal.deskId === deskKey) { try { renderDeskNotesList(); } catch (err) {} }
+      try {
+        await setDoc(doc(fbDb, CAFE_ROOM_COLL, deskRoomDocId(deskKey)), {
+          notes: { [deskKey]: { [id]: note } }
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.warn('쪽지 저장 실패:', err);
+        deskNotesCache[deskKey] = before;
+        try { syncDeskNoteStickers(); } catch (e) {}
+        try { refreshMobileDeskNoteChips(); } catch (e) {}
+        if (deskNotesModal.open && deskNotesModal.deskId === deskKey) { try { renderDeskNotesList(); } catch (e) {} }
+        const denied = String((err && err.code) || '').indexOf('permission-denied') !== -1;
+        showToast(denied ? '지금은 쪽지를 붙일 수 없어요. (권한)' : '쪽지를 붙이지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        return false;
+      }
+    }
+
+    async function removeDeskNote(deskId, noteId) {
+      const deskKey = String(deskId || '');
+      const before = deskNotesOf(deskKey);
+      const note = before.find(item => String(item.id) === String(noteId));
+      if (!note) return false;
+      if (!cafeNoteCanDelete(note)) { showToast('이 쪽지는 적은 사람과 주인만 지울 수 있어요.'); return false; }
+      deskNotesCache[deskKey] = before.filter(item => String(item.id) !== String(noteId));
+      if (!deskNotesCache[deskKey].length) delete deskNotesCache[deskKey];
+      try { syncDeskNoteStickers(); } catch (err) {}
+      try { refreshMobileDeskNoteChips(); } catch (err) {}
+      if (deskNotesModal.open && deskNotesModal.deskId === deskKey) { try { renderDeskNotesList(); } catch (err) {} }
+      try {
+        await setDoc(doc(fbDb, CAFE_ROOM_COLL, deskRoomDocId(deskKey)), {
+          notes: { [deskKey]: { [String(noteId)]: deleteField() } }
+        }, { merge: true });
+        showToast('쪽지를 지웠어요.');
+        return true;
+      } catch (err) {
+        console.warn('쪽지 삭제 실패:', err);
+        deskNotesCache[deskKey] = before;
+        try { syncDeskNoteStickers(); } catch (e) {}
+        try { refreshMobileDeskNoteChips(); } catch (e) {}
+        if (deskNotesModal.open && deskNotesModal.deskId === deskKey) { try { renderDeskNotesList(); } catch (e) {} }
+        showToast('쪽지를 지우지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        return false;
+      }
+    }
+
+    function initDeskNotesUI() {
+      if (deskNotesModal.bound) return;
+      deskNotesModal.bound = true;
+      const close = deskEl('dnotes-close');
+      if (close) close.addEventListener('click', () => closeDeskNotes());
+      const modal = deskEl('modal-desk-notes');
+      if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeDeskNotes(); });
+      const input = deskEl('dnotes-input');
+      const counter = deskEl('dnotes-count');
+      if (input && counter) {
+        input.addEventListener('input', () => {
+          counter.textContent = `${String(input.value || '').length} / ${CAFE_NOTE_MAX}`;
+        });
+      }
+      const form = deskEl('dnotes-form');
+      if (form) form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!deskNotesModal.open || !deskNotesModal.deskId) return;
+        const box = deskEl('dnotes-input');
+        const send = deskEl('dnotes-send');
+        const text = box ? box.value : '';
+        if (send) send.disabled = true;
+        const ok = await pushDeskNote(deskNotesModal.deskId, text);
+        if (send) send.disabled = !cafeNoteCanWrite();
+        if (ok && box) {
+          box.value = '';
+          if (counter) counter.textContent = `0 / ${CAFE_NOTE_MAX}`;
+          try { const list = deskEl('dnotes-list'); if (list) list.scrollTop = 0; } catch (err) {}
+        }
+      });
+      const list = deskEl('dnotes-list');
+      if (list) list.addEventListener('click', (e) => {
+        const btn = e.target.closest && e.target.closest('[data-note-del]');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (btn.dataset.confirming === '1') {
+          btn.disabled = true;
+          removeDeskNote(btn.dataset.noteDesk || deskNotesModal.deskId, btn.dataset.noteDel);
+          return;
+        }
+        btn.dataset.confirming = '1';
+        btn.classList.add('is-confirm');
+        btn.textContent = '정말 지울까요?';
+        setTimeout(() => {
+          if (!btn.isConnected || btn.dataset.confirming !== '1') return;
+          delete btn.dataset.confirming;
+          btn.classList.remove('is-confirm');
+          btn.textContent = '지우기';
+          btn.disabled = false;
+        }, 3200);
+      });
+      document.addEventListener('click', (e) => {
+        const sticker = e.target.closest && e.target.closest('.desk-note-sticker');
+        const chip = e.target.closest && e.target.closest('[data-note-desk]');
+        const target = sticker || (chip && !chip.dataset.noteDel ? chip : null);
+        if (!target) return;
+        const deskId = target.dataset.deskId || target.dataset.noteDesk;
+        if (!deskId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openDeskNotes(deskId);
+      }, true);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && deskNotesModal.open) closeDeskNotes();
+      });
     }
 
     /* ---------- 상태 ---------- */
@@ -13355,6 +13860,7 @@ ${navList}
       paintBootUI();
       bindEvents();
       bindDeskStudioEvents();
+      try { initDeskNotesUI(); } catch (err) { console.warn('쪽지 창 초기화 실패:', err); }
       bindAccountUI();
       try { bindMobileViewportFitting(); } catch (err) { console.warn('모바일 화면 맞춤 실패:', err); }
       try { cafeMigrateProfilePhoto(); } catch (err) {}
