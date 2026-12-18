@@ -1872,15 +1872,15 @@
 
     /* ===================== 책상 쪽지(포스트잇) ===================== */
     .desk-note-sticker {
-      position: absolute; right: 4px; top: 50%; margin: -11px 0 0; z-index: 9;
+      position: absolute; right: 8px; top: 50%; margin: -11px 0 0; z-index: 9;
       width: 22px; height: 22px; padding: 0;
       border: 2px solid #8a6239; border-radius: 2px;
       background: #ffe98a; color: #5b3b36;
       font: 800 10px/1 'Noto Sans KR', sans-serif;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer;
-      transform: rotate(-4deg);
-      box-shadow: 0 2px 0 rgba(91, 59, 54, .32), 0 3px 5px rgba(60, 40, 25, .16);
+      transform: rotate(-3deg);
+      box-shadow: 0 2px 0 rgba(91, 59, 54, .3), 0 2px 4px rgba(60, 40, 25, .14);
       transition: background-color .12s ease, transform .1s ease;
     }
     .desk-note-sticker::after {
@@ -1888,13 +1888,13 @@
       background: linear-gradient(225deg, #fffbe0 0 50%, #e0c264 50%);
       border-left: 1px solid #b8955f; border-bottom: 1px solid #b8955f;
     }
-    .desk-note-sticker:hover { background: #fff3a8; transform: rotate(-4deg) scale(1.09); }
-    .desk-note-sticker:active { transform: rotate(-4deg) translateY(1px); box-shadow: none; }
+    .desk-note-sticker:hover { background: #fff3a8; transform: rotate(-3deg) scale(1.09); }
+    .desk-note-sticker:active { transform: rotate(-3deg) translateY(1px); box-shadow: none; }
     .desk-note-sticker .dns-n { position: relative; z-index: 1; }
     /* 아직 쪽지가 없는 책상: 쪽지를 남길 수 있다는 표시로 흐리게 */
     .desk-note-sticker.is-empty {
-      background: #fdf3cf; border-style: dashed; border-color: #cbb07c;
-      color: #b08c4f; opacity: .62; box-shadow: 0 1px 0 rgba(91, 59, 54, .15);
+      background: #fff8e4; border-style: dashed; border-color: #c2a877;
+      color: #a9834a; opacity: .75; box-shadow: 0 1px 0 rgba(91, 59, 54, .14);
     }
     .desk-note-sticker.is-empty::after { display: none; }
     .desk-note-sticker.is-empty:hover { opacity: 1; background: #fff3c4; }
