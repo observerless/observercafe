@@ -7065,37 +7065,54 @@ const AV_EYE_STYLES = [
   { id: 'thrill', name: '찌릿 눈' }, { id: 'fox', name: '여우 눈' }, { id: 'dog', name: '강아지 눈' },
   { id: 'liner', name: '아이라인 눈' }, { id: 'star', name: '별빛 눈' }
 ];
-/* 눈 패턴: 앞모습 왼쪽 눈 3칸(가로 4·5·6, 세로 5·6·7) 기준 글리프.
-   오른쪽 눈은 R(없으면 L을 좌우 반전). 글리프: k=라인, W/w=흰자, c=크림 흰자, e=홍채, E=밝은 홍채, D=어두운 홍채, d=홍채 그림자, B=눈썹 */
+/* 눈 패턴: 앞모습 왼쪽 눈 3칸(가로 4·5·6 = 바깥·가운데·안쪽, 세로 5·6·7 = 속눈썹줄·윗눈·아랫눈) 기준 글리프.
+   오른쪽 눈은 R(없으면 L을 좌우 반전), 옆모습은 S(없으면 L).
+   글리프: k=속눈썹 라인, B=눈썹 포인트, W/w=흰자, h=반짝임, e/E/D/d=홍채, c=크림 흰자 */
 const AV_EYE_PATTERNS = {
-  sdv:       { L: ['BB.', '.ce', '.wE'] },
-  clear:     { L: ['...', '.cE', '.wE'] },
-  sclera:    { L: ['...', 'cce', 'wwE'] },
+  sdv:       { L: ['kkk', '.wD', '.WE'] },
+  clear:     { L: ['...', '.wD', '.WE'] },
+  sclera:    { L: ['kkk', 'wwD', 'WWE'] },
   smile:     { L: ['...', '.k.', 'k.k'] },
-  gentle:    { L: ['BB.', '.ce', 'kwE'] },
-  cat:       { L: ['...', 'kke', '.DE'] },
-  cool:      { L: ['...', 'kkk', '..e'] },
-  sleepy:    { L: ['...', 'kk.', '.wE'] },
-  doze:      { L: ['...', '...', 'kkk'] },
-  winkL:     { L: ['...', '.k.', 'k.k'], R: ['...', '.ce', '.wE'] },
-  winkR:     { L: ['...', '.ce', '.wE'], R: ['...', '.k.', 'k.k'] },
-  bright:    { L: ['...', '.We', 'wWE'] },
-  lash:      { L: ['k..', 'kce', '.wE'] },
-  surprised: { L: ['...', 'cDc', 'wew'] },
-  eyesmile:  { L: ['...', '.k.', 'kEk'] },
-  thrill:    { L: ['...', 'kWD', '.wE'] },
-  fox:       { L: ['...', '.ce', 'kDE'] },
-  dog:       { L: ['...', '.cE', 'wWE'] },
-  liner:     { L: ['k..', 'kkk', 'kwE'] },
-  star:      { L: ['...', '.wD', 'kWE'] }
+  gentle:    { L: ['.kk', '.wD', 'kWE'] },
+  cat:       { L: ['k..', 'kkD', '.WE'] },
+  cool:      { L: ['kkk', 'kkD', '.WE'] },
+  sleepy:    { L: ['.kk', 'kkk', '.WE'] },
+  doze:      { L: ['...', 'kk.', '.kk'] },
+  winkL:     { L: ['...', '.k.', 'k.k'], R: ['kkk', '.wD', '.WE'] },
+  winkR:     { L: ['kkk', '.wD', '.WE'], R: ['...', '.k.', 'k.k'] },
+  bright:    { L: ['kkk', '.WE', '.WE'] },
+  lash:      { L: ['k..', 'kwD', 'kWE'] },
+  surprised: { L: ['kkk', 'wDw', 'WEW'] },
+  eyesmile:  { L: ['k..', '.kk', 'k.k'] },
+  thrill:    { L: ['kkk', 'kWD', '.wE'] },
+  fox:       { L: ['k..', '.kD', 'kWE'] },
+  dog:       { L: ['.B.', '.wD', '.WE'] },
+  liner:     { L: ['kkk', 'kkE', '.WE'] },
+  star:      { L: ['kkk', '.wE', '.Wh'] }
 };
-/* 옆모습 눈: 얼굴이 오른쪽을 향하므로 가로 9·10·11, 세로 6·7 세 칸 */
+/* 옆모습 눈(오른쪽 보기 기준): 가로 8·9·10, 세로 5·6·7 — 뒤(9)=흰자, 앞(10)=홍채, col 11 은 앞턱 여백.
+   앞모습과 같은 글리프 언어를 쓰되 속눈썹 줄이 얼굴을 덮지 않도록 2칸 중심으로 정리 */
 const AV_EYE_SIDE = {
-  sdv: ['ce.', 'wE.'], clear: ['cE.', 'wE.'], sclera: ['cce', 'wwE'], smile: ['.k.', 'k.k'],
-  gentle: ['ce.', 'kwE'], cat: ['kce', '.DE'], cool: ['kkk', '..e'], sleepy: ['kk.', '.wE'], doze: ['...', 'kkk'],
-  winkL: ['...', 'k.k'], winkR: ['ce.', 'wE.'], bright: ['Wce', 'wWE'], lash: ['kce', '.wE'],
-  surprised: ['cDc', 'wew'], eyesmile: ['.k.', 'kEk'], thrill: ['kWD', '.wE'], fox: ['.ce', 'kDE'],
-  dog: ['cE.', 'wWE'], liner: ['kkk', 'kwE'], star: ['.wD', 'kWE']
+  sdv:       ['.kk', '.wD', '.WE'],
+  clear:     ['...', '.wD', '.WE'],
+  sclera:    ['.kk', 'wwD', 'WWE'],
+  smile:     ['...', '.k.', 'k.k'],
+  gentle:    ['kk.', '.wD', 'kWE'],
+  cat:       ['k..', 'kkD', '.WE'],
+  cool:      ['kkk', 'kkD', '.WE'],
+  sleepy:    ['.kk', 'kkk', '.WE'],
+  doze:      ['...', 'kk.', '.kk'],
+  winkL:     ['...', '.k.', 'k.k'],
+  winkR:     ['.kk', '.wD', '.WE'],
+  bright:    ['.kk', '.WE', '.WE'],
+  lash:      ['k..', 'kwD', 'kWE'],
+  surprised: ['.kk', 'wDw', 'WEW'],
+  eyesmile:  ['k..', '.kk', 'k.k'],
+  thrill:    ['.kk', 'kWD', '.wE'],
+  fox:       ['k..', '.kD', 'kWE'],
+  dog:       ['.B.', '.wD', '.WE'],
+  liner:     ['kkk', 'kkE', '.WE'],
+  star:      ['.kk', '.wE', '.Wh']
 };
 const AV_TOP_STYLES = [
   { id: 'knit', name: '니트' }, { id: 'hoodie', name: '후드' }, { id: 'shirt', name: '셔츠' }, { id: 'overall', name: '멜빵바지' },
@@ -7665,15 +7682,14 @@ function avatarComposeGrid(cfg, opts) {
      ===================================================================== */
   function drawHead(L) {
     if (view === 'side') {
-      // 옆모습: 얼굴이 오른쪽을 향함
-      const rows = { 2: [6, 9], 3: [5, 10], 4: [4, 10], 5: [4, 11], 6: [4, 11], 7: [4, 12], 8: [4, 11], 9: [5, 11], 10: [6, 10] };
+      // 옆모습: 얼굴이 오른쪽을 향함 — 튀어나온 코 없이 매끈한 실루엣 + 부드러운 턱선
+      const rows = { 2: [6, 9], 3: [5, 10], 4: [4, 10], 5: [4, 11], 6: [4, 11], 7: [4, 11], 8: [4, 11], 9: [5, 10], 10: [6, 9] };
       for (const ys in rows) { const y = Number(ys), [a, b] = rows[ys]; for (let x = a; x <= b; x++) put(L, x, y, skBase); }
-      // 코끝 / 귀 / 턱 그늘
-      put(L, 12, 7, skBase);
-      put(L, 6, 6, skShade); put(L, 6, 7, skShade);          // 귀
-      for (let x = 4; x <= 5; x++) for (let y = 5; y <= 9; y++) put(L, x, y, skShade);
-      put(L, 11, 9, skShade); put(L, 10, 10, skShade);
-      put(L, 12, 8, skShade);
+      // 뒤통수·관자놀이 그늘 (머리카락 아래) + 이마 윗행 그늘
+      for (let y = 5; y <= 9; y++) { put(L, 4, y, skShade); put(L, 5, y, skShade); }
+      for (let x = 6; x <= 11; x++) put(L, x, 5, skShade);
+      // 턱선 그늘 (아래 1행만 가볍게)
+      for (let x = 6; x <= 9; x++) put(L, x, 10, skShade);
       // 목
       put(L, 6, 11, skShade); put(L, 7, 11, skShade); put(L, 8, 11, skShade);
       return;
@@ -7682,33 +7698,30 @@ function avatarComposeGrid(cfg, opts) {
     for (const ys in rows) { const y = Number(ys), [a, b] = rows[ys]; for (let x = a; x <= b; x++) put(L, x, y, skBase); }
     // 귀 (머리카락이 덮지 않으면 보임)
     put(L, 3, 6, skShade); put(L, 3, 7, skShade); put(L, 12, 6, skShade); put(L, 12, 7, skShade);
-    // 그늘: 이마 아래, 오른뺨, 턱
-    for (let x = 5; x <= 10; x++) put(L, x, 10, skShade);
+    // 그늘: 앞머리 아래 이마 1행(스타듀밸리식 이마 음영), 오른뺨, 턱
+    for (let x = 5; x <= 10; x++) put(L, x, 5, skShade);
     put(L, 11, 8, skShade); put(L, 11, 9, skShade);
+    for (let x = 5; x <= 10; x++) put(L, x, 10, skShade);
     // 목
     if (view === 'front') { put(L, 7, 11, skShade); put(L, 8, 11, skShade); }
     else { put(L, 7, 11, skShade); put(L, 8, 11, skShade); }
   }
 
   /* =====================================================================
-     5) 얼굴 (눈·볼·입)
+     5) 얼굴 (눈) — 스타듀밸리식: 입·진한 볼터치 없이 깨끗한 얼굴 여백
      ===================================================================== */
   function drawFace() {
     if (view === 'back') return;
     if (view === 'side') {
-      // 옆모습 눈 하나 (cols 9..10, rows 6..7)
+      // 옆모습 눈 하나 (cols 8..10, rows 5..7) — 입·볼터치 없음
       drawEyeSide(eyeId);
-      put(g, 11, 8, PINK);
-      put(g, 10, 9, MOUTH); put(g, 11, 9, MOUTH);
       return;
     }
     drawEyesFront(eyeId);
-    put(g, 4, 8, PINK); put(g, 5, 8, PINK); put(g, 10, 8, PINK); put(g, 11, 8, PINK);
-    put(g, 7, 9, MOUTH); put(g, 8, 9, MOUTH);
   }
 
   function avEyeCmap() {
-    return { k: ELINE, W: '#ffffff', w: '#ffffff', c: '#fff4e6', e: ec, E: ecHi, D: ecDark, d: ecShade, B: hDeep };
+    return { k: ELINE, W: '#ffffff', w: '#eef2fb', c: '#fff4e6', h: '#ffffff', e: ec, E: ecHi, D: ecDark, d: ecShade, B: hDeep };
   }
   // 글리프 패턴을 격자에 찍습니다. mirror=true 면 좌우 반전(오른쪽 눈)
   function avStampEyes(rows, x0, y0, mirror) {
@@ -7727,14 +7740,15 @@ function avatarComposeGrid(cfg, opts) {
 
   function drawEyesFront(style) {
     const pat = AV_EYE_PATTERNS[style] || AV_EYE_PATTERNS.sdv;
-    // 왼쪽 눈 cols 4..6, 오른쪽 눈 cols 9..11, rows 5..7 (스타듀밸리식 1×2 세로 흰자+홍채)
+    // 왼쪽 눈 cols 4..6, 오른쪽 눈 cols 9..11, rows 5..7 (스타듀밸리식: 속눈썹 줄 + 바깥쪽 흰자 1×2 + 안쪽 홍채 1×2)
     avStampEyes(pat.L, 4, 5, false);
     avStampEyes(pat.R || pat.L, 9, 5, true);
   }
 
   function drawEyeSide(style) {
     const rows = AV_EYE_SIDE[style] || AV_EYE_SIDE.sdv;
-    avStampEyes(rows, 9, 6, false);
+    // 옆모습: cols 8..10, rows 5..7 (뒤=흰자, 앞=홍채, col 11 은 앞턱 여백)
+    avStampEyes(rows, 8, 5, false);
   }
 
   /* =====================================================================
@@ -7755,13 +7769,16 @@ function avatarComposeGrid(cfg, opts) {
     }
     if (view === 'side') {
       const fn = SIDE_FN[hairId];
-      if (fn) { fn.call(null, L, CTX); return L; }
-      drawHairSide(L, sp);
+      if (fn) fn.call(null, L, CTX); else drawHairSide(L, sp);
+      // 옆모습 눈 영역(cols 8..10, rows 5..7)은 앞머리가 덮지 않도록 정리
+      for (let y = 5; y <= 7; y++) for (let x = 8; x <= 10; x++) L[y][x] = null;
       return L;
     }
     const fn = FRONT_FN[hairId];
-    if (fn) { fn.call(null, CTX, L); return L; }
-    drawHairFront(L, sp);
+    if (fn) fn.call(null, CTX, L); else drawHairFront(L, sp);
+    // 스타듀밸리식: 앞머리가 이마·눈을 답답하게 덮지 않도록 눈 영역(cols 5..10, rows 5..7)의 머리카락만 정리
+    // (옆머리 cols 2·3·12·13 과 얼굴 가장자리 cols 4·11 은 유지)
+    for (let y = 5; y <= 7; y++) for (let x = 5; x <= 10; x++) L[y][x] = null;
     return L;
   }
 
@@ -8222,11 +8239,11 @@ const AV_HAIR_FRONT = {
       '.hhhhhhhhhhhhhh.',
       'hhhhhhhhhhhhhhhh',
       'hhshhhhhhhhhhhhh',
-      'hhhhhhhhhhhhhhhh',
-      'hhhhhhhhhhhhhhhh',
       'hhshhhhhhhhhhhhh',
-      '.hhhhhhhhhhhhhh.',
-      '.hhhhhhhhhhhhhh.',
+      'hhshhhhhhhhhhhhh',
+      'hhsh........hhhh',
+      'hhsh........hhhh',
+      'hhs..........hhh',
       '..hhshshshshhh..',
       '...hh.hh.hh.h...'
     ]);
@@ -8259,12 +8276,12 @@ const AV_HAIR_FRONT = {
     AVH_hl(X, L, 4, 4, 11, 'h'); AVH_hl(X, L, 5, 4, 8, 'h'); AVH_px(X, L, 4, 5, 'H'); AVH_px(X, L, 11, 4, 's');
     // 오른쪽 어깨로 내려오는 땋은 머리
     for (let i = 0; i < 12; i++) {
-      const y = 8 + i, x = (i % 2 === 0) ? 11 : 12;
+      const y = 9 + i, x = (i % 2 === 0) ? 12 : 13;
       AVH_fill(X, L, x, y, x + 2, y, i % 2 ? 's' : 'h');
       X.put(L, x + 1, y, i % 2 ? 'h' : 's'); X.put(L, x + 1, y, AVH_tone(X, i % 2 ? 'H' : 'h'));
     }
-    AVH_fill(X, L, 11, 20, 13, 20, '#e0605a');
-    AVH_px(X, L, 13, 21, 'h'); AVH_px(X, L, 11, 21, 'h');
+    AVH_fill(X, L, 12, 21, 14, 21, '#e0605a');
+    AVH_px(X, L, 14, 22, 'h'); AVH_px(X, L, 12, 22, 'h');
   },
   /* 13 스포츠 컷 (크롭 쇼트) */
   buzz(X, L) {
@@ -8650,11 +8667,11 @@ const AV_HAIR_FRONT = {
     hairBase(X, L, { sideTo: 7 });
     AVH_hl(X, L, 4, 4, 11, 'h'); AVH_hl(X, L, 5, 4, 8, 'h'); AVH_px(X, L, 4, 5, 'H'); AVH_px(X, L, 11, 4, 's');
     for (let i = 0; i < 13; i++) {
-      const y = 7 + i, x = (i % 2 === 0) ? 1 : 2;
+      const y = 7 + i, x = (i % 2 === 0) ? 0 : 1;
       AVH_fill(X, L, x, y, x + 2, y, i % 2 ? 's' : 'h');
       X.put(L, x + 1, y, AVH_tone(X, i % 2 ? 'H' : 's'));
     }
-    AVH_fill(X, L, 1, 20, 3, 20, '#e0605a'); AVH_px(X, L, 2, 21, 'h');
+    AVH_fill(X, L, 0, 20, 2, 20, '#e0605a'); AVH_px(X, L, 1, 21, 'h');
   },
   /* 39 사과머리 */
   applehair(X, L) {
@@ -9172,7 +9189,7 @@ AV_HAIR_SIDE.part = mkSide({ backTo: 8 });
 AV_HAIR_SIDE.bangs = mkSide({ backTo: 11 }, (X, L) => { for (let y = 9; y <= 11; y++) { X.put(L, 3, y, X.hc); X.put(L, 6, y, X.hc); } AVH_hl(X, L, 5, 7, 11, 'h'); AVH_hl(X, L, 6, 8, 11, 'h'); });
 AV_HAIR_SIDE.curly = mkSide({ backTo: 9, thick: true }, (X, L) => { for (let y = 4; y <= 9; y += 2) { AVH_px(X, L, 1, y, 's'); AVH_px(X, L, 3, y, 'H'); } AVH_st(X, L, 5, 4, ['hhh..', 'h.h..']); });
 AV_HAIR_SIDE.spiky = mkSide({ backTo: 8 }, (X, L) => { AVH_st(X, L, 1, 0, ['..h.hh.', '.hhHhhh', 'hhhhhhh', 'hhhhhhh']); AVH_st(X, L, 6, 4, ['hh.hh', 'h..h.']); });
-AV_HAIR_SIDE.braid = mkSide({ backTo: 8 }, (X, L) => { for (let i = 0; i < 12; i++) { const y = 8 + i, x = (i % 2 === 0) ? 6 : 7; AVH_fill(X, L, x, y, x + 2, y, i % 2 ? 's' : 'h'); } AVH_fill(X, L, 7, 20, 9, 20, '#e0605a'); });
+AV_HAIR_SIDE.braid = mkSide({ backTo: 8 }, (X, L) => { for (let i = 0; i < 12; i++) { const y = 11 + i, x = (i % 2 === 0) ? 6 : 7; AVH_fill(X, L, x, y, x + 2, y, i % 2 ? 's' : 'h'); } AVH_fill(X, L, 7, 23, 9, 23, '#e0605a'); });
 AV_HAIR_SIDE.buzz = mkSide({ backTo: 7, fringe: 'short' }, (X, L) => { AVH_px(X, L, 3, 8, 's'); AVH_px(X, L, 5, 8, 's'); });
 AV_HAIR_SIDE.wolf = mkSide({ backTo: 12, thick: false }, (X, L) => { for (let y = 9; y <= 13; y++) { X.put(L, 2, y, X.hc); X.put(L, 3, y, X.hShade); X.put(L, 6, y, X.hc); } AVH_px(X, L, 4, 13, 'h'); AVH_px(X, L, 5, 13, 's'); });
 AV_HAIR_SIDE.twoblock = mkSide({ backTo: 7, fringe: 'short' }, (X, L) => { AVH_vl(X, L, 4, 5, 8, 's'); AVH_vl(X, L, 5, 5, 8, 'm'); AVH_st(X, L, 2, 1, ['..hhhhhh....', '.hhhhhhhhhh.', 'hhhhhhhhhhhh', 'hhhhhhhhhhhh', '.hhhhhhhhhhh']); });
