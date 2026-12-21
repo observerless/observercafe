@@ -2295,6 +2295,387 @@
       #spell-card .sp-cand { padding: 9px 10px; font-size: 13px; }
     }
   </style>
+  <style id="lib-style">
+    /* =====================================================================
+       『觀察者』 서고 — 라운지 02 책장에서 열리는 발행물 서재
+       (잡지 VOL. 06~31 · 신문 제1~21호 / 책꽂이 확대 · 책 꺼내기 · PDF 리더)
+       ===================================================================== */
+
+    /* 1) 평면도 02 책장 (PC) — 클릭 가능한 서고 입구 */
+    #fp-bookcase.fp-bookcase {
+      position: relative; display: block; width: 100%; box-sizing: border-box;
+      height: 32px; min-height: 0; padding: 0; margin: 0;
+      border: 4px solid var(--px-ink); border-radius: 0;
+      background: url(images/books.png) 0 0/32px 32px repeat-x;
+      box-shadow: 0 4px 0 rgba(58,42,34,.3);
+      cursor: pointer; overflow: visible; font-size: 0; color: transparent;
+      writing-mode: horizontal-tb; text-orientation: mixed; letter-spacing: normal;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #fp-bookcase.fp-bookcase::before {
+      content: ''; position: absolute; inset: -7px; border: 2px dashed rgba(255,205,110,0);
+      border-radius: 4px; pointer-events: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    #fp-bookcase.fp-bookcase:hover,
+    #fp-bookcase.fp-bookcase:focus-visible {
+      outline: none; transform: translateY(-2px);
+      filter: brightness(1.1) saturate(1.08);
+      box-shadow: 0 0 0 2px #ffd77a, 0 6px 0 rgba(58,42,34,.3), 0 0 22px 4px rgba(255,206,110,.6);
+    }
+    #fp-bookcase.fp-bookcase:hover::before,
+    #fp-bookcase.fp-bookcase:focus-visible::before {
+      border-color: rgba(255,214,130,.95); animation: libShelfPulse 1.4s ease-in-out infinite;
+    }
+    #fp-bookcase.fp-bookcase:active { transform: translateY(1px); }
+    #fp-bookcase .fp-bookcase-tag {
+      position: absolute; left: 50%; top: -20px; transform: translateX(-50%);
+      display: inline-flex; align-items: baseline; gap: 4px;
+      padding: 2px 7px; background: #fff6e4; color: var(--px-ink);
+      border: 2px solid var(--px-ink); box-shadow: 2px 2px 0 rgba(58,42,34,.28);
+      font: 800 9px/1.3 'Noto Sans KR', sans-serif; letter-spacing: -.01em; white-space: nowrap;
+      pointer-events: none; writing-mode: horizontal-tb;
+    }
+    #fp-bookcase .fp-bookcase-tag b { color: #b8392f; font-weight: 900; }
+    #fp-bookcase .fp-bookcase-count { font-weight: 700; font-size: 8px; color: #7b4a28; }
+    @keyframes libShelfPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,206,110,.55); }
+      50% { box-shadow: 0 0 0 5px rgba(255,206,110,0); }
+    }
+
+    /* 2) 모바일 라운지 1층 — 서고 바로가기 버튼 */
+    .mobile-library-open {
+      display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 9px;
+      padding: 11px 12px; border: 3px solid var(--px-ink); border-radius: 0;
+      background: #fff6e4; color: var(--px-ink); text-align: left; cursor: pointer;
+      box-shadow: 3px 3px 0 rgba(58,42,34,.3);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mobile-library-open.is-hidden, .mobile-library-open[hidden] { display: none !important; }
+    .mobile-library-open:active { transform: translateY(2px); box-shadow: 1px 1px 0 rgba(58,42,34,.3); }
+    .mobile-library-open .mlo-icon { flex: 0 0 auto; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: #ffe9b8; border: 2px solid var(--px-ink); font-size: 17px; }
+    .mobile-library-open .mlo-copy { display: flex; flex: 1 1 auto; min-width: 0; flex-direction: column; gap: 2px; }
+    .mobile-library-open .mlo-copy b { font: 900 13px/1.25 'Noto Sans KR', sans-serif; color: var(--px-ink); }
+    .mobile-library-open .mlo-copy small { font: 600 10px/1.35 'Noto Sans KR', sans-serif; color: #8a5a35; }
+    .mobile-library-open .mlo-arrow { flex: 0 0 auto; padding: 5px 8px; background: #b8392f; color: #fff6e4; font: 900 11px/1 'Noto Sans KR', sans-serif; border: 2px solid var(--px-ink); box-shadow: 2px 2px 0 rgba(58,42,34,.25); white-space: nowrap; }
+
+    /* 3) 서고 오버레이 */
+    .lib-overlay { position: fixed; inset: 0; z-index: 4000; display: none; }
+    .lib-overlay.is-open { display: block; }
+    .lib-panel {
+      position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden;
+      color: #f6ead8; font-family: 'Noto Sans KR', 'Inter', sans-serif; letter-spacing: -.01em;
+      background:
+        radial-gradient(120% 70% at 50% -10%, rgba(255, 208, 144, .20), transparent 58%),
+        repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 72px),
+        linear-gradient(180deg, #322013 0%, #21140c 48%, #150c07 100%);
+      box-shadow: inset 0 0 140px 30px rgba(0,0,0,.55);
+      transform-origin: center center;
+    }
+    .lib-head {
+      position: relative; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding: 16px 22px 12px; border-bottom: 1px solid rgba(255, 222, 170, .16);
+      background: linear-gradient(180deg, rgba(20, 12, 7, .55), rgba(20, 12, 7, 0));
+    }
+    .lib-brand { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+    .lib-mast { font-size: 27px; font-weight: 900; letter-spacing: .01em; color: #fbf1de; }
+    .lib-sub { margin-top: 4px; font-size: 9.5px; font-weight: 700; letter-spacing: .24em; color: #cba877; text-transform: uppercase; }
+    .lib-tabs { margin-left: auto; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 235, 205, .08); border: 1px solid rgba(255, 225, 180, .16); }
+    .lib-tab {
+      display: inline-flex; align-items: center; gap: 5px; padding: 8px 15px; border: 0; border-radius: 999px;
+      background: transparent; color: #e3cfae; font: 700 12px/1 'Noto Sans KR', sans-serif; cursor: pointer;
+      white-space: nowrap; transition: background .18s ease, color .18s ease;
+    }
+    .lib-tab b { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 800; }
+    .lib-tab:hover { background: rgba(255, 235, 205, .12); color: #fff6e6; }
+    .lib-tab.is-active { background: #f1e0c2; color: #2b1a0f; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+    .lib-tab.is-active b { color: #a4432c; }
+    .lib-close {
+      flex: 0 0 auto; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(255, 225, 180, .3); border-radius: 50%; background: rgba(255, 240, 215, .08);
+      color: #f6ead8; font-size: 15px; cursor: pointer; transition: background .18s ease, transform .18s ease;
+    }
+    .lib-close:hover { background: rgba(255, 235, 205, .22); transform: rotate(90deg); }
+    .lib-hint {
+      position: relative; display: block; padding: 9px 24px 0 37px; margin: 0;
+      font-size: 11px; font-weight: 500; color: rgba(246, 234, 216, .62); letter-spacing: -.005em;
+      line-height: 1.5;
+    }
+    .lib-hint::before { content: ''; position: absolute; left: 25px; top: 17px; width: 5px; height: 5px; border-radius: 50%; background: #e2b064; box-shadow: 0 0 8px #e2b064; }
+    .lib-hint b { color: #f1dfc2; font-weight: 700; }
+
+    .lib-shelves {
+      position: relative; z-index: 1; flex: 1 1 auto; overflow-y: auto; overflow-x: hidden;
+      padding: 12px 16px 46px; overscroll-behavior: contain; scrollbar-width: thin;
+      scrollbar-color: rgba(240, 214, 170, .35) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+    .lib-shelves::-webkit-scrollbar { width: 8px; }
+    .lib-shelves::-webkit-scrollbar-thumb { background: rgba(240, 214, 170, .3); border-radius: 99px; }
+    .lib-shelf { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 8px; box-sizing: border-box; }
+    .lib-shelf-books {
+      display: flex; align-items: flex-end; justify-content: center; gap: 9px;
+      padding: 24px 12px 0; min-height: 224px; perspective: 900px;
+    }
+    .lib-plank {
+      height: 12px; margin: 0 -8px 26px; border-radius: 2px;
+      background: linear-gradient(180deg, #bd8354 0%, #915e37 38%, #5b3820 100%);
+      box-shadow: 0 6px 12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255, 224, 178, .4);
+    }
+
+    /* 3-1) 잡지 책등 */
+    .lib-book { position: relative; flex: 0 0 auto; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+    .lib-book:focus-visible { outline: 2px solid #ffd77a; outline-offset: 3px; }
+    .lib-mag {
+      --w: 50px; --h: 214px;
+      width: var(--w); height: calc(var(--h) * var(--hb, 1));
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 9px 3px 7px; border: 0; border-radius: 3px 4px 2px 2px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.22) 0, rgba(255,255,255,.03) 14%, transparent 30%, rgba(0,0,0,.30) 100%),
+        var(--spine, #3b251a);
+      color: var(--ink, #fff); text-align: center;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 8px 0 -6px rgba(255,255,255,.18), 3px 5px 9px rgba(0,0,0,.42);
+      transform-origin: bottom center;
+      transition: transform .18s cubic-bezier(.2,.7,.2,1), box-shadow .18s ease, filter .18s ease;
+    }
+    .lib-mag::before {
+      content: ''; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px;
+      background: var(--accent, #e8c07a); opacity: .9; pointer-events: none;
+    }
+    .lib-mag:hover, .lib-mag:focus-visible {
+      transform: translateY(-12px) rotate(-1.5deg);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 3px 16px 22px rgba(0,0,0,.55), 0 0 18px rgba(255, 206, 110, .22);
+      filter: brightness(1.1); z-index: 3;
+    }
+    .lib-spine-mast { font-size: 8px; font-weight: 800; letter-spacing: .02em; line-height: 1; opacity: .9; }
+    .lib-spine-no { font-family: 'Inter', sans-serif; font-size: 21px; font-weight: 900; line-height: .95; letter-spacing: -.04em; }
+    .lib-spine-title {
+      flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0;
+      writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap; overflow: hidden;
+      font-size: 11px; font-weight: 700; letter-spacing: .04em; line-height: 1.1; padding: 3px 0;
+    }
+    .lib-spine-date { font-family: 'Inter', sans-serif; font-size: 7.5px; font-weight: 600; opacity: .78; letter-spacing: .01em; }
+    .lib-new {
+      position: absolute; left: 50%; top: -18px; transform: translateX(-50%); z-index: 2;
+      padding: 2px 5px; border-radius: 2px; background: #f2d38a; color: #2a1a11;
+      font: 800 8px/1.25 'Noto Sans KR', sans-serif; letter-spacing: -.01em; white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(0,0,0,.4); pointer-events: none;
+    }
+
+    /* 3-2) 신문 뭉치 */
+    .lib-news {
+      --w: 184px; --h: 166px;
+      width: var(--w); height: calc(var(--h) * var(--hb, 1));
+      display: flex; flex-direction: column; align-items: stretch; text-align: left;
+      padding: 12px 11px 9px; border: 0; border-radius: 1px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 26%),
+        linear-gradient(90deg, rgba(0,0,0,.05) 0, transparent 12%, transparent 88%, rgba(0,0,0,.08) 100%),
+        #e9e8e1;
+      color: #191712; font-family: 'Noto Sans KR', sans-serif;
+      box-shadow: 2px 3px 0 rgba(0,0,0,.34), 0 8px 16px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.12);
+      transform-origin: bottom center;
+      transition: transform .18s cubic-bezier(.2,.7,.2,1), box-shadow .18s ease, filter .18s ease;
+    }
+    .lib-news::before {
+      content: ''; position: absolute; left: 11px; right: 11px; top: 6px; height: 1px;
+      background: #191712; box-shadow: 0 2px 0 #191712; pointer-events: none;
+    }
+    .lib-news:hover, .lib-news:focus-visible {
+      transform: translateY(-10px) rotate(1deg);
+      box-shadow: 2px 16px 24px rgba(0,0,0,.5), 0 0 18px rgba(255, 206, 110, .22), inset 0 0 0 1px rgba(0,0,0,.12);
+      filter: brightness(1.04); z-index: 3;
+    }
+    .lib-news-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; padding-top: 4px; border-bottom: 1px solid rgba(25,23,18,.7); padding-bottom: 3px; }
+    .lib-news-sub { margin-top: 3px; font: 600 6.5px/1 'Inter', sans-serif; letter-spacing: .12em; color: #77736a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lib-news::after { content: ''; position: absolute; left: 0; right: 0; top: 52%; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,0,0,.14) 12%, rgba(0,0,0,.14) 88%, transparent); pointer-events: none; }
+    .lib-news-mast { font-size: 14px; font-weight: 900; letter-spacing: .02em; line-height: 1; }
+    .lib-news-no { font-size: 9px; font-weight: 800; color: #b23a2b; white-space: nowrap; }
+    .lib-news-date { margin-top: 3px; font-size: 8.5px; font-weight: 700; color: #5e5a50; letter-spacing: .01em; }
+    .lib-news-head {
+      margin-top: auto; padding-top: 5px; font-size: 10.5px; font-weight: 800; line-height: 1.32; letter-spacing: -.02em;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all;
+    }
+
+    .lib-colophon {
+      max-width: 1140px; margin: 6px auto 0; padding: 16px 20px 4px; text-align: center;
+      font-size: 10px; font-weight: 600; letter-spacing: .08em; color: rgba(246, 234, 216, .36);
+    }
+    .lib-colophon b { color: rgba(246, 234, 216, .6); font-weight: 900; letter-spacing: .02em; margin-right: 4px; }
+
+    /* 3-3) 책이 꺼내질 때 선반 위 원본 */
+    .lib-book.is-pulled {
+      transform: translateY(-22px) scale(1.05) rotate(-3deg) !important;
+      box-shadow: 0 18px 30px rgba(0,0,0,.55), 0 0 20px rgba(255,206,110,.35);
+      z-index: 5; transition: transform .16s ease-out;
+    }
+    .lib-book.is-out { visibility: hidden; }
+
+    /* 3-4) 호버 미리보기 카드 */
+    .lib-preview {
+      position: fixed; z-index: 4100; width: 158px; padding: 9px 9px 10px;
+      background: #fbf5e8; color: #2a1a11; border-radius: 5px;
+      box-shadow: 0 20px 46px rgba(0,0,0,.55), 0 0 0 1px rgba(60,35,15,.25);
+      pointer-events: none; opacity: 0; transform: translateY(6px);
+      transition: opacity .16s ease, transform .16s ease;
+    }
+    .lib-preview.is-on { opacity: 1; transform: translateY(0); }
+    .lib-preview img { display: block; width: 100%; height: auto; border-radius: 2px; box-shadow: 0 4px 12px rgba(0,0,0,.28); }
+    .lib-preview b { display: block; margin-top: 8px; font-size: 12px; font-weight: 800; line-height: 1.35; letter-spacing: -.01em; }
+    .lib-preview small { display: block; margin-top: 3px; font-size: 9.5px; font-weight: 600; color: #82694f; }
+    .lib-preview em { display: inline-block; margin-top: 6px; padding: 2px 6px; border-radius: 2px; background: #2a1a11; color: #f8ecd8; font: 700 9px/1.3 'Noto Sans KR', sans-serif; font-style: normal; }
+
+    /* 4) 책 꺼내는 3D 비행 레이어 */
+    .lib-fly { position: fixed; inset: 0; z-index: 4300; display: none; pointer-events: none; perspective: 1300px; }
+    .lib-fly.is-on { display: block; }
+    .lib-fly-book { position: absolute; transform-style: preserve-3d; will-change: transform; }
+    .lib-fly-page {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      background: linear-gradient(180deg, #fffdf6, #f2e8d6); color: #2a1a11; text-align: center;
+      border-radius: 2px; box-shadow: 0 26px 60px rgba(0,0,0,.55); overflow: hidden;
+    }
+    .lib-fly-page b { font-size: 34px; font-weight: 900; letter-spacing: -.02em; line-height: 1; }
+    .lib-fly-page span { font-size: 12px; font-weight: 700; color: #6d5945; padding: 0 16px; line-height: 1.4; }
+    .lib-fly-page i { display: block; width: 36px; height: 3px; background: #b23a2b; margin-bottom: 4px; }
+    .lib-fly-cover {
+      position: absolute; inset: 0; transform-origin: left center; overflow: hidden;
+      border-radius: 2px 5px 5px 2px; background: #1c130d;
+      box-shadow: 0 34px 80px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.12);
+      -webkit-backface-visibility: hidden; backface-visibility: hidden;
+      transition: transform .36s cubic-bezier(.3, 0, .2, 1), box-shadow .36s ease;
+    }
+    .lib-fly-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .lib-fly-cover::after {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px;
+      background: linear-gradient(90deg, rgba(0,0,0,.5), rgba(255,255,255,.14) 58%, transparent);
+      pointer-events: none;
+    }
+    .lib-fly-book.is-flip .lib-fly-cover { transform: rotateY(-112deg); box-shadow: 0 20px 40px rgba(0,0,0,.4); }
+
+    /* 5) PDF 뷰어 */
+    .lib-viewer {
+      position: fixed; inset: 0; z-index: 4500; display: flex; flex-direction: column;
+      background: radial-gradient(90% 60% at 50% 0%, #3b2a1c 0%, #1b120b 58%, #110b07 100%);
+      color: #f3e8d6; font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      opacity: 0; transform: scale(.96); pointer-events: none;
+      transition: opacity .28s ease, transform .34s cubic-bezier(.2, .8, .2, 1);
+    }
+    .lib-viewer.is-open { opacity: 1; transform: none; pointer-events: auto; }
+    .lib-viewer-bar {
+      position: relative; z-index: 3; flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
+      padding: 9px 14px; background: rgba(22, 14, 9, .88); border-bottom: 1px solid rgba(255, 222, 170, .18);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    }
+    .lib-vbtn {
+      flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 8px 12px; border: 1px solid rgba(255, 225, 180, .3); border-radius: 999px;
+      background: rgba(255, 240, 215, .08); color: #f6ead8; font: 700 12px/1 'Noto Sans KR', sans-serif;
+      text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .16s ease, border-color .16s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .lib-vbtn:hover { background: rgba(255, 240, 215, .2); }
+    .lib-vbtn-accent { background: #e9b45c; border-color: #f3c777; color: #24150b; font-weight: 800; }
+    .lib-vbtn-accent:hover { background: #f5c673; }
+    .lib-vbtn .lib-short { display: none; }
+    .lib-vtitle { display: flex; flex: 1 1 auto; min-width: 0; flex-direction: column; gap: 2px; line-height: 1.2; }
+    .lib-vkicker { font-size: 9.5px; font-weight: 700; letter-spacing: .14em; color: #cba877; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lib-vtitle strong { font-size: 14px; font-weight: 800; color: #fdf3e2; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lib-vmeta { font-size: 10px; font-weight: 500; color: rgba(243, 232, 214, .62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lib-vactions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .lib-viewer-body {
+      position: relative; flex: 1 1 auto; overflow-y: auto; overflow-x: hidden;
+      padding: 18px 12px 96px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin; scrollbar-color: rgba(240, 214, 170, .32) transparent;
+    }
+    .lib-viewer-body::-webkit-scrollbar { width: 8px; }
+    .lib-viewer-body::-webkit-scrollbar-thumb { background: rgba(240, 214, 170, .3); border-radius: 99px; }
+    .lib-pages { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .lib-page {
+      position: relative; width: min(100%, 720px); background: #fffdf8; border-radius: 2px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); overflow: hidden;
+    }
+    .lib-page canvas { display: block; width: 100%; height: auto; }
+    .lib-page:not([data-rendered="done"])::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(110deg, #f3ecdd 30%, #fffaf0 45%, #f3ecdd 60%); background-size: 220% 100%;
+      animation: libShimmer 1.3s linear infinite;
+    }
+    @keyframes libShimmer { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+    .lib-loading {
+      display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44vh;
+      color: rgba(246, 234, 216, .8); font-size: 12.5px; font-weight: 600;
+    }
+    .lib-spin { width: 16px; height: 16px; border: 2px solid rgba(255, 225, 180, .3); border-top-color: #e9b45c; border-radius: 50%; animation: libSpin .8s linear infinite; }
+    @keyframes libSpin { to { transform: rotate(360deg); } }
+    .lib-pdf-fallback { width: min(100%, 900px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .lib-pdf-frame { width: 100%; height: calc(100vh - 190px); height: calc(var(--app-vh, 100dvh) - 190px); border: 0; border-radius: 4px; background: #fff; box-shadow: 0 16px 40px rgba(0,0,0,.55); }
+    .lib-pdf-note { margin: 0; font-size: 11.5px; color: rgba(246, 234, 216, .75); text-align: center; }
+    .lib-pdf-note a { color: #f3c777; font-weight: 700; }
+    .lib-pagebar {
+      position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 4;
+      display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+      background: rgba(24, 15, 9, .94); border: 1px solid rgba(255, 225, 180, .22); border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(0,0,0,.5); font-size: 12px;
+    }
+    .lib-pagebar[hidden] { display: none; }
+    .lib-pagebar button {
+      width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 50%; background: rgba(255, 240, 215, .1); color: #f6ead8; font-size: 17px; line-height: 1; cursor: pointer;
+    }
+    .lib-pagebar button:hover:not(:disabled) { background: rgba(255, 240, 215, .24); }
+    .lib-pagebar button:disabled { opacity: .3; cursor: default; }
+    .lib-pagebar span { min-width: 62px; text-align: center; font: 700 11.5px/1 'Inter', sans-serif; color: #f6ead8; letter-spacing: .02em; }
+
+    /* 6) 모바일 */
+    @media (max-width: 720px) {
+      .lib-head { padding: 11px 14px 8px; gap: 8px 10px; }
+      .lib-mast { font-size: 22px; }
+      .lib-sub { font-size: 8.5px; letter-spacing: .18em; margin-top: 3px; }
+      .lib-close { width: 34px; height: 34px; font-size: 14px; }
+      .lib-tabs { order: 5; margin-left: 0; width: 100%; }
+      .lib-tab { flex: 1 1 0; justify-content: center; padding: 8px 8px; font-size: 11.5px; }
+      .lib-hint { padding: 7px 14px 0 27px; font-size: 10px; }
+      .lib-hint::before { left: 15px; top: 15px; }
+      .lib-colophon { padding: 14px 12px 2px; font-size: 9px; letter-spacing: .04em; }
+      .lib-shelves { padding: 6px 6px 34px; }
+      .lib-shelf { padding: 0 5px; }
+      .lib-shelf-books { gap: 5px; padding: 18px 4px 0; min-height: 176px; }
+      .lib-plank { height: 10px; margin: 0 -5px 20px; }
+      .lib-mag { --w: 42px; --h: 166px; padding: 8px 2px 6px; gap: 3px; }
+      .lib-mag::before { left: 3px; top: 5px; bottom: 5px; width: 2px; }
+      .lib-spine-mast { font-size: 7px; }
+      .lib-spine-no { font-size: 18px; }
+      .lib-spine-title { font-size: 10px; letter-spacing: .02em; }
+      .lib-spine-date { font-size: 6.5px; }
+      .lib-news { --w: 112px; --h: 132px; padding: 11px 8px 7px; }
+      .lib-news::before { left: 8px; right: 8px; }
+      .lib-news-mast { font-size: 11px; }
+      .lib-news-sub { display: none; }
+      .lib-news::after { display: none; }
+      .lib-news-no { font-size: 8px; }
+      .lib-news-date { font-size: 7.5px; }
+      .lib-news-head { font-size: 8.5px; line-height: 1.3; -webkit-line-clamp: 3; }
+      .lib-new { font-size: 7px; top: -15px; }
+      .lib-preview { display: none; }
+
+      .lib-viewer-bar { padding: 8px 10px; gap: 7px; }
+      .lib-vbtn { padding: 7px 10px; font-size: 11px; }
+      .lib-vbtn .lib-long { display: none; }
+      .lib-vbtn .lib-short { display: inline; }
+      .lib-vkicker { font-size: 8.5px; letter-spacing: .1em; }
+      .lib-vtitle strong { font-size: 12.5px; }
+      .lib-vmeta { display: none; }
+      .lib-viewer-body { padding: 10px 8px 88px; }
+      .lib-pages { gap: 10px; }
+      .lib-page { width: 100%; }
+      .lib-pagebar { bottom: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #fp-bookcase.fp-bookcase:hover::before, #fp-bookcase.fp-bookcase:focus-visible::before { animation: none; }
+    }
+  </style>
 </head>
 <body class="flex h-screen w-screen overflow-hidden select-none">
 
@@ -2727,6 +3108,7 @@
           <div id="cafe-floor-tabs" class="cafe-floor-tabs" role="tablist" aria-label="카페 층 선택"></div>
           <div id="mobile-room-lobby" class="mobile-room-lobby hidden" aria-label="카페 공간 목록">
             <div class="mobile-room-grid" id="mobile-room-grid"></div>
+            <button type="button" id="mobile-library-open" class="mobile-library-open" data-library-open aria-label="『觀察者』 서고 열기 — 라운지 02 책장에서 발행한 잡지 26권과 신문 21호를 꺼내 봅니다"><span class="mlo-icon" aria-hidden="true">📖</span><span class="mlo-copy"><b>書架 · 『觀察者』 서고</b><small>라운지 02 책장 — 잡지 26권 · 신문 21호</small></span><span class="mlo-arrow">열기 →</span></button>
           </div>
           <div id="mobile-room-detail" class="mobile-room-detail hidden" aria-label="선택한 공간의 사람들">
             <div class="mobile-room-detail-head">
@@ -2755,7 +3137,7 @@
               </article>
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">02</span></div>
-                <div class="fp-zone-furniture"><div class="fp-reading-scene"><div class="fp-bookcase"></div></div><div id="fp-reading-seats" class="fp-seat-row"></div><div class="fp-desk-surface" data-desk-id="reading"><div class="fp-reading-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="reading" title="책장 옆 독서 테이블에서 함께 쓰기" aria-label="책장 옆 독서 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
+                <div class="fp-zone-furniture"><div class="fp-reading-scene"><button type="button" class="fp-bookcase" id="fp-bookcase" data-library-open title="『觀察者』 서고 — 지금까지 발행한 잡지와 신문 펼쳐 보기" aria-label="『觀察者』 서고 열기 — 책장에서 발행한 잡지와 신문을 꺼내 봅니다"><span class="fp-bookcase-tag">📖 書架 · <b>서고</b> <span class="fp-bookcase-count">잡지 26 · 신문 21</span></span></button></div><div id="fp-reading-seats" class="fp-seat-row"></div><div class="fp-desk-surface" data-desk-id="reading"><div class="fp-reading-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="reading" title="책장 옆 독서 테이블에서 함께 쓰기" aria-label="책장 옆 독서 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
               <i class="px-prop zp-pot2"></i><i class="px-prop zp-stack"></i>
               </article>
               <article class="fp-zone">
@@ -13904,6 +14286,1384 @@ ${navList}
       try { paintBootUI(); } catch (e) {}
     });
   </script>
+  <!-- ======================================================================
+       『觀察者』 서고 — 라운지 02(7~10번 자리) 책장에서 열리는 발행물 서재
+       잡지 VOL. 06~31 (26권) · 신문 제1~21호 (21호) · PDF 리더
+       ====================================================================== -->
+  <div id="cafe-library" class="lib-overlay" aria-hidden="true">
+    <div class="lib-panel" role="dialog" aria-modal="true" aria-label="『觀察者』 서고 — 발행한 잡지와 신문">
+      <header class="lib-head">
+        <div class="lib-brand">
+          <span class="lib-mast">觀察者</span>
+          <span class="lib-sub">書架 · THE OBSERVER ARCHIVE</span>
+        </div>
+        <div class="lib-tabs" role="tablist" aria-label="서고 분류">
+          <button type="button" class="lib-tab is-active" data-lib-tab="magazines" role="tab" aria-selected="true">잡지 <b id="lib-count-mag">26</b>권</button>
+          <button type="button" class="lib-tab" data-lib-tab="newspapers" role="tab" aria-selected="false">신문 <b id="lib-count-news">21</b>호</button>
+        </div>
+        <button type="button" class="lib-close" id="lib-close" aria-label="서고 닫기">✕</button>
+      </header>
+      <p class="lib-hint" id="lib-hint">책등을 누르면 책이 꺼내져 펼쳐집니다.</p>
+      <div class="lib-shelves" id="lib-shelves" role="tabpanel" aria-label="『觀察者』 책꽂이"></div>
+    </div>
+  </div>
+
+  <div id="lib-preview" class="lib-preview" aria-hidden="true"></div>
+
+  <div id="lib-fly" class="lib-fly" aria-hidden="true">
+    <div class="lib-fly-book" id="lib-fly-book">
+      <div class="lib-fly-page">
+        <i></i>
+        <b id="lib-fly-no">VOL. 31</b>
+        <span id="lib-fly-sub">촛불의 문화사</span>
+      </div>
+      <div class="lib-fly-cover">
+        <img id="lib-fly-cover-img" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <div id="lib-viewer" class="lib-viewer" aria-hidden="true">
+    <header class="lib-viewer-bar">
+      <button type="button" class="lib-vbtn" id="lib-viewer-back" aria-label="서고로 돌아가기">← 서고</button>
+      <div class="lib-vtitle">
+        <span class="lib-vkicker" id="lib-v-kicker">觀察者</span>
+        <strong id="lib-v-title"></strong>
+        <span class="lib-vmeta" id="lib-v-meta"></span>
+      </div>
+      <div class="lib-vactions">
+        <a class="lib-vbtn" id="lib-v-open" href="#" target="_blank" rel="noopener" aria-label="새 창에서 열기">↗ 새 창</a>
+        <a class="lib-vbtn lib-vbtn-accent" id="lib-v-download" href="#" download>PDF 내려받기</a>
+        <button type="button" class="lib-vbtn" id="lib-viewer-close" aria-label="뷰어 닫기">✕</button>
+      </div>
+    </header>
+    <div class="lib-viewer-body" id="lib-viewer-body">
+      <div class="lib-pages" id="lib-pages"></div>
+    </div>
+    <div class="lib-pagebar" id="lib-pagebar" hidden>
+      <button type="button" id="lib-page-prev" aria-label="이전 페이지">‹</button>
+      <span id="lib-page-now">1 / 13</span>
+      <button type="button" id="lib-page-next" aria-label="다음 페이지">›</button>
+    </div>
+  </div>
+
+  <script id="observer-library-script">
+const OBSERVER_LIBRARY = {
+ "magazines": [
+  {
+   "kind": "magazine",
+   "n": 6,
+   "vol": "06",
+   "title": "시간이라는 발명",
+   "date": "2026.12.01",
+   "dateShort": "12.01",
+   "file": "library/magazines/observer-vol-06.pdf",
+   "cover": "library/covers/mag-06.webp",
+   "pages": 13,
+   "base": "#72762b",
+   "ink": "#ffffff",
+   "accent": "#949b52",
+   "download": "관찰자6호_시간이라는발명_20261201.pdf",
+   "short": "시간"
+  },
+  {
+   "kind": "magazine",
+   "n": 7,
+   "vol": "07",
+   "title": "차라는 밀수품",
+   "date": "2026.12.02",
+   "dateShort": "12.02",
+   "file": "library/magazines/observer-vol-07.pdf",
+   "cover": "library/covers/mag-07.webp",
+   "pages": 13,
+   "base": "#364628",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자7호_차라는밀수품_20261202.pdf",
+   "short": "차"
+  },
+  {
+   "kind": "magazine",
+   "n": 8,
+   "vol": "08",
+   "title": "얼음의 제국",
+   "date": "2026.12.03",
+   "dateShort": "12.03",
+   "file": "library/magazines/observer-vol-08.pdf",
+   "cover": "library/covers/mag-08.webp",
+   "pages": 13,
+   "base": "#16293a",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자8호_얼음의제국_20261203.pdf",
+   "short": "얼음의 제국"
+  },
+  {
+   "kind": "magazine",
+   "n": 9,
+   "vol": "09",
+   "title": "향수의 연금술",
+   "date": "2026.12.04",
+   "dateShort": "12.04",
+   "file": "library/magazines/observer-vol-09.pdf",
+   "cover": "library/covers/mag-09.webp",
+   "pages": 13,
+   "base": "#6d7357",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자9호_향수의연금술_20261204.pdf",
+   "short": "향수"
+  },
+  {
+   "kind": "magazine",
+   "n": 10,
+   "vol": "10",
+   "title": "파랑의 가격",
+   "date": "2026.12.05",
+   "dateShort": "12.05",
+   "file": "library/magazines/observer-vol-10.pdf",
+   "cover": "library/covers/mag-10.webp",
+   "pages": 13,
+   "base": "#35477a",
+   "ink": "#ffffff",
+   "accent": "#6c83bf",
+   "download": "관찰자10호_파랑의가격_20261205.pdf",
+   "short": "파랑의 가격"
+  },
+  {
+   "kind": "magazine",
+   "n": 11,
+   "vol": "11",
+   "title": "이름 없는 것들",
+   "date": "2026.11.28",
+   "dateShort": "11.28",
+   "file": "library/magazines/observer-vol-11.pdf",
+   "cover": "library/covers/mag-11.webp",
+   "pages": 13,
+   "base": "#7e6d61",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자11호_이름없는것들_20261128.pdf",
+   "short": "이름 없는 것들"
+  },
+  {
+   "kind": "magazine",
+   "n": 12,
+   "vol": "12",
+   "title": "마지막 손",
+   "date": "2026.11.29",
+   "dateShort": "11.29",
+   "file": "library/magazines/observer-vol-12.pdf",
+   "cover": "library/covers/mag-12.webp",
+   "pages": 13,
+   "base": "#112129",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자12호_마지막손_20261129.pdf",
+   "short": "마지막 손"
+  },
+  {
+   "kind": "magazine",
+   "n": 13,
+   "vol": "13",
+   "title": "어디서 왔나",
+   "date": "2026.11.30",
+   "dateShort": "11.30",
+   "file": "library/magazines/observer-vol-13.pdf",
+   "cover": "library/covers/mag-13.webp",
+   "pages": 13,
+   "base": "#172414",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자13호_어디서왔나_20261130.pdf",
+   "short": "어디서 왔나"
+  },
+  {
+   "kind": "magazine",
+   "n": 14,
+   "vol": "14",
+   "title": "색의 연대기",
+   "date": "2026.11.30",
+   "dateShort": "11.30",
+   "file": "library/magazines/observer-vol-14.pdf",
+   "cover": "library/covers/mag-14.webp",
+   "pages": 13,
+   "base": "#232743",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자14호_색의연대기_20261130.pdf",
+   "short": "색의 연대기"
+  },
+  {
+   "kind": "magazine",
+   "n": 15,
+   "vol": "15",
+   "title": "주머니의 연대기",
+   "date": "2026.12.01",
+   "dateShort": "12.01",
+   "file": "library/magazines/observer-vol-15.pdf",
+   "cover": "library/covers/mag-15.webp",
+   "pages": 13,
+   "base": "#2f231b",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자15호_주머니의연대기_20261201.pdf",
+   "short": "주머니"
+  },
+  {
+   "kind": "magazine",
+   "n": 16,
+   "vol": "16",
+   "title": "거울의 뒷면",
+   "date": "2026.12.06",
+   "dateShort": "12.06",
+   "file": "library/magazines/observer-vol-16.pdf",
+   "cover": "library/covers/mag-16.webp",
+   "pages": 13,
+   "base": "#3a291d",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자16호_거울의뒷면_20261206.pdf",
+   "short": "거울의 뒷면"
+  },
+  {
+   "kind": "magazine",
+   "n": 17,
+   "vol": "17",
+   "title": "지도 위의 유령",
+   "date": "2026.12.07",
+   "dateShort": "12.07",
+   "file": "library/magazines/observer-vol-17.pdf",
+   "cover": "library/covers/mag-17.webp",
+   "pages": 13,
+   "base": "#212825",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자17호_지도위의유령_20261207.pdf",
+   "short": "지도 위의 유령"
+  },
+  {
+   "kind": "magazine",
+   "n": 18,
+   "vol": "18",
+   "title": "벽에 난 구멍",
+   "date": "2026.12.08",
+   "dateShort": "12.08",
+   "file": "library/magazines/observer-vol-18.pdf",
+   "cover": "library/covers/mag-18.webp",
+   "pages": 13,
+   "base": "#263247",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자18호_벽에난구멍_20261208.pdf",
+   "short": "벽에 난 구멍"
+  },
+  {
+   "kind": "magazine",
+   "n": 19,
+   "vol": "19",
+   "title": "오르는 기계",
+   "date": "2026.12.09",
+   "dateShort": "12.09",
+   "file": "library/magazines/observer-vol-19.pdf",
+   "cover": "library/covers/mag-19.webp",
+   "pages": 13,
+   "base": "#24221d",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자19호_오르는기계_20261209.pdf",
+   "short": "오르는 기계"
+  },
+  {
+   "kind": "magazine",
+   "n": 20,
+   "vol": "20",
+   "title": "매듭의 문법",
+   "date": "2026.12.10",
+   "dateShort": "12.10",
+   "file": "library/magazines/observer-vol-20.pdf",
+   "cover": "library/covers/mag-20.webp",
+   "pages": 13,
+   "base": "#906a47",
+   "ink": "#ffffff",
+   "accent": "#87563e",
+   "download": "관찰자20호_매듭의문법_20261210.pdf",
+   "short": "매듭의 문법"
+  },
+  {
+   "kind": "magazine",
+   "n": 21,
+   "vol": "21",
+   "title": "손의 이중생활",
+   "date": "2026.12.11",
+   "dateShort": "12.11",
+   "file": "library/magazines/observer-vol-21.pdf",
+   "cover": "library/covers/mag-21.webp",
+   "pages": 13,
+   "base": "#856c52",
+   "ink": "#ffffff",
+   "accent": "#c1a073",
+   "download": "관찰자21호_손의이중생활_20261211.pdf",
+   "short": "손의 이중생활"
+  },
+  {
+   "kind": "magazine",
+   "n": 22,
+   "vol": "22",
+   "title": "에스프레소, 아홉 기압",
+   "date": "2026.12.12",
+   "dateShort": "12.12",
+   "file": "library/magazines/observer-vol-22.pdf",
+   "cover": "library/covers/mag-22.webp",
+   "pages": 13,
+   "base": "#846c55",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자22호_에스프레소_20261212.pdf",
+   "short": "에스프레소"
+  },
+  {
+   "kind": "magazine",
+   "n": 23,
+   "vol": "23",
+   "title": "거울, 두 번째 눈",
+   "date": "2026.12.13",
+   "dateShort": "12.13",
+   "file": "library/magazines/observer-vol-23.pdf",
+   "cover": "library/covers/mag-23.webp",
+   "pages": 13,
+   "base": "#212426",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자23호_거울두번째눈_20261213.pdf",
+   "short": "두 번째 눈"
+  },
+  {
+   "kind": "magazine",
+   "n": 24,
+   "vol": "24",
+   "title": "네온, 밤의 필체",
+   "date": "2026.12.14",
+   "dateShort": "12.14",
+   "file": "library/magazines/observer-vol-24.pdf",
+   "cover": "library/covers/mag-24.webp",
+   "pages": 13,
+   "base": "#3c152c",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자24호_네온밤의필체_20261214.pdf",
+   "short": "네온"
+  },
+  {
+   "kind": "magazine",
+   "n": 25,
+   "vol": "25",
+   "title": "바다 건너 온 파랑",
+   "date": "2026.12.15",
+   "dateShort": "12.15",
+   "file": "library/magazines/observer-vol-25.pdf",
+   "cover": "library/covers/mag-25.webp",
+   "pages": 13,
+   "base": "#213b76",
+   "ink": "#ffffff",
+   "accent": "#4d6992",
+   "download": "관찰자25호_바다건너온파랑_20261215.pdf",
+   "short": "바다 건너 온 파랑"
+  },
+  {
+   "kind": "magazine",
+   "n": 26,
+   "vol": "26",
+   "title": "우산, 햇빛에서 빗속으로",
+   "date": "2026.12.16",
+   "dateShort": "12.16",
+   "file": "library/magazines/observer-vol-26.pdf",
+   "cover": "library/covers/mag-26.webp",
+   "pages": 13,
+   "base": "#6f5e40",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자26호_우산햇빛에서빗속으로_20261216.pdf",
+   "short": "우산"
+  },
+  {
+   "kind": "magazine",
+   "n": 27,
+   "vol": "27",
+   "title": "지도 끝의 괴물들",
+   "date": "2026.12.17",
+   "dateShort": "12.17",
+   "file": "library/magazines/observer-vol-27.pdf",
+   "cover": "library/covers/mag-27.webp",
+   "pages": 13,
+   "base": "#826d4e",
+   "ink": "#ffffff",
+   "accent": "#a8936b",
+   "download": "관찰자27호_지도끝의괴물들_20261217.pdf",
+   "short": "지도 끝의 괴물들"
+  },
+  {
+   "kind": "magazine",
+   "n": 28,
+   "vol": "28",
+   "title": "벽지, 벽에 붙인 세상",
+   "date": "2026.12.18",
+   "dateShort": "12.18",
+   "file": "library/magazines/observer-vol-28.pdf",
+   "cover": "library/covers/mag-28.webp",
+   "pages": 13,
+   "base": "#202e26",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자28호_벽에붙인세상_20261218.pdf",
+   "short": "벽지"
+  },
+  {
+   "kind": "magazine",
+   "n": 29,
+   "vol": "29",
+   "title": "물 위의 그림, 마블링",
+   "date": "2026.12.19",
+   "dateShort": "12.19",
+   "file": "library/magazines/observer-vol-29.pdf",
+   "cover": "library/covers/mag-29.webp",
+   "pages": 13,
+   "base": "#685440",
+   "ink": "#ffffff",
+   "accent": "#e8c07a",
+   "download": "관찰자29호_물위의그림마블링_20261219.pdf",
+   "short": "마블링"
+  },
+  {
+   "kind": "magazine",
+   "n": 30,
+   "vol": "30",
+   "title": "얼음, 냉장고 이전의 사치",
+   "date": "2026.12.20",
+   "dateShort": "12.20",
+   "file": "library/magazines/observer-vol-30.pdf",
+   "cover": "library/covers/mag-30.webp",
+   "pages": 13,
+   "base": "#0b3a72",
+   "ink": "#ffffff",
+   "accent": "#37587d",
+   "download": "관찰자30호_얼음냉장고이전의사치_20261220.pdf",
+   "short": "얼음의 사치"
+  },
+  {
+   "kind": "magazine",
+   "n": 31,
+   "vol": "31",
+   "title": "촛불의 문화사",
+   "date": "2026.12.21",
+   "dateShort": "12.21",
+   "file": "library/magazines/observer-vol-31.pdf",
+   "cover": "library/covers/mag-31.webp",
+   "pages": 13,
+   "base": "#3b251a",
+   "ink": "#ffffff",
+   "accent": "#8f7a5a",
+   "download": "관찰자31호_촛불_20261221.pdf",
+   "short": "촛불"
+  }
+ ],
+ "newspapers": [
+  {
+   "kind": "newspaper",
+   "n": 1,
+   "date": "2026.12.01",
+   "dateShort": "12.01",
+   "day": "화",
+   "edition": "미리보기",
+   "headline": "법관 110명 중 91명이 ‘부당한 탄핵’에 반대했다",
+   "file": "library/newspapers/observer-daily-01.pdf",
+   "cover": "library/covers/news-01.webp",
+   "pages": 13,
+   "download": "관찰자_신문_미리보기_20261201.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 2,
+   "date": "2026.12.02",
+   "dateShort": "12.02",
+   "day": "수",
+   "edition": "조간",
+   "headline": "법정 시한 당일, 825조에 합의했다",
+   "file": "library/newspapers/observer-daily-02.pdf",
+   "cover": "library/covers/news-02.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261202.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 3,
+   "date": "2026.12.03",
+   "dateShort": "12.03",
+   "day": "목",
+   "edition": "조간",
+   "headline": "정년 65세, 법안이 됐다",
+   "file": "library/newspapers/observer-daily-03.pdf",
+   "cover": "library/covers/news-03.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261203.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 4,
+   "date": "2026.12.04",
+   "dateShort": "12.04",
+   "day": "금",
+   "edition": "조간",
+   "headline": "법원장들, 오늘 한자리에",
+   "file": "library/newspapers/observer-daily-04.pdf",
+   "cover": "library/covers/news-04.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261204.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 5,
+   "date": "2026.12.05",
+   "dateShort": "12.05",
+   "day": "토",
+   "edition": "조간",
+   "headline": "법원장 46명, '부당한 탄핵' 반대",
+   "file": "library/newspapers/observer-daily-05.pdf",
+   "cover": "library/covers/news-05.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261205.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 6,
+   "date": "2026.12.06",
+   "dateShort": "12.06",
+   "day": "일",
+   "edition": "조간",
+   "headline": "12월의 폭우, 기록을 갈아치웠다",
+   "file": "library/newspapers/observer-daily-06.pdf",
+   "cover": "library/covers/news-06.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261206.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 7,
+   "date": "2026.12.07",
+   "dateShort": "12.07",
+   "day": "월",
+   "edition": "조간",
+   "headline": "나스닥에 밤이 없다",
+   "file": "library/newspapers/observer-daily-07.pdf",
+   "cover": "library/covers/news-07.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261207.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 8,
+   "date": "2026.12.08",
+   "dateShort": "12.08",
+   "day": "화",
+   "edition": "조간",
+   "headline": "공장이 먼저 멈췄다",
+   "file": "library/newspapers/observer-daily-08.pdf",
+   "cover": "library/covers/news-08.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261208.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 9,
+   "date": "2026.12.09",
+   "dateShort": "12.09",
+   "day": "수",
+   "edition": "조간",
+   "headline": "260쪽의 탄핵안, 이틀 뒤의 표결",
+   "file": "library/newspapers/observer-daily-09.pdf",
+   "cover": "library/covers/news-09.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261209.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 10,
+   "date": "2026.12.10",
+   "dateShort": "12.10",
+   "day": "목",
+   "edition": "조간",
+   "headline": "오늘 오후 3시 6분, 대법원장 탄핵 표결",
+   "file": "library/newspapers/observer-daily-10.pdf",
+   "cover": "library/covers/news-10.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261210.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 11,
+   "date": "2026.12.11",
+   "dateShort": "12.11",
+   "day": "금",
+   "edition": "조간",
+   "headline": "사상 첫 대법원장 탄핵, 찬성 169 · 반대 4",
+   "file": "library/newspapers/observer-daily-11.pdf",
+   "cover": "library/covers/news-11.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261211.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 12,
+   "date": "2026.12.12",
+   "dateShort": "12.12",
+   "day": "토",
+   "edition": "조간",
+   "headline": "닫힌 주심, 열린 심판, 대법원장 탄핵 6개월",
+   "file": "library/newspapers/observer-daily-12.pdf",
+   "cover": "library/covers/news-12.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261212.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 13,
+   "date": "2026.12.13",
+   "dateShort": "12.13",
+   "day": "일",
+   "edition": "조간",
+   "headline": "심판자의 심판, 14일 문을 연다",
+   "file": "library/newspapers/observer-daily-13.pdf",
+   "cover": "library/covers/news-13.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261213.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 14,
+   "date": "2026.12.14",
+   "dateShort": "12.14",
+   "day": "월",
+   "edition": "조간",
+   "headline": "재판관 9명, 오늘 첫 회의",
+   "file": "library/newspapers/observer-daily-14.pdf",
+   "cover": "library/covers/news-14.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261214.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 15,
+   "date": "2026.12.15",
+   "dateShort": "12.15",
+   "day": "화",
+   "edition": "조간",
+   "headline": "보고서 채택 4시간 뒤, 장관 두 명이 임명됐다",
+   "file": "library/newspapers/observer-daily-15.pdf",
+   "cover": "library/covers/news-15.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261215.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 16,
+   "date": "2026.12.16",
+   "dateShort": "12.16",
+   "day": "수",
+   "edition": "조간",
+   "headline": "재판은 29일로, 광장은 오늘로",
+   "file": "library/newspapers/observer-daily-16.pdf",
+   "cover": "library/covers/news-16.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261216.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 17,
+   "date": "2026.12.17",
+   "dateShort": "12.17",
+   "day": "목",
+   "edition": "조간",
+   "headline": "법원이 흔들리고, 헌재가 평의를 연다",
+   "file": "library/newspapers/observer-daily-17.pdf",
+   "cover": "library/covers/news-17.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261217.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 18,
+   "date": "2026.12.18",
+   "dateShort": "12.18",
+   "day": "금",
+   "edition": "조간",
+   "headline": "여덟 시간을 앉았지만, 탄핵은 안건에 없었다",
+   "file": "library/newspapers/observer-daily-18.pdf",
+   "cover": "library/covers/news-18.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261218.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 19,
+   "date": "2026.12.19",
+   "dateShort": "12.19",
+   "day": "토",
+   "edition": "조간",
+   "headline": "주한미군 대가를 꺼내든 트럼프, 이 대통령 \"우리 스스로 방어\"",
+   "file": "library/newspapers/observer-daily-19.pdf",
+   "cover": "library/covers/news-19.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261219.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 20,
+   "date": "2026.12.20",
+   "dateShort": "12.20",
+   "day": "일",
+   "edition": "조간",
+   "headline": "주한미군 압박에 청와대 \"과도한 해석 말라\"",
+   "file": "library/newspapers/observer-daily-20.pdf",
+   "cover": "library/covers/news-20.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261220.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 21,
+   "date": "2026.12.21",
+   "dateShort": "12.21",
+   "day": "월",
+   "edition": "조간",
+   "headline": "탄핵심판 본안 시작… 조희대 오늘 답변서 낸다",
+   "file": "library/newspapers/observer-daily-21.pdf",
+   "cover": "library/covers/news-21.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261221.pdf"
+  }
+ ]
+};
+
+  /* ========================================================================
+     『觀察者』 서고 — 라운지 02 책장(7~10번 자리) 인터랙티브 서가 + PDF 리더
+     - 카페 평면도 02 책장(PC) · 모바일 1층 라운지의 '書架 · 서고' 버튼으로 열림
+     - 책장 클릭 → 책꽂이 줌인 → 책등 클릭 → 책이 빠져나와 회전·확대 → 펼쳐져 PDF 리더
+     - PDF는 pdf.js(CDN)로 페이지를 그려 모바일·PC 모두에서 읽고, 실패하면 기본 PDF 뷰어로 대체
+     ======================================================================== */
+  (function () {
+    'use strict';
+
+    const LIB = OBSERVER_LIBRARY || { magazines: [], newspapers: [] };
+    const PDFJS_VER = '3.11.174';
+    const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/';
+    const prefersReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    const libState = {
+      open: false, tab: 'magazines', openSeq: 0, flyBusy: false, pulledEl: null,
+      pdfToken: 0, pdfDoc: null, pageCount: 0, pageNow: 1, coversPreloaded: false
+    };
+
+    const els = {};
+    let pdfjsLoading = null;
+    let shelfResizeTimer = null;
+
+    function cacheEls() {
+      els.overlay = $('cafe-library');
+      els.panel = els.overlay ? els.overlay.querySelector('.lib-panel') : null;
+      els.shelves = $('lib-shelves');
+      els.hint = $('lib-hint');
+      els.close = $('lib-close');
+      els.preview = $('lib-preview');
+      els.fly = $('lib-fly');
+      els.flyBook = $('lib-fly-book');
+      els.flyCoverImg = $('lib-fly-cover-img');
+      els.flyNo = $('lib-fly-no');
+      els.flySub = $('lib-fly-sub');
+      els.viewer = $('lib-viewer');
+      els.viewerBody = $('lib-viewer-body');
+      els.pages = $('lib-pages');
+      els.pagebar = $('lib-pagebar');
+      els.pageNow = $('lib-page-now');
+      els.pagePrev = $('lib-page-prev');
+      els.pageNext = $('lib-page-next');
+      els.vKicker = $('lib-v-kicker');
+      els.vTitle = $('lib-v-title');
+      els.vMeta = $('lib-v-meta');
+      els.vDownload = $('lib-v-download');
+      els.vOpen = $('lib-v-open');
+      els.vBack = $('lib-viewer-back');
+      els.vClose = $('lib-viewer-close');
+      els.countMag = $('lib-count-mag');
+      els.countNews = $('lib-count-news');
+    }
+
+    function findItem(kind, n) {
+      const list = LIB[kind] || LIB[kind + 's'] || [];
+      return list.find((it) => it.n === Number(n)) || null;
+    }
+
+    /* ------------------------------ 서고 열기 / 닫기 ------------------------------ */
+    function preloadCovers() {
+      if (libState.coversPreloaded) return;
+      libState.coversPreloaded = true;
+      LIB.magazines.concat(LIB.newspapers).forEach((it) => {
+        const img = new Image();
+        img.src = it.cover;
+      });
+    }
+
+    function openLibrary(fromEl) {
+      if (libState.open) return;
+      libState.open = true;
+      libState.openSeq += 1;
+      const seq = libState.openSeq;
+      preloadCovers();
+      els.overlay.classList.add('is-open');
+      els.overlay.setAttribute('aria-hidden', 'false');
+      renderShelves();
+      const rect = fromEl && fromEl.getBoundingClientRect ? fromEl.getBoundingClientRect() : null;
+      if (rect && rect.width && !prefersReduced && els.panel && els.panel.animate) {
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const cx = (rect.left + rect.width / 2) - vw / 2;
+        const cy = (rect.top + rect.height / 2) - vh / 2;
+        const s = Math.max(0.06, Math.min(0.55, rect.width / Math.min(vw, 1100)));
+        els.panel.animate([
+          { transform: 'translate(' + cx + 'px,' + cy + 'px) scale(' + s + ')', opacity: 0.35, filter: 'brightness(1.5)' },
+          { transform: 'translate(0,0) scale(1)', opacity: 1, filter: 'brightness(1)' }
+        ], { duration: 620, easing: 'cubic-bezier(.2,.78,.2,1)' });
+        els.overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
+      }
+      setTimeout(() => { if (libState.open && libState.openSeq === seq) { try { els.close.focus({ preventScroll: true }); } catch (e) {} } }, 60);
+    }
+
+    function closeLibrary() {
+      if (!libState.open) return;
+      if (els.viewer.classList.contains('is-open')) closeViewer(true);
+      hidePreview();
+      const seq = libState.openSeq;
+      libState.open = false;
+      libState.openSeq += 1;
+      const cleanup = () => {
+        if (libState.open) return;
+        els.overlay.classList.remove('is-open');
+        els.overlay.setAttribute('aria-hidden', 'true');
+      };
+      if (!prefersReduced && els.panel && els.panel.animate) {
+        try {
+          els.panel.animate([
+            { transform: 'translate(0,0) scale(1)', opacity: 1 },
+            { transform: 'translate(0, 18px) scale(.9)', opacity: 0 }
+          ], { duration: 250, easing: 'cubic-bezier(.4,0,.7,.3)' });
+          els.overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, easing: 'ease-in' });
+        } catch (e) {}
+        setTimeout(cleanup, 230);
+      } else {
+        cleanup();
+      }
+    }
+
+    /* ------------------------------ 책꽂이 렌더 ------------------------------ */
+    function renderShelves() {
+      if (!els.shelves) return;
+      const kind = libState.tab;
+      const all = (LIB[kind] || []).slice().sort((a, b) => b.n - a.n); // 최신호부터
+      const maxN = all.length ? all[0].n : 0;
+      els.shelves.innerHTML = '';
+      els.shelves.scrollTop = 0;
+      if (els.hint) {
+        els.hint.innerHTML = kind === 'magazines'
+          ? '『觀察者』 잡지 <b>VOL. 06 — 31</b> · 모두 <b>' + LIB.magazines.length + '권</b> — 책등을 누르면 책이 꺼내져 펼쳐집니다.'
+          : '『觀察者』 신문 <b>제1호 — 제21호</b> · 모두 <b>' + LIB.newspapers.length + '호</b> — 신문을 누르면 꺼내져 펼쳐집니다.';
+      }
+
+      // 아이템 실제 너비를 재서 한 선반에 몇 권이 놓이는지 계산
+      const probe = document.createElement('div');
+      probe.className = kind === 'magazines' ? 'lib-book lib-mag' : 'lib-book lib-news';
+      probe.style.visibility = 'hidden';
+      probe.style.pointerEvents = 'none';
+      els.shelves.appendChild(probe);
+      const itemW = probe.getBoundingClientRect().width || (kind === 'magazines' ? 46 : 176);
+      probe.remove();
+      const narrow = window.innerWidth <= 720;
+      const gap = kind === 'magazines' ? (narrow ? 5 : 8) : (narrow ? 5 : 8);
+      const shelfInner = Math.min(1060, els.shelves.clientWidth - (narrow ? 12 : 32)) - (narrow ? 10 : 16) - (narrow ? 8 : 24);
+      const perRow = Math.max(1, Math.floor((shelfInner + gap) / (itemW + gap)));
+
+      for (let i = 0; i < all.length; i += perRow) {
+        const row = document.createElement('div');
+        row.className = 'lib-shelf';
+        const books = document.createElement('div');
+        books.className = 'lib-shelf-books';
+        const chunk = all.slice(i, i + perRow);
+        chunk.forEach((item) => books.appendChild(makeBook(item, item.n === maxN)));
+        const plank = document.createElement('div');
+        plank.className = 'lib-plank';
+        row.appendChild(books);
+        row.appendChild(plank);
+        els.shelves.appendChild(row);
+      }
+      const colo = document.createElement('div');
+      colo.className = 'lib-colophon';
+      colo.innerHTML = '<b>觀察者</b> 書架 · 2026.11.28 창간 · 매일 아침 발행 · KIMBUL';
+      els.shelves.appendChild(colo);
+    }
+
+    function makeBook(item, isNewest) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.kind = item.kind;
+      btn.dataset.n = item.n;
+      const hb = (0.92 + ((item.n * 13) % 7) / 55).toFixed(3); // 0.92~1.03 살짝씩 다른 책 높이
+      btn.style.setProperty('--hb', hb);
+      const newTag = isNewest ? '<span class="lib-new">최신호</span>' : '';
+      if (item.kind === 'magazine') {
+        btn.className = 'lib-book lib-mag';
+        btn.style.setProperty('--spine', item.base || '#3b251a');
+        btn.style.setProperty('--ink', item.ink || '#ffffff');
+        btn.style.setProperty('--accent', item.accent || '#e8c07a');
+        btn.setAttribute('aria-label', '觀察者 ' + item.n + '호 ' + item.title + ', ' + item.date + ' — 책꺼내 펼쳐 보기');
+        btn.title = '관찰자 ' + item.n + '호 · ' + item.title;
+        btn.innerHTML = newTag +
+          '<span class="lib-spine-mast">觀察者</span>' +
+          '<span class="lib-spine-no">' + item.n + '</span>' +
+          '<span class="lib-spine-title">' + esc(item.short || item.title) + '</span>' +
+          '<span class="lib-spine-date">' + esc(item.dateShort) + '</span>';
+      } else {
+        btn.className = 'lib-book lib-news';
+        btn.setAttribute('aria-label', '觀察者 신문 제' + item.n + '호, ' + item.date + ' ' + item.day + '요일 — 꺼내서 펼쳐 보기');
+        btn.title = '관찰자 신문 제' + item.n + '호 · ' + item.headline;
+        btn.innerHTML = newTag +
+          '<span class="lib-news-top"><span class="lib-news-mast">觀察者</span><span class="lib-news-no">제' + item.n + '호</span></span>' +
+          '<span class="lib-news-sub">THE OBSERVER · MORNING EDITION</span>' +
+          '<span class="lib-news-date">' + esc(item.dateShort) + ' ' + esc(item.day) + '요일 · ' + esc(item.edition) + '</span>' +
+          '<span class="lib-news-head">' + esc(item.headline) + '</span>';
+      }
+      return btn;
+    }
+
+    function updateTabs() {
+      if (!els.overlay) return;
+      els.overlay.querySelectorAll('.lib-tab').forEach((tab) => {
+        const on = tab.dataset.libTab === libState.tab;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    /* ------------------------------ 호버 미리보기 ------------------------------ */
+    function showPreview(bookEl, item) {
+      if (!els.preview || window.innerWidth <= 720) return;
+      {
+        const meta = item.kind === 'magazine'
+          ? 'VOL. ' + item.vol + ' · ' + item.date + ' · ' + item.pages + '면'
+          : '제' + item.n + '호 · ' + item.date + ' (' + item.day + ') · ' + item.edition + ' · ' + item.pages + '면';
+        els.preview.innerHTML = '<img src="' + esc(item.cover) + '" alt="" />' +
+          '<b>' + esc(item.kind === 'magazine' ? item.title : item.headline) + '</b>' +
+          '<small>' + esc(meta) + '</small>' +
+          '<em>누르면 책이 빠져나와 펼쳐집니다</em>';
+        els.preview.setAttribute('aria-hidden', 'false');
+        els.preview.classList.add('is-on');
+        const r = bookEl.getBoundingClientRect();
+        const pw = 158; // CSS 너비와 맞춤
+        const ph = els.preview.offsetHeight || 330;
+        let left = r.left + r.width / 2 - pw / 2;
+        left = Math.max(8, Math.min(window.innerWidth - pw - 8, left));
+        let top = r.top - ph - 12;
+        if (top < 74) top = Math.min(window.innerHeight - ph - 10, Math.max(74, r.bottom + 12));
+        els.preview.style.left = left + 'px';
+        els.preview.style.top = Math.max(74, top) + 'px';
+      }
+    }
+
+    function hidePreview() {
+      if (!els.preview) return;
+      els.preview.classList.remove('is-on');
+      els.preview.setAttribute('aria-hidden', 'true');
+    }
+
+    /* ------------------------------ 책 꺼내는 애니메이션 ------------------------------ */
+    async function pickBook(bookEl) {
+      if (!bookEl || libState.flyBusy) return;
+      const item = findItem(bookEl.dataset.kind, bookEl.dataset.n);
+      if (!item) return;
+      hidePreview();
+      if (prefersReduced) { openReader(item); return; }
+      libState.flyBusy = true;
+      const seq = libState.openSeq;
+      const fb = els.flyBook;
+      const abort = () => {
+        els.fly.classList.remove('is-on');
+        fb.classList.remove('is-flip');
+        try { fb.getAnimations().forEach((a) => a.cancel()); } catch (e) {}
+        bookEl.classList.remove('is-pulled', 'is-out');
+        if (libState.pulledEl === bookEl) libState.pulledEl = null;
+      };
+      try {
+        const r = bookEl.getBoundingClientRect();
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const aspect = item.kind === 'magazine' ? (840 / 440) : (840 / 420);
+        let W = Math.min(360, vw * 0.68);
+        let H = W * aspect;
+        const maxH = vh * 0.76;
+        if (H > maxH) { H = maxH; W = H / aspect; }
+        const tx = (vw - W) / 2;
+        const ty = Math.max(12, (vh - H) / 2 - 10);
+
+        fb.style.left = tx + 'px';
+        fb.style.top = ty + 'px';
+        fb.style.width = W + 'px';
+        fb.style.height = H + 'px';
+        fb.classList.remove('is-flip');
+        els.flyCoverImg.src = item.cover;
+        els.flyNo.textContent = item.kind === 'magazine' ? 'VOL. ' + item.vol : '제' + item.n + '호';
+        els.flySub.textContent = item.kind === 'magazine' ? item.title : item.date + ' ' + item.day + '요일';
+        els.fly.classList.add('is-on');
+        bookEl.classList.add('is-pulled');
+        libState.pulledEl = bookEl;
+
+        // 표지 이미지가 아직 안 왔으면 살짝 기다려 쪼그라든 첫 프레임을 피합니다.
+        if (els.flyCoverImg && !els.flyCoverImg.complete) {
+          await Promise.race([
+            new Promise((res) => { els.flyCoverImg.onload = res; els.flyCoverImg.onerror = res; }),
+            sleep(180)
+          ]);
+        }
+        if (seq !== libState.openSeq || !libState.open) { abort(); return; }
+
+        const dx = (r.left + r.width / 2) - (tx + W / 2);
+        const dy = (r.top + r.height / 2) - (ty + H / 2);
+        const sx = Math.max(0.02, r.width / W);
+        const sy = Math.max(0.02, r.height / H);
+        const anim = fb.animate([
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(-2deg) rotateY(-74deg) scale(' + sx + ',' + sy + ')', opacity: 0.85 },
+          { offset: 0.5, transform: 'translate(' + (dx * 0.42) + 'px,' + (dy * 0.42 - 22) + 'px) rotate(-5deg) rotateY(-26deg) scale(' + (sx + (1 - sx) * 0.5) + ',' + (sy + (1 - sy) * 0.5) + ')', opacity: 1 },
+          { transform: 'translate(0px,0px) rotate(0deg) rotateY(0deg) scale(1,1)', opacity: 1 }
+        ], { duration: 640, easing: 'cubic-bezier(.2,.8,.25,1)', fill: 'forwards' });
+        try { await anim.finished; } catch (e) {}
+
+        if (seq !== libState.openSeq || !libState.open) { abort(); return; }
+        bookEl.classList.add('is-out');
+        // 표지가 왼쪽으로 열리며 첫 장이 드러납니다 (펼쳐지는 순간)
+        fb.classList.add('is-flip');
+        await sleep(300);
+        if (seq !== libState.openSeq || !libState.open) { abort(); return; }
+        openReader(item);
+        await sleep(200);
+        els.fly.classList.remove('is-on');
+        try { fb.getAnimations().forEach((a) => a.cancel()); } catch (e) {}
+      } finally {
+        libState.flyBusy = false;
+      }
+    }
+
+    /* ------------------------------ PDF 리더 ------------------------------ */
+    function loadPdfJs() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      if (pdfjsLoading) return pdfjsLoading;
+      pdfjsLoading = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = PDFJS_BASE + 'pdf.min.js';
+        s.async = true;
+        s.onload = () => {
+          if (window.pdfjsLib) {
+            try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js'; } catch (e) {}
+            resolve(window.pdfjsLib);
+          } else reject(new Error('pdf.js를 불러오지 못했습니다.'));
+        };
+        s.onerror = () => reject(new Error('pdf.js CDN 연결 실패'));
+        document.head.appendChild(s);
+      });
+      return pdfjsLoading;
+    }
+
+    function openReader(item) {
+      libState.pdfToken += 1;
+      const token = libState.pdfToken;
+      const isMag = item.kind === 'magazine';
+      els.vKicker.textContent = isMag
+        ? '觀察者 · 잡지 VOL. ' + String(item.n).padStart(2, '0')
+        : '觀察者 · 신문 제' + item.n + '호';
+      els.vTitle.textContent = isMag ? item.title : item.headline;
+      els.vMeta.textContent = isMag
+        ? item.date + ' · ' + item.pages + '면'
+        : item.date + ' ' + item.day + '요일 · ' + item.edition + ' · ' + item.pages + '면';
+      els.vDownload.setAttribute('href', item.file);
+      els.vDownload.setAttribute('download', item.download);
+      els.vOpen.setAttribute('href', item.file);
+      els.viewer.classList.add('is-open');
+      els.viewer.setAttribute('aria-hidden', 'false');
+      els.viewerBody.scrollTop = 0;
+      els.pagebar.hidden = true;
+      libState.pageCount = 0;
+      libState.pageNow = 1;
+      els.pages.innerHTML = '<div class="lib-loading"><span class="lib-spin"></span>『觀察者』 ' + esc(isMag ? 'VOL. ' + item.vol : '제' + item.n + '호') + ' 펼치는 중…</div>';
+      try { els.vBack.focus({ preventScroll: true }); } catch (e) {}
+      renderPdf(item, token);
+    }
+
+    function destroyPdfDoc() {
+      try { if (libState.pdfDoc && libState.pdfDoc.destroy) libState.pdfDoc.destroy(); } catch (e) {}
+      libState.pdfDoc = null;
+    }
+
+    async function renderPdf(item, token) {
+      destroyPdfDoc();
+      try {
+        const pdfjsLib = await loadPdfJs();
+        if (token !== libState.pdfToken) return;
+        const pdf = await pdfjsLib.getDocument({ url: item.file }).promise;
+        if (token !== libState.pdfToken) { try { pdf.destroy(); } catch (e) {} return; }
+        libState.pdfDoc = pdf;
+        const count = pdf.numPages;
+        libState.pageCount = count;
+        libState.pageNow = 1;
+        els.pages.innerHTML = '';
+        // 페이지 자리(비율)를 먼저 잡아 두어 스크롤이 부드럽게
+        const first = await pdf.getPage(1);
+        const vp1 = first.getViewport({ scale: 1 });
+        const holders = [];
+        for (let i = 1; i <= count; i++) {
+          const d = document.createElement('div');
+          d.className = 'lib-page';
+          d.dataset.page = String(i);
+          d.style.aspectRatio = vp1.width + ' / ' + vp1.height;
+          els.pages.appendChild(d);
+          holders.push(d);
+        }
+        els.pagebar.hidden = false;
+        updatePageBar();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const renderOne = async (i) => {
+          if (token !== libState.pdfToken) return;
+          const holder = holders[i - 1];
+          if (!holder || holder.dataset.rendered) return;
+          holder.dataset.rendered = '1';
+          const page = i === 1 ? first : await pdf.getPage(i);
+          if (token !== libState.pdfToken) return;
+          const vp = page.getViewport({ scale: 1 });
+          const targetW = Math.min(Math.max(260, els.viewerBody.clientWidth - (window.innerWidth <= 720 ? 16 : 24)), 720);
+          const scale = (targetW * dpr) / vp.width;
+          const viewport = page.getViewport({ scale: scale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(viewport.width));
+          canvas.height = Math.max(1, Math.round(viewport.height));
+          holder.appendChild(canvas);
+          const ctx = canvas.getContext('2d', { alpha: false });
+          try {
+            await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+          } catch (e) {
+            if (token === libState.pdfToken) holder.removeAttribute('data-rendered');
+            return;
+          }
+          if (token !== libState.pdfToken) return;
+          holder.dataset.rendered = 'done';
+        };
+        await renderOne(1);
+        // 나머지 페이지는 차례로 이어서 미리 그려 둡니다.
+        (async function () {
+          for (let i = 2; i <= count; i++) {
+            if (token !== libState.pdfToken) return;
+            try { await renderOne(i); } catch (e) {}
+            await sleep(12);
+          }
+        })();
+      } catch (err) {
+        if (token !== libState.pdfToken) return;
+        // pdf.js를 못 쓰면 브라우저 기본 PDF 뷰어로 (iframe)
+        els.pagebar.hidden = true;
+        els.pages.innerHTML = '';
+        const wrap = document.createElement('div');
+        wrap.className = 'lib-pdf-fallback';
+        const frame = document.createElement('iframe');
+        frame.className = 'lib-pdf-frame';
+        frame.src = item.file;
+        frame.title = item.kind === 'magazine' ? '관찰자 ' + item.n + '호 ' + item.title : '관찰자 신문 제' + item.n + '호';
+        const note = document.createElement('p');
+        note.className = 'lib-pdf-note';
+        note.innerHTML = '기본 PDF 뷰어로 열었어요. 화면이 비어 있으면 <a href="' + esc(item.file) + '" target="_blank" rel="noopener">새 창에서 열기</a>를 눌러 주세요.';
+        wrap.appendChild(frame);
+        els.pages.appendChild(wrap);
+        els.pages.appendChild(note);
+      }
+    }
+
+    function updatePageBar() {
+      const n = libState.pageCount || 0;
+      const now = libState.pageNow || 1;
+      els.pageNow.textContent = n ? (now + ' / ' + n) : '— / —';
+      els.pagePrev.disabled = now <= 1;
+      els.pageNext.disabled = !n || now >= n;
+    }
+
+    function gotoPage(n) {
+      const count = libState.pageCount;
+      if (!count) return;
+      const target = Math.max(1, Math.min(count, n));
+      const holder = els.pages.querySelector('.lib-page[data-page="' + target + '"]');
+      if (holder) {
+        els.viewerBody.scrollTo({ top: Math.max(0, holder.offsetTop - 10), behavior: prefersReduced ? 'auto' : 'smooth' });
+      }
+      libState.pageNow = target;
+      updatePageBar();
+    }
+
+    function onViewerScroll() {
+      if (!libState.pageCount) return;
+      const body = els.viewerBody;
+      const probe = body.scrollTop + Math.min(body.clientHeight * 0.42, 360);
+      let now = 1;
+      const pages = els.pages.querySelectorAll('.lib-page');
+      for (let i = 0; i < pages.length; i++) {
+        if (pages[i].offsetTop <= probe) now = i + 1;
+      }
+      if (now !== libState.pageNow) { libState.pageNow = now; updatePageBar(); }
+    }
+
+    function closeViewer(silent) {
+      if (!els.viewer.classList.contains('is-open')) return;
+      libState.pdfToken += 1;
+      els.viewer.classList.remove('is-open');
+      els.viewer.setAttribute('aria-hidden', 'true');
+      destroyPdfDoc();
+      if (libState.pulledEl) {
+        libState.pulledEl.classList.remove('is-out', 'is-pulled');
+        libState.pulledEl = null;
+      }
+      setTimeout(() => {
+        if (!els.viewer.classList.contains('is-open')) els.pages.innerHTML = '';
+      }, 340);
+      if (!silent && libState.open) { try { els.close.focus({ preventScroll: true }); } catch (e) {} }
+    }
+
+    /* ------------------------------ 이벤트 ------------------------------ */
+    function syncMobileLibBtn() {
+      const btn = $('mobile-library-open');
+      const floor1 = $('cafe-floor-1');
+      if (!btn || !floor1) return;
+      const onFloor1 = !floor1.classList.contains('hidden');
+      btn.classList.toggle('is-hidden', !onFloor1);
+      btn.setAttribute('aria-hidden', onFloor1 ? 'false' : 'true');
+    }
+
+    function bindEvents() {
+      // 평면도 책장 · 모바일 서고 버튼 (캡처 단계에서 다른 클릭과 겹치지 않게)
+      document.addEventListener('click', (e) => {
+        const trigger = e.target && e.target.closest ? e.target.closest('[data-library-open]') : null;
+        if (!trigger) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openLibrary(trigger);
+      }, true);
+
+      if (els.close) els.close.addEventListener('click', closeLibrary);
+      if (els.vBack) els.vBack.addEventListener('click', () => closeViewer());
+      if (els.vClose) els.vClose.addEventListener('click', () => closeViewer());
+      if (els.pagePrev) els.pagePrev.addEventListener('click', () => gotoPage(libState.pageNow - 1));
+      if (els.pageNext) els.pageNext.addEventListener('click', () => gotoPage(libState.pageNow + 1));
+      if (els.viewerBody) {
+        let raf = 0;
+        els.viewerBody.addEventListener('scroll', () => {
+          if (raf) return;
+          raf = requestAnimationFrame(() => { raf = 0; onViewerScroll(); });
+        }, { passive: true });
+      }
+
+      if (els.overlay) {
+        els.overlay.querySelectorAll('.lib-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const next = tab.dataset.libTab;
+            if (next === libState.tab) return;
+            libState.tab = next;
+            updateTabs();
+            renderShelves();
+          });
+        });
+      }
+
+      if (els.shelves) {
+        els.shelves.addEventListener('click', (e) => {
+          const book = e.target && e.target.closest ? e.target.closest('.lib-book') : null;
+          if (!book) return;
+          pickBook(book);
+        });
+        els.shelves.addEventListener('pointerover', (e) => {
+          if (e.pointerType && e.pointerType !== 'mouse') return;
+          const book = e.target && e.target.closest ? e.target.closest('.lib-book') : null;
+          if (!book) return;
+          const item = findItem(book.dataset.kind, book.dataset.n);
+          if (item) showPreview(book, item);
+        });
+        els.shelves.addEventListener('pointerout', (e) => {
+          const book = e.target && e.target.closest ? e.target.closest('.lib-book') : null;
+          if (!book) return;
+          if (e.relatedTarget && book.contains(e.relatedTarget)) return;
+          hidePreview();
+        });
+        els.shelves.addEventListener('scroll', hidePreview, { passive: true });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (els.viewer && els.viewer.classList.contains('is-open')) {
+          if (e.key === 'Escape') { e.preventDefault(); closeViewer(); }
+          else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); gotoPage(libState.pageNow + 1); }
+          else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); gotoPage(libState.pageNow - 1); }
+        } else if (libState.open) {
+          if (e.key === 'Escape') { e.preventDefault(); closeLibrary(); }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!libState.open) return;
+        clearTimeout(shelfResizeTimer);
+        shelfResizeTimer = setTimeout(() => {
+          if (libState.open && !els.viewer.classList.contains('is-open')) {
+            const top = els.shelves.scrollTop;
+            renderShelves();
+            els.shelves.scrollTop = top;
+          }
+        }, 180);
+      });
+
+      // 모바일 1층에서만 서고 바로가기 버튼 표시 (2층으로 옮기면 숨김)
+      const floor1 = $('cafe-floor-1');
+      if (floor1 && window.MutationObserver) {
+        try { new MutationObserver(syncMobileLibBtn).observe(floor1, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+      }
+      const tabs = $('cafe-floor-tabs');
+      if (tabs) tabs.addEventListener('click', () => setTimeout(syncMobileLibBtn, 0));
+      document.addEventListener('DOMContentLoaded', syncMobileLibBtn);
+      window.addEventListener('load', syncMobileLibBtn);
+      syncMobileLibBtn();
+    }
+
+    function init() {
+      cacheEls();
+      if (!els.overlay || !els.shelves || !els.viewer) return;
+      if (els.countMag) els.countMag.textContent = String(LIB.magazines.length);
+      if (els.countNews) els.countNews.textContent = String(LIB.newspapers.length);
+      const magBtn = document.getElementById('fp-bookcase');
+      if (magBtn) {
+        const cnt = magBtn.querySelector('.fp-bookcase-count');
+        if (cnt) cnt.textContent = '잡지 ' + LIB.magazines.length + ' · 신문 ' + LIB.newspapers.length;
+      }
+      const mobBtn = document.getElementById('mobile-library-open');
+      if (mobBtn) {
+        const sm = mobBtn.querySelector('.mlo-copy small');
+        if (sm) sm.textContent = '라운지 02 책장 — 잡지 ' + LIB.magazines.length + '권 · 신문 ' + LIB.newspapers.length + '호';
+      }
+      bindEvents();
+      libState.open = false;
+      window.__observerLibrary = { state: libState, data: LIB };
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
+
 <script>(function(){if(!window.ResizeObserver)return;document.querySelectorAll('.cafe-floorplan .fp-floor-grid').forEach(function(g){function fit(){var z=g.querySelector('.fp-zone');if(!z||z.clientWidth<50)return;g.style.setProperty('--fpz',Math.max(.6,Math.min(1,(z.clientWidth-6)/312)).toFixed(3));}fit();addEventListener('resize',fit);new ResizeObserver(fit).observe(g);});})();</script>
 </body>
 </html>
