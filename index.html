@@ -7685,13 +7685,13 @@ function avatarComposeGrid(cfg, opts) {
   function drawHead(L) {
     if (view === 'side') {
       // 옆모습: 얼굴이 오른쪽을 향함 — 튀어나온 코 없이 매끈한 실루엣 + 부드러운 턱선
-      const rows = { 2: [6, 9], 3: [5, 10], 4: [4, 10], 5: [4, 11], 6: [4, 11], 7: [4, 11], 8: [4, 11], 9: [5, 10], 10: [6, 9] };
+      const rows = { 2: [6, 9], 3: [5, 10], 4: [4, 10], 5: [4, 11], 6: [4, 11], 7: [4, 11], 8: [4, 11], 9: [4, 11], 10: [5, 10] };
       for (const ys in rows) { const y = Number(ys), [a, b] = rows[ys]; for (let x = a; x <= b; x++) put(L, x, y, skBase); }
       // 뒤통수·관자놀이 그늘 (머리카락 아래) + 이마 윗행 그늘
       for (let y = 5; y <= 9; y++) { put(L, 4, y, skShade); put(L, 5, y, skShade); }
       for (let x = 6; x <= 11; x++) put(L, x, 5, skShade);
-      // 턱선 그늘 (아래 1행만 가볍게)
-      for (let x = 6; x <= 9; x++) put(L, x, 10, skShade);
+      // 턱선 그늘 (아래 1행만 가볍게, 앞모습과 같은 둥근 아래턱)
+      for (let x = 5; x <= 10; x++) put(L, x, 10, skShade);
       // 목
       put(L, 6, 11, skShade); put(L, 7, 11, skShade); put(L, 8, 11, skShade);
       return;
@@ -7715,9 +7715,9 @@ function avatarComposeGrid(cfg, opts) {
   function drawFace() {
     if (view === 'back') return;
     if (view === 'side') {
-      // 옆모습 눈 하나 (cols 8..10, rows 6..8) + 앞볼 은은한 1px 볼터치
+      // 옆모습 눈 하나 (cols 8..10, rows 6..8) + 눈 아래 앞볼 은은한 1px 볼터치(앞모습과 같은 row 9)
       drawEyeSide(eyeId);
-      put(g, 11, 8, BLUSH);
+      put(g, 11, 9, BLUSH);
       return;
     }
     drawEyesFront(eyeId);
