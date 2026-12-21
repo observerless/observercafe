@@ -2987,6 +2987,8 @@
     .avc-item:hover { background: #fff3d6; border-color: #b8996f; }
     .avc-item.is-active { border-color: #b8392f; background: #ffe9b8; box-shadow: 0 0 0 2px #fff6e4, 0 0 0 4px #b8392f; z-index: 1; }
     .avc-item img { width: 28px; height: 44px; image-rendering: pixelated; object-fit: contain; pointer-events: none; }
+    .avc-item-face { padding-top: 5px; }
+    .avc-item-face img { width: 36px; height: 36px; border: 2px solid #e2cfae; background: #ffefc8; }
     .avc-item span { font-size: 8.5px; font-weight: 600; color: #6f5540; line-height: 1.15; text-align: center; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .avc-item.is-active span { color: #8a2a22; font-weight: 800; }
     .avc-color-head { display: flex; align-items: baseline; gap: 8px; margin: 9px 0 6px; }
@@ -3046,6 +3048,7 @@
       .avc-arrow { flex: 0 0 42px; min-height: 48px; }
       .avc-item-grid { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 4px; max-height: 200px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
       .avc-item img { width: 24px; height: 38px; }
+      .avc-item-face img { width: 32px; height: 32px; }
       .avc-swatch { width: 26px; height: 26px; }
       .avc-swatch-cell { width: 32px; }
       .avc-swatch-label { width: 32px; font-size: 7.5px; }
@@ -6945,8 +6948,10 @@
 
 /* ==========================================================================
    커스텀 캐릭터(스타듀밸리식) 16×32(1:2 전신 비율) 도트 레이어 엔진
-   - 외곽선은 카페 도트와 같은 진한 갈색(#5b3b36), 안티에일리어싱 없는 1px 픽셀, 2~3단계 명암
-   - 피부·헤어(50종)·눈(6종)·상의(10종)·하의(5종)·신발(4종)·소품(12종)을 합성
+   - 외곽선: 머리·상의·피부는 카페 도트와 같은 진한 갈색(#5b3b36), 하의·다리·신발은
+     머리카락과 확실히 구분되는 차분한 네이비/슬레이트 계열 외곽선으로 따로 그립니다
+   - 안티에일리어싱 없는 1px 픽셀, 2~3단계 명암
+   - 피부·헤어(50종)·눈(20종, 스타듀밸리식 1×2 세로 픽셀 눈)·상의(10종)·하의(5종)·신발(4종)·소품(12종)을 합성
    - 앞/뒤/좌/우 방향과 서기/걷기/앉기 포즈, 미니맵용 8×16 축소 렌더까지 지원
    ========================================================================== */
 const AV_INK = '#5b3b36';
@@ -6968,16 +6973,41 @@ function avLuminance(hex) {
   const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
   return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
 }
+// 눈 홍채의 밝은 부분: 어두운 색도 채도를 살려 맑은 색으로 밝힙니다(밤색 눈 → 호박빛, 파랑 → 하늘빛)
+function avEyeBright(hex) {
+  const c = avHexToRgb(hex);
+  let r = c.r / 255, g = c.g / 255, b = c.b / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  let h = 0, s = 0; const l0 = (mx + mn) / 2;
+  if (mx !== mn) {
+    const d = mx - mn;
+    s = l0 > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
+    h /= 6;
+  }
+  s = Math.min(1, Math.max(0.42, s * 1.15));
+  const l = Math.min(0.62, l0 + 0.22);
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1; if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const out = [hue2rgb(p, q, h + 1 / 3), hue2rgb(p, q, h), hue2rgb(p, q, h - 1 / 3)];
+  return '#' + out.map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
+}
 
 const AV_SKINS = [
-  { name: '밝은 크림', base: '#ffe6cc', shade: '#f2cba9', deep: '#e2b28c' },
-  { name: '살구', base: '#fbd9b8', shade: '#e9bd96', deep: '#d7a47a' },
-  { name: '복숭아', base: '#f6c9a4', shade: '#e0ab82', deep: '#c99166' },
-  { name: '웜 베이지', base: '#e9b488', shade: '#cf976a', deep: '#b57e52' },
-  { name: '허니', base: '#d69b69', shade: '#b97e4f', deep: '#9e663b' },
-  { name: '캐러멜', base: '#b97e52', shade: '#97623c', deep: '#7d4d2c' },
-  { name: '코코아', base: '#8f5e3c', shade: '#6f462a', deep: '#58351e' },
-  { name: '다크 초콜릿', base: '#6b452e', shade: '#503222', deep: '#3c2418' }
+  { name: '밝은 아이보리', base: '#fff4e6', shade: '#f6dfc8', deep: '#e5c3a3' },
+  { name: '라이트 피치', base: '#ffe9d4', shade: '#f6d2b6', deep: '#e4b494' },
+  { name: '살구', base: '#fcdcc0', shade: '#ecc2a3', deep: '#d7a380' },
+  { name: '웜 베이지', base: '#f1c6a0', shade: '#d9a980', deep: '#bf8c64' },
+  { name: '허니', base: '#dfae80', shade: '#c28f62', deep: '#a5734a' },
+  { name: '캐러멜', base: '#c58f64', shade: '#a36f4a', deep: '#855838' },
+  { name: '코코아', base: '#9a6845', shade: '#784e30', deep: '#5f3c23' },
+  { name: '다크 초콜릿', base: '#744e36', shade: '#583a29', deep: '#422b1e' }
 ];
 const AV_HAIR_COLORS = [
   { name: '먹갈색', hex: '#3a2a26' }, { name: '다크브라운', hex: '#5b3b36' }, { name: '체스트넛', hex: '#8a5a3a' },
@@ -7027,9 +7057,46 @@ const AV_HAIR_STYLES = [
   { id: 'sheerbangs', name: '시스루뱅' }, { id: 'sidepart', name: '사이드 파트' }, { id: 'updo', name: '업스타일' }, { id: 'bubblepony', name: '버블 포니테일' }
 ];
 const AV_EYE_STYLES = [
-  { id: 'round', name: '동그란 눈' }, { id: 'sparkle', name: '반짝이는 눈' }, { id: 'smile', name: '반달 웃는 눈' },
-  { id: 'sleepy', name: '나른한 눈' }, { id: 'big', name: '초롱초롱 큰 눈' }, { id: 'wink', name: '윙크' }
+  { id: 'sdv', name: '스타듀 기본 눈' }, { id: 'clear', name: '맑은 1×2 눈' }, { id: 'sclera', name: '흰자 강조 눈' },
+  { id: 'smile', name: '반달 웃는 눈' }, { id: 'gentle', name: '순한 처진 눈' }, { id: 'cat', name: '날카로운 고양이 눈' },
+  { id: 'cool', name: '시크한 무표정' }, { id: 'sleepy', name: '나른한 반눈' }, { id: 'doze', name: '졸린 눈' },
+  { id: 'winkL', name: '왼쪽 윙크' }, { id: 'winkR', name: '오른쪽 윙크' }, { id: 'bright', name: '초롱 반짝 눈' },
+  { id: 'lash', name: '속눈썹 눈' }, { id: 'surprised', name: '동그란 놀란 눈' }, { id: 'eyesmile', name: '눈웃음' },
+  { id: 'thrill', name: '찌릿 눈' }, { id: 'fox', name: '여우 눈' }, { id: 'dog', name: '강아지 눈' },
+  { id: 'liner', name: '아이라인 눈' }, { id: 'star', name: '별빛 눈' }
 ];
+/* 눈 패턴: 앞모습 왼쪽 눈 3칸(가로 4·5·6, 세로 5·6·7) 기준 글리프.
+   오른쪽 눈은 R(없으면 L을 좌우 반전). 글리프: k=라인, W/w=흰자, c=크림 흰자, e=홍채, E=밝은 홍채, D=어두운 홍채, d=홍채 그림자, B=눈썹 */
+const AV_EYE_PATTERNS = {
+  sdv:       { L: ['BB.', '.ce', '.wE'] },
+  clear:     { L: ['...', '.cE', '.wE'] },
+  sclera:    { L: ['...', 'cce', 'wwE'] },
+  smile:     { L: ['...', '.k.', 'k.k'] },
+  gentle:    { L: ['BB.', '.ce', 'kwE'] },
+  cat:       { L: ['...', 'kke', '.DE'] },
+  cool:      { L: ['...', 'kkk', '..e'] },
+  sleepy:    { L: ['...', 'kk.', '.wE'] },
+  doze:      { L: ['...', '...', 'kkk'] },
+  winkL:     { L: ['...', '.k.', 'k.k'], R: ['...', '.ce', '.wE'] },
+  winkR:     { L: ['...', '.ce', '.wE'], R: ['...', '.k.', 'k.k'] },
+  bright:    { L: ['...', '.We', 'wWE'] },
+  lash:      { L: ['k..', 'kce', '.wE'] },
+  surprised: { L: ['...', 'cDc', 'wew'] },
+  eyesmile:  { L: ['...', '.k.', 'kEk'] },
+  thrill:    { L: ['...', 'kWD', '.wE'] },
+  fox:       { L: ['...', '.ce', 'kDE'] },
+  dog:       { L: ['...', '.cE', 'wWE'] },
+  liner:     { L: ['k..', 'kkk', 'kwE'] },
+  star:      { L: ['...', '.wD', 'kWE'] }
+};
+/* 옆모습 눈: 얼굴이 오른쪽을 향하므로 가로 9·10·11, 세로 6·7 세 칸 */
+const AV_EYE_SIDE = {
+  sdv: ['ce.', 'wE.'], clear: ['cE.', 'wE.'], sclera: ['cce', 'wwE'], smile: ['.k.', 'k.k'],
+  gentle: ['ce.', 'kwE'], cat: ['kce', '.DE'], cool: ['kkk', '..e'], sleepy: ['kk.', '.wE'], doze: ['...', 'kkk'],
+  winkL: ['...', 'k.k'], winkR: ['ce.', 'wE.'], bright: ['Wce', 'wWE'], lash: ['kce', '.wE'],
+  surprised: ['cDc', 'wew'], eyesmile: ['.k.', 'kEk'], thrill: ['kWD', '.wE'], fox: ['.ce', 'kDE'],
+  dog: ['cE.', 'wWE'], liner: ['kkk', 'kwE'], star: ['.wD', 'kWE']
+};
 const AV_TOP_STYLES = [
   { id: 'knit', name: '니트' }, { id: 'hoodie', name: '후드' }, { id: 'shirt', name: '셔츠' }, { id: 'overall', name: '멜빵바지' },
   { id: 'jacket', name: '재킷' }, { id: 'apron', name: '앞치마' }, { id: 'stripe', name: '줄무늬 티' }, { id: 'offshoulder', name: '오프숄더' },
@@ -7132,9 +7199,12 @@ function avatarComposeGrid(cfg, opts) {
   const tShade = avMix(tc, '#2a1712', 0.28), tDeep = avMix(tc, '#2a1712', 0.48), tHi = avMix(tc, '#ffffff', 0.34);
   const bc = c.bottomColor;
   const bShade = avMix(bc, '#2a1712', 0.30), bDeep = avMix(bc, '#2a1712', 0.50), bHi = avMix(bc, '#ffffff', 0.30);
+  // 하의·다리·신발 외곽선: 머리카락(#5b3b36 갈색)과 겉보기에 섞이지 않는 차분한 네이비·슬레이트 계열
+  const bInk = avMix(avMix(bc, '#0f1420', 0.74), '#2a3a58', 0.34);
   const sc = c.shoeColor;
   const sShade = avMix(sc, '#2a1712', 0.32), sDeep = avMix(sc, '#2a1712', 0.52), sHi = avMix(sc, '#ffffff', 0.38);
   const ec = c.eyeColor || '#3a2a26', ecShade = avMix(ec, '#2a1712', 0.42), ecDark = avMix(ec, '#000000', 0.45);
+  const ecHi = avEyeBright(ec), ELINE = '#3a2a26';
   const INK = AV_INK;
   const CREAM = '#fff6e4', CREAM_SH = '#e2d0b0';
   const PINK = avMix(skin.base, '#f2707c', 0.45), MOUTH = avMix(skin.base, '#a03a30', 0.62);
@@ -7184,14 +7254,14 @@ function avatarComposeGrid(cfg, opts) {
   };
   // inkOverwrite=true  : 외곽선이 앞에 그려진 레이어(뒤쪽 머리 등)를 덮음
   // inkOverwrite=false : 외곽선은 빈 칸에만 (얼굴·눈을 덮지 않도록 머리카락·소품에 사용)
-  const drawLayer = (drawFn, inkOverwrite = true) => {
+  const drawLayer = (drawFn, inkOverwrite = true, inkColor = INK) => {
     const L = layer();
     drawFn(L);
     for (let y = 0; y < AV_H; y++) for (let x = 0; x < AV_W; x++) if (L[y][x]) g[y][x] = L[y][x];
     const m = inkMask(L);
     for (let y = 0; y < AV_H; y++) for (let x = 0; x < AV_W; x++) {
       if (!m[y][x]) continue;
-      if (inkOverwrite || g[y][x] == null) g[y][x] = INK;
+      if (inkOverwrite || g[y][x] == null) g[y][x] = inkColor;
     }
   };
   // 거울: 오른쪽 보기로 그린 뒤 왼쪽 보기는 좌우 반전
@@ -7637,68 +7707,34 @@ function avatarComposeGrid(cfg, opts) {
     put(g, 7, 9, MOUTH); put(g, 8, 9, MOUTH);
   }
 
-  function drawEyesFront(style) {
-    const L = g;
-    const eyeL = 'round';
-    // 기본: 왼눈 cols 5..6, 오른눈 cols 9..10, rows 6..7
-    if (style === 'smile') {
-      // 반달 웃는 눈 ^ ^
-      [[5, 6, 7], [6, 5, 6]].forEach(() => {});
-      put(L, 5, 7, INK); put(L, 6, 6, ec); put(L, 7, 7, INK);
-      put(L, 8, 7, INK); put(L, 9, 6, ec); put(L, 10, 7, INK);
-      put(L, 6, 7, INK); put(L, 9, 7, INK);
-      return;
-    }
-    if (style === 'sleepy') {
-      for (const [a, b] of [[5, 6], [9, 10]]) {
-        put(L, a, 6, INK); put(L, b, 6, INK);
-        put(L, a, 7, ec); put(L, b, 7, ecShade);
+  function avEyeCmap() {
+    return { k: ELINE, W: '#ffffff', w: '#ffffff', c: '#fff4e6', e: ec, E: ecHi, D: ecDark, d: ecShade, B: hDeep };
+  }
+  // 글리프 패턴을 격자에 찍습니다. mirror=true 면 좌우 반전(오른쪽 눈)
+  function avStampEyes(rows, x0, y0, mirror) {
+    if (!rows) return;
+    const cmap = avEyeCmap();
+    for (let j = 0; j < rows.length; j++) {
+      const r = rows[j];
+      for (let i = 0; i < r.length; i++) {
+        const ch = mirror ? r[r.length - 1 - i] : r[i];
+        if (ch === '.') continue;
+        const col = cmap[ch];
+        if (col) put(g, x0 + i, y0 + j, col);
       }
-      return;
-    }
-    if (style === 'big') {
-      // 초롱초롱 큰 눈: 3칸 폭 × 3칸 높이
-      hline(L, 5, 1, 0, null);
-      [[4, 6], [9, 11]].forEach(([a, b], i) => {
-        put(L, a, 6, ec); put(L, a + 1, 6, ec); put(L, b, 6, ec);
-        put(L, a, 7, ec); put(L, a + 1, 7, '#ffffff'); put(L, a + 2, 7, ecDark); put(L, b, 7, ec);
-        put(L, a, 8, ecShade); put(L, a + 1, 8, ecShade); put(L, b, 8, ecShade);
-      });
-      put(L, 5, 6, '#ffffff'); put(L, 10, 6, '#ffffff');
-      return;
-    }
-    // round / sparkle / wink
-    for (const [a, b, shine] of [[5, 6, 5], [9, 10, 10]]) {
-      put(L, a, 6, ec); put(L, b, 6, ec);
-      put(L, shine, 6, '#ffffff');
-      put(L, a, 7, ecShade); put(L, b, 7, ecShade);
-      put(L, a + 1, 7, ecDark); put(L, b - 1, 7, ecDark);
-    }
-    if (style === 'sparkle') {
-      put(L, 5, 5, '#ffffff'); put(L, 6, 7, '#ffffff'); put(L, 10, 5, '#ffffff'); put(L, 9, 7, '#ffffff');
-      put(L, 4, 6, ecShade); put(L, 11, 6, ecShade);
-    }
-    if (style === 'wink') {
-      // 오른쪽 눈 감은 반달
-      put(L, 9, 7, INK); put(L, 10, 7, INK); put(L, 9, 6, skBase); put(L, 10, 6, skBase);
-      put(L, 8, 7, INK); put(L, 11, 6, INK);
     }
   }
 
+  function drawEyesFront(style) {
+    const pat = AV_EYE_PATTERNS[style] || AV_EYE_PATTERNS.sdv;
+    // 왼쪽 눈 cols 4..6, 오른쪽 눈 cols 9..11, rows 5..7 (스타듀밸리식 1×2 세로 흰자+홍채)
+    avStampEyes(pat.L, 4, 5, false);
+    avStampEyes(pat.R || pat.L, 9, 5, true);
+  }
+
   function drawEyeSide(style) {
-    const L = g;
-    if (style === 'smile') { put(L, 9, 7, INK); put(L, 10, 6, ec); put(L, 11, 7, INK); put(L, 10, 7, INK); return; }
-    if (style === 'sleepy') { put(L, 9, 6, INK); put(L, 10, 6, INK); put(L, 9, 7, ec); put(L, 10, 7, ec); return; }
-    if (style === 'big') {
-      put(L, 9, 6, ec); put(L, 10, 6, '#ffffff'); put(L, 11, 6, ec);
-      put(L, 9, 7, ec); put(L, 10, 7, ecDark); put(L, 11, 7, ec);
-      put(L, 9, 8, ecShade); put(L, 10, 8, ecShade); put(L, 11, 8, ecShade);
-      return;
-    }
-    put(L, 9, 6, ec); put(L, 10, 6, '#ffffff');
-    put(L, 9, 7, ecShade); put(L, 10, 7, ecDark);
-    if (style === 'sparkle') { put(L, 8, 5, '#ffffff'); put(L, 10, 8, '#ffffff'); }
-    if (style === 'wink') { put(L, 9, 7, INK); put(L, 10, 7, INK); put(L, 9, 6, skBase); put(L, 10, 6, skBase); put(L, 8, 7, INK); put(L, 11, 6, INK); }
+    const rows = AV_EYE_SIDE[style] || AV_EYE_SIDE.sdv;
+    avStampEyes(rows, 9, 6, false);
   }
 
   /* =====================================================================
@@ -7901,7 +7937,7 @@ function avatarComposeGrid(cfg, opts) {
      레이어 순서대로 합성
      ===================================================================== */
   drawLayer(drawBackHair, true);
-  drawLayer(drawLower, true);
+  drawLayer(drawLower, true, bInk);
   drawLayer(drawTorso, true);
   drawLayer(drawHead, true);
   drawFace();
@@ -7965,6 +8001,35 @@ function avatarPngDataUrl(cfg, opts) {
     for (const k of _avPngCache.keys()) { _avPngCache.delete(k); if (++n >= 60) break; }
   }
   _avPngCache.set(key, url);
+  return url;
+}
+
+// 눈 고르기 썸네일용: 얼굴~머리 부분만 잘라 크게 보여 주는 데이터 URL (가로 2..13, 세로 1..12)
+const _avFaceCache = new Map();
+function avatarFacePngDataUrl(cfg) {
+  const c = cafeSanitizeAvatarConfig(cfg);
+  if (!c) return '';
+  const key = JSON.stringify(c) + '|face';
+  if (_avFaceCache.has(key)) return _avFaceCache.get(key);
+  const grid = avatarComposeGrid(c, { dir: 'front', pose: 'stand', step: 0 });
+  const x0 = 2, y0 = 1, w = 12, h = 12;
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  let url = '';
+  if (ctx) {
+    ctx.imageSmoothingEnabled = false;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const col = grid[y0 + y] && grid[y0 + y][x0 + x];
+      if (col) { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); }
+    }
+    try { url = canvas.toDataURL('image/png'); } catch (e) { url = ''; }
+  }
+  if (_avFaceCache.size > 420) {
+    let n = 0;
+    for (const k of _avFaceCache.keys()) { _avFaceCache.delete(k); if (++n >= 60) break; }
+  }
+  _avFaceCache.set(key, url);
   return url;
 }
 
@@ -10624,7 +10689,7 @@ const AV_HAIR_BEHIND = {};
     const AVC_CAT_META = {
       skin: { id: 'skin', title: '피부톤', hint: '자연스러운 8가지 피부 톤', field: 'skin', list: AV_SKINS, colorField: '' },
       hair: { id: 'hair', title: '헤어스타일', hint: '50종 헤어 (남자·여자·개성) + 16색 팔레트', field: 'hairStyle', list: AV_HAIR_STYLES, colorField: 'hairColor', colors: AV_HAIR_COLORS, colorLabel: '머리색' },
-      eyes: { id: 'eyes', title: '눈 모양 · 색', hint: '6종 눈 + 홍채 색', field: 'eyeStyle', list: AV_EYE_STYLES, colorField: 'eyeColor', colors: AV_EYE_COLORS, colorLabel: '눈동자 색' },
+      eyes: { id: 'eyes', title: '눈 모양 · 색', hint: '20종 눈 + 홍채 색', field: 'eyeStyle', list: AV_EYE_STYLES, colorField: 'eyeColor', colors: AV_EYE_COLORS, colorLabel: '눈동자 색' },
       top: { id: 'top', title: '상의', hint: '10종 스타일 + 색상', field: 'topStyle', list: AV_TOP_STYLES, colorField: 'topColor', colors: AV_TOP_COLORS, colorLabel: '옷 색' },
       bottom: { id: 'bottom', title: '하의', hint: '5종 스타일 + 색상', field: 'bottomStyle', list: AV_BOTTOM_STYLES, colorField: 'bottomColor', colors: AV_BOTTOM_COLORS, colorLabel: '하의 색' },
       shoes: { id: 'shoes', title: '신발', hint: '4종 스타일 + 색상', field: 'shoeStyle', list: AV_SHOE_STYLES, colorField: 'shoeColor', colors: AV_SHOE_COLORS, colorLabel: '신발 색' },
@@ -10693,12 +10758,13 @@ const AV_HAIR_BEHIND = {};
       if (!meta) return;
       const cur = Number(avcDraft[meta.field]) || 0;
       const total = meta.list.length;
-      const dots = total <= 20 ? meta.list.map((_, i) => `<i class="avc-dot${i === cur ? ' is-on' : ''}"></i>`).join('') : `<span class="avc-dots-progress">◈ ${total}종 중 ${cur + 1}번째</span>`;
+      const dots = total <= 12 ? meta.list.map((_, i) => `<i class="avc-dot${i === cur ? ' is-on' : ''}"></i>`).join('') : `<span class="avc-dots-progress">◈ ${total}종 중 ${cur + 1}번째</span>`;
+      const isEyesTab = meta.id === 'eyes';
       const thumbs = meta.list.map((it, i) => {
         const testCfg = Object.assign({}, avcDraft);
         testCfg[meta.field] = i;
-        const src = avatarPngDataUrl(testCfg, {});
-        return `<button type="button" class="avc-item${i === cur ? ' is-active' : ''}" data-avc-index="${i}" title="${escapeHtml(it.name)}" aria-label="${escapeHtml(it.name)}" aria-pressed="${i === cur ? 'true' : 'false'}"><img src="${src}" alt="" draggable="false" /><span>${escapeHtml(it.name)}</span></button>`;
+        const src = isEyesTab ? avatarFacePngDataUrl(testCfg) : avatarPngDataUrl(testCfg, {});
+        return `<button type="button" class="avc-item${i === cur ? ' is-active' : ''}${isEyesTab ? ' avc-item-face' : ''}" data-avc-index="${i}" title="${escapeHtml(it.name)}" aria-label="${escapeHtml(it.name)}" aria-pressed="${i === cur ? 'true' : 'false'}"><img src="${src}" alt="" draggable="false" /><span>${escapeHtml(it.name)}</span></button>`;
       }).join('');
       let colorsHtml = '';
       if (meta.id === 'skin') {
