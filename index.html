@@ -15769,9 +15769,9 @@ const OBSERVER_LIBRARY = {
           leaf.appendChild(copyCanvasFace(twoUp ? canvases[tgtLeft] : canvases[tgtRight], 'lib-flip-back'));
           paintPage(els.pageRight, tgtRight, null);
           keyframes = [
-            { transform: 'rotateY(0deg)', filter: 'brightness(1)' },
-            { offset: 0.5, transform: 'rotateY(-90deg)', filter: 'brightness(.84)' },
-            { transform: 'rotateY(-180deg)', filter: 'brightness(1)' }
+            { transform: 'rotateY(0deg)' },
+            { offset: 0.5, transform: 'rotateY(-90deg)' },
+            { transform: 'rotateY(-180deg)' }
           ];
         } else if (twoUp) {
           // 이전 장(양면): 왼쪽 장이 책등을 축으로 오른쪽으로 되돌아갑니다
@@ -15780,9 +15780,9 @@ const OBSERVER_LIBRARY = {
           leaf.appendChild(copyCanvasFace(canvases[tgtRight], 'lib-flip-back'));
           paintPage(els.pageLeft, tgtLeft, els.endpaper);
           keyframes = [
-            { transform: 'rotateY(0deg)', filter: 'brightness(1)' },
-            { offset: 0.5, transform: 'rotateY(90deg)', filter: 'brightness(.84)' },
-            { transform: 'rotateY(180deg)', filter: 'brightness(1)' }
+            { transform: 'rotateY(0deg)' },
+            { offset: 0.5, transform: 'rotateY(90deg)' },
+            { transform: 'rotateY(180deg)' }
           ];
         } else {
           // 이전 장(단면): 새 장이 왼쪽에서 넘어와 덮습니다
@@ -15791,9 +15791,9 @@ const OBSERVER_LIBRARY = {
           leaf.appendChild(copyCanvasFace(canvases[curRight], 'lib-flip-back'));
           paintPage(els.pageRight, tgtRight, null);
           keyframes = [
-            { transform: 'rotateY(-180deg)', filter: 'brightness(1)' },
-            { offset: 0.5, transform: 'rotateY(-90deg)', filter: 'brightness(.84)' },
-            { transform: 'rotateY(0deg)', filter: 'brightness(1)' }
+            { transform: 'rotateY(-180deg)' },
+            { offset: 0.5, transform: 'rotateY(-90deg)' },
+            { transform: 'rotateY(0deg)' }
           ];
         }
         els.book.appendChild(leaf);
