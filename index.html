@@ -7065,7 +7065,7 @@ const AV_EYE_STYLES = [
   { id: 'thrill', name: '찌릿 눈' }, { id: 'fox', name: '여우 눈' }, { id: 'dog', name: '강아지 눈' },
   { id: 'liner', name: '아이라인 눈' }, { id: 'star', name: '별빛 눈' }
 ];
-/* 눈 패턴: 앞모습 왼쪽 눈 3칸(가로 4·5·6 = 바깥·가운데·안쪽, 세로 5·6·7 = 속눈썹줄·윗눈·아랫눈) 기준 글리프.
+/* 눈 패턴: 앞모습 왼쪽 눈 3칸(가로 4·5·6 = 바깥·가운데·안쪽, 세로 6·7·8 = 속눈썹줄·윗눈·아랫눈) 기준 글리프.
    오른쪽 눈은 R(없으면 L을 좌우 반전), 옆모습은 S(없으면 L).
    글리프: k=속눈썹 라인, B=눈썹 포인트, W/w=흰자, h=반짝임, e/E/D/d=홍채, c=크림 흰자 */
 const AV_EYE_PATTERNS = {
@@ -7090,7 +7090,7 @@ const AV_EYE_PATTERNS = {
   liner:     { L: ['kkk', 'kkE', '.WE'] },
   star:      { L: ['kkk', '.wE', '.Wh'] }
 };
-/* 옆모습 눈(오른쪽 보기 기준): 가로 8·9·10, 세로 5·6·7 — 뒤(9)=흰자, 앞(10)=홍채, col 11 은 앞턱 여백.
+/* 옆모습 눈(오른쪽 보기 기준): 가로 8·9·10, 세로 6·7·8 — 뒤(9)=흰자, 앞(10)=홍채, col 11 은 앞턱 여백.
    앞모습과 같은 글리프 언어를 쓰되 속눈썹 줄이 얼굴을 덮지 않도록 2칸 중심으로 정리 */
 const AV_EYE_SIDE = {
   sdv:       ['.kk', '.wD', '.WE'],
@@ -7225,6 +7225,8 @@ function avatarComposeGrid(cfg, opts) {
   const INK = AV_INK;
   const CREAM = '#fff6e4', CREAM_SH = '#e2d0b0';
   const PINK = avMix(skin.base, '#f2707c', 0.45), MOUTH = avMix(skin.base, '#a03a30', 0.62);
+  // 은은한 볼터치: 피부톤에 자연스럽게 녹아드는 연한 핑크
+  const BLUSH = avMix(skin.base, '#f2707c', 0.38);
 
   const hairId = AV_HAIR_STYLES[c.hairStyle].id;
   const topId = AV_TOP_STYLES[c.topStyle].id;
@@ -7708,16 +7710,19 @@ function avatarComposeGrid(cfg, opts) {
   }
 
   /* =====================================================================
-     5) 얼굴 (눈) — 스타듀밸리식: 입·진한 볼터치 없이 깨끗한 얼굴 여백
+     5) 얼굴 (눈·볼터치) — 스타듀밸리식: 입 없음, 눈 아래 은은한 볼터치
      ===================================================================== */
   function drawFace() {
     if (view === 'back') return;
     if (view === 'side') {
-      // 옆모습 눈 하나 (cols 8..10, rows 5..7) — 입·볼터치 없음
+      // 옆모습 눈 하나 (cols 8..10, rows 6..8) + 앞볼 은은한 1px 볼터치
       drawEyeSide(eyeId);
+      put(g, 11, 8, BLUSH);
       return;
     }
     drawEyesFront(eyeId);
+    // 눈 아래 양 볼 바깥쪽 은은한 1px 볼터치 (좌우 2px, 입은 없음)
+    put(g, 4, 9, BLUSH); put(g, 11, 9, BLUSH);
   }
 
   function avEyeCmap() {
@@ -7740,15 +7745,15 @@ function avatarComposeGrid(cfg, opts) {
 
   function drawEyesFront(style) {
     const pat = AV_EYE_PATTERNS[style] || AV_EYE_PATTERNS.sdv;
-    // 왼쪽 눈 cols 4..6, 오른쪽 눈 cols 9..11, rows 5..7 (스타듀밸리식: 속눈썹 줄 + 바깥쪽 흰자 1×2 + 안쪽 홍채 1×2)
-    avStampEyes(pat.L, 4, 5, false);
-    avStampEyes(pat.R || pat.L, 9, 5, true);
+    // 왼쪽 눈 cols 4..6, 오른쪽 눈 cols 9..11, rows 6..8 (스타듀밸리식: 속눈썹 줄 + 바깥쪽 흰자 1×2 + 안쪽 홍채 1×2)
+    avStampEyes(pat.L, 4, 6, false);
+    avStampEyes(pat.R || pat.L, 9, 6, true);
   }
 
   function drawEyeSide(style) {
     const rows = AV_EYE_SIDE[style] || AV_EYE_SIDE.sdv;
-    // 옆모습: cols 8..10, rows 5..7 (뒤=흰자, 앞=홍채, col 11 은 앞턱 여백)
-    avStampEyes(rows, 8, 5, false);
+    // 옆모습: cols 8..10, rows 6..8 (뒤=흰자, 앞=홍채, col 11 은 앞턱 여백)
+    avStampEyes(rows, 8, 6, false);
   }
 
   /* =====================================================================
@@ -7770,15 +7775,15 @@ function avatarComposeGrid(cfg, opts) {
     if (view === 'side') {
       const fn = SIDE_FN[hairId];
       if (fn) fn.call(null, L, CTX); else drawHairSide(L, sp);
-      // 옆모습 눈 영역(cols 8..10, rows 5..7)은 앞머리가 덮지 않도록 정리
-      for (let y = 5; y <= 7; y++) for (let x = 8; x <= 10; x++) L[y][x] = null;
+      // 옆모습 눈 영역(cols 8..10, rows 6..8)은 앞머리가 덮지 않도록 정리 (row 5 는 이마·앞머리로 유지)
+      for (let y = 6; y <= 8; y++) for (let x = 8; x <= 10; x++) L[y][x] = null;
       return L;
     }
     const fn = FRONT_FN[hairId];
     if (fn) fn.call(null, CTX, L); else drawHairFront(L, sp);
-    // 스타듀밸리식: 앞머리가 이마·눈을 답답하게 덮지 않도록 눈 영역(cols 5..10, rows 5..7)의 머리카락만 정리
-    // (옆머리 cols 2·3·12·13 과 얼굴 가장자리 cols 4·11 은 유지)
-    for (let y = 5; y <= 7; y++) for (let x = 5; x <= 10; x++) L[y][x] = null;
+    // 스타듀밸리식: 앞머리가 이마·눈을 답답하게 덮지 않도록 눈 영역(cols 5..10, rows 6..8)의 머리카락만 정리
+    // (row 5 이마·앞머리와 옆머리 cols 2·3·12·13, 얼굴 가장자리 cols 4·11 은 유지)
+    for (let y = 6; y <= 8; y++) for (let x = 5; x <= 10; x++) L[y][x] = null;
     return L;
   }
 
@@ -8021,7 +8026,7 @@ function avatarPngDataUrl(cfg, opts) {
   return url;
 }
 
-// 눈 고르기 썸네일용: 얼굴~머리 부분만 잘라 크게 보여 주는 데이터 URL (가로 2..13, 세로 1..12)
+// 눈 고르기 썸네일용: 얼굴~머리 부분만 잘라 크게 보여 주는 데이터 URL (가로 2..13, 세로 1..12 — 1px 내려온 눈 rows 6..8 이 세로 중앙에 오도록)
 const _avFaceCache = new Map();
 function avatarFacePngDataUrl(cfg) {
   const c = cafeSanitizeAvatarConfig(cfg);
@@ -8029,7 +8034,7 @@ function avatarFacePngDataUrl(cfg) {
   const key = JSON.stringify(c) + '|face';
   if (_avFaceCache.has(key)) return _avFaceCache.get(key);
   const grid = avatarComposeGrid(c, { dir: 'front', pose: 'stand', step: 0 });
-  const x0 = 2, y0 = 1, w = 12, h = 12;
+  const x0 = 2, y0 = 1, w = 12, h = 12;   // rows 1..12: 눈(6..8) 중심 row 7 이 썸네일 중앙(6.5)에 오도록 유지
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d');
