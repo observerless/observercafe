@@ -10773,7 +10773,7 @@ const AV_HAIR_BEHIND = {};
       const wf = {
         clear: 'brightness(1) saturate(1)',
         cloudy: 'brightness(.93) saturate(.78) contrast(.97)',
-        fog: 'brightness(.98) saturate(.55) contrast(.9)',
+        fog: 'brightness(.98) saturate(.66) contrast(.93)',
         rain: 'brightness(.64) saturate(.72) hue-rotate(7deg)',
         snow: 'brightness(1.10) saturate(.5)',
         storm: 'brightness(.5) saturate(.62) hue-rotate(10deg)'
@@ -10788,7 +10788,7 @@ const AV_HAIR_BEHIND = {};
       const wt = {
         clear: [[255, 255, 255, .09], [35, 45, 34, .07]],
         cloudy: [[72, 82, 98, .12], [52, 62, 80, .16]],
-        fog: [[220, 225, 228, .26], [226, 230, 232, .32]],
+        fog: [[220, 225, 228, .15], [226, 230, 232, .20]],
         rain: [[27, 42, 61, .18], [27, 42, 61, .28]],
         snow: [[226, 237, 246, .10], [236, 243, 249, .18]],
         storm: [[15, 20, 35, .30], [15, 20, 35, .42]]
@@ -10858,6 +10858,7 @@ const AV_HAIR_BEHIND = {};
 
     function cafeApplySky() {
       const w = CAFE_SKY.weather, t = CAFE_SKY.tod;
+      const wxChanged = currentCafeWeather !== w;
       currentCafeWeather = w; currentCafeTod = t;
       const st = cafeSkyPaint(w, t);
       document.querySelectorAll('.fp-window-wall').forEach(wall => {
@@ -10869,7 +10870,7 @@ const AV_HAIR_BEHIND = {};
         wall.style.setProperty('--wx-filter', st.filter);
         wall.style.setProperty('--wx-tint', st.tint);
       });
-      weatherParticles = makeCafeWeatherParticles(w);
+      if (wxChanged || !weatherParticles.length) weatherParticles = makeCafeWeatherParticles(w);
       const statusText = document.getElementById('weather-status-text');
       if (statusText) statusText.textContent = cafeSkyChipText();
       // 집필 스튜디오 미니맵의 창 밖 하늘도 같이 맞춥니다.
