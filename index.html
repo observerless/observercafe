@@ -615,10 +615,11 @@
     .fp-window-wall::before {
       content:""; position:absolute; z-index:0; inset:10px 12px 13px;
       background-image:url("images/fp_window_view.jpg"); background-size:cover; background-position:center 54%; background-repeat:no-repeat;
+      filter: var(--wx-filter, none); transition: filter .9s ease;
     }
-    .fp-window-wall.weather-rain::before { filter:brightness(.62) saturate(.72) hue-rotate(7deg); }
-    .fp-window-wall.weather-snow::before { filter:brightness(1.12) saturate(.48); }
-    .fp-window-wall.weather-sunset::before { filter:sepia(.56) saturate(1.35) hue-rotate(-8deg) brightness(.96); }
+    /* 창밖 하늘: 수동 날씨 버튼 없이 한국 시간(새벽·아침·낮·노을·밤)과 서울 실제 날씨에 맞춰
+       JS(cafeApplySky)가 아래 CSS 변수를 바꿉니다. */
+    .fp-window-wall.wx-clear::before { filter: var(--wx-filter, none); }
     .fp-window-pane {
       position:relative; z-index:1; min-width:0; height:132px; overflow:hidden;
       border:7px solid #6c4c31; border-radius:3px; background:transparent;
@@ -971,8 +972,9 @@
       pointer-events:none;
       background:
         linear-gradient(115deg,rgba(255,255,255,.17),transparent 20%,transparent 73%,rgba(255,255,255,.10)),
-        linear-gradient(180deg,rgba(255,255,255,.09),transparent 32%,rgba(35,45,34,.07));
+        var(--wx-tint, linear-gradient(180deg,rgba(255,255,255,.09),transparent 32%,rgba(35,45,34,.07)));
       box-shadow:inset 0 0 0 2px rgba(255,255,255,.42);
+      transition: background .9s ease;
     }
     .fp-window-wall > .cafe-weather-canvas {
       position:absolute;
@@ -997,14 +999,31 @@
       text-shadow:0 1px 3px rgba(0,0,0,.55);
       pointer-events:none;
     }
-    .fp-window-wall.weather-rain::after {
-      background:linear-gradient(180deg,rgba(27,42,61,.18),rgba(27,42,61,.28));
+    /* 2층 옥상 통창도 같은 하늘 변수(--wx-filter/--wx-tint)를 따릅니다.
+       밤에는 원래의 별 헤더 밤하늘, 새벽·아침·낮·노을에는 시간대별 하늘 그라데이션. */
+    #cafe-floor-2 .fp2-sky::before { transition: filter .9s ease; }
+    #cafe-floor-2 .fp2-sky.tod-morning::before {
+      background-image: linear-gradient(180deg,#9fd0ef 0%,#cfe8f6 55%,#fbead0 100%);
+      filter: var(--wx-filter, none);
     }
-    .fp-window-wall.weather-snow::after {
-      background:linear-gradient(180deg,rgba(226,237,246,.10),rgba(236,243,249,.18));
+    #cafe-floor-2 .fp2-sky.tod-day::before {
+      background-image: linear-gradient(180deg,#86c1e8 0%,#bfe0f2 55%,#f4e4c8 100%);
+      filter: var(--wx-filter, none);
     }
-    .fp-window-wall.weather-sunset::after {
-      background:linear-gradient(180deg,rgba(255,166,105,.10),rgba(170,82,53,.22));
+    #cafe-floor-2 .fp2-sky.tod-sunset::before {
+      background-image: linear-gradient(180deg,#4d4472 0%,#a35e72 42%,#ef9a58 78%,#ffd28c 100%);
+      filter: var(--wx-filter, none);
+    }
+    #cafe-floor-2 .fp2-sky.tod-dawn::before {
+      background-image: linear-gradient(180deg,#333c68 0%,#7a6392 42%,#d99893 78%,#ffd8b4 100%);
+      filter: var(--wx-filter, none);
+    }
+    #cafe-floor-2 .fp2-sky::after {
+      background:
+        linear-gradient(115deg,rgba(255,255,255,.10),transparent 26%,transparent 74%,rgba(255,255,255,.06)),
+        var(--wx-tint, linear-gradient(180deg,rgba(12,16,30,.08),rgba(12,16,30,.34)));
+      box-shadow: inset 0 0 0 2px rgba(255,214,150,.26);
+      transition: background .9s ease;
     }
 
     @media (max-width:900px) {
@@ -1442,7 +1461,7 @@
     .cafe-floorplan #fp-window-seats .fp-seat-btn:nth-child(3n) { --seat-img:url(images/chair_back_g3.png); }
     .cafe-floorplan .fp-sofa-scene .fp-seat-btn:nth-child(n) { --seat-img:none; }
     .cafe-floorplan .fp-seat-btn, .cafe-floorplan .fp-seat-btn:hover, .cafe-floorplan .fp-seat-btn.is-taken, .cafe-floorplan .fp-seat-btn.is-mine {
-      background-color:transparent !important; background-image:var(--seat-img) !important; background-repeat:no-repeat !important; background-position:center 36px !important; background-size:48px 60px !important; border:0 !important; box-shadow:none !important; }
+      background-color:transparent !important; background-image:var(--seat-img) !important; background-repeat:no-repeat !important; background-position:center 24px !important; background-size:48px 72px !important; border:0 !important; box-shadow:none !important; }
     .fp-seat-row { position:relative; box-sizing:border-box; height:112px; min-height:112px; padding-top:0; align-items:flex-start; flex-wrap:nowrap; }
     #fp-window-seats { margin-top:4px; justify-content:space-between; gap:2px; padding-bottom:0; background:url(images/runner.png) 0 100%/48px 24px repeat-x; }
     .fp-seat-btn { position:relative; top:0; flex:none; width:48px; height:110px; min-height:110px; max-height:110px; overflow:visible; padding:0; border-radius:0; transition:none; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; }
@@ -1469,7 +1488,7 @@
     .cafe-floorplan #fp-window-seats { margin-top:-26px; padding-top:0; height:116px; min-height:116px; z-index:3; }
     .cafe-floorplan #fp-window-seats .fp-seat-btn { flex-direction:column; justify-content:flex-start; height:114px; min-height:114px; max-height:114px; }
     .cafe-floorplan #fp-window-seats .fp-seat-btn, .cafe-floorplan #fp-window-seats .fp-seat-btn:hover, .cafe-floorplan #fp-window-seats .fp-seat-btn.is-taken, .cafe-floorplan #fp-window-seats .fp-seat-btn.is-mine { background-image:none !important; }
-    .cafe-floorplan #fp-window-seats .fp-seat-btn::after { content:''; position:absolute; left:0; top:46px; width:48px; height:50px; z-index:4; pointer-events:none; background:var(--seat-img) center/100% 100% no-repeat; image-rendering:pixelated; }
+    .cafe-floorplan #fp-window-seats .fp-seat-btn::after { content:''; position:absolute; left:0; top:24px; width:48px; height:72px; z-index:4; pointer-events:none; background:var(--seat-img) center/100% 100% no-repeat; image-rendering:pixelated; }
     /* 소파 자리: 소파 등받이에 기대어 앉은 모습 (의자 없음) */
     .cafe-floorplan .fp-sofa-scene .fp-seat-row { height:auto; min-height:0; padding-top:0; align-items:flex-start; }
     .cafe-floorplan .fp-sofa-scene .fp-seat-btn { height:110px; min-height:110px; max-height:110px; margin-top:-8px; }
@@ -1603,7 +1622,9 @@
     .cafe-mini.is-folded .cafe-mini-map { display:none; }
     .cafe-mini-map { display:block; margin-top:-3px; padding:0 4px 4px; border:3px solid var(--px-ink); background:url(images/floor_wood.png) 0 0/64px 32px; cursor:pointer; image-rendering:pixelated; }
     .cm-win { height:8px; margin:0 -4px 4px; border-bottom:3px solid var(--px-ink); background:repeating-linear-gradient(90deg,var(--sky,#9bd4f5) 0 20px,#8a5a33 20px 22px); }
-    .cm-w-sunny { --sky:#9bd4f5; } .cm-w-rain { --sky:#7f93a8; } .cm-w-snow { --sky:#e3edf5; } .cm-w-sunset { --sky:#f2a65a; }
+    .cm-w-clear { --sky:#9bd4f5; } .cm-w-cloudy { --sky:#b9c6cf; } .cm-w-fog { --sky:#c6cdd0; } .cm-w-rain { --sky:#7f93a8; } .cm-w-snow { --sky:#e3edf5; } .cm-w-storm { --sky:#5f6f86; }
+    .cm-tod-dawn { --sky:#dcb6c4; } .cm-tod-morning { --sky:#a8d6f2; } .cm-tod-day { --sky:#9bd4f5; } .cm-tod-sunset { --sky:#f2a65a; } .cm-tod-night { --sky:#2b3654; }
+    .cm-tod-night.cm-w-rain, .cm-tod-night.cm-w-storm { --sky:#1f2940; } .cm-tod-night.cm-w-snow { --sky:#5a6a86; } .cm-tod-night.cm-w-cloudy, .cm-tod-night.cm-w-fog { --sky:#39445e; }
     .cm-line { display:flex; justify-content:space-between; align-items:flex-end; gap:5px; margin-top:4px; }
     .cm-zone { display:flex; flex-direction:column; align-items:center; gap:2px; }
     .cm-zone > b { font:400 5px/1 var(--px-font); color:#fff6e4; text-shadow:1px 1px 0 var(--px-ink); }
@@ -1789,7 +1810,6 @@
     #mobile-room-people .msr-me { position:absolute; top:4px; right:4px; padding:2px 4px; font-size:9px; }
 
     @media (max-width:767px) {
-      .weather-quick-controls { display:none !important; }
 
       /* 접기 버튼 */
       #cafe-music-player .lp-player-head { grid-template-columns:minmax(0,1fr) auto auto; }
@@ -2207,7 +2227,7 @@
     #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn { --seat-img: url(images/chair_back_g1.png); }
     #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn:nth-child(3n+2) { --seat-img: url(images/chair_back_g2.png); }
     #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn:nth-child(3n) { --seat-img: url(images/chair_back_g3.png); }
-    #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn::after { content: ''; position: absolute; left: 0; top: 46px; width: 48px; height: 50px; z-index: 4; pointer-events: none; background: var(--seat-img) center/100% 100% no-repeat; image-rendering: pixelated; }
+    #cafe-floor-2 #fp2-terrace-seats .fp-seat-btn::after { content: ''; position: absolute; left: 0; top: 24px; width: 48px; height: 72px; z-index: 4; pointer-events: none; background: var(--seat-img) center/100% 100% no-repeat; image-rendering: pixelated; }
 
 #cafe-floor-2 .fp-desk-surface-counter .desk-pencil .dp-txt { display: none !important; }
     /* 08 다락 큰 테이블 */
@@ -2974,7 +2994,8 @@
     .avc-dots { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
     .avc-dot { display: block; width: 6px; height: 6px; border: 1px solid #b99a70; background: transparent; }
     .avc-dot.is-on { background: #b8392f; border-color: #7a221f; }
-    .avc-item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 5px; margin-bottom: 10px; max-height: 264px; overflow-y: auto; overscroll-behavior: contain; padding: 3px 4px 3px 2px; border: 2px solid #e2cfae; background: #fbf1dd; scrollbar-width: thin; scrollbar-color: #c9a77d #f2e3c8; }
+    .avc-item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 5px; margin-bottom: 6px; max-height: min(42vh, 300px); overflow-y: auto; overscroll-behavior: contain; padding: 3px 4px 3px 2px; border: 2px solid #e2cfae; background: #fbf1dd; scrollbar-width: thin; scrollbar-color: #c9a77d #f2e3c8; }
+    .avc-grid-hint { margin: 0 2px 9px; font-size: 9.5px; color: #9a7d5f; letter-spacing: -.01em; }
     .avc-item-grid::-webkit-scrollbar { width: 8px; }
     .avc-item-grid::-webkit-scrollbar-thumb { background: #c9a77d; border: 2px solid #f2e3c8; }
     .avc-item-grid::-webkit-scrollbar-track { background: #f2e3c8; }
@@ -3474,11 +3495,7 @@
             <div class="min-w-0">
               <div class="flex items-center flex-wrap gap-2">
                 <div class="weather-quick-controls">
-                  <span id="weather-status-text" class="weather-current-chip">현재날씨 ☀️</span>
-                  <button type="button" data-weather="sunny" class="weather-btn cafe-weather-btn weather-quick-btn" title="맑음" aria-label="창밖 날씨를 맑음으로 변경">☀️</button>
-                  <button type="button" data-weather="rain" class="weather-btn cafe-weather-btn weather-quick-btn" title="비" aria-label="창밖 날씨를 비로 변경">🌧️</button>
-                  <button type="button" data-weather="snow" class="weather-btn cafe-weather-btn weather-quick-btn" title="눈" aria-label="창밖 날씨를 눈으로 변경">❄️</button>
-                  <button type="button" data-weather="sunset" class="weather-btn cafe-weather-btn weather-quick-btn" title="노을" aria-label="창밖 날씨를 노을로 변경">🌅</button>
+                  <span id="weather-status-text" class="weather-current-chip" title="한국 시간(Asia/Seoul)과 서울의 실제 날씨에 맞춰 자동으로 바뀌어요">서울 자동 · 불러오는 중…</span>
                 </div>
               </div>
             </div>
@@ -6212,13 +6229,7 @@
       try { applyRemoteDeskDocs(data.desks || {}); } catch (err) {}
       try { applyRemoteDeskNotes(data.notes || {}, floor); } catch (err) {}
       try { syncSharedDeskPresence(); } catch (err) {}
-      if (Number(floor) === 2) return;   // 2층 문서는 필담·소품만 담당합니다. (창밖 날씨는 한 하늘로 공유)
-      const weather = String(data.weather || '');
-      if (!['sunny', 'rain', 'snow', 'sunset'].includes(weather)) return;
-      const room = cafeLobbyRoom();
-      if (room && room.weather === weather) return;
-      if (room) room.weather = weather;
-      if (state.viewMode === 'cafe') applyCafeWeather(weather, false);
+      // 창밖 하늘은 한국 시간·서울 실제 날씨로 자동 결정합니다. (옛 문서의 weather 값은 무시)
     }
 
     function cafeLobbyHandleEvents(snap) {
@@ -6281,13 +6292,6 @@
             createdAt: serverTimestamp()
           }).catch(err => console.warn('인사 이벤트 전송 실패:', err));
         } catch (err) { console.warn('인사 이벤트 전송 실패:', err); }
-      } else if (payload.type === 'weather-change') {
-        try {
-          setDoc(doc(fbDb, CAFE_ROOM_COLL, CAFE_ROOM_DOC_ID), {
-            weather: String(payload.weather || 'sunny'),
-            updatedAt: serverTimestamp()
-          }, { merge: true }).catch(err => console.warn('날씨 동기화 실패:', err));
-        } catch (err) { console.warn('날씨 동기화 실패:', err); }
       }
     }
 
@@ -6758,6 +6762,7 @@
         if (isDrawMode) setDrawMode(false);
         renderCafeLounge();
         resizeCafeWeatherCanvas();
+        try { cafeApplySky(); } catch (err) {}
         try { refreshDeskChatPanels(); } catch (err) {}
         if (state.cafe.musicPlaying) {
           cafeMusicEngine.start();
@@ -6825,9 +6830,10 @@
       const room = state.cafe && state.cafe.rooms && state.cafe.rooms['room-1'];
       if (!room || !Array.isArray(room.seats)) return;
 
-      const weather = ['sunny', 'rain', 'snow', 'sunset'].includes(room.weather) ? room.weather : 'sunny';
+      const weather = CAFE_SKY.weather || 'clear';
+      const skyTod = CAFE_SKY.tod || 'day';
       const floor = activeCafeFloor();
-      const sig = [weather, floor, state.cafe.waitingMode ? 'w' : 'a', cafeMiniFolded ? 'f' : 'o',
+      const sig = [weather, skyTod, floor, state.cafe.waitingMode ? 'w' : 'a', cafeMiniFolded ? 'f' : 'o',
         room.seats.map(seat => seat.occupant ? `${seat.seatNumber}:${seat.occupant.id}:${seat.occupant.avatarEmoji}:${seat.occupant.photoDataUrl ? 'p' + String(seat.occupant.photoDataUrl).length : ''}:${avatarConfigSig(seat.occupant.avatarConfig)}:${seat.occupant.isUser ? 1 : 0}` : '').join('|')].join('#');
       if (!force && sig === cafeMiniLastSig) return;
       cafeMiniLastSig = sig;
@@ -6857,12 +6863,12 @@
       const zone = (no, body) => `<div class="cm-zone"><b>${no}</b><div class="cm-row">${body}</div></div>`;
 
       document.getElementById('cafe-mini-map').innerHTML = floor === 2
-        ? `<div class="cm-win cm-w-${weather} cm-win-up"></div>` +
+        ? `<div class="cm-win cm-w-${weather} cm-tod-${skyTod} cm-win-up"></div>` +
           `<div class="cm-line">${zone('07', range(31, 36, stool))}${zone('08', table(37, 40, chair))}</div>` +
           `<div class="cm-line">${zone('09', `<div class="cm-sofa">${range(41, 44, cushion)}</div>`)}${zone('10', range(45, 48, chair))}</div>` +
           `<div class="cm-line">${zone('11', table(49, 50, chair) + table(51, 52, chair) + table(53, 54, chair))}${zone('12', table(55, 57, chair) + table(58, 60, chair))}</div>` +
           `<div class="cm-me">${(() => { const my = getMySeatNumberInRoom(room); if (!my) return state.cafe.waitingMode ? '대기 모드' : '2층 자리 선택 전'; return my > 30 ? `2층 · 내 자리 ${my}번` : `1층 ${my}번에 앉아 있어요`; })()}</div>`
-        : `<div class="cm-win cm-w-${weather}"></div>` +
+        : `<div class="cm-win cm-w-${weather} cm-tod-${skyTod}"></div>` +
           `<div class="cm-line">${zone('01', range(1, 6, stool))}${zone('02', range(7, 10, chair))}${zone('03', `<div class="cm-sofa">${range(11, 14, cushion)}</div>`)}</div>` +
           `<div class="cm-line">${zone('04', range(15, 18, chair))}${zone('05', table(19, 20, chair) + table(21, 22, chair) + table(23, 24, chair))}${zone('06', table(25, 27, chair) + table(28, 30, chair))}</div>` +
           `<div class="cm-me">${(() => { const my = getMySeatNumberInRoom(room); if (!my) return state.cafe.waitingMode ? '대기 모드' : '자리 선택 전'; return my <= 30 ? `내 자리 · ${my}번` : `2층 ${my}번에 앉아 있어요`; })()}</div>`;
@@ -7117,38 +7123,62 @@ const AV_EYE_SIDE = {
 const AV_TOP_STYLES = [
   { id: 'knit', name: '니트' }, { id: 'hoodie', name: '후드' }, { id: 'shirt', name: '셔츠' }, { id: 'overall', name: '멜빵바지' },
   { id: 'jacket', name: '재킷' }, { id: 'apron', name: '앞치마' }, { id: 'stripe', name: '줄무늬 티' }, { id: 'offshoulder', name: '오프숄더' },
-  { id: 'varsity', name: '야구 점퍼' }, { id: 'cardigan', name: '가디건' }
+  { id: 'varsity', name: '야구 점퍼' }, { id: 'cardigan', name: '가디건' },
+  { id: 'checkshirt', name: '체크셔츠' }, { id: 'turtleneck', name: '터틀넥' }, { id: 'vest', name: '니트 조끼' }, { id: 'coat', name: '트렌치 코트' },
+  { id: 'suspender', name: '멜빵 셔츠' }, { id: 'sailor', name: '세일러 카라' }, { id: 'blouse', name: '블라우스' }, { id: 'polo', name: '카라 티' },
+  { id: 'cable', name: '케이블 니트' }, { id: 'track', name: '트랙 재킷' }
 ];
 const AV_BOTTOM_STYLES = [
   { id: 'jeans', name: '청바지' }, { id: 'slacks', name: '슬랙스' }, { id: 'skirt', name: 'A라인 치마' },
-  { id: 'longskirt', name: '롱스커트' }, { id: 'shorts', name: '반바지' }
+  { id: 'longskirt', name: '롱스커트' }, { id: 'shorts', name: '반바지' },
+  { id: 'wide', name: '와이드 팬츠' }, { id: 'pleated', name: '플리츠 스커트' }, { id: 'jogger', name: '조거팬츠' },
+  { id: 'corduroy', name: '코듀로이 팬츠' }, { id: 'cargo', name: '카고팬츠' }, { id: 'miniskirt', name: '미니스커트' }, { id: 'culottes', name: '컬로츠' }
 ];
 const AV_SHOE_STYLES = [
-  { id: 'sneakers', name: '스니커즈' }, { id: 'loafers', name: '로퍼' }, { id: 'boots', name: '부츠' }, { id: 'slippers', name: '슬리퍼' }
+  { id: 'sneakers', name: '스니커즈' }, { id: 'loafers', name: '로퍼' }, { id: 'boots', name: '부츠' }, { id: 'slippers', name: '슬리퍼' },
+  { id: 'maryjane', name: '메리제인' }, { id: 'sandals', name: '샌들' }, { id: 'mule', name: '뮬' }, { id: 'walker', name: '워커' }, { id: 'hightop', name: '하이탑' }
 ];
+/* 소품 번호는 v2 인덱스입니다. (v1: 3=헤드폰 → 제거되어 '없음'으로 이동, 4~11 → 3~10)
+   음성 대화용 라운지 헤드셋은 좌석 머리 위에 따로 그려지므로 헤드폰 소품을 뺐습니다. */
 const AV_ACC_STYLES = [
   { id: 'none', name: '없음' }, { id: 'glasses', name: '둥근 안경' }, { id: 'sunglasses', name: '선글라스' },
-  { id: 'headphones', name: '헤드폰' }, { id: 'ribbon', name: '리본' }, { id: 'catears', name: '고양이 귀' },
+  { id: 'ribbon', name: '리본' }, { id: 'catears', name: '고양이 귀' },
   { id: 'mug', name: '커피 머그' }, { id: 'beret', name: '베레모' }, { id: 'flower', name: '꽃 꽂이' },
-  { id: 'scarf', name: '목도리' }, { id: 'crown', name: '왕관' }, { id: 'star', name: '별 머리핀' }
+  { id: 'scarf', name: '목도리' }, { id: 'crown', name: '왕관' }, { id: 'star', name: '별 머리핀' },
+  { id: 'squareglasses', name: '사각 안경' }, { id: 'halfrim', name: '하금테 안경' },
+  { id: 'beanie', name: '비니' }, { id: 'ballcap', name: '볼캡' }, { id: 'headband', name: '헤어밴드' },
+  { id: 'hairpin', name: '머리핀' }, { id: 'necklace', name: '목걸이' }, { id: 'tote', name: '토트백' },
+  { id: 'crossbag', name: '크로스백' }, { id: 'leaf', name: '잎사귀' }
 ];
 
+const AV_CONFIG_VERSION = 2;
 function avatarConfigDefault() {
   return {
-    v: 1, skin: 1, hairStyle: 1, hairColor: '#8a5a3a', eyeStyle: 0, eyeColor: '#3a2a26',
+    v: AV_CONFIG_VERSION, skin: 1, hairStyle: 1, hairColor: '#8a5a3a', eyeStyle: 0, eyeColor: '#3a2a26',
     topStyle: 0, topColor: '#6f9fd1', bottomStyle: 0, bottomColor: '#4a6b8a',
     shoeStyle: 0, shoeColor: '#f4efe4', acc: 0
   };
 }
 
+/* v1 → v2 소품 번호 이동: 3=헤드폰(제거)은 '없음'(0)으로, 4~11(리본~별)은 한 칸 앞(3~10)으로. */
+function avatarLegacyAccIndex(n) {
+  const v = Number(n);
+  if (!Number.isInteger(v) || v < 0) return 0;
+  if (v === 3) return 0;
+  if (v > 3 && v <= 11) return v - 1;
+  return v < AV_ACC_STYLES.length ? v : 0;
+}
+
 function cafeSanitizeAvatarConfig(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  if (Number(raw.v) !== 1) return null;
+  const ver = Number(raw.v);
+  if (ver !== 1 && ver !== AV_CONFIG_VERSION) return null;
   const def = avatarConfigDefault();
   const idx = (v, arr, fb) => { const n = Number(v); return Number.isInteger(n) && n >= 0 && n < arr.length ? n : fb; };
   const hex = (v, fb) => (/^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v).toLowerCase() : fb);
+  const accIdx = ver === 1 ? avatarLegacyAccIndex(raw.acc) : idx(raw.acc, AV_ACC_STYLES, def.acc);
   return {
-    v: 1,
+    v: AV_CONFIG_VERSION,
     skin: idx(raw.skin, AV_SKINS, def.skin),
     hairStyle: idx(raw.hairStyle, AV_HAIR_STYLES, def.hairStyle),
     hairColor: hex(raw.hairColor, def.hairColor),
@@ -7160,7 +7190,7 @@ function cafeSanitizeAvatarConfig(raw) {
     bottomColor: hex(raw.bottomColor, def.bottomColor),
     shoeStyle: idx(raw.shoeStyle, AV_SHOE_STYLES, def.shoeStyle),
     shoeColor: hex(raw.shoeColor, def.shoeColor),
-    acc: idx(raw.acc, AV_ACC_STYLES, def.acc)
+    acc: accIdx
   };
 }
 function avatarConfigSig(cfg) {
@@ -7177,7 +7207,7 @@ function avatarRandomConfig(seed) {
   const pick = arr => arr[Math.floor(rnd() * arr.length)];
   const def = avatarConfigDefault();
   return {
-    v: 1,
+    v: AV_CONFIG_VERSION,
     skin: Math.floor(rnd() * AV_SKINS.length),
     hairStyle: Math.floor(rnd() * AV_HAIR_STYLES.length),
     hairColor: pick(AV_HAIR_COLORS).hex,
@@ -7347,14 +7377,18 @@ function avatarComposeGrid(cfg, opts) {
      2) 하의 · 다리 · 신발
      ===================================================================== */
   function drawLower(L) {
-    const isSkirt = botId === 'skirt' || botId === 'longskirt';
+    const isSkirt = botId === 'skirt' || botId === 'longskirt' || botId === 'pleated' || botId === 'miniskirt';
     const isShorts = botId === 'shorts';
+    const isWide = botId === 'wide' || botId === 'culottes';
+    const isCalfOpen = botId === 'culottes';
     const sit = pose === 'sit';
     const liftL = (pose === 'walk' && step === 0) ? 1 : 0;
     const liftR = (pose === 'walk' && step === 1) ? 1 : 0;
+    const isBootShoe = shoeId === 'boots' || shoeId === 'walker' || shoeId === 'hightop';
+    const bootTop = shoeId === 'hightop' ? 26 : 25;
 
     if (view === 'side') {
-      drawLowerSide(L, { isSkirt, isShorts, sit, liftL, liftR });
+      drawLowerSide(L, { isSkirt, isShorts, sit, liftL, liftR, isWide, isCalfOpen, isBootShoe, bootTop });
       return;
     }
 
@@ -7364,37 +7398,46 @@ function avatarComposeGrid(cfg, opts) {
     put(L, 4, 19, bShade); put(L, 11, 19, bShade);
     if (botId === 'jeans') { put(L, 7, 19, bShade); put(L, 8, 19, bShade); }
     if (botId === 'slacks') { put(L, 6, 19, bShade); put(L, 9, 19, bShade); }
+    if (botId === 'corduroy' || botId === 'cargo' || botId === 'jogger') { put(L, 7, 19, bShade); put(L, 8, 19, bShade); }
 
-    if (botId === 'skirt' || botId === 'longskirt') {
-      // A라인 치마 / 롱스커트
-      const rows = botId === 'skirt' ? [20, 21, 22, 23] : [20, 21, 22, 23, 24, 25, 26, 27, 28, 29];
+    if (isSkirt) {
+      // A라인 치마 / 롱스커트 / 플리츠 스커트 / 미니스커트
+      const rows = botId === 'miniskirt' ? [20, 21, 22]
+        : (botId === 'skirt' ? [20, 21, 22, 23]
+          : (botId === 'pleated' ? [20, 21, 22, 23, 24, 25] : [20, 21, 22, 23, 24, 25, 26, 27, 28, 29]));
       rows.forEach((y, i) => {
         const flare = Math.min(3, 1 + Math.floor(i * 0.7));
-        const x0 = 4 - flare + (botId === 'skirt' && i === rows.length - 1 ? 0 : 0);
-        const x1 = 11 + flare;
         const w = sit && i < 3 ? Math.min(4, 2 + i) : flare;
         const a = Math.max(1, 4 - w), b = Math.min(14, 11 + w);
         for (let x = a; x <= b; x++) {
           let col = bc;
-          if (x <= a + 1) col = bHi; else if (x === a + 2) col = hc === tc ? bShade : bShade;
+          if (x <= a + 1) col = bHi; else if (x === a + 2) col = bShade;
           if (x >= b - 1) col = bShade;
           if ((x + y) % 5 === 0 && x > a + 1 && x < b - 1) col = bShade;
           if (x === a + 3 || x === b - 3) col = bShade;
+          if (botId === 'pleated') {
+            // 플리츠: 세로 주름을 또렷하게 번갈아 (bc ↔ bShade), 양 끝은 밝고 어두운 림
+            col = ((x - a) % 2 === 0) ? bc : bShade;
+            if (x === a) col = bHi;
+            if (x === b) col = bShade;
+            if (y === rows[rows.length - 1] && ((x - a) % 2 === 1)) col = bDeep;
+          }
           put(L, x, y, col);
         }
       });
-      if (botId === 'skirt') {
-        if (sit) { /* 앉으면 치마가 무릎을 덮음 → 아래 다리 살짝 */ rect(L, 4, 24, 11, 24, bc); }
-        // 종아리 (스커트 아래)
-        const legTop = sit ? 24 : 24;
+      if (botId === 'pleated') { hline(L, 20, 4, 11, bHi); put(L, 4, 20, bShade); put(L, 11, 20, bShade); put(L, 7, 20, bShade); put(L, 8, 20, bShade); }
+      if (botId === 'miniskirt') { put(L, 7, 22, bShade); put(L, 8, 22, bShade); }
+      if (botId === 'longskirt') {
+        if (sit) rect(L, 3, 24, 12, 24, bc);
+        drawShoesFront(L, sit ? 29 : 30, 0, 0);
+      } else {
+        // 스커트 아래 종아리
+        const legTop = botId === 'miniskirt' ? 23 : (botId === 'pleated' ? 26 : 24);
         for (let y = legTop; y <= 27; y++) {
           for (let x = 4; x <= 6; x++) put(L, x, y, x === 4 ? skBase : skShade);
           for (let x = 9; x <= 11; x++) put(L, x, y, x === 9 ? skBase : skShade);
         }
         drawShoesFront(L, 28, 0, 0);
-      } else {
-        if (sit) rect(L, 3, 24, 12, 24, bc);
-        drawShoesFront(L, sit ? 29 : 30, 0, 0);
       }
       return;
     }
@@ -7410,16 +7453,32 @@ function avatarComposeGrid(cfg, opts) {
           if (isShorts) { col = (y === yB) ? bShade : bc; }
           if (x === x0 && wide) col = bHi;
           if (x === x1 && wide) col = bShade;
-          if (x === 7 || x === 8) col = (y === 20) ? bHi : bShade;   // 무릎 사이 주름
+          if (x === 7 || x === 8) col = (y === 20) ? bHi : bShade;
           if (y === 21 && (x === 5 || x === 6 || x === 9 || x === 10)) col = bHi;
+          if (botId === 'corduroy' && wide) col = ((x % 2) === 0) ? bc : bShade;
+          if (botId === 'jogger' && y === yB) col = (x === 7 || x === 8 || x === x0 || x === x1) ? bDeep : bShade;
+          if (botId === 'cargo' && y === 22 && (x === 3 || x === 12)) col = bDeep;
           put(L, x, y, col);
         }
       }
       // 정강이 (row 24~27)
       for (let y = 24; y <= 27; y++) {
-        for (let x = 4; x <= 6; x++) put(L, x, y, isShorts ? (x === 4 || x === 5 ? skBase : skShade) : (x === 4 ? bHi : (x === 6 ? bShade : bc)));
-        for (let x = 9; x <= 11; x++) put(L, x, y, isShorts ? (x === 9 || x === 10 ? skBase : skShade) : (x === 9 ? bHi : (x === 11 ? bShade : bc)));
-        if (shoeId === 'boots' && !isShorts) { for (let x = 4; x <= 6; x++) put(L, x, y, x === 4 ? sHi : sc); for (let x = 9; x <= 11; x++) put(L, x, y, x === 9 ? sHi : sc); }
+        const bare = isShorts || (isCalfOpen && y >= 26);
+        for (let x = 4; x <= 6; x++) {
+          let col = bare ? (x === 4 || x === 5 ? skBase : skShade) : (x === 4 ? bHi : (x === 6 ? bShade : bc));
+          if (botId === 'corduroy' && !bare) col = (x === 5) ? bShade : bc;
+          put(L, x, y, col);
+        }
+        for (let x = 9; x <= 11; x++) {
+          let col = bare ? (x === 9 || x === 10 ? skBase : skShade) : (x === 9 ? bHi : (x === 11 ? bShade : bc));
+          if (botId === 'corduroy' && !bare) col = (x === 10) ? bShade : bc;
+          put(L, x, y, col);
+        }
+        if (isBootShoe && !isShorts && y >= bootTop) {
+          for (let x = 4; x <= 5; x++) put(L, x, y, x === 4 ? sHi : sc);
+          for (let x = 10; x <= 11; x++) put(L, x, y, x === 9 ? sHi : sc);
+        }
+        if (botId === 'jogger' && !bare && y >= 26) { for (let x = 4; x <= 6; x++) put(L, x, y, x === 4 ? bDeep : bShade); for (let x = 9; x <= 11; x++) put(L, x, y, x === 10 ? bDeep : bShade); }
         if (y === 27) { put(L, 4, y, bShade); put(L, 11, y, bShade); put(L, 6, y, bShade); put(L, 9, y, bShade); }
       }
       drawShoesFront(L, 28, 0, 0, true);
@@ -7428,33 +7487,40 @@ function avatarComposeGrid(cfg, opts) {
 
     /* ---- 서기 / 걷기 앞·뒷모습 ---- */
     const legEndL = 27 - liftL, legEndR = 27 - liftR;
-    for (let y = 20; y <= 27; y++) {
-      if (y <= legEndL) {
-        for (let x = 4; x <= 6; x++) {
-          let col;
-          if (isShorts && y > 22) col = (x === 4 || x === 5) ? skBase : skShade;
-          else col = (x === 4) ? (botId === 'jeans' ? bHi : bHi) : (x === 6 ? bShade : bc);
-          if (!isShorts && y === 27) col = bShade;
-          if (shoeId === 'boots' && !isShorts && y >= 25) col = (x === 4 ? sHi : sc);
-          put(L, x, y, col);
+    const drawLegCols = (y, isLeft, end) => {
+      if (y > end) return;
+      const baseCols = isLeft ? [4, 5, 6] : [9, 10, 11];
+      const wideCols = isLeft ? [3, 4, 5, 6] : [9, 10, 11, 12];
+      const bareRow = isShorts ? y > 22 : (isCalfOpen && y >= 26);
+      const wideRow = isWide && y >= 21 && !bareRow;
+      const cargoRow = botId === 'cargo' && y >= 22 && y <= 24;
+      const cols = wideRow ? wideCols : (cargoRow ? wideCols : baseCols);
+      for (const x of cols) {
+        let col;
+        if (bareRow) col = isLeft ? (x <= 5 ? skBase : skShade) : (x <= 10 ? skBase : skShade);
+        else if (wideRow) col = isLeft ? (x === 3 ? bHi : (x === 6 ? bShade : bc)) : (x === 9 ? bHi : (x === 12 ? bShade : bc));
+        else if (cargoRow) col = isLeft ? (x === 3 ? (y === 22 ? bDeep : bShade) : (x === 4 ? (y === 24 ? bDeep : bc) : (x === 6 ? bShade : bc))) : (x === 12 ? (y === 22 ? bDeep : bShade) : (x === 9 ? (y === 24 ? bDeep : bc) : (x === 11 ? bShade : bc)));
+        else col = isLeft ? (x === 4 ? bHi : (x === 6 ? bShade : bc)) : (x === 9 ? bHi : (x === 11 ? bShade : bc));
+        if (!bareRow) {
+          if (botId === 'corduroy') col = isLeft ? (x === 4 ? bHi : (x === 5 ? bShade : bc)) : (x === 9 ? bc : (x === 10 ? bHi : bShade));
+          if (botId === 'jogger') {
+            col = isLeft ? (x === 4 ? bHi : (x === 6 ? bShade : bc)) : (x === 9 ? bHi : (x === 11 ? bShade : bc));
+            if (y >= 26) col = isLeft ? (x === 4 ? bDeep : bShade) : (x === 10 ? bDeep : bShade);
+          }
+          if ((botId === 'wide' && y === 27) || (botId === 'culottes' && y === 25)) col = isLeft ? (x === 3 ? bHi : bShade) : (x === 12 ? bShade : bShade);
+          if (isBootShoe && y >= bootTop) col = isLeft ? (x === (wideRow || cargoRow ? 3 : 4) ? sHi : sc) : (x === (wideRow || cargoRow ? 9 : 9) ? sHi : sc);
+          if (y === 27 && !isWide && !cargoRow && botId !== 'jogger' && !(isBootShoe && y >= bootTop)) col = bShade;
         }
+        put(L, x, y, col);
       }
-      if (y <= legEndR) {
-        for (let x = 9; x <= 11; x++) {
-          let col;
-          if (isShorts && y > 22) col = (x === 9 || x === 10) ? skBase : skShade;
-          else col = (x === 9) ? bHi : (x === 11 ? bShade : bc);
-          if (!isShorts && y === 27) col = bShade;
-          if (shoeId === 'boots' && !isShorts && y >= 25) col = (x === 9 ? sHi : sc);
-          put(L, x, y, col);
-        }
-      }
-    }
-    // 무릎 하이라이트 (청바지/슬랙스 주름)
-    if (!isShorts) {
+    };
+    for (let y = 20; y <= 27; y++) { drawLegCols(y, true, legEndL); drawLegCols(y, false, legEndR); }
+    // 무릎 하이라이트 (청바지/슬랙스/코듀로이 주름)
+    if (!isShorts && botId !== 'jogger' && botId !== 'wide' && botId !== 'culottes' && !(botId === 'cargo' && true)) {
       put(L, 5, 23, bHi); put(L, 10, 23, bHi);
       if (botId === 'slacks') { vline(L, 5, 20, 26, bHi); vline(L, 10, 20, 26, bHi); }
       if (botId === 'jeans') { put(L, 6, 21, bShade); put(L, 9, 21, bShade); }
+      if (botId === 'corduroy') { put(L, 5, 21, bShade); put(L, 10, 21, bShade); }
     }
     drawShoesFront(L, 28, liftL, liftR);
   }
@@ -7468,7 +7534,7 @@ function avatarComposeGrid(cfg, opts) {
         if (yy > 31) continue;
         let x0 = (yy === y) ? a + 1 : a;
         let x1 = (yy === y) ? b - 1 : b;
-        if (shoeId === 'boots') { x0 = a + 1; x1 = b - 1; }
+        if (shoeId === 'boots' || shoeId === 'walker' || shoeId === 'hightop') { x0 = a + 1; x1 = b - 1; }
         for (let x = x0; x <= x1; x++) {
           let col = sc;
           if (yy === y) col = (x <= x0 + 1) ? sHi : sc;
@@ -7478,6 +7544,38 @@ function avatarComposeGrid(cfg, opts) {
           if (shoeId === 'sneakers' && yy === y + 2) col = CREAM;
           if (shoeId === 'loafers' && yy === y + 1) col = sShade;
           if (shoeId === 'slippers') { if (yy === y + 1 && x === (leftFoot ? b - 1 : a + 1)) col = skBase; if (yy === y + 3) col = sShade; }
+          if (shoeId === 'maryjane') {
+            // 메리제인: 발등 스트랩(맨 위 줄) + 발등 피부 + 앞코 + 옆 단추
+            if (yy === y) col = sDeep;
+            else if (yy === y + 1) col = (x === x0 || x === x1) ? sc : skBase;
+            else if (yy === y + 2) col = (x === x0 + 1) ? sHi : sc;
+            else if (yy === y + 3) col = sDeep;
+            if (yy === y + 1 && x === (leftFoot ? x0 + 1 : x1 - 1)) col = '#f0c94a';
+          }
+          if (shoeId === 'sandals') {
+            // 샌들: 가는 스트랩 두 줄 + 맨발가락
+            if (yy === y) col = sc;
+            else if (yy === y + 1) col = sHi;
+            else if (yy === y + 2) col = sc;
+            else if (yy === y + 3) col = (x === x0 || x === x1) ? sDeep : skBase;
+          }
+          if (shoeId === 'mule') {
+            // 뮬: 뒤축이 없는 슬립온 — 발등 밴드 + 앞코
+            if (yy === y) col = sDeep;
+            else if (yy === y + 1) col = (x >= x0 + 1 && x <= x1 - 1) ? skBase : sc;
+            else if (yy === y + 2) col = (x <= x0 + 1) ? sHi : sc;
+            else if (yy === y + 3) col = sDeep;
+          }
+          if (shoeId === 'walker') {
+            if (yy === y + 1 && x === a + 2) col = sDeep;
+            if (yy === y + 2 && x === a + 2) col = sDeep;
+            if (yy === y + 3) col = sDeep;
+          }
+          if (shoeId === 'hightop') {
+            if (yy === y) col = CREAM;
+            if (yy === y + 2) col = CREAM;
+            if (yy === y + 3) col = sDeep;
+          }
           put(L, x, yy, col);
         }
       }
@@ -7487,27 +7585,45 @@ function avatarComposeGrid(cfg, opts) {
   }
 
   function drawLowerSide(L, o) {
-    const { isSkirt, isShorts, sit } = o;
+    const { isSkirt, isShorts, sit, isWide, isCalfOpen, isBootShoe, bootTop } = o;
     if (isSkirt) {
-      const len = botId === 'skirt' ? 4 : 9;
+      const len = botId === 'longskirt' ? 9 : (botId === 'pleated' ? 6 : (botId === 'miniskirt' ? 3 : 4));
       for (let i = 0; i < len; i++) {
         const y = 19 + i;
         const x0 = sit ? 3 : 4 - Math.min(2, Math.floor(i / 2)), x1 = 11 + Math.min(3, Math.floor((i + 1) / 2));
-        for (let x = x0; x <= x1; x++) put(L, x, y, x <= x0 + 1 ? bHi : (x >= x1 - 1 ? bShade : bc));
+        for (let x = x0; x <= x1; x++) {
+          let col = x <= x0 + 1 ? bHi : (x >= x1 - 1 ? bShade : bc);
+          if (botId === 'pleated' && i > 0) col = ((x % 2) === 0) ? bc : bShade;
+          if (botId === 'pleated' && i > 0 && x <= x0 + 1) col = bHi;
+          put(L, x, y, col);
+        }
       }
-      const legTop = botId === 'skirt' ? 24 : 29;
-      for (let y = legTop; y <= (botId === 'skirt' ? 27 : 29); y++) for (let x = 5; x <= 8; x++) put(L, x, y, x <= 6 ? skBase : skShade);
+      const legTop = botId === 'longskirt' ? 29 : (botId === 'miniskirt' ? 22 : (botId === 'pleated' ? 25 : 24));
+      const legEnd = botId === 'longskirt' ? 29 : 27;
+      for (let y = legTop; y <= legEnd; y++) {
+        for (let x = 5; x <= 8; x++) put(L, x, y, x <= 6 ? skBase : skShade);
+      }
       // 옆모습 신발 (앞으로 뻗음)
-      drawShoesSide(L, botId === 'skirt' ? 28 : (sit ? 29 : 30));
+      drawShoesSide(L, botId === 'longskirt' ? (sit ? 29 : 30) : 28);
       return;
     }
     if (sit) {
       // 앉은 옆모습: 허벅지가 앞으로 수평, 정강이 아래로
-      for (let y = 20; y <= 22; y++) for (let x = 4; x <= 12; x++) put(L, x, y, y === 20 ? bHi : (y === 22 ? bShade : bc));
-      for (let y = 23; y <= 27; y++) for (let x = 9; x <= 12; x++) {
-        let col = isShorts ? (x <= 10 ? skBase : skShade) : (x === 9 ? bHi : (x === 12 ? bShade : bc));
-        if (shoeId === 'boots' && !isShorts) col = x === 9 ? sHi : sc;
+      for (let y = 20; y <= 22; y++) for (let x = 4; x <= 12; x++) {
+        let col = y === 20 ? bHi : (y === 22 ? bShade : bc);
+        if (botId === 'corduroy') col = (x % 2 === 0) ? bc : bShade;
+        if (botId === 'jogger' && y === 22) col = (x > 4 && x < 12) ? bShade : bDeep;
         put(L, x, y, col);
+      }
+      for (let y = 23; y <= 27; y++) {
+        const bare = isShorts || (isCalfOpen && y >= 26);
+        for (let x = 9; x <= 12; x++) {
+          let col = bare ? (x <= 10 ? skBase : skShade) : (x === 9 ? bHi : (x === 12 ? bShade : bc));
+          if (!bare && botId === 'corduroy') col = (x % 2 === 0) ? bc : bShade;
+          if (!bare && botId === 'jogger' && y >= 26) col = (x === 9) ? bDeep : bShade;
+          put(L, x, y, col);
+        }
+        if (isBootShoe && !bare && y >= bootTop) for (let x = 9; x <= 11; x++) put(L, x, y, x === 9 ? sHi : sc);
       }
       drawShoesSide(L, 28, 1);
       return;
@@ -7515,8 +7631,28 @@ function avatarComposeGrid(cfg, opts) {
     // 서기/걷기 옆모습: 두 다리 겹침, 걷기는 앞뒤로 벌어짐
     const off = pose === 'walk' ? (step === 0 ? 1 : -1) : 0;
     for (let y = 20; y <= 27; y++) {
-      for (let x = 4; x <= 7; x++) put(L, x, y, isShorts && y > 22 ? (x <= 5 ? skBase : skShade) : (x === 4 ? bShade : bc));
-      for (let x = 5 + Math.max(0, off); x <= 8 + Math.max(0, off); x++) put(L, x, y, isShorts && y > 22 ? skBase : (x === 5 + Math.max(0, off) ? bHi : bc));
+      const bare = isShorts ? y > 22 : (isCalfOpen && y >= 26);
+      for (let x = 4; x <= 7; x++) {
+        let col = bare ? (x <= 5 ? skBase : skShade) : (x === 4 ? bShade : bc);
+        if (!bare && botId === 'corduroy') col = ((x % 2) === 0) ? bc : bShade;
+        if (!bare && botId === 'jogger' && y >= 26) col = (x === 4) ? bDeep : bShade;
+        put(L, x, y, col);
+      }
+      const o2 = Math.max(0, off);
+      for (let x = 5 + o2; x <= 8 + o2; x++) {
+        let col = bare ? skBase : (x === 5 + o2 ? bHi : bc);
+        if (!bare && botId === 'corduroy') col = ((x % 2) === 0) ? bShade : bc;
+        if (!bare && botId === 'jogger' && y >= 26) col = (x === 8 + o2) ? bShade : bDeep;
+        put(L, x, y, col);
+      }
+      if (!bare) {
+        if (isWide && y >= 21) {
+          // 와이드 팬츠 옆모습: 뒤(3)·앞(9~11)으로 넓게 채워 떠 보이지 않게
+          put(L, 3, y, bShade); put(L, 9, y, bc); put(L, 10, y, bc); put(L, 11, y, bShade);
+        }
+        if (isCalfOpen && y === 25) { put(L, 3, 25, bShade); put(L, 9, 25, bShade); put(L, 10, 25, bShade); put(L, 11, 25, bShade); }
+        if (isBootShoe && y >= bootTop) { for (let x = 4; x <= 8; x++) put(L, x, y, x === 4 ? sHi : sc); }
+      }
     }
     drawShoesSide(L, 28, off);
   }
@@ -7535,6 +7671,35 @@ function avatarComposeGrid(cfg, opts) {
         if (shoeId === 'sneakers' && yy === y0 + 3) col = sHi;
         if (shoeId === 'loafers' && yy === y0 + 1) col = sShade;
         if (shoeId === 'slippers' && yy === y0 + 1 && x === x1) col = skBase;
+        if (shoeId === 'maryjane') {
+          if (yy === y0) col = sDeep;
+          else if (yy === y0 + 1) col = (x === x0) ? sc : skBase;
+          else if (yy === y0 + 2) col = (x === x1 - 1) ? sHi : sc;
+          else if (yy === y0 + 3) col = sDeep;
+          if (yy === y0 + 1 && x === x1) col = '#f0c94a';
+        }
+        if (shoeId === 'sandals') {
+          if (yy === y0) col = sc;
+          else if (yy === y0 + 1) col = sHi;
+          else if (yy === y0 + 2) col = sc;
+          else if (yy === y0 + 3) col = (x === x0 || x === x1) ? sDeep : skBase;
+        }
+        if (shoeId === 'mule') {
+          if (yy === y0) col = sDeep;
+          else if (yy === y0 + 1) col = (x <= x1 - 2) ? skBase : sc;
+          else if (yy === y0 + 2) col = (x >= x1 - 1) ? sHi : sc;
+          else if (yy === y0 + 3) col = sDeep;
+        }
+        if (shoeId === 'walker') {
+          if (yy === y0 + 1 && x === a + 2) col = sDeep;
+          if (yy === y0 + 2 && x === a + 2) col = sDeep;
+          if (yy === y0 + 3) col = sDeep;
+        }
+        if (shoeId === 'hightop') {
+          if (yy === y0) col = CREAM;
+          if (yy === y0 + 2) col = CREAM;
+          if (yy === y0 + 3) col = sDeep;
+        }
         put(L, x, yy, col);
       }
     }
@@ -7546,6 +7711,7 @@ function avatarComposeGrid(cfg, opts) {
   function drawTorso(L) {
     if (view === 'side') { drawTorsoSide(L); return; }
     const sit = pose === 'sit';
+    const gold = '#f0c94a', goldShade = '#c99a2e';
     // 어깨 (row 12) + 몸통 (13~18)
     hline(L, 12, 4, 11, tc);
     put(L, 4, 12, tShade); put(L, 5, 12, tHi); put(L, 6, 12, tHi); put(L, 11, 12, tShade);
@@ -7575,6 +7741,56 @@ function avatarComposeGrid(cfg, opts) {
       if (topId === 'overall') { vline(L, 6, 12, 17, bc); vline(L, 9, 12, 17, bc); hline(L, 15, 6, 9, bc); }
       if (topId === 'hoodie') { hline(L, 12, 5, 10, tShade); rect(L, 5, 13, 10, 15, tShade); hline(L, 13, 6, 9, tc); }
       if (topId === 'jacket' || topId === 'cardigan') { vline(L, 7, 12, 18, tDeep); }
+      // ---- 새로 추가한 상의 뒷모습 ----
+      if (topId === 'checkshirt') {
+        for (let y = 13; y <= 18; y++) for (let x = 5; x <= 10; x++) if ((x + y) % 2 === 0) put(L, x, y, tShade);
+        hline(L, 13, 5, 10, tDeep); vline(L, 7, 14, 18, tShade);
+      }
+      if (topId === 'turtleneck') { hline(L, 12, 5, 10, tShade); hline(L, 11, 6, 9, tShade); put(L, 7, 11, tc); put(L, 8, 11, tc); }
+      if (topId === 'vest') {
+        // 뒤에는 조끼만: 소매는 흰 셔츠
+        for (let y = 12; y <= 18; y++) {
+          for (let x = 4; x <= 11; x++) {
+            if (x <= 5) put(L, x, y, (x === 4 || x === 5) ? ((y === 18) ? CREAM_SH : CREAM) : tc);
+            else if (x >= 10) put(L, x, y, (y === 18) ? CREAM_SH : CREAM);
+          }
+        }
+        rect(L, 6, 12, 9, 18, tc);
+        vline(L, 7, 13, 18, tShade); hline(L, 18, 6, 9, tShade);
+        put(L, 4, 18, skBase); put(L, 11, 18, skShade);
+      }
+      if (topId === 'coat') {
+        const hem = sit ? 20 : 21;
+        for (let y = 19; y <= hem; y++) for (let x = 4; x <= 11; x++) put(L, x, y, x <= 5 ? tHi : (x >= 10 ? tShade : tc));
+        hline(L, hem, 4, 11, tShade);
+        hline(L, 16, 4, 11, tDeep); vline(L, 7, 13, hem, tDeep);
+        put(L, 5, 12, tDeep); put(L, 10, 12, tDeep);
+      }
+      if (topId === 'suspender') {
+        for (let y = 12; y <= 18; y++) for (let x = 4; x <= 11; x++) put(L, x, y, (x === 4 || x === 11 || y === 18) ? CREAM_SH : CREAM);
+        vline(L, 6, 12, 18, tc); vline(L, 9, 12, 18, tc);
+        put(L, 7, 16, tc); put(L, 8, 16, tc);
+        put(L, 6, 14, tDeep); put(L, 9, 14, tDeep);
+        put(L, 4, 18, skBase); put(L, 11, 18, skShade);
+      }
+      if (topId === 'sailor') {
+        // 뒷면은 네모난 세일러 카라가 크게 덮음
+        rect(L, 4, 12, 11, 15, CREAM);
+        put(L, 4, 12, CREAM_SH); put(L, 11, 12, CREAM_SH);
+        hline(L, 14, 4, 11, tDeep); hline(L, 15, 4, 11, CREAM_SH);
+        put(L, 7, 15, CREAM_SH); put(L, 8, 15, CREAM_SH);
+      }
+      if (topId === 'blouse') { hline(L, 13, 5, 10, tShade); vline(L, 7, 14, 17, tShade); put(L, 7, 12, CREAM_SH); put(L, 8, 12, CREAM_SH); }
+      if (topId === 'polo') { hline(L, 12, 6, 9, CREAM); put(L, 7, 12, tShade); put(L, 8, 12, tShade); }
+      if (topId === 'cable') {
+        for (let y = 13; y <= 17; y++) { put(L, 7, y, (y % 2 === 0) ? tHi : tShade); put(L, 8, y, (y % 2 === 0) ? tShade : tHi); }
+        hline(L, 18, 5, 10, tShade);
+      }
+      if (topId === 'track') {
+        hline(L, 12, 6, 9, tDeep);
+        vline(L, 4, 13, 17, CREAM); vline(L, 11, 13, 17, CREAM);
+        hline(L, 18, 5, 10, tShade);
+      }
       return;
     }
 
@@ -7640,15 +7856,131 @@ function avatarComposeGrid(cfg, opts) {
       vline(L, 6, 13, 18, tDeep); vline(L, 9, 13, 18, tShade);
       put(L, 9, 15, tDeep); put(L, 9, 17, tDeep);
       put(L, 5, 16, tShade); put(L, 10, 16, tShade); put(L, 7, 15, tHi);
+    /* ---- 새로 추가한 상의 앞모습 ---- */
+    } else if (topId === 'checkshirt') {
+      // 체크셔츠: 크림 칼라 + 깅엄 체크 + 단추 플래킷
+      put(L, 6, 12, CREAM); put(L, 9, 12, CREAM); put(L, 7, 12, skShade); put(L, 8, 12, skShade);
+      put(L, 6, 13, CREAM); put(L, 9, 13, CREAM);
+      for (let y = 14; y <= 18; y++) {
+        for (let x = 5; x <= 10; x++) {
+          if (x === 7 || x === 8) continue;
+          const check = ((y % 2 === 0) && (x % 2 === 0)) || ((y % 2 === 1) && (x % 2 === 1));
+          put(L, x, y, check ? tHi : tc);
+        }
+      }
+      vline(L, 7, 13, 18, CREAM); vline(L, 8, 13, 18, CREAM_SH);
+      put(L, 7, 15, tDeep); put(L, 8, 17, tDeep);
+      put(L, 5, 14, tShade); put(L, 10, 14, tShade);
+    } else if (topId === 'turtleneck') {
+      // 터틀넥: 목까지 올라오는 폴라 넥 + 골지 니트
+      rect(L, 6, 11, 9, 11, tc); put(L, 6, 11, tShade); put(L, 9, 11, tShade);
+      hline(L, 12, 5, 10, tShade); rect(L, 6, 12, 9, 12, tc);
+      vline(L, 6, 13, 17, tShade); vline(L, 9, 13, 17, tShade);
+      put(L, 5, 14, tHi); put(L, 10, 14, tHi);
+      hline(L, 18, 5, 10, tShade);
+      put(L, 7, 15, tHi); put(L, 8, 15, tShade);
+    } else if (topId === 'vest') {
+      // 니트 조끼: 소매는 흰 셔츠, 몸판은 조끼 + V넥 단추
+      for (let y = 13; y <= 17; y++) {
+        put(L, 4, y, CREAM_SH); put(L, 5, y, CREAM);
+        put(L, 10, y, CREAM); put(L, 11, y, CREAM_SH);
+      }
+      put(L, 4, 12, CREAM_SH); put(L, 5, 12, CREAM); put(L, 10, 12, CREAM); put(L, 11, 12, CREAM_SH);
+      rect(L, 6, 12, 9, 18, tc);
+      put(L, 6, 12, skShade); put(L, 9, 12, skShade);
+      put(L, 7, 12, CREAM); put(L, 8, 12, CREAM_SH);
+      put(L, 7, 13, CREAM); put(L, 8, 13, CREAM_SH); put(L, 7, 14, CREAM_SH);
+      put(L, 6, 15, tShade); put(L, 9, 15, tShade);
+      put(L, 8, 15, tDeep); put(L, 8, 17, tDeep);
+      hline(L, 18, 6, 9, tShade);
+      put(L, 4, 18, skBase); put(L, 11, 18, skShade);
+    } else if (topId === 'coat') {
+      // 트렌치/코트: 라펠 + 벨트 + 무릎까지 내려오는 코트 자락
+      put(L, 5, 12, tDeep); put(L, 10, 12, tDeep);
+      put(L, 6, 12, tHi); put(L, 9, 12, tHi);
+      rect(L, 7, 12, 8, 18, CREAM); vline(L, 7, 12, 18, CREAM_SH);
+      put(L, 6, 13, tHi); put(L, 9, 13, tHi); put(L, 6, 14, tDeep); put(L, 9, 14, tDeep);
+      hline(L, 16, 4, 11, tDeep); put(L, 7, 16, gold); put(L, 8, 16, goldShade);
+      put(L, 6, 15, tDeep); put(L, 6, 17, tDeep); put(L, 9, 15, tDeep); put(L, 9, 17, tDeep);
+      put(L, 4, 14, tShade); put(L, 11, 14, tShade);
+      const hem = sit ? 20 : 21;
+      for (let y = 19; y <= hem; y++) {
+        for (let x = 4; x <= 11; x++) {
+          let col = tc;
+          if (x <= 5) col = tHi; else if (x >= 10) col = tShade;
+          if (x === 7 || x === 8) col = (y === hem) ? tShade : CREAM;
+          if (y === hem && x !== 7 && x !== 8) col = tShade;
+          put(L, x, y, col);
+        }
+      }
+      put(L, 4, 18, skBase); put(L, 11, 18, skShade);
+    } else if (topId === 'suspender') {
+      // 멜빵 셔츠: 흰 셔츠 위로 멜빵 두 줄 + 버클
+      for (let y = 12; y <= 18; y++) for (let x = 4; x <= 11; x++) put(L, x, y, (x === 4 || x === 11 || y === 18) ? CREAM_SH : CREAM);
+      put(L, 7, 12, skShade); put(L, 8, 12, skShade); put(L, 6, 12, CREAM_SH); put(L, 9, 12, CREAM_SH);
+      vline(L, 6, 12, 18, tc); vline(L, 9, 12, 18, tc);
+      vline(L, 7, 13, 17, CREAM_SH); put(L, 5, 14, CREAM_SH); put(L, 10, 14, CREAM_SH);
+      put(L, 6, 14, tDeep); put(L, 9, 14, tDeep);
+      put(L, 7, 16, CREAM_SH); put(L, 8, 16, CREAM_SH);
+      put(L, 4, 18, skBase); put(L, 11, 18, skShade);
+    } else if (topId === 'sailor') {
+      // 세일러 카라: 넓은 크림 카라 + 빨간 스카프
+      hline(L, 12, 4, 11, CREAM); put(L, 4, 12, CREAM_SH); put(L, 11, 12, CREAM_SH);
+      put(L, 7, 12, skShade); put(L, 8, 12, skShade);
+      put(L, 4, 13, CREAM_SH); put(L, 5, 13, CREAM); put(L, 10, 13, CREAM); put(L, 11, 13, CREAM_SH);
+      put(L, 4, 14, CREAM_SH); put(L, 5, 14, tDeep); put(L, 10, 14, tDeep); put(L, 11, 14, CREAM_SH);
+      put(L, 7, 13, '#c9584a'); put(L, 8, 13, '#c9584a'); put(L, 7, 14, '#a83a3a'); put(L, 8, 14, '#c9584a');
+      put(L, 5, 15, '#e07a68'); put(L, 10, 15, '#e07a68');
+      put(L, 6, 17, tShade); put(L, 9, 17, tShade);
+    } else if (topId === 'blouse') {
+      // 블라우스: 목 리본 + 퍼프 소매 + 잔주름
+      put(L, 6, 12, CREAM); put(L, 9, 12, CREAM); put(L, 7, 12, skShade); put(L, 8, 12, skShade);
+      put(L, 6, 13, CREAM); put(L, 9, 13, CREAM); put(L, 7, 13, CREAM_SH); put(L, 8, 13, CREAM_SH);
+      put(L, 7, 14, CREAM_SH); put(L, 8, 14, CREAM_SH);
+      put(L, 4, 13, tHi); put(L, 11, 13, tHi); put(L, 4, 14, tHi); put(L, 11, 14, tHi);
+      vline(L, 6, 14, 17, tShade); vline(L, 9, 14, 17, tShade);
+      hline(L, 16, 4, 5, CREAM_SH); hline(L, 16, 10, 11, CREAM_SH);
+      hline(L, 18, 5, 10, tShade);
+      put(L, 7, 16, tShade); put(L, 8, 16, tShade);
+      put(L, 4, 18, skBase); put(L, 11, 18, skShade);
+    } else if (topId === 'polo') {
+      // 카라 티: 짧은 칼라 + 3버튼 플래킷
+      put(L, 6, 12, CREAM); put(L, 9, 12, CREAM); put(L, 7, 12, skShade); put(L, 8, 12, skShade);
+      put(L, 6, 13, CREAM_SH); put(L, 9, 13, CREAM_SH);
+      vline(L, 8, 13, 16, tShade); put(L, 8, 14, tDeep); put(L, 8, 16, tDeep);
+      put(L, 6, 18, tShade); put(L, 9, 18, tShade);
+      put(L, 5, 13, tShade); put(L, 10, 13, tShade);
+    } else if (topId === 'cable') {
+      // 케이블 니트: 가운데 꽈배기 패턴 + 도톰한 요철
+      put(L, 6, 12, CREAM); put(L, 9, 12, CREAM); put(L, 7, 12, tShade); put(L, 8, 12, tShade);
+      hline(L, 13, 5, 10, tShade); hline(L, 18, 5, 10, tShade);
+      for (let y = 14; y <= 17; y++) {
+        put(L, 7, y, (y % 2 === 0) ? tHi : tShade);
+        put(L, 8, y, (y % 2 === 0) ? tShade : tHi);
+        put(L, 5, y, tShade); put(L, 10, y, tShade);
+      }
+      put(L, 6, 15, tHi); put(L, 9, 15, tHi);
+      put(L, 4, 16, tShade); put(L, 11, 16, tShade);
+    } else if (topId === 'track') {
+      // 트랙 재킷: 지퍼 라인 + 소매 스트라이프 + 스탠드 칼라
+      put(L, 6, 12, tHi); put(L, 9, 12, tHi); put(L, 7, 12, tDeep); put(L, 8, 12, tDeep);
+      vline(L, 7, 13, 18, CREAM); vline(L, 8, 13, 18, tDeep);
+      vline(L, 4, 13, 17, CREAM); vline(L, 11, 13, 17, CREAM);
+      put(L, 5, 15, tHi); put(L, 10, 15, tHi);
+      put(L, 8, 15, tDeep);
+      hline(L, 18, 5, 10, tDeep);
+      put(L, 4, 18, skBase); put(L, 11, 18, skShade);
     }
-    // 공통: 넥 라인 살짝 (목 아래)
-    put(L, 7, 12, tShade); put(L, 8, 12, tShade);
+    // 공통: 넥 라인 살짝 (목 아래) — 자기 넥을 그린 스타일은 그대로 둠
+    const customNeck = ['coat', 'vest', 'turtleneck', 'track', 'sailor', 'blouse', 'polo', 'checkshirt', 'suspender', 'cable'];
+    if (!customNeck.includes(topId)) { put(L, 7, 12, tShade); put(L, 8, 12, tShade); }
     if (topId === 'knit' || topId === 'hoodie' || topId === 'shirt' || topId === 'offshoulder' || topId === 'varsity') { put(L, 7, 12, skShade); put(L, 8, 12, skShade); }
   }
 
   function drawTorsoSide(L) {
     const sit = pose === 'sit';
     const armSwing = (pose === 'walk' && step === 1) ? 1 : 0;
+    const gold = '#f0c94a';
     // 몸통 cols 5..9, 팔 cols 6..8
     for (let y = 12; y <= 18; y++) {
       for (let x = 4; x <= 10; x++) {
@@ -7677,6 +8009,59 @@ function avatarComposeGrid(cfg, opts) {
     if (topId === 'varsity') { vline(L, 7, 13, 15, CREAM); }
     if (topId === 'apron') { vline(L, 10, 14, 18, CREAM); }
     if (topId === 'offshoulder') { hline(L, 12, 5, 9, skBase); hline(L, 13, 4, 10, tc); }
+    // ---- 새로 추가한 상의 옆모습 ----
+    if (topId === 'checkshirt') {
+      for (let y = 13; y <= 18; y++) for (let x = 4; x <= 10; x++) if ((x + y) % 2 === 0 && x !== 7 && x !== 8) put(L, x, y, tShade);
+      put(L, 6, 12, CREAM); put(L, 7, 12, skShade); put(L, 6, 13, CREAM_SH);
+    }
+    if (topId === 'turtleneck') {
+      rect(L, 6, 11, 8, 11, tc); put(L, 6, 11, tShade); put(L, 8, 11, tShade);
+      hline(L, 12, 5, 9, tShade);
+      put(L, 6, 15, tHi);
+    }
+    if (topId === 'vest') {
+      for (let y = 13; y <= 17; y++) { put(L, 7 + armSwing, y, CREAM); put(L, 8 + armSwing, y, CREAM_SH); }
+      put(L, 7 + armSwing, 18, skBase); put(L, 8 + armSwing, 18, skBase);
+      put(L, 4, 12, CREAM); put(L, 5, 12, CREAM); put(L, 6, 12, CREAM);
+      vline(L, 9, 13, 17, tShade); put(L, 5, 15, tShade); put(L, 8, 15, tDeep);
+    }
+    if (topId === 'coat') {
+      put(L, 10, 14, CREAM); put(L, 10, 15, CREAM); put(L, 10, 17, CREAM);
+      hline(L, 16, 4, 10, tDeep); put(L, 10, 16, gold);
+      const hem = sit ? 20 : 21;
+      for (let y = 19; y <= hem; y++) for (let x = 4; x <= 10; x++) put(L, x, y, x <= 5 ? tHi : (x >= 9 ? tShade : tc));
+      hline(L, hem, 4, 10, tShade);
+      put(L, 6, 12, tDeep); put(L, 7, 12, tHi);
+    }
+    if (topId === 'suspender') {
+      for (let y = 12; y <= 18; y++) for (let x = 4; x <= 10; x++) put(L, x, y, (x === 4 || x === 10) ? CREAM_SH : CREAM);
+      vline(L, 6, 12, 18, tc); put(L, 6, 14, tDeep);
+      put(L, 7 + armSwing, 18, skBase); put(L, 8 + armSwing, 18, skBase);
+      put(L, 6, 12, skShade); put(L, 7, 12, skShade);
+    }
+    if (topId === 'sailor') {
+      hline(L, 12, 4, 10, CREAM); hline(L, 13, 4, 6, CREAM); hline(L, 14, 4, 6, CREAM_SH);
+      hline(L, 13, 4, 5, tDeep);
+      put(L, 6, 12, skShade); put(L, 8, 13, '#c9584a'); put(L, 7, 14, '#c9584a');
+    }
+    if (topId === 'blouse') {
+      put(L, 6, 12, CREAM); put(L, 7, 12, CREAM_SH); put(L, 7, 13, CREAM_SH);
+      hline(L, 16, 4, 10, tShade);
+    }
+    if (topId === 'polo') {
+      put(L, 6, 12, CREAM); put(L, 7, 12, CREAM_SH); vline(L, 9, 13, 15, tShade);
+      put(L, 6, 18, tShade);
+    }
+    if (topId === 'cable') {
+      for (let y = 13; y <= 17; y++) put(L, 6, y, (y % 2 === 0) ? tHi : tShade);
+      hline(L, 18, 4, 10, tShade);
+      put(L, 7, 12, tShade);
+    }
+    if (topId === 'track') {
+      vline(L, 4, 13, 17, CREAM); vline(L, 10, 13, 17, CREAM);
+      put(L, 6, 12, tDeep); put(L, 7, 12, tDeep); vline(L, 8, 13, 18, CREAM);
+      hline(L, 18, 4, 10, tDeep);
+    }
   }
 
   /* =====================================================================
@@ -7865,39 +8250,74 @@ function avatarComposeGrid(cfg, opts) {
   function drawAccessory(L) {
     if (accId === 'none') return;
     const gold = '#f0c94a', goldShade = '#c99a2e', goldHi = '#fff0b0';
+    /* 안경류는 눈(rows 6~8: 속눈썹·윗눈·아랫눈)을 덮지 않도록 테를 눈 바깥(rows 5·9,
+       바깥 col 3·12, 콧등 col 7·8)에 두릅니다. 앞·옆모습 모두 같은 규칙으로 눈에 딱 맞춥니다. */
     if (accId === 'glasses' && view !== 'back') {
-      const frame = '#6b4a33', frameHi = '#d9b98a';
+      const frame = '#d9a93e', frameHi = '#ffeba8', frameD = '#a67a22';
       if (view === 'front') {
-        // 왼쪽 렌즈 cols 4..7, 오른쪽 8..11, rows 6..8
-        hline(L, 6, 4, 7, frame); hline(L, 6, 8, 11, frame);
-        hline(L, 8, 4, 7, frame); hline(L, 8, 8, 11, frame);
-        put(L, 4, 7, frame); put(L, 7, 7, frame); put(L, 8, 7, frame); put(L, 11, 7, frame);
-        put(L, 3, 6, frame); put(L, 12, 6, frame);
-        put(L, 5, 6, frameHi); put(L, 9, 6, frameHi);
+        // 둥근테: 눈 위·아래 3칸 둥근 아치 + 바깥(3·12) 세로 테 + 콧등 브리지(row 6), 안쪽은 트여 눈이 시원하게 보임
+        hline(L, 5, 4, 6, frame); hline(L, 5, 9, 11, frame);
+        hline(L, 9, 4, 6, frame); hline(L, 9, 9, 11, frame);
+        for (let y = 6; y <= 8; y++) { put(L, 3, y, frame); put(L, 12, y, frame); }
+        put(L, 7, 6, frame); put(L, 8, 6, frame);
+        put(L, 7, 8, frameD); put(L, 8, 8, frameD);
+        put(L, 4, 5, frameHi); put(L, 9, 5, frameHi);
+        put(L, 6, 9, frameD); put(L, 11, 9, frameD);
       } else {
-        hline(L, 6, 7, 12, frame); hline(L, 8, 8, 12, frame); put(L, 7, 7, frame); put(L, 12, 7, frame); put(L, 13, 6, frame);
+        // 옆모습: 눈(8~10)을 둘러싼 둥근 테(7·11 세로, 5·9 위아래) + 귀 쪽 다리(4~6, row 6)
+        hline(L, 5, 8, 10, frame); hline(L, 9, 8, 10, frame);
+        for (let y = 6; y <= 8; y++) { put(L, 7, y, frame); put(L, 11, y, frame); }
+        hline(L, 6, 4, 6, frame);
+        put(L, 8, 5, frameHi); put(L, 10, 9, frameD);
+      }
+    } else if (accId === 'squareglasses' && view !== 'back') {
+      const frame = '#33303a', frameHi = '#8a8794';
+      if (view === 'front') {
+        // 사각테: 위·아래를 가로지르는 네모 테 + 바깥(3·12) 세로 테, 콧등은 row 6·8 두 점으로 가볍게 연결
+        hline(L, 5, 3, 12, frame);
+        hline(L, 9, 3, 12, frame);
+        for (let y = 6; y <= 8; y++) { put(L, 3, y, frame); put(L, 12, y, frame); }
+        put(L, 7, 6, frame); put(L, 8, 6, frame); put(L, 7, 8, frame); put(L, 8, 8, frame);
+        put(L, 4, 5, frameHi); put(L, 9, 5, frameHi);
+        put(L, 6, 9, frame); put(L, 11, 9, frame);
+      } else {
+        hline(L, 5, 7, 11, frame); hline(L, 9, 7, 11, frame);
+        for (let y = 6; y <= 8; y++) { put(L, 7, y, frame); put(L, 11, y, frame); }
+        hline(L, 6, 4, 6, frame);
+        put(L, 8, 5, frameHi);
+      }
+    } else if (accId === 'halfrim' && view !== 'back') {
+      const brow = '#2f2c33', wire = '#c9a27a', wireHi = '#f5e2be';
+      if (view === 'front') {
+        // 하금테: 두꺼운 윗테(눈썹선, rows 5) + 얇은 아래 철사 테(row 9) + 바깥 테(col 3·12)
+        hline(L, 5, 3, 7, brow); hline(L, 5, 8, 12, brow);
+        put(L, 4, 5, wireHi); put(L, 9, 5, wireHi);
+        for (let y = 6; y <= 8; y++) { put(L, 3, y, brow); put(L, 12, y, brow); }
+        put(L, 7, 6, brow); put(L, 8, 6, brow);          // 콧등 브리지
+        hline(L, 9, 4, 6, wire); hline(L, 9, 9, 11, wire);
+      } else {
+        hline(L, 5, 7, 11, brow);
+        for (let y = 6; y <= 8; y++) { put(L, 7, y, brow); put(L, 11, y, brow); }
+        hline(L, 9, 8, 10, wire);
+        hline(L, 6, 4, 6, brow);
+        put(L, 8, 5, wireHi);
       }
     } else if (accId === 'sunglasses' && view !== 'back') {
-      const lens = '#2a2630', lensHi = '#5a5f70', frame = '#1c1a20';
+      const lens = '#2a2630', lensHi = '#6a7088', frame = '#1c1a20', lensLo = '#3d3a4a';
       if (view === 'front') {
-        rect(L, 4, 6, 7, 8, lens); rect(L, 8, 6, 11, 8, lens);
-        hline(L, 6, 4, 7, frame); hline(L, 6, 8, 11, frame);
-        put(L, 5, 6, lensHi); put(L, 9, 6, lensHi); put(L, 6, 7, lensHi); put(L, 10, 7, lensHi);
-        put(L, 3, 6, frame); put(L, 12, 6, frame);
+        hline(L, 5, 3, 7, frame); hline(L, 5, 8, 12, frame);
+        hline(L, 9, 3, 7, frame); hline(L, 9, 8, 12, frame);
+        for (let y = 6; y <= 8; y++) { put(L, 3, y, frame); put(L, 7, y, frame); put(L, 8, y, frame); put(L, 12, y, frame); }
+        for (let y = 6; y <= 8; y++) for (let x = 4; x <= 6; x++) put(L, x, y, lens);
+        for (let y = 6; y <= 8; y++) for (let x = 9; x <= 11; x++) put(L, x, y, lens);
+        put(L, 4, 6, lensHi); put(L, 9, 6, lensHi); put(L, 5, 7, lensHi); put(L, 10, 7, lensHi);
+        put(L, 6, 8, lensLo); put(L, 11, 8, lensLo);
       } else {
-        rect(L, 8, 6, 12, 8, lens); hline(L, 6, 8, 12, frame); put(L, 9, 6, lensHi); put(L, 13, 6, frame);
-      }
-    } else if (accId === 'headphones') {
-      const band = '#3b404c', bandHi = '#5c6374', cup = '#e0605a', cupD = '#a83a3a', cupHi = '#f59a8e';
-      hline(L, 0, 5, 10, band); hline(L, 1, 3, 4, band); hline(L, 1, 11, 12, band);
-      put(L, 6, 0, bandHi); put(L, 9, 0, bandHi);
-      if (view === 'back') { hline(L, 0, 5, 10, band); }
-      const cupX = view === 'side' ? [[3, 5]] : [[1, 3], [12, 14]];
-      for (const [x0, x1] of cupX) {
-        rect(L, x0, 6, x1, 10, cup);
-        hline(L, 6, x0, x1, INK); hline(L, 10, x0, x1, INK);
-        vline(L, x0, 6, 10, INK); vline(L, x1, 6, 10, INK);
-        put(L, x0 + 1, 7, cupHi); put(L, x1 - 1, 8, cupD); hline(L, 8, x0 + 1, x1 - 1, cupD);
+        hline(L, 5, 7, 11, frame); hline(L, 9, 7, 11, frame);
+        for (let y = 6; y <= 8; y++) { put(L, 7, y, frame); put(L, 11, y, frame); }
+        for (let y = 6; y <= 8; y++) for (let x = 8; x <= 10; x++) put(L, x, y, lens);
+        put(L, 8, 6, lensHi); put(L, 9, 7, lensHi); put(L, 10, 8, lensLo);
+        hline(L, 6, 4, 6, frame);
       }
     } else if (accId === 'ribbon') {
       const rib = '#e0605a', ribD = '#a83a3a', ribHi = '#f7a79f';
@@ -7952,9 +8372,120 @@ function avatarComposeGrid(cfg, opts) {
     } else if (accId === 'star' && view !== 'back') {
       const sx = view === 'side' ? 4 : 2;
       put(L, sx + 1, 1, gold); put(L, sx, 2, gold); put(L, sx + 1, 2, goldHi); put(L, sx + 2, 2, gold); put(L, sx + 1, 3, gold); put(L, sx + 1, 0, goldHi); put(L, sx - 1, 2, goldShade);
+    } else if (accId === 'beanie') {
+      const bn = '#d9a05b', bnD = '#a8703f', bnHi = '#f3cf9c', brim = '#edc98f', brimD = '#c2935b';
+      if (view === 'front') {
+        hline(L, 0, 5, 10, bn); hline(L, 1, 3, 12, bn); hline(L, 2, 2, 13, bn);
+        hline(L, 3, 2, 13, brim); hline(L, 4, 3, 12, brim);
+        put(L, 5, 0, bnHi); put(L, 6, 0, bnHi); put(L, 4, 1, bnHi); put(L, 3, 2, bnHi);
+        put(L, 12, 1, bnD); put(L, 13, 2, bnD); put(L, 13, 3, brimD); put(L, 12, 4, brimD);
+        for (let x = 4; x <= 11; x += 2) put(L, x, 4, brimD);
+        put(L, 11, 3, brimD);
+      } else if (view === 'side') {
+        hline(L, 0, 5, 10, bn); hline(L, 1, 3, 12, bn); hline(L, 2, 2, 12, bn);
+        hline(L, 3, 3, 13, brim); hline(L, 4, 4, 12, brim);
+        put(L, 5, 1, bnHi); put(L, 6, 0, bnHi); put(L, 12, 2, bnD); put(L, 13, 3, brimD); put(L, 12, 4, brimD);
+        for (let x = 6; x <= 12; x += 2) put(L, x, 4, brimD);
+      } else {
+        hline(L, 0, 5, 10, bn); hline(L, 1, 3, 12, bn); hline(L, 2, 2, 13, bn);
+        hline(L, 3, 2, 13, brim); hline(L, 4, 2, 13, brim);
+        put(L, 5, 1, bnHi); put(L, 6, 0, bnHi); put(L, 12, 1, bnD); put(L, 13, 2, bnD);
+        for (let x = 4; x <= 12; x += 2) put(L, x, 4, brimD);
+      }
+    } else if (accId === 'ballcap') {
+      const cap = '#3f5f86', capD = '#2a4260', capHi = '#6b8fb8', visor = '#33506f', visorHi = '#4f7099';
+      if (view === 'front') {
+        hline(L, 0, 5, 10, cap); hline(L, 1, 3, 12, cap); hline(L, 2, 3, 12, cap);
+        put(L, 6, 0, capHi); put(L, 7, 0, capHi); put(L, 4, 1, capHi);
+        put(L, 12, 1, capD); put(L, 12, 2, capD);
+        hline(L, 3, 3, 12, visor); hline(L, 4, 5, 10, capD);
+        put(L, 6, 3, visorHi); put(L, 9, 3, visorHi);
+      } else if (view === 'side') {
+        hline(L, 0, 5, 10, cap); hline(L, 1, 3, 12, cap); hline(L, 2, 3, 12, cap);
+        put(L, 6, 0, capHi); put(L, 12, 1, capD);
+        hline(L, 3, 3, 11, visor); hline(L, 4, 5, 11, capD);
+        hline(L, 3, 11, 14, visor); hline(L, 4, 11, 14, capD); put(L, 12, 3, visorHi);
+      } else {
+        hline(L, 0, 5, 10, cap); hline(L, 1, 3, 12, cap); hline(L, 2, 3, 12, cap);
+        hline(L, 3, 3, 12, capD); hline(L, 4, 4, 11, capD);
+        put(L, 6, 0, capHi); put(L, 7, 3, capHi); put(L, 8, 3, capHi);
+        rect(L, 7, 3, 8, 4, skBase);
+      }
+    } else if (accId === 'headband') {
+      const hb = '#d9657a', hbD = '#a83f52', hbHi = '#f5a7b4';
+      if (view === 'front') {
+        hline(L, 3, 3, 12, hb); put(L, 4, 3, hbHi); put(L, 5, 3, hbHi); put(L, 10, 3, hbD); put(L, 11, 3, hbHi);
+        put(L, 3, 2, hb); put(L, 12, 2, hb); put(L, 3, 4, hbD); put(L, 12, 4, hbD);
+      } else if (view === 'side') {
+        hline(L, 3, 4, 11, hb); put(L, 5, 3, hbHi); put(L, 6, 3, hbHi); put(L, 10, 3, hbD);
+        put(L, 4, 2, hb); put(L, 4, 4, hbD); put(L, 11, 4, hb);
+      } else {
+        hline(L, 3, 3, 12, hb); put(L, 4, 3, hbHi); put(L, 5, 3, hbHi); put(L, 11, 3, hbD);
+        put(L, 3, 2, hb); put(L, 12, 2, hb); put(L, 3, 4, hbD); put(L, 12, 4, hbD);
+      }
+    } else if (accId === 'hairpin') {
+      const hp = '#f0c94a', hpHi = '#fff0b0', hpD = '#c99a2e', gem = '#e8899f';
+      if (view === 'front') {
+        put(L, 9, 2, gem); put(L, 10, 2, hpHi); put(L, 10, 3, hp); put(L, 11, 3, hpD); put(L, 11, 2, hp);
+      } else if (view === 'side') {
+        put(L, 8, 2, gem); put(L, 9, 2, hpHi); put(L, 9, 3, hp); put(L, 10, 3, hpD);
+      } else {
+        put(L, 11, 2, hp); put(L, 12, 2, hpHi); put(L, 12, 3, hp); put(L, 11, 3, gem);
+      }
+    } else if (accId === 'necklace') {
+      const chain = '#f0c94a', chainD = '#c99a2e', gem = '#fff6e4', gemD = '#a9c9e0';
+      if (view === 'front') {
+        put(L, 6, 12, chain); put(L, 7, 12, chainD); put(L, 8, 12, chainD); put(L, 9, 12, chain);
+        put(L, 7, 13, gem); put(L, 8, 13, gemD);
+      } else if (view === 'side') {
+        put(L, 6, 12, chain); put(L, 7, 12, chainD); put(L, 8, 12, chain);
+        put(L, 8, 13, gem);
+      } else {
+        put(L, 6, 12, chain); put(L, 7, 12, chainD); put(L, 8, 12, chainD); put(L, 9, 12, chain);
+      }
+    } else if (accId === 'tote') {
+      const bag = '#e3c79a', bagD = '#b38f5e', bagHi = '#f6e3be', strap = '#8a5a3a', strapD = '#5f3c23';
+      if (view === 'front' || view === 'back') {
+        put(L, 12, 12, strap); put(L, 12, 13, strapD); put(L, 13, 13, strap); put(L, 12, 14, strap); put(L, 13, 14, strapD);
+        rect(L, 11, 15, 14, 19, bag);
+        hline(L, 15, 11, 14, bagHi); hline(L, 19, 11, 14, bagD); vline(L, 14, 15, 19, bagD);
+        put(L, 12, 17, bagD); put(L, 13, 17, bagD);
+      } else {
+        put(L, 9, 12, strap); put(L, 9, 13, strapD); put(L, 10, 13, strap); put(L, 9, 14, strap);
+        rect(L, 9, 15, 13, 19, bag);
+        hline(L, 15, 9, 13, bagHi); hline(L, 19, 9, 13, bagD); vline(L, 13, 15, 19, bagD);
+        put(L, 11, 17, bagD);
+      }
+    } else if (accId === 'crossbag') {
+      const strap = '#8a5a3a', strapD = '#5f3c23', bag = '#a8703f', bagD = '#6f4727', bagHi = '#d39a66', buckle = '#f0c94a';
+      if (view === 'front') {
+        for (let i = 0; i <= 6; i++) put(L, 5 + i, 12 + i, i % 2 ? strapD : strap);
+        put(L, 8, 13, buckle);
+        rect(L, 10, 17, 13, 20, bag);
+        hline(L, 17, 10, 13, bagHi); hline(L, 20, 10, 13, bagD); vline(L, 13, 17, 20, bagD);
+        put(L, 11, 19, buckle);
+      } else if (view === 'side') {
+        for (let i = 0; i <= 4; i++) put(L, 6 + i, 12 + i, i % 2 ? strapD : strap);
+        rect(L, 9, 16, 12, 19, bag);
+        hline(L, 16, 9, 12, bagHi); hline(L, 19, 9, 12, bagD); vline(L, 12, 16, 19, bagD);
+        put(L, 10, 18, buckle);
+      } else {
+        for (let i = 0; i <= 6; i++) put(L, 10 - i, 12 + i, i % 2 ? strapD : strap);
+        rect(L, 2, 17, 5, 20, bag);
+        hline(L, 17, 2, 5, bagHi); hline(L, 20, 2, 5, bagD); vline(L, 2, 17, 20, bagD);
+        put(L, 4, 19, buckle);
+      }
+    } else if (accId === 'leaf') {
+      const lf = '#6fae5a', lfD = '#4c8240', lfHi = '#a6d68a';
+      if (view === 'front') {
+        put(L, 11, 1, lf); put(L, 12, 0, lfD); put(L, 12, 1, lfHi); put(L, 12, 2, lf); put(L, 13, 1, lf); put(L, 13, 2, lfD);
+      } else if (view === 'side') {
+        put(L, 6, 1, lf); put(L, 5, 1, lfHi); put(L, 5, 2, lf); put(L, 4, 2, lfD); put(L, 6, 0, lfD); put(L, 4, 1, lf);
+      } else {
+        put(L, 11, 1, lf); put(L, 12, 1, lfHi); put(L, 12, 2, lf); put(L, 11, 2, lfD);
+      }
     }
   }
-
   /* =====================================================================
      레이어 순서대로 합성
      ===================================================================== */
@@ -9870,8 +10401,8 @@ const AV_HAIR_BEHIND = {};
       // 자리가 바뀌어도 마이크는 유지합니다. 연결할 구역만 새로 맞춥니다.
       if (cafeVoiceOn) { try { cafeVoiceSyncRoom(); } catch (err) {} }
 
-      // 모든 창문에 하나의 날씨 상태 적용
-      applyCafeWeather(roomData.weather || 'sunny', false);
+      // 창밖 하늘: 한국 시간 + 서울 실제 날씨 (수동 조절 없음)
+      try { cafeApplySky(); } catch (err) {}
       syncMusicUI();
 
       // 인사 이모지 선택 상태
@@ -10170,21 +10701,119 @@ const AV_HAIR_BEHIND = {};
           if (state.viewMode === 'cafe' && state.cafe.activeRoomId === msg.roomId) {
             showEmojiBubbleOnSeat(msg.targetSeatNumber, `${msg.emoji} (${msg.fromName || '손님'})`);
           }
-        } else if (msg.type === 'weather-change') {
-          room.weather = msg.weather;
-          if (state.viewMode === 'cafe') {
-            applyCafeWeather(msg.weather, false);
-          }
         }
       };
     }
 
     /* ========================================================================
-       6. 카페 창밖 날씨 애니메이션 (맑음 / 비 / 눈 / 노을)
+       6. 카페 창밖 하늘 — 한국 시간(Asia/Seoul) 자동 + 서울 실제 날씨(Open-Meteo)
+          · 수동 날씨/시간대 버튼은 없습니다. 저장돼 있던 옛 weather 값도 무시합니다.
+          · 1분마다 한국 시간대(새벽·아침·낮·노을·밤)를 다시 판정하고,
+            15분마다 Open-Meteo에서 서울 날씨 코드를 받아 창밖 풍경에 반영합니다.
+          · 오프라인·차단·타임아웃이면 콘솔 에러 없이 시간대 기본 하늘(맑음)로 폴백합니다.
        ======================================================================== */
     const weatherCanvases = [];
     let weatherParticles = [];
-    let currentCafeWeather = 'sunny';
+    let currentCafeWeather = 'clear';
+    let currentCafeTod = 'day';
+    const CAFE_WEATHER_LABEL = { clear: '맑음', cloudy: '구름', fog: '안개', rain: '비', snow: '눈', storm: '천둥번개' };
+    const CAFE_WEATHER_ICON = { clear: '☀️', cloudy: '⛅', fog: '🌫️', rain: '🌧️', snow: '❄️', storm: '⛈️' };
+    const CAFE_TOD_LABEL = { dawn: '새벽', morning: '아침', day: '낮', sunset: '노을', night: '밤' };
+    const CAFE_SKY = {
+      weather: 'clear', tod: 'day', source: 'fallback', kst: '', temp: null,
+      fetchedAt: 0, booted: false, fetching: false, todTimer: 0, wxTimer: 0, fails: 0
+    };
+    const CAFE_SEOUL_WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=weather_code,is_day,precipitation,temperature_2m&timezone=Asia%2FSeoul';
+    let __cafeKstFmt = null;
+
+    function cafeKstParts(date) {
+      const d = date || new Date();
+      try {
+        if (!__cafeKstFmt) __cafeKstFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+        const parts = __cafeKstFmt.formatToParts(d);
+        const hh = Number((parts.find(p => p.type === 'hour') || {}).value);
+        const mm = Number((parts.find(p => p.type === 'minute') || {}).value);
+        if (Number.isFinite(hh)) return { hour: hh % 24, minute: Number.isFinite(mm) ? mm : 0 };
+      } catch (err) {}
+      // 기기 타임존과 무관하게 UTC+9 (한국은 서머타임 없음)
+      const k = new Date(d.getTime() + 9 * 3600000);
+      return { hour: k.getUTCHours(), minute: k.getUTCMinutes() };
+    }
+    function cafeKstTod(date) {
+      const { hour } = cafeKstParts(date);
+      if (hour >= 5 && hour < 7) return 'dawn';
+      if (hour >= 7 && hour < 12) return 'morning';
+      if (hour >= 12 && hour < 17) return 'day';
+      if (hour >= 17 && hour < 20) return 'sunset';
+      return 'night';
+    }
+    function cafeKstClockLabel(date) {
+      const { hour, minute } = cafeKstParts(date);
+      return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+    }
+    // Open-Meteo WMO weather_code → 창밖 날씨 종류
+    function cafeWeatherFromCode(code) {
+      const c = Number(code);
+      if (!Number.isFinite(c)) return 'clear';
+      if (c === 0) return 'clear';
+      if (c === 1 || c === 2 || c === 3) return 'cloudy';
+      if (c === 45 || c === 48) return 'fog';
+      if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return 'rain';
+      if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+      if (c >= 95) return 'storm';
+      return 'clear';
+    }
+    function cafeSkyMix(cols) {
+      let r = 0, g = 0, b = 0, a = 0;
+      cols.forEach(c => { const A = c[3]; r += c[0] * A; g += c[1] * A; b += c[2] * A; a += A; });
+      if (a <= 0.0001) return [0, 0, 0, 0];
+      return [Math.round(r / a), Math.round(g / a), Math.round(b / a), Math.min(0.78, a)];
+    }
+    function cafeSkyPaint(w, t) {
+      const wf = {
+        clear: 'brightness(1) saturate(1)',
+        cloudy: 'brightness(.93) saturate(.78) contrast(.97)',
+        fog: 'brightness(.98) saturate(.55) contrast(.9)',
+        rain: 'brightness(.64) saturate(.72) hue-rotate(7deg)',
+        snow: 'brightness(1.10) saturate(.5)',
+        storm: 'brightness(.5) saturate(.62) hue-rotate(10deg)'
+      }[w] || 'brightness(1) saturate(1)';
+      const tf = {
+        dawn: 'brightness(.88) saturate(.92) hue-rotate(-10deg) sepia(.12)',
+        morning: 'brightness(1.04) saturate(1.06)',
+        day: '',
+        sunset: 'sepia(.56) saturate(1.35) hue-rotate(-8deg) brightness(.96)',
+        night: 'brightness(.66) saturate(.52) hue-rotate(188deg) contrast(1.04)'
+      }[t] || '';
+      const wt = {
+        clear: [[255, 255, 255, .09], [35, 45, 34, .07]],
+        cloudy: [[72, 82, 98, .12], [52, 62, 80, .16]],
+        fog: [[220, 225, 228, .26], [226, 230, 232, .32]],
+        rain: [[27, 42, 61, .18], [27, 42, 61, .28]],
+        snow: [[226, 237, 246, .10], [236, 243, 249, .18]],
+        storm: [[15, 20, 35, .30], [15, 20, 35, .42]]
+      }[w] || [[255, 255, 255, .09], [35, 45, 34, .07]];
+      const tt = {
+        dawn: [[110, 105, 165, .16], [240, 170, 140, .16]],
+        morning: [[255, 236, 200, .10], [120, 150, 120, .04]],
+        day: [[255, 255, 255, 0], [35, 45, 34, 0]],
+        sunset: [[255, 166, 105, .10], [170, 82, 53, .22]],
+        night: [[8, 12, 30, .50], [10, 16, 36, .56]]
+      }[t] || [[255, 255, 255, 0], [35, 45, 34, 0]];
+      const top = cafeSkyMix([wt[0], tt[0]]);
+      const bot = cafeSkyMix([wt[1], tt[1]]);
+      const rgba = c => `rgba(${c[0]},${c[1]},${c[2]},${c[3]})`;
+      return {
+        filter: [wf, tf].filter(Boolean).join(' '),
+        tint: `linear-gradient(115deg,rgba(255,255,255,.17),transparent 20%,transparent 73%,rgba(255,255,255,.10)), linear-gradient(180deg,${rgba(top)},${rgba(bot)})`
+      };
+    }
+    function cafeSkyChipText() {
+      const w = CAFE_SKY.weather, t = CAFE_SKY.tod;
+      const icon = (t === 'night' && (w === 'clear' || w === 'cloudy')) ? (w === 'cloudy' ? '☁️' : '🌙') : (CAFE_WEATHER_ICON[w] || '☀️');
+      const temp = (CAFE_SKY.temp != null && Number.isFinite(Number(CAFE_SKY.temp))) ? ` ${Math.round(Number(CAFE_SKY.temp))}°` : '';
+      return `서울 자동 · ${icon} ${CAFE_WEATHER_LABEL[w] || '맑음'}${temp} · ${CAFE_TOD_LABEL[t] || ''} ${CAFE_SKY.kst || cafeKstClockLabel()}`;
+    }
 
     function resizeCafeWeatherCanvas() {
       weatherCanvases.length = 0;
@@ -10206,104 +10835,219 @@ const AV_HAIR_BEHIND = {};
       if (weather === 'rain') {
         return Array.from({length:72}, () => ({x:Math.random(), y:Math.random(), len:.06+Math.random()*.08, speed:.018+Math.random()*.018, drift:-.012}));
       }
+      if (weather === 'storm') {
+        return Array.from({length:110}, () => ({x:Math.random(), y:Math.random(), len:.08+Math.random()*.10, speed:.030+Math.random()*.024, drift:-.03+Math.random()*.012}));
+      }
       if (weather === 'snow') {
         return Array.from({length:38}, () => ({x:Math.random(), y:Math.random(), r:1.2+Math.random()*2.1, speed:.003+Math.random()*.006, phase:Math.random()*Math.PI*2}));
       }
-      if (weather === 'sunset') {
-        return Array.from({length:22}, () => ({x:Math.random(), y:.12+Math.random()*.58, r:1.5+Math.random()*3, speed:.001+Math.random()*.002, alpha:.16+Math.random()*.20}));
+      if (weather === 'fog') {
+        return Array.from({length:16}, () => ({x:Math.random(), y:.25+Math.random()*.6, r:.14+Math.random()*.18, speed:.0015+Math.random()*.0025, alpha:.10+Math.random()*.14}));
+      }
+      if (weather === 'cloudy') {
+        return Array.from({length:12}, () => ({x:Math.random(), y:.10+Math.random()*.5, r:1.6+Math.random()*3, speed:.002+Math.random()*.003, alpha:.10+Math.random()*.12}));
       }
       return Array.from({length:22}, () => ({x:Math.random(), y:.08+Math.random()*.62, r:1.4+Math.random()*3, speed:.001+Math.random()*.002, alpha:.12+Math.random()*.18}));
     }
+    // 밤하늘 별: 한 번 만들어 두고 반짝임만 계산
+    const CAFE_STARS = (function () {
+      let sd = 20261222;
+      const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+      return Array.from({ length: 46 }, () => ({ x: rnd(), y: rnd() * 0.72, r: 0.6 + rnd() * 1.1, ph: rnd() * Math.PI * 2, sp: 0.6 + rnd() * 1.4 }));
+    })();
 
-    function applyCafeWeather(weatherType, broadcast = true) {
-      const w = ['sunny','rain','snow','sunset'].includes(weatherType) ? weatherType : 'sunny';
-      currentCafeWeather = w;
-      const room = state.cafe.rooms['room-1'];
-      if (room) room.weather = w;
-      const windowWall = document.querySelector('.fp-window-wall');
-      if (windowWall) {
-        windowWall.classList.remove('weather-sunny','weather-rain','weather-snow','weather-sunset');
-        windowWall.classList.add(`weather-${w}`);
-      }
-      const labels = {
-        sunny:'☀️ 맑음',
-        rain:'🌧️ 비',
-        snow:'❄️ 눈',
-        sunset:'🌅 노을'
-      };
-      const statusText = document.getElementById('weather-status-text');
-      if (statusText) statusText.textContent = labels[w];
-      weatherParticles = makeCafeWeatherParticles(w);
-      document.querySelectorAll('.weather-btn').forEach(btn => {
-        const active = btn.dataset.weather === w;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-subtle)';
-        btn.style.background = active ? 'var(--accent-soft)' : 'transparent';
-        btn.style.color = active ? 'var(--accent)' : 'var(--text-secondary)';
+    function cafeApplySky() {
+      const w = CAFE_SKY.weather, t = CAFE_SKY.tod;
+      currentCafeWeather = w; currentCafeTod = t;
+      const st = cafeSkyPaint(w, t);
+      document.querySelectorAll('.fp-window-wall').forEach(wall => {
+        ['wx-clear','wx-cloudy','wx-fog','wx-rain','wx-snow','wx-storm'].forEach(c => wall.classList.remove(c));
+        wall.classList.add('wx-' + w);
+        ['tod-dawn','tod-morning','tod-day','tod-sunset','tod-night'].forEach(c => wall.classList.remove(c));
+        wall.classList.add('tod-' + t);
+        wall.dataset.weather = w; wall.dataset.tod = t; wall.dataset.skySource = CAFE_SKY.source;
+        wall.style.setProperty('--wx-filter', st.filter);
+        wall.style.setProperty('--wx-tint', st.tint);
       });
-      if (broadcast) {
-        broadcastCafeEvent({type:'weather-change', roomId:'room-1', weather:w});
-        persistState();
+      weatherParticles = makeCafeWeatherParticles(w);
+      const statusText = document.getElementById('weather-status-text');
+      if (statusText) statusText.textContent = cafeSkyChipText();
+      // 집필 스튜디오 미니맵의 창 밖 하늘도 같이 맞춥니다.
+      if (typeof renderCafeMiniPreview === 'function' && state.viewMode !== 'cafe') {
+        try { cafeMiniLastSig = ''; renderCafeMiniPreview(true); } catch (err) {}
       }
+    }
+
+    function cafeSkyRefreshTime() {
+      const tod = cafeKstTod();
+      const kst = cafeKstClockLabel();
+      const changed = tod !== CAFE_SKY.tod;
+      CAFE_SKY.tod = tod; CAFE_SKY.kst = kst;
+      if (changed) cafeApplySky();
+      else { const statusText = document.getElementById('weather-status-text'); if (statusText) statusText.textContent = cafeSkyChipText(); }
+    }
+
+    async function cafeFetchSeoulWeather(force) {
+      if (CAFE_SKY.fetching) return;
+      const now = Date.now();
+      if (!force && CAFE_SKY.fetchedAt && now - CAFE_SKY.fetchedAt < 10 * 60 * 1000) return;
+      CAFE_SKY.fetching = true;
+      let ctrl = null, timer = 0;
+      try { ctrl = new AbortController(); timer = setTimeout(() => { try { ctrl.abort(); } catch (err) {} }, 8000); } catch (err) { ctrl = null; }
+      try {
+        const res = await fetch(CAFE_SEOUL_WEATHER_URL, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+        if (!res || !res.ok) throw new Error('weather status ' + (res && res.status));
+        const data = await res.json();
+        const cur = (data && data.current) || {};
+        CAFE_SKY.weather = cafeWeatherFromCode(cur.weather_code);
+        CAFE_SKY.source = 'open-meteo';
+        CAFE_SKY.fails = 0;
+        CAFE_SKY.temp = (typeof cur.temperature_2m === 'number') ? cur.temperature_2m : null;
+      } catch (err) {
+        // 오프라인·차단·타임아웃: 콘솔 에러 없이 시간대 기본 하늘(맑음)로 부드럽게 폴백
+        CAFE_SKY.fails = (CAFE_SKY.fails || 0) + 1;
+        if (CAFE_SKY.source !== 'open-meteo') { CAFE_SKY.weather = 'clear'; CAFE_SKY.temp = null; }
+        CAFE_SKY.source = 'fallback';
+      } finally {
+        if (timer) clearTimeout(timer);
+        CAFE_SKY.fetching = false;
+        CAFE_SKY.fetchedAt = Date.now();
+        cafeSkyRefreshTime();
+        cafeApplySky();
+      }
+    }
+
+    function cafeSkyBoot() {
+      if (CAFE_SKY.booted) { cafeSkyRefreshTime(); cafeApplySky(); return; }
+      CAFE_SKY.booted = true;
+      CAFE_SKY.tod = cafeKstTod();
+      CAFE_SKY.kst = cafeKstClockLabel();
+      CAFE_SKY.weather = 'clear';
+      cafeApplySky();
+      cafeFetchSeoulWeather(true);
+      // 1분마다: 한국 시간대(새벽/아침/낮/노을/밤)와 시계 갱신
+      CAFE_SKY.todTimer = setInterval(() => { try { cafeSkyRefreshTime(); } catch (err) {} }, 60 * 1000);
+      // 15분마다: 서울 실제 날씨 다시 받기
+      CAFE_SKY.wxTimer = setInterval(() => { try { cafeFetchSeoulWeather(true); } catch (err) {} }, 15 * 60 * 1000);
+      // 탭으로 돌아오거나 네트워크가 다시 붙으면 바로 갱신
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') { cafeSkyRefreshTime(); cafeFetchSeoulWeather(false); }
+      });
+      window.addEventListener('online', () => { try { cafeFetchSeoulWeather(true); } catch (err) {} });
     }
 
     function drawCafeWeatherLoop() {
       if (state.viewMode === 'cafe' && weatherCanvases.length) {
-        // 통창 전체에 하나의 바깥 풍경과 날씨 프레임을 그립니다.
+        const w = currentCafeWeather, t = currentCafeTod;
+        const nowSec = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
         weatherCanvases.forEach(({canvas,ctx,dpr}) => {
           const width = canvas.width / dpr;
           const height = canvas.height / dpr;
-          ctx.clearRect(0,0,width,height);
-          if (currentCafeWeather === 'rain') {
-            ctx.strokeStyle = 'rgba(226,239,250,.62)';
-            ctx.lineWidth = 1.05;
+          ctx.clearRect(0, 0, width, height);
+          // 맑은/구름 낀 밤: 별 반짝임 + 초승달
+          if (t === 'night' && (w === 'clear' || w === 'cloudy')) {
+            ctx.fillStyle = 'rgba(255,246,214,.9)';
+            CAFE_STARS.forEach(s => {
+              const tw = 0.35 + 0.65 * Math.abs(Math.sin(nowSec * s.sp + s.ph));
+              ctx.globalAlpha = w === 'cloudy' ? tw * 0.45 : tw;
+              ctx.beginPath(); ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+            if (w === 'clear') {
+              const mx = width * 0.82, my = height * 0.28, mr = Math.min(width, height) * 0.07;
+              const g = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 4.4);
+              g.addColorStop(0, 'rgba(255,246,214,.34)'); g.addColorStop(1, 'rgba(255,246,214,0)');
+              ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+              ctx.fillStyle = '#fff3cf';
+              ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+              ctx.globalCompositeOperation = 'destination-out';
+              ctx.beginPath(); ctx.arc(mx - mr * 0.5, my - mr * 0.22, mr * 0.86, 0, Math.PI * 2); ctx.fill();
+              ctx.globalCompositeOperation = 'source-over';
+            }
+          }
+          if (w === 'rain' || w === 'storm') {
+            ctx.strokeStyle = w === 'storm' ? 'rgba(214,228,246,.56)' : 'rgba(226,239,250,.62)';
+            ctx.lineWidth = w === 'storm' ? 1.15 : 1.05;
             ctx.beginPath();
             weatherParticles.forEach(p => {
               const x = p.x * width, y = p.y * height;
-              ctx.moveTo(x,y); ctx.lineTo(x + p.drift * width, y + p.len * height);
+              ctx.moveTo(x, y); ctx.lineTo(x + p.drift * width, y + p.len * height);
             });
             ctx.stroke();
-            // 유리 표면의 작은 물방울 하이라이트
             ctx.fillStyle = 'rgba(235,246,255,.34)';
-            weatherParticles.filter((_,i)=>i%9===0).forEach(p => {
-              ctx.beginPath(); ctx.arc(p.x*width,p.y*height,1.4,0,Math.PI*2); ctx.fill();
+            weatherParticles.filter((_, i) => i % 9 === 0).forEach(p => {
+              ctx.beginPath(); ctx.arc(p.x * width, p.y * height, 1.4, 0, Math.PI * 2); ctx.fill();
             });
-          } else if (currentCafeWeather === 'snow') {
+            if (w === 'storm' && Math.sin(nowSec * 1.7) > 0.992) { ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fillRect(0, 0, width, height); }
+          } else if (w === 'snow') {
             ctx.fillStyle = 'rgba(255,255,255,.90)';
             weatherParticles.forEach(p => {
-              ctx.beginPath(); ctx.arc(p.x*width,p.y*height,p.r,0,Math.PI*2); ctx.fill();
+              ctx.beginPath(); ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2); ctx.fill();
+            });
+          } else if (w === 'fog') {
+            weatherParticles.forEach(p => {
+              const cx = p.x * width, cy = p.y * height, r = p.r * width;
+              const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+              g.addColorStop(0, `rgba(236,240,242,${p.alpha + (t === 'night' ? 0.04 : 0.02)})`); g.addColorStop(1, 'rgba(236,240,242,0)');
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
             });
           } else {
-            if (currentCafeWeather === 'sunset') {
-              const glow = ctx.createRadialGradient(width*.76,height*.48,2,width*.76,height*.48,Math.min(width,height)*.42);
-              glow.addColorStop(0,'rgba(255,212,154,.32)');
-              glow.addColorStop(1,'rgba(255,151,94,0)');
-              ctx.fillStyle = glow; ctx.fillRect(0,0,width,height);
+            // 맑음/구름: 시간대별 햇살·노을·새벽 빛망울 + 떠다니는 먼지
+            const glowSpec = {
+              sunset: { x: .76, y: .48, r: .42, a: .32, c: '255,212,154' },
+              dawn: { x: .24, y: .52, r: .44, a: .24, c: '255,206,196' },
+              morning: { x: .74, y: .30, r: .40, a: .22, c: '255,244,206' },
+              day: { x: .72, y: .26, r: .34, a: .14, c: '255,252,228' },
+              night: null
+            }[t];
+            if (glowSpec && w !== 'cloudy') {
+              const glow = ctx.createRadialGradient(width * glowSpec.x, height * glowSpec.y, 2, width * glowSpec.x, height * glowSpec.y, Math.min(width, height) * glowSpec.r);
+              glow.addColorStop(0, `rgba(${glowSpec.c},${glowSpec.a})`); glow.addColorStop(1, `rgba(${glowSpec.c},0)`);
+              ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
             }
             weatherParticles.forEach(p => {
-              ctx.beginPath(); ctx.arc(p.x*width,p.y*height,p.r,0,Math.PI*2);
-              ctx.fillStyle = currentCafeWeather === 'sunset' ? `rgba(255,216,174,${p.alpha})` : `rgba(255,255,235,${p.alpha})`;
-              ctx.fill();
+              ctx.beginPath(); ctx.arc(p.x * width, p.y * height, p.r, 0, Math.PI * 2);
+              const col = t === 'sunset' ? '255,216,174' : (t === 'night' ? '200,210,235' : (t === 'dawn' ? '255,226,222' : '255,255,235'));
+              ctx.fillStyle = `rgba(${col},${p.alpha})`; ctx.fill();
             });
           }
         });
         // 입자는 정규화 좌표로 갱신되어 통창 전체에서 자연스럽게 이어집니다.
         weatherParticles.forEach(p => {
-          if (currentCafeWeather === 'rain') {
+          if (w === 'rain' || w === 'storm') {
             p.x += p.drift; p.y += p.speed;
             if (p.y > 1.08 || p.x < -.05) { p.x = Math.random(); p.y = -.08; }
-          } else if (currentCafeWeather === 'snow') {
-            p.phase += .025; p.x += Math.sin(p.phase)*.0018; p.y += p.speed;
+          } else if (w === 'snow') {
+            p.phase += .025; p.x += Math.sin(p.phase) * .0018; p.y += p.speed;
             if (p.y > 1.04) { p.y = -.04; p.x = Math.random(); }
+          } else if (w === 'fog') {
+            p.x += p.speed; if (p.x > 1.2) p.x = -.2;
           } else {
-            p.x += p.speed;
-            if (p.x > 1.04) p.x = -.04;
+            p.x += p.speed; if (p.x > 1.04) p.x = -.04;
           }
         });
       }
       requestAnimationFrame(drawCafeWeatherLoop);
     }
+
+    // 검증용 창구 — 현재 자동 하늘 상태 확인/임시 지정
+    window.__seojaeSky = {
+      get state() { return { ...CAFE_SKY, paint: cafeSkyPaint(CAFE_SKY.weather, CAFE_SKY.tod) }; },
+      todFor(date) { return cafeKstTod(date); },
+      kstFor(date) { return cafeKstClockLabel(date); },
+      weatherFromCode(code) { return cafeWeatherFromCode(code); },
+      set(weather, tod, source) {
+        if (weather && CAFE_WEATHER_LABEL[weather]) CAFE_SKY.weather = weather;
+        if (tod && CAFE_TOD_LABEL[tod]) CAFE_SKY.tod = tod;
+        if (source) CAFE_SKY.source = source;
+        CAFE_SKY.kst = cafeKstClockLabel();
+        cafeApplySky();
+        return { ...CAFE_SKY };
+      },
+      refresh(force) { return cafeFetchSeoulWeather(force !== false); },
+      boot() { cafeSkyBoot(); },
+      chip() { return cafeSkyChipText(); }
+    };
 
     /* ========================================================================
        7. 내장 카페 음악 플레이어
@@ -10709,13 +11453,13 @@ const AV_HAIR_BEHIND = {};
     let avcAnimLast = 0;
 
     const AVC_CAT_META = {
-      skin: { id: 'skin', title: '피부톤', hint: '자연스러운 8가지 피부 톤', field: 'skin', list: AV_SKINS, colorField: '' },
-      hair: { id: 'hair', title: '헤어스타일', hint: '50종 헤어 (남자·여자·개성) + 16색 팔레트', field: 'hairStyle', list: AV_HAIR_STYLES, colorField: 'hairColor', colors: AV_HAIR_COLORS, colorLabel: '머리색' },
-      eyes: { id: 'eyes', title: '눈 모양 · 색', hint: '20종 눈 + 홍채 색', field: 'eyeStyle', list: AV_EYE_STYLES, colorField: 'eyeColor', colors: AV_EYE_COLORS, colorLabel: '눈동자 색' },
-      top: { id: 'top', title: '상의', hint: '10종 스타일 + 색상', field: 'topStyle', list: AV_TOP_STYLES, colorField: 'topColor', colors: AV_TOP_COLORS, colorLabel: '옷 색' },
-      bottom: { id: 'bottom', title: '하의', hint: '5종 스타일 + 색상', field: 'bottomStyle', list: AV_BOTTOM_STYLES, colorField: 'bottomColor', colors: AV_BOTTOM_COLORS, colorLabel: '하의 색' },
-      shoes: { id: 'shoes', title: '신발', hint: '4종 스타일 + 색상', field: 'shoeStyle', list: AV_SHOE_STYLES, colorField: 'shoeColor', colors: AV_SHOE_COLORS, colorLabel: '신발 색' },
-      acc: { id: 'acc', title: '소품 · 액세서리', hint: '12종 소품으로 포인트를', field: 'acc', list: AV_ACC_STYLES, colorField: '' }
+      skin: { id: 'skin', title: '피부톤', hint: `자연스러운 ${AV_SKINS.length}가지 피부 톤`, field: 'skin', list: AV_SKINS, colorField: '' },
+      hair: { id: 'hair', title: '헤어스타일', hint: `${AV_HAIR_STYLES.length}종 헤어 (남자·여자·개성) + ${AV_HAIR_COLORS.length}색 팔레트`, field: 'hairStyle', list: AV_HAIR_STYLES, colorField: 'hairColor', colors: AV_HAIR_COLORS, colorLabel: '머리색' },
+      eyes: { id: 'eyes', title: '눈 모양 · 색', hint: `${AV_EYE_STYLES.length}종 눈 + 홍채 색`, field: 'eyeStyle', list: AV_EYE_STYLES, colorField: 'eyeColor', colors: AV_EYE_COLORS, colorLabel: '눈동자 색' },
+      top: { id: 'top', title: '상의', hint: `${AV_TOP_STYLES.length}종 스타일 + 색상`, field: 'topStyle', list: AV_TOP_STYLES, colorField: 'topColor', colors: AV_TOP_COLORS, colorLabel: '옷 색' },
+      bottom: { id: 'bottom', title: '하의', hint: `${AV_BOTTOM_STYLES.length}종 스타일 + 색상`, field: 'bottomStyle', list: AV_BOTTOM_STYLES, colorField: 'bottomColor', colors: AV_BOTTOM_COLORS, colorLabel: '하의 색' },
+      shoes: { id: 'shoes', title: '신발', hint: `${AV_SHOE_STYLES.length}종 스타일 + 색상`, field: 'shoeStyle', list: AV_SHOE_STYLES, colorField: 'shoeColor', colors: AV_SHOE_COLORS, colorLabel: '신발 색' },
+      acc: { id: 'acc', title: '소품 · 액세서리', hint: `${AV_ACC_STYLES.length}종 소품으로 포인트를 (헤드셋은 음성 대화 좌석에서 자동으로)`, field: 'acc', list: AV_ACC_STYLES, colorField: '' }
     };
 
     function openAvatarCustomizer(opts = {}) {
@@ -10808,7 +11552,16 @@ const AV_HAIR_BEHIND = {};
           `<button type="button" class="avc-arrow" data-avc-step="1" aria-label="다음 ${meta.title}">▶</button>` +
         `</div>` +
         `<div class="avc-item-grid" role="group" aria-label="${meta.title} 선택">${thumbs}</div>` +
+        (total > 8 ? `<div class="avc-grid-hint">항목이 많아요 — 격자를 위아래로 넘기거나 ◀ ▶ 로 넘겨 보세요.</div>` : '') +
         colorsHtml;
+      // 고른 항목이 격자 스크롤 밖에 있으면 보이도록 살짝 맞춰 줍니다 (페이지 스크롤은 건드리지 않음).
+      const gridEl = panel.querySelector('.avc-item-grid');
+      const actEl = gridEl && gridEl.querySelector('.avc-item.is-active');
+      if (gridEl && actEl) {
+        const top = actEl.offsetTop - gridEl.offsetTop, bottom = top + actEl.offsetHeight;
+        if (top < gridEl.scrollTop) gridEl.scrollTop = Math.max(0, top - 4);
+        else if (bottom > gridEl.scrollTop + gridEl.clientHeight) gridEl.scrollTop = bottom - gridEl.clientHeight + 4;
+      }
       renderAvcSummary();
     }
 
@@ -12890,6 +13643,7 @@ const AV_HAIR_BEHIND = {};
         requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
+      try { cafeSkyBoot(); } catch (err) {}
       requestAnimationFrame(drawCafeWeatherLoop);
     }
 
@@ -13068,11 +13822,6 @@ const AV_HAIR_BEHIND = {};
         m.classList.remove('flex');
         showToast('캐릭터와 상태 메시지가 저장되었습니다!');
       };
-
-      // 카페 창밖 날씨 버튼
-      document.querySelectorAll('.weather-btn').forEach(btn => {
-        btn.onclick = () => applyCafeWeather(btn.dataset.weather, true);
-      });
 
       // 카페 LP / 라디오 모드 전환
       document.querySelectorAll('.lp-mode-btn').forEach(btn => {
