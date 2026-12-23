@@ -18652,7 +18652,7 @@ ${navList}
     const FARM_GROUND_IDS = FARM_GROUNDS.map(x => x.id);
     const FARM_DECOR_DEFAULT = { fence: 'wood', props: [], ground: 'grass' };
     // 구역(20칸) 레이아웃 — PC 5열×4행(가로형), 모바일 4열×5행(세로형)
-    const FARM_PLAYER_W = 48, FARM_PLAYER_H = 90;   // 카페 라운지 캐릭터(48×96)와 같은 체감 크기
+    const FARM_PLAYER_W = 54, FARM_PLAYER_H = 102;  // 카페 라운지 캐릭터(48×96)와 같은 체감 크기(PC 배율 0.911 → 화면 49×93)
     const FARM_FOOT_HW = 10, FARM_FOOT_HD = 4;      // 발 충돌 반폭/반깊이
     const FARM_NAV_G = 6;                            // 길찾기 격자(6 world px)
     const FARM_LAYOUT_PC = { key: 'pc', cols: 5, rows: 4, worldW: 1060, worldH: 612, gx: 65, gy: 110, cellW: 186, cellH: 122, bedW: 142, bedH: 68, ox: 22, oy: 30, miniW: 120, miniH: 96 };
@@ -20259,9 +20259,9 @@ ${navList}
       const p = farmPlayer;
       const HW = FARM_PLAYER_W, HH = FARM_PLAYER_H;
       // 그림자 (48×90 캐릭터에 맞춘 큰 발그림자)
-      farmR(g, 'rgba(30,20,8,.26)', p.x - 21, p.y - 5, 42, 7);
-      farmR(g, 'rgba(30,20,8,.32)', p.x - 15, p.y - 6, 30, 6);
-      farmR(g, 'rgba(30,20,8,.14)', p.x - 13, p.y - 9, 26, 3);
+      farmR(g, 'rgba(30,20,8,.26)', p.x - 24, p.y - 5, 48, 7);
+      farmR(g, 'rgba(30,20,8,.32)', p.x - 17, p.y - 6, 34, 6);
+      farmR(g, 'rgba(30,20,8,.14)', p.x - 14, p.y - 9, 28, 3);
       const pose = p.moving ? 'walk' : 'stand';
       const entry = farmSpriteImg(farmMyAvatar(), p.dir, pose, p.step);
       if (entry && entry.ready) g.drawImage(entry.img, Math.round(p.x - HW / 2), Math.round(p.y - HH), HW, HH);
