@@ -18655,8 +18655,8 @@ ${navList}
     const FARM_PLAYER_W = 48, FARM_PLAYER_H = 90;   // 카페 라운지 캐릭터(48×96)와 같은 체감 크기
     const FARM_FOOT_HW = 10, FARM_FOOT_HD = 4;      // 발 충돌 반폭/반깊이
     const FARM_NAV_G = 6;                            // 길찾기 격자(6 world px)
-    const FARM_LAYOUT_PC = { key: 'pc', cols: 5, rows: 4, worldW: 960, worldH: 560, gx: 15, gy: 58, cellW: 186, cellH: 122, bedW: 142, bedH: 68, ox: 22, oy: 30, miniW: 120, miniH: 96 };
-    const FARM_LAYOUT_M = { key: 'm', cols: 4, rows: 5, worldW: 640, worldH: 900, gx: 16, gy: 60, cellW: 152, cellH: 166, bedW: 122, bedH: 104, ox: 15, oy: 34, miniW: 88, miniH: 110 };
+    const FARM_LAYOUT_PC = { key: 'pc', cols: 5, rows: 4, worldW: 1060, worldH: 612, gx: 65, gy: 110, cellW: 186, cellH: 122, bedW: 142, bedH: 68, ox: 22, oy: 30, miniW: 120, miniH: 96 };
+    const FARM_LAYOUT_M = { key: 'm', cols: 4, rows: 5, worldW: 640, worldH: 936, gx: 16, gy: 96, cellW: 152, cellH: 166, bedW: 122, bedH: 104, ox: 15, oy: 34, miniW: 88, miniH: 110 };
     const FARM_DAY_MS = 86400000, FARM_KST_MS = 9 * 3600000;
     const FARM_ROOM_COLL = 'cafe_room';
     const FARM_ROOM_DOC = 'room-2';
@@ -19630,7 +19630,7 @@ ${navList}
       if (changed || (opts && opts.resetCam)) {
         farmSelectedIdx = -1; farmNearIdx = -1;
         const lay = farmZoneGeomInfo();
-        farmPlayer.x = Math.round(lay.worldW / 2); farmPlayer.y = lay.gy + 8; farmPlayer.dir = 'front'; farmPlayer.moving = false;
+        farmPlayer.x = Math.round(lay.worldW / 2); farmPlayer.y = lay.gy + 22; farmPlayer.dir = 'front'; farmPlayer.moving = false;
         farmSnapCameraTo(farmPlayer.x, farmPlayer.y + 70);
         if (farmPanelMode === 'decor') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; }
       }
@@ -20612,7 +20612,7 @@ ${navList}
         try {
           if (!farmCanStand(farmPlayer.x, farmPlayer.y)) {
             const lay0 = farmZoneGeomInfo();
-            farmPlayer.x = Math.round(lay0.worldW / 2); farmPlayer.y = lay0.gy + 8;
+            farmPlayer.x = Math.round(lay0.worldW / 2); farmPlayer.y = lay0.gy + 22;
             farmSnapCameraTo(farmPlayer.x, farmPlayer.y + 70);
           }
         } catch (err) {}
@@ -20654,7 +20654,7 @@ ${navList}
     function farmCanStand(x, y) {
       const lay = farmZoneGeomInfo();
       if (x < 10 + FARM_FOOT_HW || x > lay.worldW - 10 - FARM_FOOT_HW) return false;
-      if (y < lay.gy - 24 || y > lay.worldH - 12) return false;
+      if (y < Math.max(FARM_PLAYER_H, lay.gy - 24) || y > lay.worldH - 12) return false;
       const base = farmZone * FARM_ZONE_N;
       for (let l = 0; l < FARM_ZONE_N; l++) {
         const ge = farmPlotGeom(base + l);
@@ -20858,7 +20858,7 @@ ${navList}
         // 아직 내 밭이 없으면 1구역 입구에 선다.
         farmSetZone(0);
         const lay0 = farmZoneGeomInfo();
-        farmPlayer.x = Math.round(lay0.worldW / 2); farmPlayer.y = lay0.gy + 8; farmPlayer.dir = 'front';
+        farmPlayer.x = Math.round(lay0.worldW / 2); farmPlayer.y = lay0.gy + 22; farmPlayer.dir = 'front';
         farmSnapCameraTo(farmPlayer.x, farmPlayer.y + 70);
       } else {
         farmGoToPlot(idx, true);
@@ -21005,7 +21005,7 @@ ${navList}
             if (farmPanelMode !== 'auto') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmRenderPanel(); }
           } else {
             const tx = Math.max(10 + FARM_FOOT_HW, Math.min(lay.worldW - 10 - FARM_FOOT_HW, wx));
-            const ty = Math.max(lay.gy - 24, Math.min(lay.worldH - 12, wy));
+            const ty = Math.max(Math.max(FARM_PLAYER_H, lay.gy - 24), Math.min(lay.worldH - 12, wy));
             const pth = farmNavFindPath(farmPlayer.x, farmPlayer.y, tx, ty);
             if (pth && pth.length) farmGoal = { path: pth, plot: -1 };
           }
@@ -21103,7 +21103,8 @@ ${navList}
       get planted() { return farmPlanted(); },
       get plantedReal() { return farmPlantedReal(); },
       get zone() { return farmZone; },
-      get layout() { const l = farmZoneGeomInfo(); return { key: l.key, cols: l.cols, rows: l.rows, worldW: l.worldW, worldH: l.worldH, bedW: l.bedW, bedH: l.bedH, cssW: farmView.cssW, cssH: farmView.cssH, zoom: Number(farmView.zoom.toFixed(3)) }; },
+      get layout() { const l = farmZoneGeomInfo(); return { key: l.key, cols: l.cols, rows: l.rows, worldW: l.worldW, worldH: l.worldH, gx: l.gx, gy: l.gy, cellW: l.cellW, cellH: l.cellH, bedW: l.bedW, bedH: l.bedH, cssW: farmView.cssW, cssH: farmView.cssH, zoom: Number(farmView.zoom.toFixed(3)) }; },
+      plotGeom(i) { return farmPlotGeom(Number(i) || 0); },
       get decorDraft() { return farmDecorDraft ? JSON.parse(JSON.stringify(farmDecorDraft)) : null; },
       setZone(z) { farmSetZone(Number(z)); return farmZone; },
       openDecor(idx) { farmOpenDecorPanel(Number.isInteger(idx) ? Number(idx) : undefined); return farmPanelMode; },
