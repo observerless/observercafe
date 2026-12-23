@@ -18732,7 +18732,7 @@ ${navList}
       const c = l % lay.cols, r = Math.floor(l / lay.cols);
       const cellX = lay.gx + c * lay.cellW, cellY = lay.gy + r * lay.cellH;
       const bx = Math.round(cellX + (lay.cellW - lay.bedW) / 2), by = cellY + lay.oy;
-      return { bx, by, cx: bx + lay.bedW / 2, cy: by + lay.bedH / 2, standX: bx + Math.round(lay.bedW / 2), standY: by + lay.bedH + 12, cellX, cellY, c, r };
+      return { bx, by, cx: bx + lay.bedW / 2, cy: by + lay.bedH / 2, standX: bx + Math.round(lay.bedW * 0.28), standY: by + lay.bedH + 10, cellX, cellY, c, r };
     }
     function farmPlotAt(i) { return (i >= 0 && i < FARM_N) ? (farmPlotsCache[farmPid(i)] || null) : null; }
     function farmPlanted() { let n = 0; for (let i = 0; i < FARM_N; i++) if (farmPlotsCache[farmPid(i)]) n++; return n; }
@@ -20221,7 +20221,7 @@ ${navList}
         farmR(g, 'rgba(255,244,208,.34)', cx - 1, by + bh / 2 - 6, 3, 12);
       } else {
         const stage = Math.min(4, Math.floor(prog * 5));
-        const sc = Math.min(bh / 48, bw / 50) * 1.02;
+        const sc = Math.min(bh / 42, bw / 44) * 1.02;
         g.save(); g.translate(cx, baseY); g.scale(sc, sc);
         if (p.size === 'big') farmDrawTree(g, p.kind, stage, prog, info.dead, 0, 0, t, i);
         else farmDrawVeg(g, p.kind, stage, info.dead, 0, 0, t, i);
@@ -20242,9 +20242,9 @@ ${navList}
       farmR(g, 'rgba(30,20,8,.18)', p.x - 6, p.y - 5, 12, 1);
       const pose = p.moving ? 'walk' : 'stand';
       const entry = farmSpriteImg(farmMyAvatar(), p.dir, pose, p.step);
-      if (entry && entry.ready) g.drawImage(entry.img, Math.round(p.x - 10), Math.round(p.y - 38), 20, 38);
-      else { farmR(g, '#3a2a1a', p.x - 5, p.y - 36, 10, 32); farmR(g, '#e8c9a0', p.x - 4, p.y - 34, 8, 8); farmR(g, '#3a2a1a', p.x - 5, p.y - 26, 10, 10); }
-      const hy = p.y - 18;
+      if (entry && entry.ready) g.drawImage(entry.img, Math.round(p.x - 10), Math.round(p.y - 36), 19, 36);
+      else { farmR(g, '#3a2a1a', p.x - 5, p.y - 34, 10, 30); farmR(g, '#e8c9a0', p.x - 4, p.y - 32, 8, 8); farmR(g, '#3a2a1a', p.x - 5, p.y - 24, 10, 10); }
+      const hy = p.y - 17;
       if (farmTool === 0) {
         const bx = p.dir === 'left' ? p.x - 18 : p.x + 7;
         farmR(g, '#4a5560', bx - 1, hy + 1, 10, 9); farmR(g, '#8fa9c9', bx, hy + 2, 8, 6); farmR(g, '#b9d0e8', bx + 1, hy + 2, 4, 2);
