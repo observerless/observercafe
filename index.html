@@ -18545,6 +18545,7 @@ ${navList}
 
 
 
+
     /* FARM-MODULE-BEGIN */
     /* ========================================================================
        15. 3F 옥상 공동 목표 농장 — 끈기 농장(habit-farm) 이식 · 100인 공동 텃밭
@@ -19126,11 +19127,12 @@ ${navList}
       g.fillStyle = '#e9d3a6'; g.fillRect(0, 0, W, H);
       // 꽃밭 하늘 줄무늬
       g.fillStyle = '#dfe9c4'; g.fillRect(0, 0, W, 26);
-      g.fillStyle = '#6b4a2c'; g.font = '800 12px "Noto Sans KR", sans-serif'; g.textBaseline = 'middle';
-      g.fillText('작물 도감 — 씨앗 · 새싹 · 성장 · 개화/결실 · 완숙', 10, 13);
-      const stageNames = ['씨앗', '새싹', '성장', '개화', '완숙'];
-      g.fillStyle = '#7a5a3a'; g.font = '700 10px "Noto Sans KR", sans-serif';
-      stageNames.forEach((t, k) => { g.fillText(t, 146 + k * 124, 13); });
+      g.fillStyle = '#6b4a2c'; g.font = '800 12px "Noto Sans KR", sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+      g.fillText('🌱 작물 도감', 10, 13);
+      const stageNames = ['씨앗', '새싹', '성장', '개화·결실', '완숙'];
+      g.fillStyle = '#7a5a3a'; g.font = '700 10px "Noto Sans KR", sans-serif'; g.textAlign = 'center';
+      stageNames.forEach((t, k) => { g.fillText(t, 156 + k * 124, 13); });
+      g.textAlign = 'left';
       const kinds = [['당근', 'small'], ['토마토', 'small'], ['호박', 'small'], ['딸기', 'small'], ['해바라기', 'small'], ['사과나무', 'big'], ['벚나무', 'big'], ['감나무', 'big']];
       const rowH = (H - 28) / 8;
       kinds.forEach(([kind, size], r) => {
