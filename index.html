@@ -18546,6 +18546,8 @@ ${navList}
 
 
 
+
+
     /* FARM-MODULE-BEGIN */
     /* ========================================================================
        15. 3F 옥상 공동 목표 농장 — 끈기 농장(habit-farm) 이식 · 100인 공동 텃밭
@@ -19949,6 +19951,13 @@ ${navList}
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, farmView.cssW, farmView.cssH);
+      // 줌아웃으로 세계 바깥이 보일 때는 데크가 이어진 듯한 따뜻한 나무 톤으로 채웁니다.
+      const nightish = (CAFE_SKY && (CAFE_SKY.tod === 'night' || CAFE_SKY.weather === 'storm'));
+      ctx.fillStyle = nightish ? '#2a1f17' : '#8a6240';
+      ctx.fillRect(0, 0, farmView.cssW, farmView.cssH);
+      ctx.fillStyle = nightish ? '#33261c' : '#a8763f';
+      const plank = Math.max(6, Math.round(12 * farmView.zoom));
+      for (let y = 0; y < farmView.cssH; y += plank) ctx.fillRect(0, y, farmView.cssW, 1);
       ctx.save();
       ctx.scale(farmView.zoom, farmView.zoom);
       ctx.translate(-farmCam.x, -farmCam.y);
@@ -20300,7 +20309,7 @@ ${navList}
         const toolBtn = e.target.closest('[data-farm-tool]');
         if (toolBtn) { farmSetTool(Number(toolBtn.dataset.farmTool)); return; }
         const z = e.target.closest('[data-farm-zoom]');
-        if (z) { farmView.userZoom = Math.max(0.75, Math.min(2.4, farmView.userZoom * (z.dataset.farmZoom === 'in' ? 1.25 : 0.8))); farmUpdateZoom(); return; }
+        if (z) { farmView.userZoom = Math.max(0.5, Math.min(2.4, farmView.userZoom * (z.dataset.farmZoom === 'in' ? 1.25 : 0.8))); farmUpdateZoom(); return; }
       });
       const panel = document.getElementById('farm-panel');
       if (panel) {
