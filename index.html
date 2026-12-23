@@ -3135,7 +3135,24 @@
   background: rgba(47,32,18,.55); color: #ffe9b8; font: 800 9px 'Inter', 'Noto Sans KR', sans-serif; letter-spacing: .14em;
 }
 
-.farm-toolbar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 8px 0 7px; }
+.farm-zone-tabs { display: flex; gap: 5px; flex-wrap: nowrap; overflow-x: auto; padding: 8px 0 1px; scrollbar-width: none; }
+.farm-zone-tabs::-webkit-scrollbar { display: none; }
+.farm-zone-tab {
+  position: relative; flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 7px 10px; border-radius: 12px 12px 9px 9px; border: 2px solid #b98c56; background: #fff8e6; color: #6b4a2c;
+  font: 800 12px 'Gowun Dodum', 'Noto Sans KR', sans-serif; cursor: pointer; box-shadow: 0 2px 0 #c9a26a;
+  line-height: 1.1; white-space: nowrap; transition: transform .08s ease, background-color .12s ease;
+}
+.farm-zone-tab:hover { background: #fffdf4; }
+.farm-zone-tab:active { transform: translateY(2px); box-shadow: none; }
+.farm-zone-tab:focus-visible { outline: 2px solid var(--farm-green); outline-offset: 2px; }
+.farm-zone-tab .farm-zone-range { font-size: 10px; font-weight: 700; color: #9a7a54; }
+.farm-zone-tab .farm-zone-count { padding: 1px 6px; border-radius: 999px; background: #eef4e2; border: 1px solid #b5cf96; color: #3f7a26; font-size: 10.5px; }
+.farm-zone-tab .farm-zone-star { position: absolute; top: -7px; right: -3px; font-style: normal; font-size: 11px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(60,40,20,.45)); }
+.farm-zone-tab.is-active { background: #5f9c3b; border-color: #2f6b2f; color: #fff; box-shadow: 0 2px 0 #244f1c; }
+.farm-zone-tab.is-active .farm-zone-count { background: #e9f3dc; border-color: #2f6b2f; color: #2f6b2f; }
+.farm-zone-tab.is-active .farm-zone-range { color: #e9f3dc; }
+.farm-toolbar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 7px 0 7px; }
 .farm-tool-divider { width: 1px; height: 20px; background: #d2b687; margin: 0 2px; }
 .farm-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -3159,12 +3176,13 @@
   background: #223; box-shadow: inset 0 0 0 2px rgba(255,244,208,.35);
 }
 #farm-canvas { display: block; width: 100%; height: 560px; image-rendering: pixelated; cursor: pointer; touch-action: manipulation; }
+.farm-stage-shell { position: relative; }
 .farm-minimap-wrap {
   position: absolute; right: 8px; bottom: 8px; padding: 4px 4px 2px; border-radius: 9px;
   border: 2px solid #6b4a2c; background: rgba(255,244,208,.94); box-shadow: 0 3px 10px rgba(20,12,4,.3);
   text-align: center; line-height: 1;
 }
-#farm-minimap { display: block; width: 96px; height: 96px; image-rendering: pixelated; cursor: pointer; }
+#farm-minimap { display: block; width: 78px; height: 62px; image-rendering: pixelated; cursor: pointer; }
 .farm-minimap-label { display: block; margin-top: 2px; font: 800 8px 'Inter', 'Noto Sans KR', sans-serif; color: #6b4a2c; letter-spacing: .04em; }
 .farm-toast {
   position: absolute; left: 50%; top: 9px; transform: translateX(-50%); max-width: calc(100% - 24px);
@@ -3255,6 +3273,31 @@
 .farm-help-list { margin: 4px 0 8px; padding-left: 16px; font-size: 12px; line-height: 1.75; }
 .farm-preview-banner { margin-bottom: 8px; padding: 7px 10px; border-radius: 10px; border: 1.5px dashed #b07a3a; background: #fff2c4; font-size: 11px; font-weight: 800; color: #7a4a20; }
 
+/* 밭 이름 · 주변 꾸미기 패널 */
+.farm-decor-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; font-weight: 800; color: #6b4a2c; margin: 6px 0 4px; }
+.farm-decor-name input[type="text"] {
+  flex: 1 1 170px; min-width: 0; font: 700 12.5px 'Gowun Dodum', 'Noto Sans KR', sans-serif; padding: 6px 8px;
+  border-radius: 8px; border: 2px solid #b98c56; background: #fffdf4; color: var(--farm-ink); outline: none;
+}
+.farm-decor-name input[type="text"]:focus { border-color: var(--farm-green); }
+.farm-decor-sec { margin-top: 9px; }
+.farm-decor-title { font-size: 11.5px; font-weight: 800; color: #6b4a2c; margin-bottom: 5px; }
+.farm-decor-title small { font-weight: 700; color: #9a7a54; }
+.farm-decor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+.farm-decor-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 4px 6px; border-radius: 10px;
+  border: 2px solid #c9a26a; background: #fffdf4; color: var(--farm-ink);
+  font: 800 10.5px 'Gowun Dodum', 'Noto Sans KR', sans-serif; cursor: pointer; line-height: 1.2; text-align: center;
+}
+.farm-decor-opt:hover { background: #fff9e0; }
+.farm-decor-opt canvas { display: block; width: 64px; height: 44px; image-rendering: pixelated; border-radius: 6px; background: #76b64a; }
+.farm-decor-opt.is-prop canvas { background: #a3d475; }
+.farm-decor-opt.is-sel { border-color: #2f6b2f; background: #e9f3dc; box-shadow: inset 0 0 0 2px #b5cf96; }
+.farm-decor-opt.is-sel::after { content: '✓ 선택'; font-size: 9px; color: #3f7a26; }
+.farm-decor-opt.is-prop.is-sel::after { content: '✓ 놓음'; }
+.farm-decor-opt:disabled { opacity: .46; cursor: default; }
+.farm-decor-foot { margin-top: 8px; }
+
 /* 농장 층에서는 좌석 전용 UI를 잠시 숨깁니다 */
 .is-farm-floor #cafe-seat-footbar { display: none !important; }
 .is-farm-floor .fp-map-legend { display: none !important; }
@@ -3269,14 +3312,23 @@
   .farm-title strong { font-size: 15px; }
   .farm-chip { font-size: 9.5px; padding: 3px 7px; }
   .farm-sky-wrap { height: 96px; }
-  .farm-toolbar { gap: 4px; padding: 7px 0 6px; }
+  .farm-zone-tabs { gap: 4px; padding: 6px 0 1px; }
+  .farm-zone-tab { flex: 1 1 0; min-width: 0; padding: 6px 3px; font-size: 10px; gap: 2px; border-radius: 10px 10px 8px 8px; }
+  .farm-zone-tab .farm-zone-star { top: -6px; right: -2px; font-size: 9px; }
+  .farm-zone-tab .farm-zone-range { display: none; }
+  .farm-zone-tab .farm-zone-count { font-size: 9px; padding: 1px 4px; }
+  .farm-toolbar { gap: 4px; padding: 6px 0 6px; }
   .farm-btn { padding: 6px 8px; font-size: 11px; border-radius: 9px; }
   .farm-tool-btn { flex: 1 1 calc(50% - 4px); }
   .farm-tool-divider { display: none; }
-  #farm-canvas { height: 56vh; min-height: 380px; max-height: 470px; }
-  #farm-minimap { width: 70px; height: 70px; }
-  .farm-minimap-wrap { right: 6px; bottom: 6px; padding: 3px 3px 1px; }
-  .farm-minimap-label { font-size: 7px; }
+  .farm-stage-shell { display: flex; flex-direction: column; gap: 6px; }
+  #farm-canvas { height: 52vh; min-height: 360px; max-height: 440px; }
+  #farm-minimap { width: 52px; height: 65px; }
+  .farm-decor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .farm-decor-opt { font-size: 9.5px; padding: 4px 3px 5px; }
+  .farm-decor-opt canvas { width: 56px; height: 38px; }
+  .farm-minimap-wrap { position: static; align-self: flex-end; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; }
+  .farm-minimap-label { margin-top: 0; font-size: 8px; }
   .farm-hint { display: none; }
   .farm-stage-foot { justify-content: center; }
   .farm-card { padding: 10px; font-size: 12px; }
@@ -3823,15 +3875,15 @@
           </div>
 <!-- FARM-HTML-BEGIN -->
           <!-- ================================================================
-               3F 옥상 공동 목표 농장 (끈기 농장 이식) — 카페회원 100명이 가꾸는 10×10 텃밭
+               3F 옥상 공동 목표 농장 (끈기 농장 이식) — 카페회원 100명이 가꾸는 5구역 × 20칸(5×4) 텃밭
                ================================================================ -->
           <div id="cafe-floor-farm" class="hidden" aria-label="3층 옥상 공동 목표 농장">
             <div class="farm-wrap">
               <div class="farm-top">
                 <div class="farm-title">
-                  <span class="farm-kicker">3F · ROOFTOP FARM · 100 PLOTS</span>
+                  <span class="farm-kicker">3F · ROOFTOP FARM · 5 ZONES × 20 PLOTS</span>
                   <strong>🌾 옥상 공동 목표 농장</strong>
-                  <span class="farm-sub">카페회원 100명이 함께 가꾸는 10×10 텃밭 · 한 사람당 1칸</span>
+                  <span class="farm-sub">카페회원 100명이 함께 가꾸는 5개 구역 × 20칸 텃밭 · 한 사람당 1칸 · 내 밭 이름과 주변을 꾸며보세요</span>
                 </div>
                 <div class="farm-chips">
                   <span id="farm-sky-chip" class="farm-chip farm-chip-sky" title="한국 시간(Asia/Seoul)과 서울 실제 날씨에 맞춰 자동으로 바뀌어요">서울 자동 · 불러오는 중…</span>
@@ -3843,9 +3895,11 @@
                 <canvas id="farm-sky-canvas" aria-hidden="true"></canvas>
                 <div class="farm-sky-label" id="farm-sky-label">SEOUL ROOFTOP · 3F</div>
               </div>
+              <div class="farm-zone-tabs" id="farm-zone-tabs" role="tablist" aria-label="옥상 농장 구역 — 20칸씩 5개 구역"></div>
               <div class="farm-toolbar" role="toolbar" aria-label="옥상 농장 도구">
                 <button type="button" class="farm-btn farm-btn-primary" data-farm-action="seed">🌰 씨앗 심기</button>
                 <button type="button" class="farm-btn" data-farm-action="myplot">🏠 내 밭 가기</button>
+                <button type="button" class="farm-btn" data-farm-action="decor">🎨 밭 꾸미기</button>
                 <button type="button" class="farm-btn" data-farm-action="free">🔎 빈 밭 찾기</button>
                 <button type="button" class="farm-btn" data-farm-action="barn">📦 수확 상태창</button>
                 <button type="button" class="farm-btn" data-farm-action="help">❓ 도움말</button>
@@ -3856,16 +3910,18 @@
                 <button type="button" class="farm-btn farm-btn-icon" data-farm-zoom="out" aria-label="축소" title="축소">－</button>
                 <button type="button" class="farm-btn farm-btn-icon" data-farm-zoom="in" aria-label="확대" title="확대">＋</button>
               </div>
-              <div class="farm-stage" id="farm-stage">
-                <canvas id="farm-canvas" width="960" height="620" aria-label="옥상 공동 농장. 방향키로 이동하고 스페이스로 도구를 씁니다"></canvas>
-                <div class="farm-minimap-wrap">
-                  <canvas id="farm-minimap" width="120" height="120" title="100칸 현황 — 칸을 누르면 그 밭으로 이동"></canvas>
-                  <span class="farm-minimap-label">10×10 현황</span>
+              <div class="farm-stage-shell">
+                <div class="farm-stage" id="farm-stage">
+                  <canvas id="farm-canvas" width="960" height="620" aria-label="옥상 공동 농장. 20칸씩 5개 구역이고, 방향키로 이동하고 스페이스로 도구를 씁니다"></canvas>
+                  <div class="farm-toast" id="farm-msg" aria-live="polite"></div>
                 </div>
-                <div class="farm-toast" id="farm-msg" aria-live="polite"></div>
+                <div class="farm-minimap-wrap">
+                  <canvas id="farm-minimap" width="120" height="96" title="현재 구역 20칸 현황 — 칸을 누르면 그 밭으로 이동"></canvas>
+                  <span class="farm-minimap-label" id="farm-minimap-label">1구역 20칸 현황</span>
+                </div>
               </div>
               <div class="farm-stage-foot">
-                <span class="farm-hint">이동: 방향키 / WASD · 클릭·터치 · 도구: 1 물뿌리개, 2 낫 · 사용: 스페이스 / E</span>
+                <span class="farm-hint">이동: 방향키 / WASD · 클릭·터치 · 구역: 위 탭(20칸씩) · 도구: 1 물뿌리개, 2 낫 · 사용: 스페이스 / E</span>
                 <span id="farm-latest-harvest" class="farm-latest"></span>
               </div>
               <div id="farm-panel" class="farm-panel" hidden></div>
@@ -3898,8 +3954,8 @@
             <div class="farm-modal-box farm-guard-box">
               <div class="farm-guard-icon" aria-hidden="true">🌱</div>
               <h3>카페회원 등록 후 나만의 밭을 가꿀 수 있어요!</h3>
-              <p>옥상 농장은 카페회원 100명이 함께 가꾸는 공동 텃밭이에요. 지금은 100칸 농장을 자유롭게 둘러보며 다른 작가님들의 목표와 작물을 구경할 수 있어요.</p>
-              <p>카페회원으로 등록하거나 로그인하면 빈 밭 1칸에 목표 씨앗을 심고, 물을 주고, 체크리스트를 체크하며 키울 수 있어요.</p>
+              <p>옥상 농장은 카페회원 100명이 함께 가꾸는 공동 텃밭이에요. 지금은 5개 구역(20칸씩)을 자유롭게 둘러보며 다른 작가님들의 목표와 작물을 구경할 수 있어요.</p>
+              <p>카페회원으로 등록하거나 로그인하면 빈 밭 1칸에 목표 씨앗을 심고, 물을 주고, 체크리스트를 체크하며 키우고, 내 밭 이름과 주변 소품도 꾸밀 수 있어요.</p>
               <div class="farm-guard-actions">
                 <button type="button" class="farm-btn farm-btn-primary" id="farm-guard-login">☕ 카페회원 등록 / 로그인</button>
                 <button type="button" class="farm-btn" id="farm-guard-preview">🪴 미리보기로 혼자 가꿔보기 (이 기기에만 저장)</button>
@@ -18563,11 +18619,43 @@ ${navList}
        · '미리보기(로컬)' 모드: 게스트가 이 기기에만 저장되는 연습 밭 1칸을 가꿔 볼 수 있음.
        ======================================================================== */
     const FARM_N = 100;
-    const FARM_COLS = 10;
-    const FARM_CELL_W = 68, FARM_CELL_H = 62;
-    const FARM_GX = 60, FARM_GY = 104;
-    const FARM_BED_W = 52, FARM_BED_H = 42, FARM_BED_OX = 8, FARM_BED_OY = 12;
-    const FARM_WORLD_W = 800, FARM_WORLD_H = 780;
+    const FARM_ZONE_N = 20, FARM_ZONE_COUNT = 5;     // 5구역 × 20칸 (저장 인덱스 p000~p099 그대로)
+    const FARM_ZONE_RANGES = [[1, 20], [21, 40], [41, 60], [61, 80], [81, 100]];
+    const FARM_PLOTNAME_MAX = 16;
+    const FARM_DECOR_MAX_PROPS = 3;
+    const FARM_FENCES = [
+      { id: 'wood', name: '기본 원목' },
+      { id: 'stone', name: '돌담' },
+      { id: 'picket', name: '흰 피켓 울타리' },
+      { id: 'bamboo', name: '대나무 울타리' },
+      { id: 'brick', name: '벽돌 화단' }
+    ];
+    const FARM_PROPS = [
+      { id: 'lantern', name: '미니 랜턴' },
+      { id: 'wildflower', name: '노란 들꽃' },
+      { id: 'tulip', name: '튤립 화단' },
+      { id: 'sunflower', name: '해바라기 화분' },
+      { id: 'scarecrow', name: '작은 허수아비' },
+      { id: 'bench', name: '나무 벤치' },
+      { id: 'can', name: '물뿌리개 통' },
+      { id: 'mushroom', name: '버섯 무리' },
+      { id: 'flag', name: '표지판 깃발' },
+      { id: 'catbed', name: '고양이 방석' }
+    ];
+    const FARM_GROUNDS = [
+      { id: 'grass', name: '기본 잔디' },
+      { id: 'stones', name: '돌 징검다리' },
+      { id: 'petals', name: '꽃잎 흩날림' },
+      { id: 'leaves', name: '낙엽' },
+      { id: 'clover', name: '하얀 클로버' }
+    ];
+    const FARM_FENCE_IDS = FARM_FENCES.map(x => x.id);
+    const FARM_PROP_IDS = FARM_PROPS.map(x => x.id);
+    const FARM_GROUND_IDS = FARM_GROUNDS.map(x => x.id);
+    const FARM_DECOR_DEFAULT = { fence: 'wood', props: [], ground: 'grass' };
+    // 구역(20칸) 레이아웃 — PC 5열×4행(가로형), 모바일 4열×5행(세로형)
+    const FARM_LAYOUT_PC = { key: 'pc', cols: 5, rows: 4, worldW: 960, worldH: 560, gx: 15, gy: 58, cellW: 186, cellH: 122, bedW: 142, bedH: 68, ox: 22, oy: 30, miniW: 120, miniH: 96 };
+    const FARM_LAYOUT_M = { key: 'm', cols: 4, rows: 5, worldW: 640, worldH: 900, gx: 16, gy: 60, cellW: 152, cellH: 166, bedW: 122, bedH: 104, ox: 15, oy: 34, miniW: 88, miniH: 110 };
     const FARM_DAY_MS = 86400000, FARM_KST_MS = 9 * 3600000;
     const FARM_ROOM_COLL = 'cafe_room';
     const FARM_ROOM_DOC = 'room-2';
@@ -18579,11 +18667,13 @@ ${navList}
     const FARM_TREE = { 사과나무: '#e8382f', 벚나무: '#ffb7d5', 감나무: '#ff8c1a' };
     const FARM_TY = { habit: '습관', todo: '할 일', small: '작은 목표', big: '큰 목표 🌳나무' };
 
-    const farmView = { cssW: 0, cssH: 0, dpr: 1, zoom: 1, userZoom: 1, viewW: 800, viewH: 500, skyW: 0, skyH: 0 };
+    const farmView = { cssW: 0, cssH: 0, dpr: 1, zoom: 1, userZoom: 1, viewW: 960, viewH: 560, skyW: 0, skyH: 0 };
     const farmCam = { x: 0, y: 0 };
     const farmPlayer = { x: 400, y: 122, dir: 'front', moving: false, stepT: 0, step: 0 };
     const farmKeys = new Set();
 
+    let farmZone = 0;                  // 현재 보고 있는 구역 (0~4 → 1~5구역, p000~p019 / ... / p080~p099)
+    let farmLayoutKey = '';
     let farmBooted = false;
     let farmActive = false;
     let farmRaf = 0;
@@ -18607,10 +18697,13 @@ ${navList}
     let farmParticles = [];
     let farmSounds = null;
 
+    let farmDecorDraft = null;         // { plotName, fence, props[], ground } 실시간 미리보기용
+    let farmDecorIdx = -1;
+
     const farmWorldCv = document.createElement('canvas');
-    farmWorldCv.width = FARM_WORLD_W; farmWorldCv.height = FARM_WORLD_H;
+    farmWorldCv.width = FARM_LAYOUT_PC.worldW; farmWorldCv.height = FARM_LAYOUT_PC.worldH;
     const farmWorldCtx = farmWorldCv.getContext('2d');
-    let farmBgCv = null;
+    const farmBgCache = {};
 
     /* ---------- 작은 유틸 ---------- */
     function farmR(g, col, x, y, w, h) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
@@ -18621,16 +18714,32 @@ ${navList}
     function farmToday() { return Math.floor((Date.now() + FARM_KST_MS) / FARM_DAY_MS); }
     function farmIsPreviewPlot(p) { return !!(p && p.ownerUid === FARM_PREVIEW_UID); }
     function farmTodayFor(p) { return farmToday() + (farmIsPreviewPlot(p) ? (farmPreview.off | 0) : 0); }
+    function farmZoneOf(i) { return Math.max(0, Math.min(FARM_ZONE_COUNT - 1, Math.floor((Number(i) || 0) / FARM_ZONE_N))); }
+    function farmZoneGeomInfo() { return (farmView.cssW && farmView.cssW < 560) ? FARM_LAYOUT_M : FARM_LAYOUT_PC; }
+    function farmEnsureWorldCanvas() {
+      const lay = farmZoneGeomInfo();
+      if (farmWorldCv.width !== lay.worldW || farmWorldCv.height !== lay.worldH) {
+        farmWorldCv.width = lay.worldW; farmWorldCv.height = lay.worldH;
+        Object.keys(farmBgCache).forEach(k => { delete farmBgCache[k]; });
+        farmView.userZoom = 1;
+      }
+      const mini = document.getElementById('farm-minimap');
+      if (mini && (mini.width !== lay.miniW || mini.height !== lay.miniH)) { mini.width = lay.miniW; mini.height = lay.miniH; }
+    }
     function farmPlotGeom(i) {
-      const c = i % FARM_COLS, r = Math.floor(i / FARM_COLS);
-      const cellX = FARM_GX + c * FARM_CELL_W, cellY = FARM_GY + r * FARM_CELL_H;
-      const bx = cellX + FARM_BED_OX, by = cellY + FARM_BED_OY;
-      return { bx, by, cx: bx + FARM_BED_W / 2, cy: by + FARM_BED_H / 2, standX: bx + 26, standY: by + FARM_BED_H + 8, cellX, cellY };
+      const lay = farmZoneGeomInfo();
+      const l = i - farmZoneOf(i) * FARM_ZONE_N;
+      const c = l % lay.cols, r = Math.floor(l / lay.cols);
+      const cellX = lay.gx + c * lay.cellW, cellY = lay.gy + r * lay.cellH;
+      const bx = Math.round(cellX + (lay.cellW - lay.bedW) / 2), by = cellY + lay.oy;
+      return { bx, by, cx: bx + lay.bedW / 2, cy: by + lay.bedH / 2, standX: bx + Math.round(lay.bedW / 2), standY: by + lay.bedH + 12, cellX, cellY, c, r };
     }
     function farmPlotAt(i) { return (i >= 0 && i < FARM_N) ? (farmPlotsCache[farmPid(i)] || null) : null; }
     function farmPlanted() { let n = 0; for (let i = 0; i < FARM_N; i++) if (farmPlotsCache[farmPid(i)]) n++; return n; }
     function farmPlantedReal() { let n = 0; for (let i = 0; i < FARM_N; i++) { const p = farmPlotsCache[farmPid(i)]; if (p && !farmIsPreviewPlot(p)) n++; } return n; }
+    function farmPlantedInZone(z) { let n = 0; const base = z * FARM_ZONE_N; for (let l = 0; l < FARM_ZONE_N; l++) if (farmPlotsCache[farmPid(base + l)]) n++; return n; }
     function farmFirstFree() { for (let i = 0; i < FARM_N; i++) if (!farmPlotsCache[farmPid(i)]) return i; return -1; }
+    function farmFirstFreeInZone(z) { const base = z * FARM_ZONE_N; for (let l = 0; l < FARM_ZONE_N; l++) if (!farmPlotsCache[farmPid(base + l)]) return base + l; return -1; }
 
     /* ---------- 목표 판정 (habit-farm 원본 로직 이식) ---------- */
     function farmPer(p, k) { return Math.floor((farmTodayFor(p) - p.start) / (k.every || 1)); }
@@ -18664,6 +18773,31 @@ ${navList}
       return p.tasks.some(k => k.t === 'daily' && !farmFin(k) && !k.log.includes(farmPer(p, k)));
     }
     function farmClonePlot(p) { return JSON.parse(JSON.stringify(p)); }
+    function farmNormalizeDecor(raw) {
+      const d = (raw && typeof raw === 'object') ? raw : {};
+      const fence = FARM_FENCE_IDS.includes(d.fence) ? d.fence : FARM_DECOR_DEFAULT.fence;
+      const seen = new Set();
+      const props = [];
+      (Array.isArray(d.props) ? d.props : []).forEach(x => { if (FARM_PROP_IDS.includes(x) && !seen.has(x) && props.length < FARM_DECOR_MAX_PROPS) { seen.add(x); props.push(x); } });
+      const ground = FARM_GROUND_IDS.includes(d.ground) ? d.ground : FARM_DECOR_DEFAULT.ground;
+      return { fence, props, ground };
+    }
+    function farmPlotLabel(p) {
+      if (!p) return '';
+      const n = String(p.plotName || '').trim().slice(0, FARM_PLOTNAME_MAX);
+      return n || ((p.ownerName || '작가') + '의 밭');
+    }
+    function farmDecorForDraw(p, i) {
+      if (farmPanelMode === 'decor' && farmDecorIdx === i && farmDecorDraft) return farmNormalizeDecor(farmDecorDraft);
+      return farmNormalizeDecor(p && p.decor);
+    }
+    function farmPlotLabelForDraw(p, i) {
+      if (farmPanelMode === 'decor' && farmDecorIdx === i && farmDecorDraft) {
+        const n = String(farmDecorDraft.plotName || '').trim().slice(0, FARM_PLOTNAME_MAX);
+        return n || ((p && p.ownerName ? p.ownerName : '작가') + '의 밭');
+      }
+      return farmPlotLabel(p);
+    }
 
     function farmNormalizePlot(raw) {
       if (!raw || typeof raw !== 'object') return null;
@@ -18681,6 +18815,8 @@ ${navList}
         ownerUid: farmStr(raw.ownerUid, 128), ownerName: farmStr(raw.ownerName || '작가님', FARM_OWNER_MAX),
         avatar: (raw.avatar && typeof raw.avatar === 'object') ? raw.avatar : null,
         name: farmStr(raw.name || '목표', FARM_NAME_MAX), size, kind,
+        plotName: farmStr(String(raw.plotName || '').trim(), FARM_PLOTNAME_MAX),
+        decor: farmNormalizeDecor(raw.decor),
         due: farmClampInt(raw.due, 1, FARM_MAX_DAYS, 60), limit: farmClampInt(raw.limit, 2, 30, 5),
         start: farmClampInt(raw.start, 0, 9999999, farmToday()), tasks,
         plantedAt: Number(raw.plantedAt) || 0, updatedAt: Number(raw.updatedAt) || 0
@@ -18734,6 +18870,7 @@ ${navList}
     function farmAfterDataChange(first) {
       farmRebuildPlots();
       try { renderCafeFloorTabs(); } catch (err) {}
+      try { farmRenderZoneTabs(); } catch (err) {}
       if (!farmPlaced && farmState.synced && farmActive) farmPlaceInitial();
       farmUpdateChips();
       if (farmActive) { if (farmPanelMode === 'auto') farmRenderPanel(); else if (farmPanelMode === 'help') farmRenderPanel(); }
@@ -18888,6 +19025,25 @@ ${navList}
       list.sort((a, b) => (b.at || 0) - (a.at || 0));
       return list;
     }
+    function farmRenderZoneTabs() {
+      const wrap = document.getElementById('farm-zone-tabs'); if (!wrap) return;
+      const uid = farmNowOwnerUid();
+      const mineIdx = uid ? farmOwnIdx(uid) : -1;
+      const mineZone = mineIdx >= 0 ? farmZoneOf(mineIdx) : -1;
+      const btns = [];
+      for (let z = 0; z < FARM_ZONE_COUNT; z++) {
+        const n = farmPlantedInZone(z);
+        const act = z === farmZone;
+        const rg = FARM_ZONE_RANGES[z];
+        btns.push('<button type="button" class="farm-zone-tab' + (act ? ' is-active' : '') + (mineZone === z ? ' is-mine' : '') + '" role="tab" aria-selected="' + (act ? 'true' : 'false') + '" data-farm-zone="' + z + '" aria-label="' + (z + 1) + '구역, ' + rg[0] + '번부터 ' + rg[1] + '번까지 20칸 중 ' + n + '칸 경작 중' + (mineZone === z ? ', 내 밭 있음' : '') + '">' +
+          '<span class="farm-zone-name">' + (z + 1) + '구역' + (mineZone === z ? ' <i class="farm-zone-star" aria-hidden="true">⭐</i>' : '') + '</span>' +
+          '<span class="farm-zone-range">' + rg[0] + '~' + rg[1] + '</span>' +
+          '<b class="farm-zone-count">' + n + '/20</b></button>');
+      }
+      wrap.innerHTML = btns.join('');
+      const lbl = document.getElementById('farm-minimap-label');
+      if (lbl) lbl.textContent = (farmZone + 1) + '구역 20칸 현황';
+    }
     function farmUpdateChips() {
       const skyEl = document.getElementById('farm-sky-chip');
       const skyTxt = (typeof cafeSkyChipText === 'function') ? cafeSkyChipText() : '';
@@ -18901,7 +19057,7 @@ ${navList}
         if (farmPreview.on) me.textContent = '🪴 미리보기(로컬) · 이 기기에만 저장';
         else if (farmIsMember()) {
           const mi = farmOwnIdx(farmMyUid()); const p = mi >= 0 ? farmPlotAt(mi) : null;
-          me.textContent = p ? ('🌱 내 밭 ' + String(mi + 1).padStart(2, '0') + '번 · ' + p.name) : ('🌱 ' + farmMyName() + '님 · 아직 빈 밭');
+          me.textContent = p ? ('🌱 내 밭 ' + String(mi + 1).padStart(2, '0') + '번 · 🪧 ' + farmPlotLabel(p) + ' · ' + p.name) : ('🌱 ' + farmMyName() + '님 · 아직 빈 밭');
         } else me.textContent = '👀 게스트 구경 중 · 경작은 카페회원만';
       }
       const latest = document.getElementById('farm-latest-harvest');
@@ -18915,6 +19071,7 @@ ${navList}
       P.hidden = false;
       if (farmPanelMode === 'seed') { farmRenderSeedPanel(); return; }
       if (farmPanelMode === 'help') { farmRenderHelpPanel(); return; }
+      if (farmPanelMode === 'decor' && farmDecorDraft && farmDecorIdx >= 0 && farmPlotAt(farmDecorIdx)) { farmRenderDecorPanel(); return; }
       const idx = farmNearIdx >= 0 ? farmNearIdx : farmSelectedIdx;
       P.innerHTML = farmPlotCardHtml(idx >= 0 ? idx : -1);
       farmDrawPanelCanvas(P);
@@ -18974,8 +19131,9 @@ ${navList}
         if (mine) return '<button type="button" class="farm-task' + (off && !info.dead ? ' is-done' : '') + '" data-farm-check="' + j + '" data-farm-idx="' + idx + '"' + (off ? ' disabled' : '') + '>' + label + '</button>';
         return '<div class="farm-task is-ro' + (off ? ' is-done' : '') + '">' + label + '</div>';
       }).join('');
-      const head = '<div class="farm-card-head"><div class="farm-owner">' + farmOwnerMiniHtml(p) + '<strong>' + escapeHtml(p.ownerName) + '</strong><span class="farm-card-tag">' + pad + '번 칸 · ' + (isBig ? '큰 목표 🌳' : '작은 목표') + '</span></div>' +
+      const head = '<div class="farm-card-head"><div class="farm-owner">' + farmOwnerMiniHtml(p) + '<strong>' + escapeHtml(p.ownerName) + '</strong><span class="farm-card-tag farm-plotname-tag">🪧 ' + escapeHtml(farmPlotLabel(p)) + '</span><span class="farm-card-tag">' + pad + '번 칸 · ' + (isBig ? '큰 목표 🌳' : '작은 목표') + '</span></div>' +
         '<span class="farm-card-tag">' + (mine ? '🌱 내 밭' : '👀 구경 카드') + '</span></div>';
+      const decorLine = '<div class="farm-card-row" style="margin-top:4px"><span class="farm-meta">🎨 ' + escapeHtml(farmDecorSummary(p)) + '</span></div>';
       const titleRow = '<div class="farm-card-row" style="margin-bottom:5px"><strong style="font-size:14.5px">' + escapeHtml(p.name) + '</strong><span class="farm-meta">(' + escapeHtml(p.kind) + ')</span></div>';
       const progRow = '<div class="farm-card-row"><div class="farm-progress" title="' + pct + '%"><i style="width:' + Math.max(2, Math.min(100, pct)) + '%"></i></div><strong>' + pct + '%</strong></div>';
       const metaLine = '<div class="farm-meta" style="margin-top:5px">' + gradeTxt + '</div>';
@@ -18984,6 +19142,7 @@ ${navList}
         const canWater = farmNeedsWater(p, info);
         extra = '<div class="farm-actions">' +
           (canWater ? '<button type="button" class="farm-btn farm-btn-primary" data-farm-water="' + idx + '">🚿 오늘 물주기</button>' : '') +
+          '<button type="button" class="farm-btn" data-farm-decor="' + idx + '">✏️ 밭 이름·주변 꾸미기</button>' +
           '<button type="button" class="farm-btn" data-farm-hoe="' + idx + '">🌙 낫으로 정리</button>' +
           '<button type="button" class="farm-btn" data-farm-action="barn">📦 수확 상태창</button></div>';
         if (farmPreview.on) extra += farmPreviewMiniNote();
@@ -18994,8 +19153,14 @@ ${navList}
           '<canvas class="farm-preview-art" data-farm-art="' + idx + '" width="192" height="192" aria-label="' + escapeHtml(p.kind) + ' 그림"></canvas></div>';
         if (!farmIsMember() && !farmPreview.on) extra += '<p class="farm-meta">구경만 가능해요. 경작은 카페회원 등록 후 나만의 밭에서!</p>';
       }
-      return '<div class="farm-card">' + (farmPreview.on && mine ? farmPreviewBannerHtml() : '') + head + titleRow + progRow + metaLine +
+      return '<div class="farm-card">' + (farmPreview.on && mine ? farmPreviewBannerHtml() : '') + head + titleRow + decorLine + progRow + metaLine +
         '<div class="farm-tasks">' + taskRows + '</div>' + extra + '</div>';
+    }
+    function farmDecorSummary(p) {
+      const d = farmNormalizeDecor(p && p.decor);
+      const f = FARM_FENCES.find(x => x.id === d.fence); const gr = FARM_GROUNDS.find(x => x.id === d.ground);
+      const pr = d.props.map(id => { const x = FARM_PROPS.find(y => y.id === id); return x ? x.name : ''; }).filter(Boolean);
+      return '테두리 ' + (f ? f.name : '기본 원목') + ' · 소품 ' + (pr.length ? pr.join(', ') : '없음') + ' · 바닥 ' + (gr ? gr.name : '기본 잔디');
     }
     function farmPreviewMiniNote() {
       return '<span class="farm-meta">미리보기 오늘: +' + (farmPreview.off | 0) + '일 · <button type="button" class="farm-btn" id="farm-preview-off-inline" style="padding:3px 8px;font-size:11px">⏩ 하루 넘기기</button></span>';
@@ -19022,8 +19187,10 @@ ${navList}
       }
       let idx = (Number.isInteger(targetIdx) && targetIdx >= 0 && targetIdx < FARM_N && !farmPlotAt(targetIdx)) ? targetIdx : -1;
       if (idx < 0 && farmNearIdx >= 0 && !farmPlotAt(farmNearIdx)) idx = farmNearIdx;
+      if (idx < 0) idx = farmFirstFreeInZone(farmZone);
       if (idx < 0) idx = farmFirstFree();
       if (idx < 0) { farmSay('100칸이 모두 경작 중이에요! 누군가 수확하면 빈 밭이 생겨요.'); return; }
+      if (farmZoneOf(idx) !== farmZone) farmSetZone(farmZoneOf(idx));
       farmSeedTargetIdx = idx; farmPanelMode = 'seed'; farmRenderPanel();
       setTimeout(() => { try { farmRevealPanel(); } catch (err) {} }, 50);
       setTimeout(() => { const el = document.getElementById('farm-nm'); if (el) { try { el.focus({ preventScroll: true }); } catch (err) {} } }, 120);
@@ -19036,6 +19203,7 @@ ${navList}
       P.innerHTML = '<div class="farm-card">' + (farmPreview.on ? farmPreviewBannerHtml() : '') +
         '<div class="farm-card-head"><strong>🌰 씨앗 심기</strong><span class="farm-card-tag">' + pad + '번 칸 · ' + escapeHtml(farmMyName()) + '</span><button type="button" class="farm-btn" data-farm-close-panel>닫기</button></div>' +
         '<div class="farm-seed-form">' +
+          '<label>🪧 밭 이름 <input id="farm-plotname" type="text" maxlength="' + FARM_PLOTNAME_MAX + '" placeholder="예: 예린의 딸기밭 (비워두면 &quot;이름의 밭&quot;)" autocomplete="off"></label>' +
           '<div class="farm-seed-line"><label>목표 크기 <select id="farm-tp" aria-label="목표 크기"><option value="small">작은 목표 (채소·과일)</option><option value="big">큰 목표 (🌳나무)</option></select></label>' +
           '<label>작물 <select id="farm-kd" aria-label="작물"></select></label></div>' +
           '<label>목표 이름 <input id="farm-nm" type="text" maxlength="30" placeholder="예: 자격증 따기" autocomplete="off"></label>' +
@@ -19080,6 +19248,8 @@ ${navList}
       if (!farmCanWriteNow()) { farmShowGuard(); return; }
       const nmEl = document.getElementById('farm-nm');
       const nm = String((nmEl && nmEl.value) || '').trim().slice(0, FARM_NAME_MAX);
+      const pnEl = document.getElementById('farm-plotname');
+      const plotName = String((pnEl && pnEl.value) || '').trim().slice(0, FARM_PLOTNAME_MAX);
       const size = ((document.getElementById('farm-tp') || {}).value === 'big') ? 'big' : 'small';
       const kind = String((document.getElementById('farm-kd') || {}).value || '');
       const due = farmClampInt((document.getElementById('farm-du') || {}).value, 1, FARM_MAX_DAYS, 60);
@@ -19109,13 +19279,13 @@ ${navList}
       let idx = farmSeedTargetIdx;
       if (farmPlotAt(idx)) { idx = farmFirstFree(); if (idx < 0) { farmSay('밭이 꽉 찼어요! 다른 작가님이 수확하면 빈 밭이 생겨요.'); return; } farmSeedTargetIdx = idx; }
       const now = Date.now();
-      const plot = { ownerUid: uid, ownerName: farmMyName(), avatar: farmMyAvatar(), name: nm, size, kind, due, limit, start: farmToday(), tasks, plantedAt: now, updatedAt: now };
+      const plot = { ownerUid: uid, ownerName: farmMyName(), avatar: farmMyAvatar(), name: nm, plotName, decor: farmNormalizeDecor(null), size, kind, due, limit, start: farmToday(), tasks, plantedAt: now, updatedAt: now };
       farmWritePlot(farmPid(idx), plot).then(ok => {
         if (!ok) return;
         farmPanelMode = 'auto'; farmSelectedIdx = idx;
         farmGoToPlot(idx, true);
         farmSplash(idx, '#ffd61f');
-        farmSay('"' + nm + '" 씨앗을 심었어요! ' + (idx + 1) + '번 칸');
+        farmSay('"' + nm + '" 씨앗을 심었어요! ' + (idx + 1) + '번 칸 · 🪧 ' + farmPlotLabel(farmPlotAt(idx)));
         farmRefreshAll();
       });
     }
@@ -19209,11 +19379,110 @@ ${navList}
           '<li><b>도구</b>: 1 물뿌리개(오늘의 반복 습관에 물 주기) · 2 낫(내 밭 정리, 두 번 눌러 확인)</li>' +
           '<li><b>사용</b>: 스페이스 / E 또는 목표 카드의 버튼. 💧 반복 습관은 물, 🍀 한 번만 · ⏰ 기한 있음은 영양분(카드에서 체크).</li>' +
           '<li><b>등급</b>: S(한 번도 안 놓치고 완주) · B~D(놓치거나 늦었지만 완주) · 시듦(연속으로 놓치거나 마감 30일 초과)</li>' +
-          '<li><b>공동 농장</b>: 10×10 100칸 · 카페회원 한 사람당 1칸 · 다른 작가님 밭은 구경하고 💧 응원할 수 있어요.</li>' +
+          '<li><b>공동 농장</b>: 5개 구역 × 20칸(총 100칸) · 카페회원 한 사람당 1칸 · 위 구역 탭으로 20칸씩 크게 둘러봐요. 다른 작가님 밭은 구경하고 💧 응원할 수 있어요.</li>' +
+          '<li><b>내 밭 꾸미기</b>: 🎨 밭 꾸미기(또는 내 밭 카드의 ✏️ 밭 이름·주변 꾸미기)에서 밭 이름(최대 16자)과 테두리·주변 소품(최대 3개)·바닥 포인트를 바꿀 수 있어요.</li>' +
           '<li><b>S티어</b>로 완주하면 S 축하 팡파르가 울리고 공동 수확 소식에 남아요.</li>' +
         '</ul>' + pv +
         '<div class="farm-actions"><button type="button" class="farm-btn" id="farm-demo">🎆 S티어 축하 미리보기</button>' +
         '<button type="button" class="farm-btn" data-farm-action="barn">📦 수확 상태창</button></div></div>';
+    }
+
+    /* ---------- 밭 이름 · 주변 꾸미기 패널 ---------- */
+    function farmOpenDecorPanel(idx) {
+      if (!farmIsMember() && !farmPreview.on) { farmShowGuard(); return; }
+      let i = Number.isInteger(idx) && idx >= 0 ? idx : -1;
+      if (i < 0) i = farmOwnIdx(farmNowOwnerUid());
+      if (i < 0) { farmSay('먼저 씨앗을 심어 내 밭을 만든 뒤 꾸밀 수 있어요!'); farmOpenSeedPanel(); return; }
+      const p = farmPlotAt(i);
+      if (!p || !farmIsMine(p)) { farmSay('내 밭에서만 이름과 꾸미기를 바꿀 수 있어요.'); return; }
+      const z = farmZoneOf(i);
+      if (z !== farmZone) farmSetZone(z);
+      const ge = farmPlotGeom(i);
+      farmPlayer.x = ge.standX; farmPlayer.y = ge.standY; farmPlayer.dir = 'front'; farmPlayer.moving = false;
+      farmGoal = null; farmSelectedIdx = i; farmNearIdx = i; farmArmedIdx = -1;
+      farmSnapCameraTo(farmPlayer.x, farmPlayer.y - 10);
+      farmDecorIdx = i;
+      const d = farmNormalizeDecor(p.decor);
+      farmDecorDraft = { plotName: p.plotName || '', fence: d.fence, props: d.props.slice(), ground: d.ground };
+      farmPanelMode = 'decor';
+      farmRenderPanel();
+      setTimeout(() => { try { farmRevealPanel(); } catch (err) {} }, 50);
+    }
+    function farmDecorSave() {
+      const idx = farmDecorIdx; const p = farmPlotAt(idx);
+      if (!p || !farmDecorDraft) return;
+      if (!farmIsMine(p)) { farmShowGuard(); return; }
+      if (!farmCanWriteNow()) { farmShowGuard(); return; }
+      const next = farmClonePlot(p);
+      next.plotName = String(farmDecorDraft.plotName || '').trim().slice(0, FARM_PLOTNAME_MAX);
+      next.decor = farmNormalizeDecor(farmDecorDraft);
+      next.updatedAt = Date.now();
+      farmWritePlot(farmPid(idx), next).then(ok => {
+        if (!ok) return;
+        farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1;
+        farmRenderPanel(); farmUpdateChips(); farmRenderZoneTabs();
+        farmSay('🪧 밭 이름과 꾸미기를 저장했어요!');
+      });
+    }
+    function farmRenderDecorPanel() {
+      const P = document.getElementById('farm-panel'); if (!P) return;
+      const idx = farmDecorIdx; const p = farmPlotAt(idx);
+      if (!p || !farmDecorDraft) { farmPanelMode = 'auto'; farmRenderPanel(); return; }
+      const d = farmNormalizeDecor(farmDecorDraft);
+      const pad = String(idx + 1).padStart(2, '0');
+      const opt = (kind, id, name, sel, extra) => {
+        const cls = 'farm-decor-opt' + (kind === 'prop' ? ' is-prop' : '') + (sel ? ' is-sel' : '');
+        return '<button type="button" class="' + cls + '" data-decor-' + kind + '="' + id + '" aria-pressed="' + (sel ? 'true' : 'false') + '"' + (extra || '') + '>' +
+          '<canvas width="64" height="44" data-decor-thumb="' + kind + '" data-decor-id="' + id + '" aria-hidden="true"></canvas><span>' + escapeHtml(name) + '</span></button>';
+      };
+      const fenceBtns = FARM_FENCES.map(f => opt('fence', f.id, f.name, d.fence === f.id)).join('');
+      const propBtns = FARM_PROPS.map(pr => {
+        const sel = d.props.includes(pr.id);
+        const full = !sel && d.props.length >= FARM_DECOR_MAX_PROPS;
+        return opt('prop', pr.id, pr.name, sel, full ? ' disabled' : '');
+      }).join('');
+      const groundBtns = FARM_GROUNDS.map(gr => opt('ground', gr.id, gr.name, d.ground === gr.id)).join('');
+      P.innerHTML = '<div class="farm-card farm-decor-card">' + (farmPreview.on ? farmPreviewBannerHtml() : '') +
+        '<div class="farm-card-head"><strong>🎨 밭 이름 · 주변 꾸미기</strong><span class="farm-card-tag">' + pad + '번 칸 · ' + (farmZone + 1) + '구역</span>' +
+        '<button type="button" class="farm-btn" data-farm-close-panel>닫기</button></div>' +
+        '<label class="farm-decor-name">🪧 밭 이름 <input id="farm-decor-name" type="text" maxlength="' + FARM_PLOTNAME_MAX + '" placeholder="예: 예린의 딸기밭 (비워두면 &quot;이름의 밭&quot;)" autocomplete="off" value="' + escapeHtml(String(farmDecorDraft.plotName || '')) + '"></label>' +
+        '<div class="farm-decor-sec"><div class="farm-decor-title">1. 테두리 / 울타리 <small>(1개 선택)</small></div><div class="farm-decor-grid">' + fenceBtns + '</div></div>' +
+        '<div class="farm-decor-sec"><div class="farm-decor-title">2. 주변 소품 <small>(최대 ' + FARM_DECOR_MAX_PROPS + '개 · ' + d.props.length + '/' + FARM_DECOR_MAX_PROPS + ' 놓음)</small></div><div class="farm-decor-grid">' + propBtns + '</div></div>' +
+        '<div class="farm-decor-sec"><div class="farm-decor-title">3. 바닥 / 잔디 포인트</div><div class="farm-decor-grid">' + groundBtns + '</div></div>' +
+        '<div class="farm-actions farm-decor-foot"><button type="button" class="farm-btn farm-btn-primary" id="farm-decor-save">💾 저장하기</button>' +
+        '<button type="button" class="farm-btn" id="farm-decor-cancel">취소</button>' +
+        '<button type="button" class="farm-btn" id="farm-decor-reset">↺ 기본값</button></div>' +
+        '<p class="farm-meta">고르는 즉시 캔버스에 미리 보여요. 저장하면 다른 작가님 화면에도 보여요.' + (farmPreview.on ? ' (미리보기 모드는 이 기기에만 저장)' : '') + '</p>' +
+      '</div>';
+      P.querySelectorAll('canvas[data-decor-thumb]').forEach(cv => {
+        try { farmDrawDecorThumb(cv, cv.dataset.decorThumb, cv.dataset.decorId); } catch (err) {}
+      });
+    }
+    function farmDrawDecorThumb(cv, kind, id) {
+      const g = cv.getContext('2d'); if (!g) return;
+      const W = cv.width, H = cv.height;
+      g.imageSmoothingEnabled = false;
+      g.clearRect(0, 0, W, H);
+      if (kind === 'fence') {
+        g.fillStyle = '#76b64a'; g.fillRect(0, 0, W, H);
+        g.fillStyle = '#5f9c3b'; g.fillRect(4, 4, 3, 1); g.fillRect(W - 12, 8, 3, 1); g.fillRect(W - 18, H - 5, 3, 1); g.fillRect(7, H - 9, 3, 1);
+        const bw = W - 14, bh = H - 16, bx = 7, by = 8;
+        farmDrawBedFrame(g, bx, by, bw, bh, id);
+        g.fillStyle = '#a06a35'; g.fillRect(bx + 6, by + 6, bw - 12, bh - 12);
+        g.fillStyle = '#7d4f26'; g.fillRect(bx + 6, by + 10, bw - 12, 1);
+      } else if (kind === 'prop') {
+        const s = Math.min(1.35, (H - 6) / 28);
+        farmDrawProp(g, id, Math.round(W / 2), H - 4, s);
+      } else {
+        g.fillStyle = '#76b64a'; g.fillRect(0, 0, W, H);
+        const layT = { cols: 1, rows: 1, cellW: W, cellH: H, bedW: Math.round(W * 0.6), bedH: Math.round(H * 0.54) };
+        const bxT = Math.round((W - layT.bedW) / 2), byT = Math.round((H - layT.bedH) / 2);
+        const geT = { cellX: 0, cellY: 0, bx: bxT, by: byT, bedW: layT.bedW, bedH: layT.bedH, cx: bxT + layT.bedW / 2, cy: byT + layT.bedH / 2 };
+        farmDrawGroundAccent(g, id, geT, layT, 3);
+        g.fillStyle = '#5d3a1a'; g.fillRect(bxT, byT, layT.bedW, layT.bedH);
+        g.fillStyle = '#a06a35'; g.fillRect(bxT + 3, byT + 3, layT.bedW - 6, layT.bedH - 6);
+        g.fillStyle = '#7d4f26'; g.fillRect(bxT + 5, byT + Math.round(layT.bedH * 0.55), layT.bedW - 10, 1);
+      }
     }
 
     /* ---------- 수확 상태창 ---------- */
@@ -19350,8 +19619,31 @@ ${navList}
         } else { farmPanelMode = 'auto'; farmRenderPanel(); farmShowGuard(); }
       } else { farmPanelMode = 'auto'; farmRenderPanel(); }
     }
+    function farmSetZone(z, opts) {
+      const nz = Math.max(0, Math.min(FARM_ZONE_COUNT - 1, Math.floor(Number(z) || 0)));
+      const changed = nz !== farmZone;
+      farmZone = nz;
+      farmEnsureWorldCanvas();
+      farmUpdateZoom();
+      farmGoal = null; farmArmedIdx = -1;
+      if (changed || (opts && opts.resetCam)) {
+        farmSelectedIdx = -1; farmNearIdx = -1;
+        const lay = farmZoneGeomInfo();
+        farmPlayer.x = Math.round(lay.worldW / 2); farmPlayer.y = lay.gy + 8; farmPlayer.dir = 'front'; farmPlayer.moving = false;
+        farmSnapCameraTo(farmPlayer.x, farmPlayer.y + 70);
+        if (farmPanelMode === 'decor') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; }
+      }
+      try { farmRenderZoneTabs(); } catch (err) {}
+      const lbl = document.getElementById('farm-minimap-label');
+      if (lbl) lbl.textContent = (farmZone + 1) + '구역 20칸 현황';
+      const mini = document.getElementById('farm-minimap');
+      if (mini) mini.title = (farmZone + 1) + '구역(' + (farmZone * 20 + 1) + '~' + (farmZone * 20 + 20) + '번) 20칸 현황 — 칸을 누르면 그 밭으로 이동';
+      if (farmActive) farmRenderPanel();
+    }
     function farmGoToPlot(idx, snap) {
       if (idx < 0 || idx >= FARM_N) return;
+      const z = farmZoneOf(idx);
+      if (z !== farmZone) farmSetZone(z);
       const ge = farmPlotGeom(idx);
       farmPlayer.x = ge.standX; farmPlayer.y = ge.standY; farmPlayer.dir = 'front'; farmPlayer.moving = false;
       farmGoal = null; farmSelectedIdx = idx; farmNearIdx = idx; farmArmedIdx = -1;
@@ -19371,200 +19663,98 @@ ${navList}
     /* ======================================================================
        캔버스 — 스타듀밸리 감성 옥상 정원
        ====================================================================== */
-    function farmBuildBackground() {
-      const cv = document.createElement('canvas'); cv.width = FARM_WORLD_W; cv.height = FARM_WORLD_H;
+    function farmBuildZoneBg(z, lay) {
+      const cv = document.createElement('canvas'); cv.width = lay.worldW; cv.height = lay.worldH;
       const g = cv.getContext('2d');
       const R = (c, x, y, w, h) => farmR(g, c, x, y, w, h);
-      let sd = 20261223; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+      let sd = 20261223 + z * 977; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+      const W = lay.worldW, H = lay.worldH;
+      const theme = ['#ff4f7b', '#ffd61f', '#ffffff', '#ff8c1a', '#b98cff'][z] || '#ff4f7b';
 
-      // 1) 나무 데크 바닥
-      R('#c7935a', 0, 0, 800, 780);
-      for (let y = 0; y < 780; y += 12) {
-        R('#b88147', 0, y, 800, 1); R('#d6a468', 0, y + 1, 800, 1);
+      // 1) 나무 데크
+      R('#c7935a', 0, 0, W, H);
+      for (let y = 0; y < H; y += 12) {
+        R('#b88147', 0, y, W, 1); R('#d6a468', 0, y + 1, W, 1);
         const off = ((y / 12) % 2) * 36;
-        for (let x = off; x < 800; x += 72) {
-          R('#a5713b', x, y, 1, 12);
-          if ((Math.floor(x) % 3) === 0) { R('#7d5025', x + 6, y + 5, 2, 2); R('#7d5025', x + 36, y + 5, 2, 2); }
-        }
+        for (let x = off; x < W; x += 72) { R('#a5713b', x, y, 1, 12); if ((Math.floor(x) % 3) === 0) R('#7d5025', x + 6, y + 5, 2, 2); }
       }
-      // 2) 잔디밭 정원
-      R('#5d8f3a', 46, 100, 708, 632);
-      R('#76b64a', 50, 104, 700, 624);
-      for (let i = 0; i < 280; i++) {
-        const x = 50 + Math.floor(rnd() * 698), y = 104 + Math.floor(rnd() * 622);
+      // 2) 잔디밭
+      R('#5d8f3a', 3, 44, W - 6, H - 47);
+      R('#76b64a', 6, 47, W - 12, H - 53);
+      const specks = Math.round(W * H / 2300);
+      for (let i = 0; i < specks; i++) {
+        const x = 8 + Math.floor(rnd() * (W - 18)), y = 49 + Math.floor(rnd() * (H - 60));
         const k = rnd();
         if (k < 0.55) { R('#5f9c3b', x, y, 2, 1); R('#5f9c3b', x + 1, y + 1, 1, 1); }
-        else if (k < 0.85) R('#8ecc5f', x, y, 2, 1);
-        else { const col = k < 0.92 ? '#fff6e0' : (k < 0.97 ? '#ffd9ea' : '#ffe27a'); R(col, x, y, 2, 2); R('#f4c542', x, y + 2, 2, 1); }
+        else if (k < 0.86) R('#8ecc5f', x, y, 2, 1);
+        else { R(k < 0.93 ? theme : '#ffe27a', x, y, 2, 2); R('#f4c542', x, y + 2, 2, 1); }
       }
       // garden wood curb
-      R('#8a5a2b', 42, 96, 716, 6); R('#b9824d', 42, 96, 716, 2);
-      R('#5d3a1a', 42, 730, 716, 2); R('#8a5a2b', 42, 726, 716, 4);
-      R('#8a5a2b', 42, 96, 6, 636); R('#b9824d', 42, 96, 2, 636);
-      R('#8a5a2b', 752, 96, 6, 636); R('#5d3a1a', 756, 96, 2, 636);
+      R('#8a5a2b', 2, 41, W - 4, 5); R('#b9824d', 2, 41, W - 4, 2);
+      R('#5d3a1a', 2, H - 6, W - 4, 2); R('#8a5a2b', 2, H - 9, W - 4, 4);
+      R('#8a5a2b', 2, 41, 5, H - 48); R('#b9824d', 2, 41, 2, H - 48);
+      R('#8a5a2b', W - 7, 41, 5, H - 48); R('#5d3a1a', W - 4, 41, 2, H - 48);
 
-      // 3) 십자 돌길 (4|5 열 사이 · 4|5 행 사이)
-      const pathTiles = (x0, y0, x1, y1) => {
-        for (let y = y0; y < y1; y += 8) for (let x = x0; x < x1; x += 8) {
-          const odd = ((Math.floor(x / 8) + Math.floor(y / 8)) % 2) === 0;
-          R(odd ? '#cbb994' : '#c2b08a', x, y, 8, 8);
-          R('#b09b74', x, y + 7, 8, 1); R('#b09b74', x + 7, y, 1, 8);
-          R(odd ? '#e2d2ad' : '#d8c6a0', x + 1, y + 1, 4, 1);
-        }
-      };
-      pathTiles(392, 104, 408, 726);
-      pathTiles(50, 406, 750, 426);
-
-      // 4) 맨 위 벽돌 난간 (파라펫)
-      R('#b5523b', 0, 6, 800, 38);
-      R('#8e3b2a', 0, 6, 800, 2);
-      for (let row = 0; row < 4; row++) {
-        const y = 12 + row * 8;
-        for (let x = (row % 2) * -12; x < 800; x += 24) {
-          R('#8e3b2a', x + 24, y, 2, 8); R('#d06a4d', x + 2, y + 1, 14, 2);
-          if (rnd() < 0.22) R('#9c4230', x + 6, y + 4, 4, 2);
-        }
-        R('#8e3b2a', 0, y + 8, 800, 1);
+      // 3) 맨 위 벽돌 난간
+      R('#b5523b', 0, 0, W, 22);
+      for (let row = 0; row < 2; row++) {
+        const y = 4 + row * 8;
+        for (let x = (row % 2) * -12; x < W; x += 24) { R('#8e3b2a', x + 24, y, 2, 8); R('#d06a4d', x + 2, y + 1, 14, 2); if (rnd() < 0.2) R('#9c4230', x + 6, y + 4, 4, 2); }
+        R('#8e3b2a', 0, y + 8, W, 1);
       }
-      R('#e8c48a', 0, 0, 800, 8); R('#c99a5e', 0, 8, 800, 2);
-      for (let x = 0; x < 800; x += 44) { R('#e2b97a', x, 0, 22, 6); R('#c99a5e', x, 6, 22, 2); }
-      for (let x = 100; x < 740; x += 97) {
-        if (x > 320 && x < 470) continue;
-        for (let k = 0; k < 7; k++) { const ix = x + Math.floor(rnd() * 16), iy = 14 + Math.floor(rnd() * 26); R(k % 2 ? '#3f8f3f' : '#5bb04a', ix, iy, 3, 2); }
+      R('#e8c48a', 0, 0, W, 4); R('#c99a5e', 0, 4, W, 2);
+      for (let x = 0; x < W; x += 44) { R('#e2b97a', x, 0, 22, 3); }
+      R('#9a6a3a', 0, 22, W, 2); R('#d9a970', 0, 24, W, 1);
+
+      // 4) 구역 표지판 (가운데 위)
+      const cx = Math.round(W / 2);
+      const sw = lay.key === 'm' ? 196 : 176, sh = 30, sx = cx - sw / 2, sy = 7;
+      R('#5d3a1a', sx - 3, sy - 3, sw + 6, sh + 6);
+      R('#8a5a2b', sx - 1, sy - 1, sw + 2, sh + 2);
+      R('#f6d99a', sx, sy, sw, sh);
+      R('#fff4d0', sx + 2, sy + 2, sw - 4, 3);
+      R('#8a5a2b', sx + 6, sy + sh + 2, 8, 13); R('#8a5a2b', sx + sw - 14, sy + sh + 2, 8, 13);
+      R('#4fbf46', sx + 2, sy + sh - 4, 10, 4); R('#ff4f7b', sx + 6, sy + sh - 6, 3, 3);
+      R('#4fbf46', sx + sw - 12, sy + sh - 4, 10, 4); R('#ffd61f', sx + sw - 9, sy + sh - 6, 3, 3);
+      g.fillStyle = '#4a2b16'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '800 ' + (lay.key === 'm' ? 17 : 15) + 'px "Gowun Dodum", "Noto Sans KR", sans-serif';
+      try { g.fillText((z + 1) + '구역 · ' + (z * 20 + 1) + '~' + (z * 20 + 20) + '번 밭', cx, sy + sh / 2 + 1); } catch (err) {}
+
+      // 5) 위쪽 소품 — 급수대(왼쪽) · 미니 온실(오른쪽) · 랜턴 · 화분
+      (function () {
+        const wx = 18, wy = 40;
+        R('#6b6358', wx - 2, wy - 2, 46, 5);
+        R('#8e8676', wx, wy - 20, 42, 18); R('#b9b0a0', wx + 2, wy - 22, 38, 17); R('#8e8676', wx + 4, wy - 18, 34, 9);
+        R('#5fbbe8', wx + 6, wy - 16, 30, 6); R('#bfe9ff', wx + 8, wy - 16, 8, 2);
+        R('#6b6358', wx + 44, wy - 30, 5, 30); R('#7b8794', wx + 40, wy - 32, 14, 5); R('#7b8794', wx + 50, wy - 32, 5, 11);
+      })();
+      (function () {
+        const gx0 = W - 100, gw = 82;
+        for (let y = 12; y < 28; y += 4) { const inset = Math.max(0, Math.round((28 - y) * 1.5)); R('#e9f7fb', gx0 + 4 + inset, y, gw - 8 - inset * 2, 4); R('#bfe6f2', gx0 + 6 + inset, y + 2, gw - 12 - inset * 2, 2); }
+        R('#6b4a2c', gx0, 10, gw, 4); R('#6b4a2c', gx0 - 2, 26, gw + 4, 22); R('#bfe6f2', gx0 + 2, 28, gw - 4, 18);
+        for (let c = 1; c < 3; c++) R('#f4efe4', gx0 + Math.round(c * gw / 3), 28, 2, 18);
+        R('#f4efe4', gx0 + 2, 37, gw - 4, 2);
+        for (let k = 0; k < 4; k++) { const px = gx0 + 12 + k * 19; R('#8a5a2b', px - 4, 42, 9, 4); R('#3fae3f', px - 1, 36, 3, 6); R('#7ddc63', px - 3, 35, 4, 3); if (k % 2 === 0) R(theme, px - 2, 34, 3, 3); }
+      })();
+      const lamp = (x) => { R('#6b4525', x, 26, 4, 28); R('#8a5a2b', x - 2, 24, 8, 4); R('#3b2a1e', x - 4, 18, 12, 10); R('#ffd23f', x - 2, 20, 8, 6); R('#fff0a8', x - 1, 21, 3, 3); };
+      lamp(90); lamp(W - 126);
+      const pot = (x, y, flower) => { R('#c96f4a', x, y, 12, 9); R('#e08a62', x + 1, y, 10, 3); R('#8a4a30', x + 2, y + 9, 8, 2); R('#3fae3f', x + 2, y - 5, 3, 5); R('#7ddc63', x + 5, y - 4, 4, 4); R(flower, x + 2, y - 7, 4, 4); R('#fff6e0', x + 3, y - 6, 1, 1); R(flower, x + 8, y - 6, 4, 4); };
+      for (let k = 0; k < 4; k++) pot(108 + k * 24, 37, k % 2 ? theme : '#ffd61f');
+      for (let k = 0; k < 4; k++) pot(W - 230 + k * 24, 37, k % 2 ? '#ffd61f' : theme);
+
+      // 6) 아래쪽 나무 울타리
+      for (let x = 10; x < W - 14; x += 26) {
+        R('#8a5a2b', x + 7, H - 18, 4, 16); R('#d9b06a', x, H - 15, 18, 6); R('#c99a5e', x, H - 9, 18, 4); R('#a5713b', x, H - 15, 18, 1);
+        R('#d9b06a', x + 4, H - 21, 10, 6); R('#c99a5e', x + 4, H - 17, 10, 2);
       }
-      // deck edge
-      R('#9a6a3a', 0, 43, 800, 2); R('#d9a970', 0, 45, 800, 1);
-      R('rgba(60,40,20,.16)', 0, 100, 800, 4);
-
-      // 5) 2층 서재로 내려가는 계단 아치 (가운데 위)
-      (function () {
-        const ax = 348, aw = 104;
-        R('#4f3219', ax - 8, 28, aw + 16, 78);
-        R('#8a5a2b', ax - 4, 32, aw + 8, 74);
-        R('#a5713b', ax, 36, aw, 4);
-        R('#2f2118', ax + 10, 44, aw - 20, 62);
-        R('#3b2a1e', ax + 12, 46, aw - 24, 60);
-        R('#ffcf7a', ax + 38, 50, 28, 5); R('#ffb85c', ax + 42, 55, 20, 4);
-        R('#4c331e', ax + 30, 80, aw - 60, 8); R('#6b4a2c', ax + 30, 80, aw - 60, 2);
-        R('#5a3d24', ax + 24, 88, aw - 48, 8); R('#7a5634', ax + 24, 88, aw - 48, 2);
-        R('#6b4a2c', ax + 18, 96, aw - 36, 8); R('#8a6240', ax + 18, 96, aw - 36, 2);
-        // sign board: coffee cup + down arrow
-        R('#8a5a2b', ax + 14, 12, aw - 28, 26);
-        R('#f6d99a', ax + 16, 14, aw - 32, 22);
-        R('#6b3f22', ax + 42, 21, 14, 10); R('#fff4d0', ax + 44, 23, 10, 6); R('#6b3f22', ax + 56, 23, 3, 4); R('#6b3f22', ax + 44, 32, 11, 2);
-        R('#ffcf7a', ax + 46, 17, 2, 4); R('#ffcf7a', ax + 50, 16, 2, 5);
-        R('#f6d99a', ax + 66, 22, 10, 3); R('#f6d99a', ax + 70, 26, 3, 4); R('#f6d99a', ax + 68, 32, 6, 2);
-        // side lantern posts
-        R('#7a4a25', ax - 18, 44, 6, 58); R('#ffd23f', ax - 19, 46, 8, 8); R('#fff0a8', ax - 17, 48, 4, 4);
-        R('#7a4a25', ax + aw + 12, 44, 6, 58); R('#ffd23f', ax + aw + 11, 46, 8, 8); R('#fff0a8', ax + aw + 13, 48, 4, 4);
-      })();
-
-      // 6) 온실 (오른쪽 위)
-      (function () {
-        const gx0 = 590, gw = 164;
-        // glass roof (stepped)
-        for (let y = 24; y < 46; y += 4) {
-          const inset = Math.max(0, Math.round((46 - y) * 2.0));
-          R('#e9f7fb', gx0 + 8 + inset, y, gw - 16 - inset * 2, 4);
-          R('#bfe6f2', gx0 + 10 + inset, y + 2, gw - 20 - inset * 2, 2);
-        }
-        R('#6b4a2c', gx0 + 6, 20, gw - 12, 4); R('#8a5a2b', gx0 + 10, 18, gw - 20, 2);
-        R('#6b4a2c', gx0 - 2, 44, gw + 4, 4);
-        R('#6b4a2c', gx0 - 2, 48, gw + 4, 54);
-        R('#bfe6f2', gx0 + 2, 50, gw - 4, 50);
-        // panes
-        for (let c = 0; c < 4; c++) R('#f4efe4', gx0 + 2 + Math.round(c * (gw - 4) / 4), 50, 2, 50);
-        for (let r = 0; r < 3; r++) R('#f4efe4', gx0 + 2, 50 + r * 18, gw - 4, 2);
-        for (let k = 0; k < 5; k++) { R('rgba(255,255,255,.5)', gx0 + 14 + k * 30, 54 + (k % 3) * 16, 8, 2); R('rgba(255,255,255,.36)', gx0 + 18 + k * 30, 57 + (k % 3) * 16, 5, 2); }
-        // plants inside
-        for (let k = 0; k < 9; k++) {
-          const px = gx0 + 14 + k * 17, py = 98;
-          R('#8a5a2b', px - 4, py, 10, 4); R('#3fae3f', px - 1, py - 8, 3, 8);
-          R('#7ddc63', px - 4, py - 9, 4, 3); R('#7ddc63', px + 1, py - 7, 4, 3);
-          if (k % 3 === 0) R('#ff4f7b', px - 2, py - 11, 3, 3);
-        }
-        // door
-        R('#8a5a2b', gx0 + 68, 62, 30, 42); R('#c08a4a', gx0 + 70, 64, 26, 38); R('#bfe6f2', gx0 + 73, 67, 20, 30); R('#6b4a2c', gx0 + 83, 80, 2, 5); R('#6b4a2c', gx0 + 70, 98, 26, 4);
-        R('#8a5a2b', gx0 - 6, 101, gw + 12, 5); R('#6b4a2c', gx0 - 6, 104, gw + 12, 2);
-      })();
-
-      // 7) 급수대 · 물뿌리개 (왼쪽 위)
-      (function () {
-        const wx = 96, wy = 100;
-        R('#6b6358', wx - 2, wy - 4, 58, 6);
-        R('#8e8676', wx, wy - 24, 54, 22); R('#b9b0a0', wx + 2, wy - 26, 50, 20); R('#8e8676', wx + 4, wy - 22, 46, 12);
-        R('#5fbbe8', wx + 6, wy - 20, 42, 8); R('#bfe9ff', wx + 8, wy - 20, 12, 2); R('#e9f8ff', wx + 34, wy - 14, 8, 1);
-        R('#6b6358', wx + 58, wy - 36, 6, 36); R('#7b8794', wx + 52, wy - 38, 18, 6); R('#7b8794', wx + 64, wy - 38, 6, 14); R('#4a5560', wx + 64, wy - 26, 6, 4);
-        R('#8fd3ff', wx + 65, wy - 21, 3, 4); R('#8fd3ff', wx + 66, wy - 15, 2, 3);
-        R('#8fa9c9', wx - 26, wy - 18, 18, 14); R('#6f8cae', wx - 26, wy - 18, 18, 3); R('#b9d0e8', wx - 24, wy - 16, 6, 2);
-        R('#8fa9c9', wx - 32, wy - 20, 8, 4); R('#8fa9c9', wx - 8, wy - 22, 5, 8); R('#8fa9c9', wx - 8, wy - 23, 5, 2);
-      })();
-
-      // 8) 화분 · 등불 기둥 (위쪽 산책로)
-      const pot = (x, y, flower) => {
-        R('#c96f4a', x, y, 14, 10); R('#e08a62', x + 1, y, 12, 3); R('#8a4a30', x + 2, y + 10, 10, 2);
-        R('#3fae3f', x + 3, y - 6, 3, 6); R('#4fbf46', x + 8, y - 5, 3, 5); R('#7ddc63', x + 5, y - 4, 4, 4);
-        R(flower, x + 2, y - 8, 4, 4); R('#fff6e0', x + 3, y - 7, 1, 1); R(flower, x + 9, y - 7, 4, 4); R('#fff6e0', x + 10, y - 6, 1, 1);
-      };
-      pot(232, 94, '#ff4f7b'); pot(256, 94, '#ffd61f'); pot(280, 94, '#ffffff'); pot(304, 94, '#ff8c1a');
-      pot(492, 94, '#ffb7d5'); pot(516, 94, '#ffd61f');
-      const lamp = (x) => {
-        R('#6b4525', x, 52, 4, 52); R('#8a5a2b', x - 2, 50, 8, 4);
-        R('#3b2a1e', x - 4, 44, 12, 10); R('#ffd23f', x - 2, 46, 8, 6); R('#fff0a8', x - 1, 47, 3, 3);
-      };
-      lamp(214); lamp(560); lamp(782 - 6);
-
-      // 9) 왼쪽 가장자리 — 벤치 · 화단 · 퇴비함
-      (function () {
-        // bench y 300..360
-        R('#6b4525', 8, 344, 4, 14); R('#6b4525', 38, 344, 4, 14);
-        R('#b9824d', 6, 340, 40, 5); R('#a5713b', 6, 345, 40, 3);
-        R('#b9824d', 6, 316, 40, 5); R('#b9824d', 6, 326, 40, 5); R('#8a5a2b', 6, 316, 3, 28); R('#8a5a2b', 43, 316, 3, 28);
-        R('#d6a468', 8, 316, 36, 1); R('#d6a468', 8, 326, 36, 1);
-        // planter box y 190..236
-        R('#8a5a2b', 8, 206, 42, 26); R('#a5713b', 10, 208, 38, 22); R('#6b4525', 14, 214, 30, 12);
-        R('#4fbf46', 13, 204, 8, 5); R('#7ddc63', 15, 202, 4, 3); R('#4fbf46', 26, 203, 8, 6); R('#ff4f7b', 16, 198, 5, 4); R('#ffd61f', 29, 198, 5, 4); R('#ffb7d5', 22, 200, 4, 3); R('#4fbf46', 35, 205, 7, 4);
-        // compost bin y 540..600
-        R('#7a4a25', 8, 556, 40, 40); R('#8a5a2b', 10, 558, 36, 8); R('#a5713b', 10, 566, 36, 28); R('#5d3a1a', 10, 566, 2, 28); R('#5d3a1a', 44, 566, 2, 28); R('#6b4525', 14, 572, 28, 18);
-        R('#5f9c3b', 16, 574, 8, 4); R('#7d5025', 28, 580, 6, 4); R('#ffd61f', 34, 574, 3, 3);
-        R('#8a5a2b', 6, 596, 44, 4);
-      })();
-
-      // 10) 오른쪽 가장자리 — 허수아비 · 통나무 통 · 화분 나무
-      (function () {
-        // scarecrow x 760..790, y 250..330
-        R('#8a5a2b', 772, 274, 4, 58); R('#6b4525', 772, 274, 1, 58);
-        R('#8a5a2b', 756, 286, 36, 4);
-        R('#c94f3a', 762, 278, 24, 22); R('#e26a52', 764, 280, 8, 8); R('#a53a2a', 762, 292, 24, 4);
-        R('#f0c860', 760, 282, 4, 4); R('#f0c860', 784, 282, 4, 4);
-        R('#efd9a8', 766, 258, 16, 16); R('#d9bd85', 768, 264, 3, 3); R('#d9bd85', 777, 264, 3, 3); R('#d9bd85', 771, 270, 6, 1);
-        R('#e0b84a', 758, 254, 32, 5); R('#c99a2e', 766, 248, 16, 6); R('#b5523b', 763, 259, 22, 3);
-      })();
-      (function () {
-        // barrel y 410..458
-        R('#7a4a25', 758, 420, 32, 38); R('#8a5a2b', 762, 416, 24, 6);
-        R('#a5713b', 760, 422, 28, 34); R('#6b4525', 760, 430, 28, 3); R('#6b4525', 760, 446, 28, 3); R('#c9a26a', 758, 424, 32, 2); R('#c9a26a', 758, 450, 32, 2);
-        R('#d6a468', 764, 424, 3, 30);
-        // potted tree y 590..660
-        R('#c96f4a', 762, 642, 26, 20); R('#e08a62', 764, 642, 22, 4); R('#8a4a30', 765, 660, 20, 3);
-        R('#6b4525', 773, 610, 4, 34); R('#3fae3f', 760, 592, 30, 22); R('#4fbf46', 764, 586, 22, 10); R('#7ddc63', 767, 584, 8, 3); R('#38923a', 762, 598, 8, 4); R('#38923a', 780, 602, 8, 4);
-      })();
-
-      // 11) 아래쪽 — 나무 울타리 · 우체통
-      (function () {
-        for (let x = 54; x < 748; x += 26) {
-          R('#8a5a2b', x + 7, 730, 4, 28); R('#d9b06a', x, 734, 18, 6); R('#c99a5e', x, 742, 18, 4); R('#a5713b', x, 734, 18, 1);
-          R('#d9b06a', x + 4, 726, 10, 6); R('#c99a5e', x + 4, 730, 10, 2);
-        }
-        R('#b9824d', 54, 750, 694, 4); R('#8a5a2b', 54, 754, 694, 2);
-        // mailbox x 300
-        R('#8a5a2b', 308, 730, 4, 26); R('#4a8fbf', 296, 710, 28, 20); R('#6fb0dd', 298, 712, 24, 6); R('#2f6b94', 296, 726, 28, 4); R('#f6d99a', 302, 718, 16, 2); R('#e8382f', 322, 708, 3, 10); R('#e8382f', 318, 708, 6, 4);
-        // little welcome sign x 440
-        R('#8a5a2b', 448, 722, 4, 32); R('#f6d99a', 430, 708, 40, 20); R('#8a5a2b', 430, 708, 40, 2); R('#8a5a2b', 430, 726, 40, 2);
-        R('#4f8a30', 436, 714, 3, 8); R('#4f8a30', 441, 712, 3, 10); R('#7ddc63', 434, 712, 3, 3); R('#7ddc63', 444, 710, 3, 3); R('#ffd61f', 452, 712, 5, 5); R('#6b3f22', 454, 714, 2, 2); R('#4f8a30', 458, 718, 2, 5); R('#ffd61f', 460, 716, 4, 3);
-      })();
-
+      R('#b9824d', 10, H - 4, W - 20, 3); R('#8a5a2b', 10, H - 1, W - 20, 1);
       return cv;
+    }
+    function farmZoneBg(z) {
+      const lay = farmZoneGeomInfo();
+      const key = lay.key + '|' + z;
+      if (!farmBgCache[key]) farmBgCache[key] = farmBuildZoneBg(z, lay);
+      return farmBgCache[key];
     }
 
     /* ---------- 작물 아트 ---------- */
@@ -19786,77 +19976,284 @@ ${navList}
       return url ? farmSpriteEntry(url, farmMiniCache) : null;
     }
 
+    /* ---------- 밭 꾸미기 도트 아트 (테두리 · 소품 · 바닥) ---------- */
+    function farmHash32(n) {
+      let h = (n | 0) + 0x9e3779b9; h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+      return (h >>> 0) / 4294967296;
+    }
+
+    function farmDrawBedFrame(g, bx, by, bw, bh, style) {
+      const R = (c, x, y, w, h) => farmR(g, c, x, y, w, h);
+      if (style === 'stone') {
+        R('#7d786c', bx, by, bw, bh);
+        const bwid = 20, bhei = 8;
+        for (let x = 0; x < bw; x += bwid) {
+          const w = Math.min(bwid, bw - x);
+          const c = ((x / bwid) | 0) % 2 ? '#c4beb0' : '#a8a295';
+          R(c, bx + x + 1, by, w - 2, 4); R(c, bx + x + 1, by + bh - bhei, w - 2, bhei - 1);
+          R('#d9d4c8', bx + x + 2, by + 1, Math.max(2, w - 6), 1);
+          R('#8d887c', bx + x + 2, by + bh - bhei + 4, Math.max(2, w - 4), 1);
+        }
+        const bhgt = bh - bhei * 2;
+        for (let y = 0; y < bhgt; y += 14) {
+          const h = Math.min(14, bhgt - y);
+          const c = ((y / 14) | 0) % 2 ? '#b3ada0' : '#9a9487';
+          R(c, bx, by + bhei + y + 1, 5, h - 2); R(c, bx + bw - 5, by + bhei + y + 1, 5, h - 2);
+          R('#d9d4c8', bx + 1, by + bhei + y + 2, 1, Math.max(2, h - 5)); R('#8d887c', bx + bw - 4, by + bhei + y + 2, 1, Math.max(2, h - 5));
+        }
+        return;
+      }
+      if (style === 'brick') {
+        R('#8e3b2a', bx, by, bw, bh);
+        const rowH = 7;
+        for (let r = 0; r < Math.ceil(bh / rowH); r++) {
+          const y = by + r * rowH, h = Math.min(rowH, bh - r * rowH);
+          R(r % 2 ? '#b5523b' : '#c25d45', bx + 1, y + 1, bw - 2, Math.max(1, h - 2));
+          const off = (r % 2) * 9;
+          for (let x = off; x < bw; x += 18) R('#8e3b2a', bx + x, y, 1, h);
+          R('#e08a6e', bx + 2, y + 1, bw - 4, 1);
+        }
+        return;
+      }
+      if (style === 'picket') {
+        R('#c9b98e', bx + 4, by + 4, bw - 8, bh - 8);
+        const wcol = '#fbfbf5', wsh = '#cfd3cf', wln = '#9aa39c';
+        R(wsh, bx, by + 1, bw, 5); R(wcol, bx, by, bw, 4); R(wln, bx, by + 5, bw, 1);
+        R(wcol, bx, by + bh - 6, bw, 4); R(wsh, bx, by + bh - 2, bw, 2);
+        R(wcol, bx, by, 4, bh); R(wsh, bx + 4, by, 1, bh);
+        R(wcol, bx + bw - 4, by, 4, bh); R(wsh, bx + bw - 5, by, 1, bh);
+        for (let x = 4; x < bw - 6; x += 13) {
+          R(wcol, bx + x, by - 2, 4, 8); R(wsh, bx + x + 3, by, 1, 5); R(wln, bx + x, by + 6, 4, 1);
+          R(wcol, bx + x, by + bh - 8, 4, 8); R(wsh, bx + x + 3, by + bh - 8, 1, 6); R(wln, bx + x, by + bh - 1, 4, 1);
+        }
+        for (let y = 10; y < bh - 10; y += 13) {
+          R(wcol, bx - 1, by + y, 5, 4); R(wsh, bx - 1, by + y + 3, 4, 1);
+          R(wcol, bx + bw - 4, by + y, 5, 4); R(wsh, bx + bw - 4, by + y + 3, 4, 1);
+        }
+        return;
+      }
+      if (style === 'bamboo') {
+        R('#8a6a2c', bx, by, bw, bh);
+        const bcol = '#c9b458', bhi = '#e4d27a', joint = '#6b5a22', tie = '#6b4525';
+        const rail = (x, y, w, h, horiz) => {
+          R('#8f7a2e', x, y, w, h); R(bcol, x, y, w, Math.max(1, h - 1)); R(bhi, x, y, w, 1);
+          if (horiz) for (let k = 8; k < w; k += 16) R(joint, x + k, y, 1, h);
+          else for (let k = 8; k < h; k += 16) R(joint, x, y + k, w, 1);
+        };
+        rail(bx, by, bw, 5, true); rail(bx, by + bh - 5, bw, 5, true);
+        rail(bx, by, 5, bh, false); rail(bx + bw - 5, by, 5, bh, false);
+        for (let x = 6; x < bw - 8; x += 22) { R(bcol, bx + x, by - 2, 5, 9); R(bhi, bx + x, by - 2, 1, 9); R(tie, bx + x, by + 2, 5, 2); }
+        for (let x = 6; x < bw - 8; x += 22) { R(bcol, bx + x, by + bh - 7, 5, 9); R(bhi, bx + x, by + bh - 7, 1, 9); R(tie, bx + x, by + bh - 2, 5, 2); }
+        for (let y = 8; y < bh - 10; y += 22) { R(bcol, bx - 1, by + y, 7, 5); R(tie, bx, by + y + 2, 5, 2); R(bcol, bx + bw - 6, by + y, 7, 5); R(tie, bx + bw - 5, by + y + 2, 5, 2); }
+        R('#4fbf46', bx + 10, by - 4, 5, 3); R('#7ddc63', bx + 12, by - 5, 2, 2); R('#4fbf46', bx + bw - 18, by - 4, 5, 3); R('#7ddc63', bx + bw - 16, by - 5, 2, 2);
+        return;
+      }
+      // 기본 원목 화단
+      R('#5d3a1a', bx, by, bw, bh);
+      R('#8a5a2b', bx + 1, by + 1, bw - 2, bh - 2);
+      R('#b9824d', bx + 1, by + 1, bw - 2, 3);
+      R('#c99a5e', bx + 1, by + 1, 3, bh - 2);
+      R('#6b4525', bx + 2, by + bh - 5, bw - 4, 3);
+      R('#7a4a25', bx + 1, by + Math.round(bh / 2), bw - 2, 1);
+      for (let x = 24; x < bw - 12; x += 32) R('#a5713b', bx + x, by + 1, 1, bh - 3);
+      [[bx + 4, by + 4], [bx + bw - 7, by + 4], [bx + 4, by + bh - 8], [bx + bw - 7, by + bh - 8]].forEach(([x, y]) => R('#5d3a1a', x, y, 3, 3));
+    }
+
+    function farmDrawProp(g, id, cx, baseY, s) {
+      s = s || 1;
+      const R = (c, x, y, w, h) => farmR(g, c, Math.round(cx + x * s), Math.round(baseY + y * s), Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)));
+      if (id === 'lantern') {
+        R('#5d3a1a', -3, -2, 6, 2); R('#8a5a2b', -1, -17, 2, 15);
+        R('#3b2a1e', -5, -25, 10, 9); R('#ffd23f', -4, -24, 8, 7); R('#fff3b0', -3, -23, 3, 3);
+        R('#c9962a', -5, -26, 10, 2); R('#8a5a2b', -2, -28, 4, 2);
+        return;
+      }
+      if (id === 'wildflower') {
+        [[-7, -11], [0, -13], [7, -10]].forEach(([dx, dy], k) => {
+          R('#3fae3f', dx - 1, dy + 5, 2, -dy - 5); R('#7ddc63', dx - 3, dy + 7, 3, 2);
+          R('#ffd61f', dx - 3, dy, 6, 4); R('#ffe98a', dx - 2, dy + 1, 2, 2); R('#fff6e0', dx - 1, dy + 1, 2, 1);
+        });
+        R('#3fae3f', -9, -5, 3, 2); R('#3fae3f', 6, -6, 3, 2);
+        return;
+      }
+      if (id === 'tulip') {
+        R('#7d4f26', -9, -3, 18, 3); R('#a06a35', -8, -4, 16, 2);
+        [['#ff4f7b', -7], ['#ffd61f', -2], ['#ff8c1a', 3], ['#ffb7d5', 7]].forEach(([col, dx]) => {
+          R('#3fae3f', dx - 1, -11, 2, 8); R('#4fbf46', dx - 4, -8, 3, 2);
+          R(col, dx - 2, -16, 5, 5); R(col, dx - 1, -17, 3, 2); R('#fff6e0', dx - 1, -15, 1, 2);
+        });
+        return;
+      }
+      if (id === 'sunflower') {
+        R('#c96f4a', -6, -7, 12, 7); R('#e08a62', -5, -7, 10, 2); R('#8a4a30', -4, 0, 8, 1);
+        R('#3fae3f', -1, -17, 2, 11); R('#4fbf46', -5, -12, 4, 2); R('#4fbf46', 1, -9, 4, 2);
+        R('#ffd61f', -6, -25, 12, 9); R('#ffe27a', -4, -24, 3, 3); R('#ffe27a', 1, -24, 3, 3); R('#ffe27a', -4, -18, 3, 2); R('#ffe27a', 1, -18, 3, 2);
+        R('#6b3f22', -2, -22, 5, 5); R('#8a5a2b', -1, -20, 2, 2);
+        return;
+      }
+      if (id === 'scarecrow') {
+        R('#8a5a2b', -1, -20, 2, 20); R('#8a5a2b', -8, -15, 16, 2);
+        R('#c94f3a', -6, -14, 12, 8); R('#e26a52', -4, -13, 4, 3); R('#f0c860', -8, -14, 2, 2); R('#f0c860', 6, -14, 2, 2);
+        R('#efd9a8', -4, -21, 8, 7); R('#d9bd85', -2, -19, 1, 1); R('#d9bd85', 1, -19, 1, 1);
+        R('#e0b84a', -6, -23, 12, 2); R('#c99a2e', -2, -25, 4, 2);
+        return;
+      }
+      if (id === 'bench') {
+        R('#b9824d', -10, -8, 20, 3); R('#a5713b', -10, -5, 20, 1); R('#d6a468', -10, -8, 20, 1);
+        R('#b9824d', -10, -15, 20, 2); R('#b9824d', -10, -12, 20, 2); R('#8a5a2b', -10, -15, 2, 10); R('#8a5a2b', 8, -15, 2, 10);
+        R('#6b4525', -8, -4, 2, 4); R('#6b4525', 6, -4, 2, 4);
+        return;
+      }
+      if (id === 'can') {
+        R('#7b8794', -7, -9, 12, 9); R('#a9b4c0', -5, -8, 8, 3); R('#4a5560', -7, -1, 12, 1);
+        R('#7b8794', 4, -10, 4, 4); R('#7b8794', 7, -12, 3, 7);
+        R('#8fd3ff', 9, -5, 2, 3); R('#8fd3ff', 10, -1, 2, 2);
+        R('#4a5560', -5, -12, 8, 2); R('#4a5560', -4, -14, 2, 3); R('#4a5560', 1, -14, 2, 3);
+        return;
+      }
+      if (id === 'mushroom') {
+        R('#efd9a8', -6, -5, 4, 5); R('#c98a2e', -5, -11, 9, 6); R('#e8a04a', -4, -11, 7, 2); R('#fff6e0', -3, -9, 2, 2); R('#fff6e0', 1, -8, 1, 1);
+        R('#efd9a8', 2, -3, 3, 3); R('#ff8c1a', 1, -7, 6, 4); R('#ffd27a', 2, -7, 4, 1); R('#fff6e0', 3, -5, 1, 1);
+        R('#7ddc63', -8, -2, 3, 2); R('#4fbf46', 5, -1, 3, 1);
+        return;
+      }
+      if (id === 'flag') {
+        R('#6b4525', -2, -20, 3, 20); R('#8a5a2b', -4, -1, 7, 2);
+        R('#e8382f', 1, -20, 9, 7); R('#c9251f', 1, -18, 6, 1); R('#ffd23f', 3, -17, 2, 2);
+        return;
+      }
+      if (id === 'catbed') {
+        R('#8a3a2e', -9, -5, 18, 5); R('#c25d45', -10, -8, 20, 4); R('#f6d6c4', -9, -9, 18, 2);
+        R('#f6e7d2', -4, -15, 8, 7); R('#f6e7d2', -4, -17, 3, 3); R('#f6e7d2', 1, -17, 3, 3); R('#ffb7a0', -3, -16, 1, 1); R('#ffb7a0', 2, -16, 1, 1);
+        R('#6b4525', -2, -12, 1, 1); R('#6b4525', 1, -12, 1, 1); R('#e8a08a', 0, -11, 1, 1);
+        R('#d9886a', -4, -10, 8, 1); R('#d9886a', 4, -8, 3, 2); R('#f6e7d2', 5, -7, 2, 1);
+        return;
+      }
+    }
+
+    function farmDrawGroundAccent(g, kind, ge, lay, i) {
+      if (!kind || kind === 'grass') return;
+      const R = (c, x, y, w, h) => farmR(g, c, x, y, w, h);
+      const x0 = ge.cellX + 1, y0 = ge.cellY + 1, cw = lay.cellW - 2, ch = lay.cellH - 2;
+      const h = (k) => farmHash32(i * 131 + k * 17 + 7);
+      g.save(); g.beginPath(); g.rect(x0, y0, cw, ch); g.clip();
+      const bw = lay.bedW, bh = lay.bedH;
+      if (kind === 'stones') {
+        const st = (sx, sy) => { R('#8d846f', sx, sy + 3, 20, 1); R('#b8ad98', sx, sy, 20, 3); R('#cbbfa4', sx + 2, sy + 1, 15, 2); R('#e2d6b8', sx + 4, sy, 6, 1); };
+        st(ge.bx + 4, ge.by + bh + 14); st(ge.bx + bw - 24, ge.by + bh + 16);
+        st(ge.bx + bw + 2, ge.by + Math.round(bh * 0.42)); st(ge.cellX + 1, ge.by + Math.round(bh * 0.55));
+        st(ge.bx + Math.round(bw / 2) - 10, ge.by - 17);
+      } else if (kind === 'petals') {
+        const cols = ['#ffb7d5', '#ffe1ee', '#ffffff', '#ffd9e8', '#ff8fae'];
+        for (let k = 0; k < 13; k++) {
+          const px = x0 + 4 + Math.floor(h(k) * (cw - 10)), py = y0 + 4 + Math.floor(h(k + 40) * (ch - 10));
+          R(cols[k % 5], px, py, 3, 2); R('#ffe27a', px + 1, py, 1, 1);
+        }
+      } else if (kind === 'leaves') {
+        const cols = ['#e08a2e', '#c9532a', '#d9a53a', '#a8782e'];
+        for (let k = 0; k < 10; k++) {
+          const px = x0 + 4 + Math.floor(h(k) * (cw - 10)), py = y0 + 4 + Math.floor(h(k + 30) * (ch - 10));
+          R(cols[k % 4], px, py, 3, 2); R(cols[k % 4], px + 1, py - 1, 2, 1); R('#7d4f26', px + 2, py + 1, 2, 1);
+        }
+      } else if (kind === 'clover') {
+        for (let k = 0; k < 9; k++) {
+          const px = x0 + 6 + Math.floor(h(k) * (cw - 14)), py = y0 + 5 + Math.floor(h(k + 20) * (ch - 14));
+          R('#4fbf46', px, py, 3, 3); R('#7ddc63', px + 3, py + 1, 2, 2); R('#4fbf46', px + 1, py + 3, 2, 2);
+          if (k % 2 === 0) { R('#ffffff', px + 2, py + 2, 2, 2); R('#fff3b0', px + 2, py + 2, 1, 1); }
+        }
+      }
+      g.restore();
+    }
+
+    function farmDrawProps(g, props, ge, lay) {
+      if (!props || !props.length) return;
+      const bx = ge.bx, by = ge.by, bw = lay.bedW, bh = lay.bedH;
+      const mid = Math.max(7, Math.round(lay.ox / 2));
+      const frontY = by + bh + Math.round((lay.cellH - lay.oy - bh) / 2) + 6;
+      const slots = [
+        { cx: bx - mid + 2, y: by + bh + 2 },
+        { cx: bx + bw + mid - 2, y: by + bh + 2 },
+        { cx: bx + 18, y: frontY }
+      ];
+      for (let k = 0; k < Math.min(props.length, 3); k++) {
+        const id = props[k]; if (!FARM_PROP_IDS.includes(id)) continue;
+        farmDrawProp(g, id, slots[k].cx, slots[k].y, 1);
+      }
+    }
+
     /* ---------- 밭 그리기 ---------- */
     function farmDrawOwnerTag(g, p, bx, by) {
-      const x = bx + 1, y = by - 9;
-      farmR(g, '#5d3a1a', x - 1, y - 1, 12, 19); farmR(g, '#f6d99a', x, y, 10, 17);
+      const x = bx + 1, y = by - 12;
+      farmR(g, '#5d3a1a', x - 1, y - 1, 14, 24); farmR(g, '#f6d99a', x, y, 12, 22);
       const entry = farmMiniImg(p.avatar);
-      if (entry && entry.ready) g.drawImage(entry.img, x + 1, y + 1, 8, 15);
-      else { farmR(g, '#c9a26a', x + 2, y + 2, 6, 6); farmR(g, '#8a5a2b', x + 2, y + 9, 6, 6); }
+      if (entry && entry.ready) g.drawImage(entry.img, x + 1, y + 1, 10, 20);
+      else { farmR(g, '#c9a26a', x + 2, y + 2, 8, 8); farmR(g, '#8a5a2b', x + 2, y + 12, 8, 8); }
     }
     function farmDrawPlot(g, i, t) {
+      const lay = farmZoneGeomInfo();
       const ge = farmPlotGeom(i);
-      const bx = ge.bx, by = ge.by;
+      const bx = ge.bx, by = ge.by, bw = lay.bedW, bh = lay.bedH;
       const p = farmPlotsCache[farmPid(i)];
       const mine = p ? farmIsMine(p) : false;
-      // shadow + wooden raised bed
-      farmR(g, 'rgba(40,30,10,.25)', bx + 2, by + FARM_BED_H - 1, FARM_BED_W - 2, 5);
-      farmR(g, '#5d3a1a', bx, by, FARM_BED_W, FARM_BED_H);
-      farmR(g, '#8a5a2b', bx + 1, by + 1, FARM_BED_W - 2, FARM_BED_H - 2);
-      farmR(g, '#b9824d', bx + 1, by + 1, FARM_BED_W - 2, 2);
-      farmR(g, '#c99a5e', bx + 1, by + 1, 2, FARM_BED_H - 2);
-      farmR(g, '#6b4525', bx + 2, by + FARM_BED_H - 4, FARM_BED_W - 4, 2);
-      [[bx + 3, by + 3], [bx + FARM_BED_W - 5, by + 3], [bx + 3, by + FARM_BED_H - 6], [bx + FARM_BED_W - 5, by + FARM_BED_H - 6]].forEach(([x, y]) => farmR(g, '#5d3a1a', x, y, 2, 2));
+      const dec = p ? farmDecorForDraw(p, i) : null;
+      if (dec) farmDrawGroundAccent(g, dec.ground, ge, lay, i);
+      // shadow + 테두리
+      farmR(g, 'rgba(40,30,10,.25)', bx + 3, by + bh - 1, bw - 4, 6);
+      farmDrawBedFrame(g, bx, by, bw, bh, dec ? dec.fence : 'wood');
+      // 흙 (테두리 안쪽 7px)
+      const sx = bx + 7, sy = by + 7, sw = bw - 14, sh = bh - 14;
       let wet = false, info = null, prog = 0;
-      if (p) {
-        info = farmInfo(p); prog = farmProgress(p);
-        wet = !info.dead && (info.done || info.anyWater);
-      }
+      if (p) { info = farmInfo(p); prog = farmProgress(p); wet = !info.dead && (info.done || info.anyWater); }
       const soil = wet ? '#6b4526' : '#a06a35', soilD = wet ? '#4e3019' : '#7d4f26', soilL = wet ? '#7d5531' : '#b57c43';
-      farmR(g, soilD, bx + 3, by + 3, FARM_BED_W - 6, FARM_BED_H - 6);
-      farmR(g, soil, bx + 4, by + 4, FARM_BED_W - 8, FARM_BED_H - 8);
-      for (let yy = by + 9; yy < by + FARM_BED_H - 6; yy += 6) farmR(g, soilD, bx + 6, yy, FARM_BED_W - 12, 1);
-      for (let k = 0; k < 5; k++) {
-        const hx = bx + 6 + ((i * 37 + k * 53) % (FARM_BED_W - 16));
-        const hy = by + 7 + ((i * 17 + k * 29) % (FARM_BED_H - 16));
-        farmR(g, k % 2 ? soilL : soilD, hx, hy, 2, 1);
+      farmR(g, soilD, sx, sy, sw, sh);
+      farmR(g, soil, sx + 1, sy + 1, sw - 2, sh - 2);
+      const furStep = Math.max(6, Math.round(sh / 6));
+      for (let yy = sy + furStep + 2; yy < sy + sh - 3; yy += furStep) farmR(g, soilD, sx + 3, yy, sw - 6, 1);
+      for (let k = 0; k < 8; k++) {
+        const hx = sx + 4 + ((i * 37 + k * 53) % Math.max(1, sw - 14));
+        const hy = sy + 4 + ((i * 17 + k * 29) % Math.max(1, sh - 12));
+        farmR(g, k % 2 ? soilL : soilD, hx, hy, 3, 1);
       }
-      if (wet) { farmR(g, '#8a6a44', bx + 7, by + 6, 10, 1); farmR(g, '#8a6a44', bx + 30, by + 12, 12, 1); farmR(g, '#9a7a54', bx + 16, by + 26, 8, 1); }
+      if (wet) { farmR(g, '#8a6a44', sx + 8, sy + 7, 14, 1); farmR(g, '#8a6a44', sx + sw - 34, sy + sh - 12, 16, 1); }
+      const cx = bx + bw / 2, baseY = by + bh - 8;
       if (!p) {
-        farmR(g, 'rgba(255,244,208,.32)', bx + 23, by + 21, 6, 2);
-        farmR(g, 'rgba(255,244,208,.32)', bx + 25, by + 19, 2, 6);
+        farmR(g, 'rgba(255,244,208,.34)', cx - 5, by + bh / 2 - 1, 11, 3);
+        farmR(g, 'rgba(255,244,208,.34)', cx - 1, by + bh / 2 - 6, 3, 12);
       } else {
         const stage = Math.min(4, Math.floor(prog * 5));
-        const cx = bx + 26, baseY = by + 37;
-        if (p.size === 'big') farmDrawTree(g, p.kind, stage, prog, info.dead, cx, baseY, t, i);
-        else farmDrawVeg(g, p.kind, stage, info.dead, cx, baseY, t, i);
-        farmDrawOwnerTag(g, p, bx, by);
+        const sc = Math.min(bh / 48, bw / 50) * 1.02;
+        g.save(); g.translate(cx, baseY); g.scale(sc, sc);
+        if (p.size === 'big') farmDrawTree(g, p.kind, stage, prog, info.dead, 0, 0, t, i);
+        else farmDrawVeg(g, p.kind, stage, info.dead, 0, 0, t, i);
+        g.restore();
+        farmDrawOwnerTag(g, p, bx, by, lay);
         if (mine) {
-          farmR(g, '#8a5a2b', bx + FARM_BED_W - 14, by - 8, 12, 12);
-          farmR(g, '#ffd23f', bx + FARM_BED_W - 12, by - 6, 8, 8);
-          farmR(g, '#fff3b0', bx + FARM_BED_W - 10, by - 5, 3, 3);
-          farmR(g, '#c9962a', bx + FARM_BED_W - 6, by - 1, 2, 2);
+          farmR(g, '#8a5a2b', bx + bw - 18, by - 8, 14, 14);
+          farmR(g, '#ffd23f', bx + bw - 16, by - 6, 10, 10);
+          farmR(g, '#fff3b0', bx + bw - 14, by - 5, 4, 4);
+          farmR(g, '#c9962a', bx + bw - 10, by - 1, 3, 3);
         }
+        if (dec) farmDrawProps(g, dec.props, ge, lay);
       }
     }
     function farmDrawPlayerOn(g, t) {
       const p = farmPlayer;
-      farmR(g, 'rgba(30,20,8,.3)', p.x - 7, p.y - 3, 14, 4);
-      farmR(g, 'rgba(30,20,8,.18)', p.x - 5, p.y - 4, 10, 1);
+      farmR(g, 'rgba(30,20,8,.3)', p.x - 9, p.y - 3, 18, 5);
+      farmR(g, 'rgba(30,20,8,.18)', p.x - 6, p.y - 5, 12, 1);
       const pose = p.moving ? 'walk' : 'stand';
       const entry = farmSpriteImg(farmMyAvatar(), p.dir, pose, p.step);
-      if (entry && entry.ready) g.drawImage(entry.img, Math.round(p.x - 8), Math.round(p.y - 30));
-      else { farmR(g, '#3a2a1a', p.x - 4, p.y - 29, 8, 26); farmR(g, '#e8c9a0', p.x - 3, p.y - 27, 6, 6); farmR(g, '#3a2a1a', p.x - 4, p.y - 21, 8, 8); }
-      const hy = p.y - 14;
+      if (entry && entry.ready) g.drawImage(entry.img, Math.round(p.x - 10), Math.round(p.y - 38), 20, 38);
+      else { farmR(g, '#3a2a1a', p.x - 5, p.y - 36, 10, 32); farmR(g, '#e8c9a0', p.x - 4, p.y - 34, 8, 8); farmR(g, '#3a2a1a', p.x - 5, p.y - 26, 10, 10); }
+      const hy = p.y - 18;
       if (farmTool === 0) {
-        const bx = p.dir === 'left' ? p.x - 16 : p.x + 6;
-        farmR(g, '#4a5560', bx - 1, hy + 1, 9, 8); farmR(g, '#8fa9c9', bx, hy + 2, 7, 5); farmR(g, '#b9d0e8', bx + 1, hy + 2, 3, 2);
-        const sx = p.dir === 'left' ? bx - 5 : bx + 8; farmR(g, '#8fa9c9', sx, hy, 4, 3); farmR(g, '#4a5560', sx + (p.dir === 'left' ? 0 : 3), hy + 2, 1, 2);
-        farmR(g, '#8fa9c9', bx + 2, hy - 2, 4, 3);
+        const bx = p.dir === 'left' ? p.x - 18 : p.x + 7;
+        farmR(g, '#4a5560', bx - 1, hy + 1, 10, 9); farmR(g, '#8fa9c9', bx, hy + 2, 8, 6); farmR(g, '#b9d0e8', bx + 1, hy + 2, 4, 2);
+        const sx = p.dir === 'left' ? bx - 6 : bx + 9; farmR(g, '#8fa9c9', sx, hy, 5, 3); farmR(g, '#4a5560', sx + (p.dir === 'left' ? 0 : 4), hy + 2, 1, 2);
+        farmR(g, '#8fa9c9', bx + 2, hy - 2, 5, 3);
       } else {
-        const bx = p.dir === 'left' ? p.x - 14 : p.x + 8;
-        farmR(g, '#8a5a2b', bx + 2, hy - 8, 2, 14); farmR(g, '#b9824d', bx + 2, hy - 8, 1, 10);
-        farmR(g, '#c9cdd2', bx + (p.dir === 'left' ? -3 : 0), hy - 10, 7, 3); farmR(g, '#8f9499', bx + (p.dir === 'left' ? 0 : 4), hy - 8, 2, 2);
+        const bx = p.dir === 'left' ? p.x - 16 : p.x + 9;
+        farmR(g, '#8a5a2b', bx + 2, hy - 9, 2, 16); farmR(g, '#b9824d', bx + 2, hy - 9, 1, 11);
+        farmR(g, '#c9cdd2', bx + (p.dir === 'left' ? -3 : 0), hy - 11, 8, 3); farmR(g, '#8f9499', bx + (p.dir === 'left' ? 0 : 5), hy - 9, 2, 2);
       }
     }
     function farmDrawParticles(g, t) {
@@ -19869,38 +20266,43 @@ ${navList}
     }
     function farmDrawOverlays(g, t) {
       const nowSec = t / 1000;
+      const lay = farmZoneGeomInfo();
+      const base = farmZone * FARM_ZONE_N;
       const sel = farmNearIdx >= 0 ? farmNearIdx : farmSelectedIdx;
-      for (let i = 0; i < FARM_N; i++) {
+      for (let l = 0; l < FARM_ZONE_N; l++) {
+        const i = base + l;
         const p = farmPlotsCache[farmPid(i)]; if (!p) continue;
         const info = farmInfo(p); if (info.dead) continue;
         if (!farmNeedsWater(p, info)) continue;
         const ge = farmPlotGeom(i); const bob = Math.floor((nowSec * 2 + i * 0.37) % 2);
-        const x = ge.bx + 26 - 5, y = ge.by - 7 + bob;
-        farmR(g, 'rgba(30,20,8,.25)', x + 1, y + 11, 10, 2);
+        const x = ge.bx + lay.bedW - 16, y = ge.by - 9 + bob;
+        farmR(g, 'rgba(30,20,8,.25)', x + 1, y + 12, 11, 2);
         farmR(g, '#ffffff', x, y, 11, 9); farmR(g, '#ffffff', x + 2, y + 9, 7, 2); farmR(g, '#ffffff', x + 4, y + 11, 3, 2);
         farmR(g, '#d9e6ef', x + 1, y + 7, 9, 1);
         farmR(g, '#2f8cff', x + 4, y + 1, 3, 3); farmR(g, '#2f8cff', x + 3, y + 3, 5, 4); farmR(g, '#bfe3ff', x + 4, y + 2, 1, 1);
       }
-      if (sel >= 0) {
+      if (sel >= 0 && farmZoneOf(sel) === farmZone) {
         const ge = farmPlotGeom(sel);
-        const bx = ge.bx - 2, by = ge.by - 2, bw = FARM_BED_W + 4, bh = FARM_BED_H + 4;
+        const bx = ge.bx - 3, by = ge.by - 3, bw = lay.bedW + 6, bh = lay.bedH + 6;
         const pulse = (Math.floor(nowSec * 3) % 2) ? 0 : 1;
         const corner = (x, y, dx, dy) => {
-          farmR(g, '#5d3a1a', x + (dx > 0 ? -8 : 0), y, 10, 2); farmR(g, '#5d3a1a', x, y + (dy > 0 ? -8 : 0), 2, 10);
-          farmR(g, '#ffd23f', x + (dx > 0 ? -7 : 1), y + 1, 7, 1); farmR(g, '#ffd23f', x + 1, y + (dy > 0 ? -7 : 1), 1, 7);
+          farmR(g, '#5d3a1a', x + (dx > 0 ? -9 : 0), y, 11, 2); farmR(g, '#5d3a1a', x, y + (dy > 0 ? -9 : 0), 2, 11);
+          farmR(g, '#ffd23f', x + (dx > 0 ? -8 : 1), y + 1, 8, 1); farmR(g, '#ffd23f', x + 1, y + (dy > 0 ? -8 : 1), 1, 8);
         };
         corner(bx - pulse, by - pulse, -1, -1); corner(bx + bw + pulse, by - pulse, 1, -1);
         corner(bx - pulse, by + bh + pulse, -1, 1); corner(bx + bw + pulse, by + bh + pulse, 1, 1);
-        // nameplate
+        // 선택한 밭 목표 이름 말풍선 ( 밭 앞쪽 )
         const p = farmPlotAt(sel);
         const label = String(sel + 1).padStart(2, '0') + (p ? (' · ' + p.name) : ' · 빈 밭');
-        g.font = 'bold 7px "Noto Sans KR", sans-serif';
-        let tw = 80; try { tw = Math.min(96, Math.max(28, g.measureText(label).width + 8)); } catch (err) {}
-        const px = Math.max(2, Math.min(FARM_WORLD_W - tw - 2, ge.bx + 26 - tw / 2)), py = ge.by - 20;
-        farmR(g, '#5d3a1a', px - 1, py - 1, tw + 2, 13); farmR(g, '#fff4d0', px, py, tw, 11);
-        g.fillStyle = '#4a2b16'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        try { g.fillText(label, px + tw / 2, py + 6, tw - 4); } catch (err) {}
-        g.textAlign = 'left';
+        if (farmPanelMode === 'auto') {
+          g.font = 'bold ' + (lay.key === 'm' ? 10 : 8) + 'px "Noto Sans KR", sans-serif';
+          let tw = 80; try { tw = Math.min(lay.bedW, Math.max(34, g.measureText(label).width + 10)); } catch (err) {}
+          const px = Math.max(2, Math.min(lay.worldW - tw - 2, ge.bx + lay.bedW / 2 - tw / 2)), py = ge.by + lay.bedH + 2;
+          farmR(g, '#5d3a1a', px - 1, py - 1, tw + 2, 14); farmR(g, '#fff4d0', px, py, tw, 12);
+          g.fillStyle = '#4a2b16'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          try { g.fillText(label, px + tw / 2, py + 6, tw - 4); } catch (err) {}
+          g.textAlign = 'left';
+        }
       }
     }
     function farmApplyWorldTint(g) {
@@ -19916,9 +20318,10 @@ ${navList}
       else if (wx === 'fog') tint = 'rgba(225,230,232,.20)';
       else if (wx === 'snow') tint = 'rgba(240,246,252,.08)';
       else if (wx === 'cloudy' && tod !== 'night') tint = 'rgba(70,80,96,.08)';
-      if (tint) { g.fillStyle = tint; g.fillRect(0, 0, FARM_WORLD_W, FARM_WORLD_H); }
+      const layT = farmZoneGeomInfo();
+      if (tint) { g.fillStyle = tint; g.fillRect(0, 0, layT.worldW, layT.worldH); }
       if (tod === 'night' || wx === 'storm' || wx === 'rain') {
-        const glows = [[400, 66, 74, '255,205,120'], [672, 78, 84, '255,220,140'], [348, 50, 36, '255,210,120'], [454, 50, 36, '255,210,120'], [220, 52, 30, '255,210,120'], [566, 52, 30, '255,210,120']];
+        const glows = [[Math.round(layT.worldW / 2), 22, 80, '255,205,120'], [90, 30, 40, '255,210,120'], [layT.worldW - 126, 30, 40, '255,210,120'], [layT.worldW - 60, 24, 60, '255,220,140']];
         glows.forEach(([x, y, r, c]) => {
           try {
             const gr = g.createRadialGradient(x, y, 4, x, y, r);
@@ -19930,11 +20333,13 @@ ${navList}
     }
     function farmDrawWorld(t) {
       const g = farmWorldCtx; if (!g) return;
+      farmEnsureWorldCanvas();
       g.imageSmoothingEnabled = false;
-      if (!farmBgCv) farmBgCv = farmBuildBackground();
-      g.drawImage(farmBgCv, 0, 0);
+      g.drawImage(farmZoneBg(farmZone), 0, 0);
+      const lay = farmZoneGeomInfo();
+      const base = farmZone * FARM_ZONE_N;
       const list = [];
-      for (let i = 0; i < FARM_N; i++) list.push({ y: farmPlotGeom(i).by + FARM_BED_H, k: 0, i });
+      for (let l = 0; l < FARM_ZONE_N; l++) { const i = base + l; list.push({ y: farmPlotGeom(i).by + lay.bedH, k: 0, i }); }
       list.push({ y: farmPlayer.y, k: 1, i: -1 });
       list.sort((a, b) => a.y - b.y);
       for (let n = 0; n < list.length; n++) {
@@ -19943,6 +20348,40 @@ ${navList}
       farmDrawParticles(g, t);
       farmDrawOverlays(g, t);
       farmApplyWorldTint(g);
+    }
+    // 밭 이름 나무 명패 — 화면 좌표에 또렷하게(줌/기기와 상관없이 읽히도록) 그립니다.
+    function farmDrawNameplateLayer(ctx) {
+      const lay = farmZoneGeomInfo();
+      const zoom = farmView.zoom || 1, dpr = farmView.dpr || 1;
+      const base = farmZone * FARM_ZONE_N;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      const fs = lay.key === 'm' ? 10 : 10.5;
+      ctx.font = '800 ' + fs + 'px "Gowun Dodum", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const maxW = Math.max(lay.key === 'm' ? 88 : 132, lay.bedW * zoom - 6);
+      for (let l = 0; l < FARM_ZONE_N; l++) {
+        const i = base + l; const p = farmPlotsCache[farmPid(i)]; if (!p) continue;
+        const ge = farmPlotGeom(i);
+        const text = farmPlotLabelForDraw(p, i);
+        let shown = text, tw = 0;
+        try {
+          tw = ctx.measureText(shown).width;
+          while (tw > maxW - 14 && shown.length > 1) { shown = shown.slice(0, -1); tw = ctx.measureText(shown + '…').width; if (tw <= maxW - 14) { shown += '…'; break; } }
+        } catch (err) { tw = 80; }
+        const sx = (ge.bx + lay.bedW / 2 - farmCam.x) * zoom;
+        const sy = (ge.by - 16 - farmCam.y) * zoom;
+        if (sx < -90 || sx > farmView.cssW + 90 || sy < -30 || sy > farmView.cssH + 30) continue;
+        const bw = Math.min(maxW, Math.max(34, tw + 14)), bh = fs + 7;
+        const x0 = Math.round(sx - bw / 2), y0 = Math.round(sy - bh / 2);
+        ctx.fillStyle = '#5d3a1a'; ctx.fillRect(x0 - 2, y0 - 2, bw + 4, bh + 4);
+        ctx.fillStyle = '#f6d99a'; ctx.fillRect(x0, y0, bw, bh);
+        ctx.fillStyle = '#fff4d0'; ctx.fillRect(x0 + 1, y0 + 1, bw - 2, 2);
+        ctx.fillStyle = '#8a5a2b'; ctx.fillRect(x0, y0 + bh - 2, bw, 2);
+        ctx.fillStyle = '#5d3a1a'; ctx.fillRect(Math.round(sx) - 2, y0 + bh + 2, 4, Math.max(2, Math.round(8 * zoom)));
+        ctx.fillStyle = '#4a2b16'; ctx.fillText(shown, sx, sy + 0.5);
+      }
+      ctx.textAlign = 'left';
     }
     function farmBlit(t) {
       const canvas = document.getElementById('farm-canvas'); if (!canvas) return;
@@ -19963,6 +20402,7 @@ ${navList}
       ctx.translate(-farmCam.x, -farmCam.y);
       ctx.drawImage(farmWorldCv, 0, 0);
       ctx.restore();
+      try { farmDrawNameplateLayer(ctx); } catch (err) {}
     }
 
     /* ---------- 하늘 (한국 시간 + 서울 날씨) ---------- */
@@ -20083,16 +20523,21 @@ ${navList}
       if (skyEl && txt && skyEl.textContent !== txt) skyEl.textContent = txt;
     }
 
-    /* ---------- 미니맵 ---------- */
+    /* ---------- 미니맵 (현재 구역 20칸) ---------- */
     function farmDrawMinimap() {
       const cv = document.getElementById('farm-minimap'); if (!cv) return;
+      const lay = farmZoneGeomInfo();
+      if (cv.width !== lay.miniW || cv.height !== lay.miniH) { cv.width = lay.miniW; cv.height = lay.miniH; }
       const g = cv.getContext('2d'); if (!g) return;
-      const W = cv.width, H = cv.height, cell = W / 10;
+      const W = cv.width, H = cv.height;
+      const cw = W / lay.cols, chh = H / lay.rows;
       g.clearRect(0, 0, W, H);
       g.fillStyle = '#f6e3b8'; g.fillRect(0, 0, W, H);
-      for (let i = 0; i < FARM_N; i++) {
-        const c = i % 10, r = Math.floor(i / 10);
-        const x = Math.round(c * cell), y = Math.round(r * cell);
+      const base = farmZone * FARM_ZONE_N;
+      for (let l = 0; l < FARM_ZONE_N; l++) {
+        const c = l % lay.cols, r = Math.floor(l / lay.cols);
+        const x = c * cw, y = r * chh;
+        const i = base + l;
         const p = farmPlotsCache[farmPid(i)];
         let col = '#dcc59a', col2 = '#c9b086';
         if (p) {
@@ -20102,13 +20547,13 @@ ${navList}
           else if (st <= 3) { col = '#6fb84a'; col2 = '#4f9434'; }
           else { col = (FARM_CROP[p.kind] || FARM_TREE[p.kind] || '#ffd23f'); col2 = '#ffffff'; }
         }
-        g.fillStyle = col; g.fillRect(x + 1.5, y + 1.5, cell - 3, cell - 3);
-        g.fillStyle = col2; g.fillRect(x + 1.5, y + 1.5, cell - 3, 2.5);
-        if (p && farmIsMine(p)) { g.strokeStyle = '#5d3a1a'; g.lineWidth = 3.5; g.strokeRect(x + 2, y + 2, cell - 4, cell - 4); g.strokeStyle = '#ffd23f'; g.lineWidth = 1.8; g.strokeRect(x + 2, y + 2, cell - 4, cell - 4); }
+        g.fillStyle = col; g.fillRect(x + 1.5, y + 1.5, cw - 3, chh - 3);
+        g.fillStyle = col2; g.fillRect(x + 1.5, y + 1.5, cw - 3, 2.5);
+        if (p && farmIsMine(p)) { g.strokeStyle = '#5d3a1a'; g.lineWidth = 3.5; g.strokeRect(x + 2, y + 2, cw - 4, chh - 4); g.strokeStyle = '#ffd23f'; g.lineWidth = 1.8; g.strokeRect(x + 2, y + 2, cw - 4, chh - 4); }
       }
       g.strokeStyle = 'rgba(40,26,14,.8)'; g.lineWidth = 2.5;
-      g.strokeRect(Math.round(farmCam.x / FARM_WORLD_W * W), Math.round(farmCam.y / FARM_WORLD_H * H), Math.max(4, Math.round(farmView.viewW / FARM_WORLD_W * W)), Math.max(4, Math.round(farmView.viewH / FARM_WORLD_H * H)));
-      const px = Math.round(farmPlayer.x / FARM_WORLD_W * W), py = Math.round(farmPlayer.y / FARM_WORLD_H * H);
+      g.strokeRect(Math.round(farmCam.x / lay.worldW * W), Math.round(farmCam.y / lay.worldH * H), Math.max(4, Math.round(farmView.viewW / lay.worldW * W)), Math.max(4, Math.round(farmView.viewH / lay.worldH * H)));
+      const px = Math.round(farmPlayer.x / lay.worldW * W), py = Math.round(farmPlayer.y / lay.worldH * H);
       g.fillStyle = '#2a1a0e'; g.fillRect(px - 4, py - 4, 8, 8); g.fillStyle = '#ffffff'; g.fillRect(px - 2, py - 2, 4, 4);
     }
 
@@ -20122,6 +20567,8 @@ ${navList}
       const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
       if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
       farmView.cssW = cssW; farmView.cssH = cssH; farmView.dpr = dpr;
+      const lk = cssW < 560 ? 'm' : 'pc';
+      if (lk !== farmLayoutKey) { farmLayoutKey = lk; farmEnsureWorldCanvas(); }
       const sky = document.getElementById('farm-sky-canvas');
       if (sky) {
         const sr = sky.getBoundingClientRect();
@@ -20134,35 +20581,37 @@ ${navList}
       farmUpdateZoom();
     }
     function farmBaseZoom() {
-      const w = farmView.cssW || 800;
-      if (w < 520) return w / 190;
-      return w / 800;
+      const lay = farmZoneGeomInfo();
+      const w = farmView.cssW || lay.worldW, h = farmView.cssH || lay.worldH;
+      return Math.min(w / lay.worldW, h / lay.worldH);
     }
     function farmUpdateZoom() {
       const base = farmBaseZoom();
-      farmView.zoom = Math.max(0.5, Math.min(3.4, base * farmView.userZoom));
+      farmView.zoom = Math.max(0.25, Math.min(3.4, base * farmView.userZoom));
       farmView.viewW = farmView.cssW / farmView.zoom;
       farmView.viewH = farmView.cssH / farmView.zoom;
       farmClampCam();
     }
     function farmClampCam() {
-      const vw = farmView.viewW || 800, vh = farmView.viewH || 500;
-      if (vw >= FARM_WORLD_W) farmCam.x = (FARM_WORLD_W - vw) / 2;
-      else farmCam.x = Math.max(0, Math.min(FARM_WORLD_W - vw, farmCam.x));
-      if (vh >= FARM_WORLD_H) farmCam.y = (FARM_WORLD_H - vh) / 2;
-      else farmCam.y = Math.max(0, Math.min(FARM_WORLD_H - vh, farmCam.y));
+      const lay = farmZoneGeomInfo();
+      const vw = farmView.viewW || lay.worldW, vh = farmView.viewH || lay.worldH;
+      if (vw >= lay.worldW) farmCam.x = (lay.worldW - vw) / 2;
+      else farmCam.x = Math.max(0, Math.min(lay.worldW - vw, farmCam.x));
+      if (vh >= lay.worldH) farmCam.y = (lay.worldH - vh) / 2;
+      else farmCam.y = Math.max(0, Math.min(lay.worldH - vh, farmCam.y));
     }
     function farmSnapCameraTo(x, y) { farmCam.x = x - farmView.viewW / 2; farmCam.y = y - farmView.viewH / 2; farmClampCam(); }
 
     /* ---------- 이동 ---------- */
     function farmComputeNear() {
       let best = -1, bd = 9999;
-      for (let i = 0; i < FARM_N; i++) {
-        const ge = farmPlotGeom(i);
+      const base = farmZone * FARM_ZONE_N;
+      for (let l = 0; l < FARM_ZONE_N; l++) {
+        const i = base + l; const ge = farmPlotGeom(i);
         const d = Math.hypot(farmPlayer.x - ge.cx, farmPlayer.y - (ge.cy + 8));
         if (d < bd) { bd = d; best = i; }
       }
-      return bd <= 34 ? best : -1;
+      return bd <= 46 ? best : -1;
     }
     function farmUpdatePlayer(dt) {
       const sp = 66; let dx = 0, dy = 0;
@@ -20182,8 +20631,9 @@ ${navList}
       farmPlayer.moving = d > 0.001;
       if (d > 0.001) {
         const step = Math.min(d, sp * dt);
-        farmPlayer.x = Math.max(18, Math.min(FARM_WORLD_W - 18, farmPlayer.x + dx / d * step));
-        farmPlayer.y = Math.max(112, Math.min(FARM_WORLD_H - 22, farmPlayer.y + dy / d * step));
+        const layM = farmZoneGeomInfo();
+        farmPlayer.x = Math.max(14, Math.min(layM.worldW - 14, farmPlayer.x + dx / d * step));
+        farmPlayer.y = Math.max(layM.gy - 26, Math.min(layM.worldH - 16, farmPlayer.y + dy / d * step));
         if (Math.abs(dx) >= Math.abs(dy)) farmPlayer.dir = dx < 0 ? 'left' : 'right';
         else farmPlayer.dir = dy < 0 ? 'back' : 'front';
         farmPlayer.stepT += dt * 1000;
@@ -20201,14 +20651,12 @@ ${navList}
       }
     }
     function farmEmitTreePetal() {
-      const keys = Object.keys(farmPlotsCache); if (!keys.length) return;
-      const pid = keys[Math.floor(Math.random() * keys.length)];
-      const p = farmPlotsCache[pid]; if (!p || p.size !== 'big') return;
-      const idx = farmPidToIdx(pid); if (idx < 0) return;
+      const idx = farmZone * FARM_ZONE_N + Math.floor(Math.random() * FARM_ZONE_N);
+      const p = farmPlotsCache[farmPid(idx)]; if (!p || p.size !== 'big') return;
       const prog = farmProgress(p); if (prog < 0.78) return;
       const info = farmInfo(p); if (info.dead) return;
-      const ge = farmPlotGeom(idx);
-      farmParticles.push({ x: ge.bx + 26 + (Math.random() * 28 - 14), y: ge.by + 2 + Math.random() * 14, vx: -4 + Math.random() * 8, vy: 8 + Math.random() * 6, life: 0, max: 1.8 + Math.random() * 1.4, col: p.kind === '벚나무' ? (Math.random() < 0.5 ? '#ffc6de' : '#ffe1ee') : (p.kind === '감나무' ? '#ffb85c' : '#7ddc63'), size: 2, type: 'petal' });
+      const ge = farmPlotGeom(idx); const lay = farmZoneGeomInfo();
+      farmParticles.push({ x: ge.bx + lay.bedW / 2 + (Math.random() * lay.bedW * 0.5 - lay.bedW * 0.25), y: ge.by + 2 + Math.random() * 14, vx: -4 + Math.random() * 8, vy: 8 + Math.random() * 6, life: 0, max: 1.8 + Math.random() * 1.4, col: p.kind === '벚나무' ? (Math.random() < 0.5 ? '#ffc6de' : '#ffe1ee') : (p.kind === '감나무' ? '#ffb85c' : '#7ddc63'), size: 2, type: 'petal' });
     }
     function farmCheckProfileChange() {
       const sig = avatarConfigSig(state.profile && state.profile.avatarConfig) + '|' + farmMyName() + '|' + (farmIsMember() ? 'm' : 'g') + '|' + (farmPreview.on ? 'p' : 'r');
@@ -20254,9 +20702,11 @@ ${navList}
       if (farmPreview.on) idx = farmOwnIdx(FARM_PREVIEW_UID);
       if (idx < 0 && farmIsMember()) idx = farmOwnIdx(farmMyUid());
       if (idx < 0) {
-        // 아직 내 밭이 없으면 비어 있는 밭 중 내가 클릭해 둔 곳이 없으면 입구에 선다.
-        farmPlayer.x = 400; farmPlayer.y = 122; farmPlayer.dir = 'front';
-        farmSnapCameraTo(farmPlayer.x, farmPlayer.y + 30);
+        // 아직 내 밭이 없으면 1구역 입구에 선다.
+        farmSetZone(0);
+        const lay0 = farmZoneGeomInfo();
+        farmPlayer.x = Math.round(lay0.worldW / 2); farmPlayer.y = lay0.gy + 8; farmPlayer.dir = 'front';
+        farmSnapCameraTo(farmPlayer.x, farmPlayer.y + 70);
       } else {
         farmGoToPlot(idx, true);
       }
@@ -20267,7 +20717,8 @@ ${navList}
       if (want) {
         farmActive = true;
         farmPanelMode = farmPanelMode === 'seed' || farmPanelMode === 'help' ? farmPanelMode : 'auto';
-        farmResize(); farmStartLoop(); farmUpdateChips();
+        farmResize(); farmEnsureWorldCanvas(); farmUpdateZoom(); farmStartLoop(); farmUpdateChips();
+        try { farmRenderZoneTabs(); } catch (err) {}
         if (farmState.synced && !farmPlaced) farmPlaceInitial();
         farmRenderPanel();
         setTimeout(() => { try { farmResize(); } catch (err) {} }, 80);
@@ -20278,6 +20729,7 @@ ${navList}
     function farmRefreshAll() {
       farmUpdateChips();
       try { renderCafeFloorTabs(); } catch (err) {}
+      try { farmRenderZoneTabs(); } catch (err) {}
       if (farmActive) farmRenderPanel();
     }
 
@@ -20285,23 +20737,33 @@ ${navList}
     function farmBindEvents() {
       const root = document.getElementById('cafe-floor-farm'); if (!root) return;
       root.addEventListener('click', (e) => {
+        const zbtn = e.target.closest('[data-farm-zone]');
+        if (zbtn) {
+          const nz = Number(zbtn.dataset.farmZone);
+          if (nz !== farmZone) { farmSetZone(nz); farmSay((farmZone + 1) + '구역 (' + (farmZone * 20 + 1) + '~' + (farmZone * 20 + 20) + '번)으로 이동했어요!'); }
+          return;
+        }
         const act = e.target.closest('[data-farm-action]');
         if (act) {
           const a = act.dataset.farmAction;
           if (a === 'seed') farmOpenSeedPanel();
+          else if (a === 'decor') farmOpenDecorPanel();
           else if (a === 'myplot') {
             const mine = farmOwnIdx(farmNowOwnerUid());
             if (mine >= 0) { farmGoToPlot(mine); farmSay('내 밭으로 이동했어요!'); }
             else if (!farmIsMember() && !farmPreview.on) farmShowGuard();
             else { farmSay('아직 내 밭이 없어요. 🌰 씨앗 심기로 첫 목표를 심어보세요!'); farmOpenSeedPanel(); }
           } else if (a === 'free') {
-            const frees = []; for (let i = 0; i < FARM_N; i++) if (!farmPlotAt(i)) frees.push(i);
-            if (!frees.length) { farmSay('100칸이 모두 경작 중이에요! 누군가 수확하면 빈 밭이 생겨요.'); return; }
             const cur = farmNearIdx >= 0 ? farmNearIdx : farmSelectedIdx;
-            let pick = frees[Math.floor(Math.random() * frees.length)];
-            for (let k = 0; k < frees.length; k++) { const cand = frees[(frees.indexOf(pick) + k) % frees.length]; if (cand !== cur) { pick = cand; break; } }
+            const zFrees = []; for (let l = 0; l < FARM_ZONE_N; l++) { const i = farmZone * FARM_ZONE_N + l; if (!farmPlotAt(i)) zFrees.push(i); }
+            let pool = zFrees;
+            if (!pool.length) { for (let i = 0; i < FARM_N; i++) if (!farmPlotAt(i)) pool.push(i); }
+            if (!pool.length) { farmSay('100칸이 모두 경작 중이에요! 누군가 수확하면 빈 밭이 생겨요.'); return; }
+            let pick = pool[Math.floor(Math.random() * pool.length)];
+            for (let k = 0; k < pool.length; k++) { const cand = pool[(pool.indexOf(pick) + k) % pool.length]; if (cand !== cur) { pick = cand; break; } }
+            const movedZone = farmZoneOf(pick) !== farmZone;
             farmGoToPlot(pick);
-            farmSay('빈 밭 ' + (pick + 1) + '번 칸이에요!' + ((farmIsMember() || farmPreview.on) ? ' 🌰 씨앗을 심어보세요.' : ''));
+            farmSay('빈 밭 ' + (pick + 1) + '번 칸' + (movedZone ? (' (' + (farmZoneOf(pick) + 1) + '구역)') : '') + '이에요!' + ((farmIsMember() || farmPreview.on) ? ' 🌰 씨앗을 심어보세요.' : ''));
           } else if (a === 'barn') farmOpenBarn();
           else if (a === 'help') { farmPanelMode = farmPanelMode === 'help' ? 'auto' : 'help'; farmRenderPanel(); if (farmPanelMode === 'help') setTimeout(() => { try { farmRevealPanel(); } catch (err) {} }, 50); }
           return;
@@ -20309,13 +20771,36 @@ ${navList}
         const toolBtn = e.target.closest('[data-farm-tool]');
         if (toolBtn) { farmSetTool(Number(toolBtn.dataset.farmTool)); return; }
         const z = e.target.closest('[data-farm-zoom]');
-        if (z) { farmView.userZoom = Math.max(0.5, Math.min(2.4, farmView.userZoom * (z.dataset.farmZoom === 'in' ? 1.25 : 0.8))); farmUpdateZoom(); return; }
+        if (z) { farmView.userZoom = Math.max(0.35, Math.min(2.4, farmView.userZoom * (z.dataset.farmZoom === 'in' ? 1.25 : 0.8))); farmUpdateZoom(); return; }
       });
       const panel = document.getElementById('farm-panel');
       if (panel) {
         panel.addEventListener('click', (e) => {
           const t = e.target;
-          if (t.closest('[data-farm-close-panel]')) { farmPanelMode = 'auto'; farmRenderPanel(); return; }
+          if (t.closest('[data-farm-close-panel]')) { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmRenderPanel(); return; }
+          const decBtn = t.closest('[data-farm-decor]');
+          if (decBtn) { farmOpenDecorPanel(Number(decBtn.dataset.farmDecor)); return; }
+          if (t.closest('#farm-decor-save')) { farmDecorSave(); return; }
+          if (t.closest('#farm-decor-cancel')) { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmRenderPanel(); return; }
+          if (t.closest('#farm-decor-reset')) {
+            if (farmDecorDraft) { farmDecorDraft.fence = FARM_DECOR_DEFAULT.fence; farmDecorDraft.props = []; farmDecorDraft.ground = FARM_DECOR_DEFAULT.ground; }
+            farmRenderDecorPanel(); return;
+          }
+          const fOpt = t.closest('[data-decor-fence]');
+          if (fOpt) { if (farmDecorDraft) { farmDecorDraft.fence = fOpt.dataset.decorFence; farmRenderDecorPanel(); } return; }
+          const pOpt = t.closest('[data-decor-prop]');
+          if (pOpt) {
+            if (farmDecorDraft) {
+              const id = pOpt.dataset.decorProp; const k = farmDecorDraft.props.indexOf(id);
+              if (k >= 0) farmDecorDraft.props.splice(k, 1);
+              else if (farmDecorDraft.props.length >= FARM_DECOR_MAX_PROPS) farmSay('주변 소품은 최대 ' + FARM_DECOR_MAX_PROPS + '개까지 놓을 수 있어요! 먼저 하나를 빼고 골라주세요.');
+              else farmDecorDraft.props.push(id);
+              farmRenderDecorPanel();
+            }
+            return;
+          }
+          const gOpt = t.closest('[data-decor-ground]');
+          if (gOpt) { if (farmDecorDraft) { farmDecorDraft.ground = gOpt.dataset.decorGround; farmRenderDecorPanel(); } return; }
           const seedAt = t.closest('[data-farm-seed-at]');
           if (seedAt) { farmOpenSeedPanel(Number(seedAt.dataset.farmSeedAt)); return; }
           const chk = t.closest('[data-farm-check]');
@@ -20330,6 +20815,9 @@ ${navList}
           if (t.closest('#farm-preview-off') || t.closest('#farm-preview-off-inline')) { farmPreviewAdvanceDay(1); return; }
           if (t.closest('#farm-preview-reset')) { farmResetPreview(); return; }
           if (t.closest('#farm-preview-exit')) { farmSetPreview(false); farmPanelMode = 'auto'; farmRenderPanel(); return; }
+        });
+        panel.addEventListener('input', (e) => {
+          if (e.target && e.target.id === 'farm-decor-name' && farmDecorDraft) farmDecorDraft.plotName = String(e.target.value || '').slice(0, FARM_PLOTNAME_MAX);
         });
       }
       const partyOk = document.getElementById('farm-party-ok'); if (partyOk) partyOk.onclick = farmCloseParty;
@@ -20348,36 +20836,38 @@ ${navList}
           const party = document.getElementById('farm-party'); const gd = document.getElementById('farm-guard'); const bn = document.getElementById('farm-barn');
           if ((party && !party.hidden) || (gd && !gd.hidden) || (bn && !bn.hidden)) return;
           const rect = canvas.getBoundingClientRect();
+          const lay = farmZoneGeomInfo();
           const wx = farmCam.x + (e.clientX - rect.left) / farmView.zoom;
           const wy = farmCam.y + (e.clientY - rect.top) / farmView.zoom;
-          const gx = wx - FARM_GX, gy = wy - FARM_GY;
-          if (gx >= 0 && gx < FARM_CELL_W * FARM_COLS && gy >= 0 && gy < FARM_CELL_H * 10) {
-            const c = Math.min(9, Math.floor(gx / FARM_CELL_W)), r = Math.min(9, Math.floor(gy / FARM_CELL_H));
-            const idx = r * 10 + c; const ge = farmPlotGeom(idx);
+          const gx = wx - lay.gx, gy = wy - lay.gy;
+          if (gx >= 0 && gx < lay.cellW * lay.cols && gy >= 0 && gy < lay.cellH * lay.rows) {
+            const c = Math.min(lay.cols - 1, Math.floor(gx / lay.cellW)), r = Math.min(lay.rows - 1, Math.floor(gy / lay.cellH));
+            const idx = farmZone * FARM_ZONE_N + r * lay.cols + c; const ge = farmPlotGeom(idx);
             farmSelectedIdx = idx;
             if (farmNearIdx === idx) { farmArriveAtPlot(idx); return; }
             farmGoal = { x: ge.standX, y: ge.standY, plot: idx };
             farmSay((idx + 1) + '번 칸으로 걸어가요…', 1400);
-            if (farmPanelMode !== 'auto') { farmPanelMode = 'auto'; farmRenderPanel(); }
+            if (farmPanelMode !== 'auto') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmRenderPanel(); }
           } else {
-            farmGoal = { x: Math.max(18, Math.min(FARM_WORLD_W - 18, wx)), y: Math.max(112, Math.min(FARM_WORLD_H - 22, wy)), plot: -1 };
+            farmGoal = { x: Math.max(14, Math.min(lay.worldW - 14, wx)), y: Math.max(lay.gy - 26, Math.min(lay.worldH - 16, wy)), plot: -1 };
           }
         });
       }
       const mini = document.getElementById('farm-minimap');
       if (mini) {
         mini.addEventListener('pointerdown', (e) => {
-          const rect = mini.getBoundingClientRect();
-          const c = Math.max(0, Math.min(9, Math.floor((e.clientX - rect.left) / rect.width * 10)));
-          const r = Math.max(0, Math.min(9, Math.floor((e.clientY - rect.top) / rect.height * 10)));
-          farmGoToPlot(r * 10 + c);
+          const rect = mini.getBoundingClientRect(); const lay = farmZoneGeomInfo();
+          const c = Math.max(0, Math.min(lay.cols - 1, Math.floor((e.clientX - rect.left) / rect.width * lay.cols)));
+          const r = Math.max(0, Math.min(lay.rows - 1, Math.floor((e.clientY - rect.top) / rect.height * lay.rows)));
+          farmGoToPlot(farmZone * FARM_ZONE_N + r * lay.cols + c);
         });
         mini.addEventListener('pointermove', (e) => {
-          const rect = mini.getBoundingClientRect();
-          const c = Math.max(0, Math.min(9, Math.floor((e.clientX - rect.left) / rect.width * 10)));
-          const r = Math.max(0, Math.min(9, Math.floor((e.clientY - rect.top) / rect.height * 10)));
-          const p = farmPlotAt(r * 10 + c);
-          mini.title = (r * 10 + c + 1) + '번 칸 · ' + (p ? (p.ownerName + ' · ' + p.name + ' (' + p.kind + ')') : '빈 밭');
+          const rect = mini.getBoundingClientRect(); const lay = farmZoneGeomInfo();
+          const c = Math.max(0, Math.min(lay.cols - 1, Math.floor((e.clientX - rect.left) / rect.width * lay.cols)));
+          const r = Math.max(0, Math.min(lay.rows - 1, Math.floor((e.clientY - rect.top) / rect.height * lay.rows)));
+          const i = farmZone * FARM_ZONE_N + r * lay.cols + c;
+          const p = farmPlotAt(i);
+          mini.title = (i + 1) + '번 칸 · ' + (p ? (p.ownerName + ' · ' + farmPlotLabel(p) + ' · ' + p.name + ' (' + p.kind + ')') : '빈 밭');
         });
       }
 
@@ -20391,7 +20881,7 @@ ${navList}
           if (party && !party.hidden) farmCloseParty();
           else if (bn && !bn.hidden) farmCloseBarn();
           else if (gd && !gd.hidden) farmHideGuard();
-          else if (farmPanelMode !== 'auto') { farmPanelMode = 'auto'; farmRenderPanel(); }
+          else if (farmPanelMode !== 'auto') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmRenderPanel(); }
           return;
         }
         if (blocking) return;
@@ -20431,6 +20921,7 @@ ${navList}
       farmSetTool(0);
       farmUpdateChips();
       try { renderCafeFloorTabs(); } catch (err) {}
+      try { farmRenderZoneTabs(); } catch (err) {}
       if (state.viewMode === 'cafe' && activeCafeFloor() === 3) farmOnFloorChange(3);
     }
 
@@ -20447,11 +20938,16 @@ ${navList}
       get mine() { const i = farmOwnIdx(farmNowOwnerUid()); return i >= 0 ? { idx: i, pid: farmPid(i) } : null; },
       get planted() { return farmPlanted(); },
       get plantedReal() { return farmPlantedReal(); },
+      get zone() { return farmZone; },
+      get layout() { const l = farmZoneGeomInfo(); return { key: l.key, cols: l.cols, rows: l.rows, worldW: l.worldW, worldH: l.worldH, bedW: l.bedW, bedH: l.bedH, cssW: farmView.cssW, cssH: farmView.cssH, zoom: Number(farmView.zoom.toFixed(3)) }; },
+      get decorDraft() { return farmDecorDraft ? JSON.parse(JSON.stringify(farmDecorDraft)) : null; },
+      setZone(z) { farmSetZone(Number(z)); return farmZone; },
+      openDecor(idx) { farmOpenDecorPanel(Number.isInteger(idx) ? Number(idx) : undefined); return farmPanelMode; },
       get plots() {
         const out = {};
         Object.keys(farmPlotsCache).forEach(pid => {
           const p = farmPlotsCache[pid], i = farmInfo(p), prog = farmProgress(p);
-          out[pid] = { ownerName: p.ownerName, ownerUid: p.ownerUid, name: p.name, size: p.size, kind: p.kind, progress: Math.round(prog * 100), stage: Math.min(4, Math.floor(prog * 5)), grade: i.dead ? '시듦' : farmGrade(p, i), dead: i.dead, day: i.day, over: i.over, gap: i.gap, start: p.start, tasks: p.tasks.map(k => ({ t: k.t, name: k.name, n: k.n, every: k.every, d: k.d, logged: k.log.length })) };
+          out[pid] = { ownerName: p.ownerName, ownerUid: p.ownerUid, name: p.name, plotName: p.plotName, plotLabel: farmPlotLabel(p), decor: farmNormalizeDecor(p.decor), size: p.size, kind: p.kind, progress: Math.round(prog * 100), stage: Math.min(4, Math.floor(prog * 5)), grade: i.dead ? '시듦' : farmGrade(p, i), dead: i.dead, day: i.day, over: i.over, gap: i.gap, start: p.start, tasks: p.tasks.map(k => ({ t: k.t, name: k.name, n: k.n, every: k.every, d: k.d, logged: k.log.length })) };
         });
         return out;
       },
