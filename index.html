@@ -2320,7 +2320,7 @@
   <style id="lib-style">
     /* =====================================================================
        『觀察者』 서고 — 라운지 02 책장에서 열리는 발행물 서재
-       (잡지 VOL. 06~31 · 신문 제1~21호 / 책꽂이 확대 · 책 꺼내기 · PDF 리더)
+       (잡지 VOL. 06~33 · 신문 제1~23호 / 책꽂이 확대 · 책 꺼내기 · PDF 리더)
        ===================================================================== */
 
     /* 1) 평면도 02 책장 (PC) — 클릭 가능한 서고 입구 */
@@ -3336,6 +3336,215 @@
 }
 </style>
 <!-- FARM-STYLE-END -->
+<style id="pc-style">
+/* =====================================================================
+   공용 PC — 카페 라운지 1·2층 우측 빈 자리의 데스크톱 PC
+   (모니터·본체·키보드·의자 도트 / 누르면 3D · map 앱 런처가 열림)
+   ===================================================================== */
+
+/* 1) 평면도 위 공용 PC — 1층 03 소파 라운지 오른쪽 · 2층 09 빈백 코너 오른쪽 */
+.fp-pc {
+  position: absolute; z-index: 5; display: block;
+  width: 84px; height: 72px; padding: 0; margin: 0; border: 0; border-radius: 0;
+  background: url(images/pc_station.png) center / 100% 100% no-repeat;
+  image-rendering: pixelated; cursor: pointer; overflow: visible;
+  transition: transform .16s ease, filter .16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#fp-pc-1 { right: 2px; top: 101px; }
+#fp-pc-2 { right: 10px; top: 171px; }
+.fp-pc::before {
+  content: ''; position: absolute; inset: -4px -2px -2px;
+  border: 2px dashed rgba(255,205,110,0); pointer-events: none;
+  transition: border-color .2s ease;
+}
+.fp-pc:hover, .fp-pc:focus-visible {
+  outline: none; transform: translateY(-2px);
+  filter: drop-shadow(0 0 5px rgba(255,206,110,.95)) brightness(1.07);
+}
+.fp-pc:hover::before, .fp-pc:focus-visible::before { border-color: rgba(255,214,130,.95); animation: pcPulse 1.4s ease-in-out infinite; }
+.fp-pc:active { transform: translateY(1px); }
+@keyframes pcPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,206,110,.55); }
+  50% { box-shadow: 0 0 0 4px rgba(255,206,110,0); }
+}
+.fp-pc .fp-pc-tag {
+  position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%);
+  display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap;
+  padding: 1px 6px; background: #fff6e4; color: var(--px-ink);
+  border: 2px solid var(--px-ink); box-shadow: 2px 2px 0 rgba(58,42,34,.28);
+  font: 800 9px/1.25 'Noto Sans KR', sans-serif; letter-spacing: -.02em; pointer-events: none;
+}
+.fp-pc .fp-pc-tag b { color: #a4432c; font-weight: 900; }
+.fp-pc .fp-pc-tag small { font-size: 8px; font-weight: 700; color: #7b4a28; }
+.fp-pc:hover .fp-pc-tag, .fp-pc:focus-visible .fp-pc-tag { background: #ffe9b8; }
+
+/* 2) 모바일 라운지 — 공용 PC 바로가기 버튼 (1·2층 모두 표시) */
+.mobile-pc-open {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 9px;
+  padding: 11px 12px; border: 3px solid var(--px-ink); border-radius: 0;
+  background: #fff6e4; color: var(--px-ink); text-align: left; cursor: pointer;
+  box-shadow: 3px 3px 0 rgba(58,42,34,.3);
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-pc-open:active { transform: translateY(2px); box-shadow: 1px 1px 0 rgba(58,42,34,.3); }
+.mobile-pc-open .mpc-icon { flex: 0 0 auto; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; background: #ffe9b8; border: 2px solid var(--px-ink); font-size: 17px; }
+.mobile-pc-open .mpc-copy { display: flex; flex: 1 1 auto; min-width: 0; flex-direction: column; gap: 2px; }
+.mobile-pc-open .mpc-copy b { font: 900 13px/1.25 'Noto Sans KR', sans-serif; color: var(--px-ink); }
+.mobile-pc-open .mpc-copy small { font: 600 10px/1.35 'Noto Sans KR', sans-serif; color: #8a5a35; }
+.mobile-pc-open .mpc-arrow { flex: 0 0 auto; padding: 5px 8px; background: #b8392f; color: #fff6e4; font: 900 11px/1 'Noto Sans KR', sans-serif; border: 2px solid var(--px-ink); box-shadow: 2px 2px 0 rgba(58,42,34,.25); white-space: nowrap; }
+
+/* 3) 공용 PC 팝업 — 데스크톱 앱 런처 */
+.pc-overlay {
+  position: fixed; inset: 0; z-index: 4200; display: none;
+  align-items: center; justify-content: center; padding: 18px;
+  background: rgba(16, 10, 6, .72);
+}
+.pc-overlay.is-open { display: flex; }
+.pc-panel {
+  position: relative; width: min(1120px, 96vw); height: min(760px, 92dvh);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #f4e4c6; border: 4px solid var(--px-ink); border-radius: 0;
+  box-shadow: 6px 6px 0 rgba(30,18,10,.45), 0 26px 70px rgba(0,0,0,.5);
+  color: var(--px-ink); font-family: 'Noto Sans KR', 'Inter', sans-serif; letter-spacing: -.01em;
+  animation: pcPop .18s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes pcPop { from { transform: translateY(10px) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
+.pc-head {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; background: #7b4a28; color: #fff6e4; border-bottom: 4px solid var(--px-ink);
+}
+.pc-brand { display: flex; flex-direction: column; min-width: 0; line-height: 1.05; }
+.pc-kicker { font: 700 8px/1.3 var(--px-font); letter-spacing: .05em; color: #f0cf9a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-mast { font: 900 17px/1.2 'Noto Sans KR', sans-serif; color: #fff6e4; white-space: nowrap; }
+.pc-dock { margin-left: auto; display: flex; gap: 5px; padding: 3px; background: rgba(24,12,6,.4); border: 2px solid #4b2c18; }
+.pc-dock-btn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+  border: 2px solid var(--px-ink); border-radius: 0; background: #fff6e4; color: var(--px-ink);
+  font: 800 11px/1 'Noto Sans KR', sans-serif; cursor: pointer; white-space: nowrap;
+  box-shadow: 2px 2px 0 rgba(40,22,10,.35);
+}
+.pc-dock-btn:hover { background: #ffe9b8; }
+.pc-dock-btn.is-active { background: #ffe2a8; box-shadow: inset 0 0 0 2px #b8392f, 2px 2px 0 rgba(40,22,10,.35); }
+.pc-dock-ico { font-size: 12px; line-height: 1; }
+.pc-close {
+  flex: 0 0 auto; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--px-ink); border-radius: 0; background: #b8392f; color: #fff6e4;
+  font: 800 14px/1 'Noto Sans KR', sans-serif; cursor: pointer; box-shadow: 2px 2px 0 rgba(40,22,10,.4);
+}
+.pc-close:hover { background: #d04a3c; }
+
+/* 홈 화면 (앱 목록) — 데스크톱 배경 느낌 */
+.pc-home {
+  flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px; padding: 22px 20px 26px;
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(255,246,228,.85), transparent 62%),
+    repeating-linear-gradient(0deg, rgba(91,59,54,.055) 0 2px, transparent 2px 30px),
+    repeating-linear-gradient(90deg, rgba(91,59,54,.04) 0 2px, transparent 2px 30px),
+    linear-gradient(180deg, #f8ecd4 0%, #efd9b6 100%);
+}
+.pc-home[hidden] { display: none !important; }
+.pc-home-box {
+  width: min(720px, 100%); border: 3px solid var(--px-ink); background: rgba(255,248,236,.88);
+  box-shadow: 5px 5px 0 rgba(91,59,54,.24); padding: 16px 16px 22px;
+}
+.pc-home-bar {
+  display: flex; align-items: center; gap: 6px; margin: -16px -16px 14px; padding: 6px 10px;
+  background: #b8895a; border-bottom: 3px solid var(--px-ink); color: #fff6e4;
+  font: 800 10px/1.4 'Noto Sans KR', sans-serif;
+}
+.pc-home-bar i { display: inline-block; width: 9px; height: 9px; border: 2px solid var(--px-ink); background: #ffd77a; }
+.pc-home-bar span { margin-left: auto; font: 700 9px/1.2 var(--px-font); color: #ffe9b8; letter-spacing: .02em; }
+.pc-home-lead { margin: 0 0 14px; text-align: center; font: 700 13px/1.55 'Noto Sans KR', sans-serif; color: #6b4526; }
+.pc-apps { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
+.pc-app {
+  width: 172px; display: flex; flex-direction: column; align-items: center; gap: 7px;
+  padding: 16px 12px 14px; border: 3px solid transparent; border-radius: 4px;
+  background: transparent; color: var(--px-ink); cursor: pointer; font-family: inherit;
+  -webkit-tap-highlight-color: transparent; transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.pc-app:hover, .pc-app:focus-visible {
+  outline: none; border-color: var(--px-ink); background: #fff6e4;
+  box-shadow: 4px 4px 0 rgba(91,59,54,.28); transform: translateY(-2px);
+}
+.pc-app:active { transform: translateY(1px); box-shadow: 2px 2px 0 rgba(91,59,54,.28); }
+.pc-app-icon { width: 108px; height: 108px; background: center / 100% 100% no-repeat; image-rendering: pixelated; }
+.pc-icon-3d { background-image: url(images/pc_icon_3d.png); }
+.pc-icon-map { background-image: url(images/pc_icon_map.png); }
+.pc-app-name { font: 900 18px/1.2 'Noto Sans KR', sans-serif; color: var(--px-ink); }
+.pc-app-desc { font: 700 11.5px/1.3 'Noto Sans KR', sans-serif; color: #8a5a35; }
+.pc-home-note { margin: 12px 0 0; text-align: center; font: 600 10.5px/1.5 'Noto Sans KR', sans-serif; color: #8a6a48; }
+
+/* 앱 실행 창 */
+.pc-appview { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #20140c; }
+.pc-appview[hidden] { display: none !important; }
+.pc-appbar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  padding: 6px 8px; background: #e8c08a; border-bottom: 3px solid var(--px-ink);
+}
+.pc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 32px; padding: 0 10px;
+  border: 2px solid var(--px-ink); border-radius: 0; background: #fff6e4; color: var(--px-ink);
+  font: 800 12px/1 'Noto Sans KR', sans-serif; cursor: pointer; text-decoration: none; white-space: nowrap;
+  box-shadow: 2px 2px 0 rgba(58,42,34,.3); -webkit-tap-highlight-color: transparent;
+}
+.pc-btn:hover { background: #ffe9b8; }
+.pc-btn:active { transform: translateY(1px); box-shadow: 1px 1px 0 rgba(58,42,34,.3); }
+.pc-btn-accent { background: #b8392f; color: #fff6e4; }
+.pc-btn-accent:hover { background: #d04a3c; }
+.pc-apptitle { display: flex; align-items: center; gap: 6px; flex: 1 1 150px; min-width: 0; }
+.pc-apptitle .pc-apptitle-ico { font-size: 14px; line-height: 1; }
+.pc-apptitle strong { font: 900 13px/1.2 'Noto Sans KR', sans-serif; white-space: nowrap; color: #3d2817; }
+.pc-app-url { font: 600 10px/1.2 'Noto Sans KR', sans-serif; color: #7b4a28; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pc-actions { display: flex; gap: 6px; margin-left: auto; }
+.pc-btn .pc-short { display: none; }
+.pc-stage { position: relative; flex: 1 1 auto; min-height: 0; background: #120c08; }
+.pc-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.pc-loading {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 16px; text-align: center; background: #140d08; color: #fff6e4;
+}
+.pc-loading[hidden] { display: none !important; }
+.pc-loading b { font: 800 14px/1.3 'Noto Sans KR', sans-serif; }
+.pc-loading small { max-width: 360px; font: 600 11px/1.55 'Noto Sans KR', sans-serif; color: #c9b99b; }
+.pc-loading small b { color: #ffd77a; font-size: 11px; }
+.pc-spinner { width: 34px; height: 34px; border: 4px solid #6b4a2e; border-top-color: #ffd77a; animation: pcSpin .8s linear infinite; }
+@keyframes pcSpin { to { transform: rotate(360deg); } }
+.pc-loading.is-slow .pc-spinner { animation: none; opacity: .45; }
+@media (prefers-reduced-motion: reduce) { .pc-spinner { animation-duration: 2.4s; } .pc-panel { animation: none; } }
+
+/* 모바일: 공용 PC를 화면 가득 앱처럼 */
+/* 태블릿(2열 평면도)에서는 2층 09 칸에 PC가 들어갈 아래 여백을 확보 */
+@media (min-width: 641px) and (max-width: 900px) {
+  #cafe-floor-2 .fp-zone:nth-of-type(3) { padding-bottom: 104px; }
+}
+
+@media (max-width: 640px) {
+  .pc-overlay.is-open { padding: 0; background: rgba(16,10,6,.88); }
+  .pc-panel { width: 100%; height: 100dvh; max-height: none; border-width: 0; box-shadow: none; animation: none; }
+  .pc-head { padding: 7px 8px; gap: 6px; flex-wrap: wrap; }
+  .pc-kicker { display: none; }
+  .pc-mast { font-size: 15px; }
+  .pc-dock { order: 3; margin-left: 0; width: 100%; justify-content: center; }
+  .pc-dock-btn { flex: 1 1 0; justify-content: center; padding: 7px 6px; }
+  .pc-close { margin-left: auto; }
+  .pc-home { padding: 14px 10px 20px; justify-content: flex-start; gap: 12px; }
+  .pc-home-box { padding: 12px 8px 14px; }
+  .pc-home-bar { margin: -12px -8px 10px; }
+  .pc-apps { gap: 8px; }
+  .pc-app { width: 142px; padding: 10px 6px 10px; }
+  .pc-app-icon { width: 88px; height: 88px; }
+  .pc-app-name { font-size: 16px; }
+  .pc-appbar { padding: 6px; gap: 5px; }
+  .pc-apptitle { order: 3; flex-basis: 100%; }
+  .pc-app-url { display: none; }
+  .pc-actions { margin-left: auto; }
+  .pc-btn { min-height: 30px; padding: 0 8px; font-size: 11px; }
+  .pc-btn .pc-long { display: none; }
+  .pc-btn .pc-short { display: inline; }
+}
+</style>
 </head>
 <body class="flex h-screen w-screen overflow-hidden select-none">
 
@@ -3765,7 +3974,8 @@
           <div id="cafe-floor-tabs" class="cafe-floor-tabs" role="tablist" aria-label="카페 층 선택"></div>
           <div id="mobile-room-lobby" class="mobile-room-lobby hidden" aria-label="카페 공간 목록">
             <div class="mobile-room-grid" id="mobile-room-grid"></div>
-            <button type="button" id="mobile-library-open" class="mobile-library-open" data-library-open aria-label="『觀察者』 서고 열기 — 라운지 02 책장에서 발행한 잡지 26권과 신문 21호를 꺼내 봅니다"><span class="mlo-icon" aria-hidden="true">📖</span><span class="mlo-copy"><b>書架 · 『觀察者』 서고</b><small>라운지 02 책장 — 잡지 26권 · 신문 21호</small></span><span class="mlo-arrow">열기 →</span></button>
+            <button type="button" id="mobile-library-open" class="mobile-library-open" data-library-open aria-label="『觀察者』 서고 열기 — 라운지 02 책장에서 발행한 잡지 28권과 신문 23호를 꺼내 봅니다"><span class="mlo-icon" aria-hidden="true">📖</span><span class="mlo-copy"><b>書架 · 『觀察者』 서고</b><small>라운지 02 책장 — 잡지 28권 · 신문 23호</small></span><span class="mlo-arrow">열기 →</span></button>
+            <button type="button" id="mobile-pc-open" class="mobile-pc-open" data-pc-open aria-label="공용 PC 열기 — 3D와 map 앱을 실행합니다"><span class="mpc-icon" aria-hidden="true">🖥️</span><span class="mpc-copy"><b>공용 PC</b><small>라운지 1·2층 우측 자리 — 3D · map</small></span><span class="mpc-arrow">열기 →</span></button>
           </div>
           <div id="mobile-room-detail" class="mobile-room-detail hidden" aria-label="선택한 공간의 사람들">
             <div class="mobile-room-detail-head">
@@ -3794,12 +4004,12 @@
               </article>
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">02</span></div>
-                <div class="fp-zone-furniture"><div class="fp-reading-scene"><button type="button" class="fp-bookcase" id="fp-bookcase" data-library-open title="『觀察者』 서고 — 지금까지 발행한 잡지와 신문 펼쳐 보기" aria-label="『觀察者』 서고 열기 — 책장에서 발행한 잡지와 신문을 꺼내 봅니다"><span class="fp-bookcase-tag">📖 書架 · <b>서고</b> <span class="fp-bookcase-count">잡지 26 · 신문 21</span></span></button></div><div id="fp-reading-seats" class="fp-seat-row"></div><div class="fp-desk-surface" data-desk-id="reading"><div class="fp-reading-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="reading" title="책장 옆 독서 테이블에서 함께 쓰기" aria-label="책장 옆 독서 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
+                <div class="fp-zone-furniture"><div class="fp-reading-scene"><button type="button" class="fp-bookcase" id="fp-bookcase" data-library-open title="『觀察者』 서고 — 지금까지 발행한 잡지와 신문 펼쳐 보기" aria-label="『觀察者』 서고 열기 — 책장에서 발행한 잡지와 신문을 꺼내 봅니다"><span class="fp-bookcase-tag">📖 書架 · <b>서고</b> <span class="fp-bookcase-count">잡지 28 · 신문 23</span></span></button></div><div id="fp-reading-seats" class="fp-seat-row"></div><div class="fp-desk-surface" data-desk-id="reading"><div class="fp-reading-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="reading" title="책장 옆 독서 테이블에서 함께 쓰기" aria-label="책장 옆 독서 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
               <i class="px-prop zp-pot2"></i><i class="px-prop zp-stack"></i>
               </article>
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">03</span></div>
-                <div class="fp-zone-furniture"><div class="fp-sofa-scene"><div id="fp-sofa-seats" class="fp-seat-row"></div></div><div class="fp-desk-surface" data-desk-id="sofa"><div class="fp-table-top fp-low-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="sofa" title="소파 라운지 테이블에서 함께 쓰기" aria-label="소파 라운지 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
+                <div class="fp-zone-furniture"><div class="fp-sofa-scene"><div id="fp-sofa-seats" class="fp-seat-row"></div></div><div class="fp-desk-surface" data-desk-id="sofa"><div class="fp-table-top fp-low-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="sofa" title="소파 라운지 테이블에서 함께 쓰기" aria-label="소파 라운지 테이블에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div><button type="button" class="fp-pc" id="fp-pc-1" data-pc-open title="공용 PC — 3D · map 앱 열기" aria-label="공용 PC 열기 — 3D와 map 앱을 실행합니다"><span class="fp-pc-tag">🖥️ <b>공용 PC</b> <small>3D · map</small></span></button></div>
               </article>
               <article class="fp-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">04</span></div>
@@ -3850,7 +4060,7 @@
               </article>
               <article class="fp-zone fp2-zone fp2-corner-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">09</span><span class="fp-zone-sub">빈백 코너 · 4석</span></div>
-                <div class="fp-zone-furniture"><div class="fp-sofa-scene fp2-bean-scene"><div id="fp2-corner-seats" class="fp-seat-row"></div></div><div class="fp-desk-surface" data-desk-id="2f-corner"><div class="fp-table-top fp-low-table fp2-low-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="2f-corner" title="2층 빈백 코너 라운지에서 함께 쓰기" aria-label="2층 빈백 코너 라운지에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div></div>
+                <div class="fp-zone-furniture"><div class="fp-sofa-scene fp2-bean-scene"><div id="fp2-corner-seats" class="fp-seat-row"></div></div><div class="fp-desk-surface" data-desk-id="2f-corner"><div class="fp-table-top fp-low-table fp2-low-table"></div><button type="button" class="desk-pencil dp-on-desk" data-desk-id="2f-corner" title="2층 빈백 코너 라운지에서 함께 쓰기" aria-label="2층 빈백 코너 라운지에서 함께 쓰기">✏️<span class="dp-txt">함께 쓰기</span></button></div><button type="button" class="fp-pc" id="fp-pc-2" data-pc-open title="공용 PC — 3D · map 앱 열기" aria-label="공용 PC 열기 — 3D와 map 앱을 실행합니다"><span class="fp-pc-tag">🖥️ <b>공용 PC</b> <small>3D · map</small></span></button></div>
               </article>
               <article class="fp-zone fp2-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">10</span><span class="fp-zone-sub">1인 집중석 · 4석</span></div>
@@ -21139,7 +21349,7 @@ ${navList}
   </script>
   <!-- ======================================================================
        『觀察者』 서고 — 라운지 02(7~10번 자리) 책장에서 열리는 발행물 서재
-       잡지 VOL. 06~31 (26권) · 신문 제1~21호 (21호) · PDF 리더
+       잡지 VOL. 06~33 (28권) · 신문 제1~23호 (23호) · PDF 리더
        ====================================================================== -->
   <div id="cafe-library" class="lib-overlay" aria-hidden="true">
     <div class="lib-panel" role="dialog" aria-modal="true" aria-label="『觀察者』 서고 — 발행한 잡지와 신문">
@@ -21149,8 +21359,8 @@ ${navList}
           <span class="lib-sub">書架 · THE OBSERVER ARCHIVE</span>
         </div>
         <div class="lib-tabs" role="tablist" aria-label="서고 분류">
-          <button type="button" class="lib-tab is-active" data-lib-tab="magazines" role="tab" aria-selected="true">잡지 <b id="lib-count-mag">26</b>권</button>
-          <button type="button" class="lib-tab" data-lib-tab="newspapers" role="tab" aria-selected="false">신문 <b id="lib-count-news">21</b>호</button>
+          <button type="button" class="lib-tab is-active" data-lib-tab="magazines" role="tab" aria-selected="true">잡지 <b id="lib-count-mag">28</b>권</button>
+          <button type="button" class="lib-tab" data-lib-tab="newspapers" role="tab" aria-selected="false">신문 <b id="lib-count-news">23</b>호</button>
         </div>
         <button type="button" class="lib-close" id="lib-close" aria-label="서고 닫기">✕</button>
       </header>
@@ -21202,6 +21412,66 @@ ${navList}
         <span class="lib-reader-count" id="lib-page-now">— / —</span>
         <span class="lib-reader-hint" id="lib-reader-hint">← → 키 · 양옆 화살표로 책장을 넘깁니다 · 두 쪽씩 펼침</span>
       </footer>
+    </div>
+  </div>
+
+
+  <!-- ======================================================================
+       공용 PC — 카페 라운지 1·2층 우측 빈 자리의 데스크톱 PC
+       누르면 이 창 안에서 3D · map 앱이 앱처럼 열립니다.
+       ====================================================================== -->
+  <div id="cafe-pc" class="pc-overlay" aria-hidden="true">
+    <div class="pc-panel" role="dialog" aria-modal="true" aria-label="공용 PC — 3D · map 앱">
+      <header class="pc-head">
+        <div class="pc-brand">
+          <span class="pc-kicker">SEOJAE LOUNGE · SHARED PC</span>
+          <strong class="pc-mast">🖥️ 공용 PC</strong>
+        </div>
+        <div class="pc-dock" role="tablist" aria-label="설치된 앱">
+          <button type="button" class="pc-dock-btn" data-pc-app="3d" role="tab" aria-selected="false"><span class="pc-dock-ico" aria-hidden="true">🧊</span>3D</button>
+          <button type="button" class="pc-dock-btn" data-pc-app="map" role="tab" aria-selected="false"><span class="pc-dock-ico" aria-hidden="true">🗺️</span>map</button>
+        </div>
+        <button type="button" class="pc-close" id="pc-close" aria-label="공용 PC 닫기">✕</button>
+      </header>
+
+      <section class="pc-home" id="pc-home" aria-label="앱 목록">
+        <div class="pc-home-box">
+          <div class="pc-home-bar"><i aria-hidden="true"></i>공용 PC · 설치된 앱 2개<span>SEOJAE OS</span></div>
+          <p class="pc-home-lead">라운지 공용 컴퓨터예요. 앱을 누르면 이 창 안에서 바로 열립니다.</p>
+          <div class="pc-apps">
+            <button type="button" class="pc-app" data-pc-app="3d" aria-label="3D 앱 열기 — 극한 종이접기 3D">
+              <span class="pc-app-icon pc-icon-3d" aria-hidden="true"></span>
+              <span class="pc-app-name">3D</span>
+              <span class="pc-app-desc">극한 종이접기 3D</span>
+            </button>
+            <button type="button" class="pc-app" data-pc-app="map" aria-label="map 앱 열기 — 도서관 지도">
+              <span class="pc-app-icon pc-icon-map" aria-hidden="true"></span>
+              <span class="pc-app-name">map</span>
+              <span class="pc-app-desc">도서관 지도</span>
+            </button>
+          </div>
+        </div>
+        <p class="pc-home-note">앱이 잘 안 열리면 위 앱 창의 <b>새 탭으로 열기</b>를 눌러 주세요.</p>
+      </section>
+
+      <section class="pc-appview" id="pc-appview" aria-label="앱 실행 창" hidden>
+        <div class="pc-appbar">
+          <button type="button" class="pc-btn" id="pc-back" aria-label="앱 목록으로 돌아가기">← 앱 목록</button>
+          <div class="pc-apptitle">
+            <span class="pc-apptitle-ico" id="pc-app-ico" aria-hidden="true">🧊</span>
+            <strong id="pc-app-name">3D</strong>
+            <span class="pc-app-url" id="pc-app-url"></span>
+          </div>
+          <div class="pc-actions">
+            <button type="button" class="pc-btn" id="pc-reload" aria-label="앱 새로고침"><span aria-hidden="true">↻</span><span class="pc-long"> 새로고침</span></button>
+            <a class="pc-btn pc-btn-accent" id="pc-newtab" href="#" target="_blank" rel="noopener noreferrer" aria-label="새 탭으로 열기"><span class="pc-long">새 탭으로 열기 ↗</span><span class="pc-short">새 탭 ↗</span></a>
+            <button type="button" class="pc-btn" id="pc-app-close" aria-label="공용 PC 닫기">✕</button>
+          </div>
+        </div>
+        <div class="pc-stage" id="pc-stage">
+          <div class="pc-loading" id="pc-loading"><span class="pc-spinner" aria-hidden="true"></span><b>앱을 불러오는 중…</b><small id="pc-loading-sub"></small></div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -21623,6 +21893,38 @@ const OBSERVER_LIBRARY = {
    "accent": "#8f7a5a",
    "download": "관찰자31호_촛불_20261221.pdf",
    "short": "촛불"
+  },
+  {
+   "kind": "magazine",
+   "n": 32,
+   "vol": "32",
+   "title": "단추, 옷을 잠근 작은 권력",
+   "date": "2026.12.22",
+   "dateShort": "12.22",
+   "file": "library/magazines/observer-vol-32.pdf",
+   "cover": "library/covers/mag-32.webp",
+   "pages": 13,
+   "base": "#18223a",
+   "ink": "#ffffff",
+   "accent": "#e6d6a1",
+   "download": "관찰자32호_단추옷을잠근작은권력_20261222.pdf",
+   "short": "단추"
+  },
+  {
+   "kind": "magazine",
+   "n": 33,
+   "vol": "33",
+   "title": "우표, 국경을 건넌 종이 영수증",
+   "date": "2026.12.23",
+   "dateShort": "12.23",
+   "file": "library/magazines/observer-vol-33.pdf",
+   "cover": "library/covers/mag-33.webp",
+   "pages": 13,
+   "base": "#3f3d42",
+   "ink": "#ffffff",
+   "accent": "#c9b99b",
+   "download": "관찰자33호_우표국경을건넌종이영수증_20261223.pdf",
+   "short": "우표"
   }
  ],
  "newspapers": [
@@ -21898,6 +22200,32 @@ const OBSERVER_LIBRARY = {
    "cover": "library/covers/news-21.webp",
    "pages": 13,
    "download": "관찰자_신문_20261221.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 22,
+   "date": "2026.12.22",
+   "dateShort": "12.22",
+   "day": "화",
+   "edition": "조간",
+   "headline": "탄핵심판 공방 본안… 조희대 측 \"각하해달라\"",
+   "file": "library/newspapers/observer-daily-22.pdf",
+   "cover": "library/covers/news-22.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261222.pdf"
+  },
+  {
+   "kind": "newspaper",
+   "n": 23,
+   "date": "2026.12.23",
+   "dateShort": "12.23",
+   "day": "수",
+   "edition": "조간",
+   "headline": "탄핵심판 증인 30여명 신청… 조희대 측 \"채택 안 돼\"",
+   "file": "library/newspapers/observer-daily-23.pdf",
+   "cover": "library/covers/news-23.webp",
+   "pages": 13,
+   "download": "관찰자_신문_20261223.pdf"
   }
  ]
 };
@@ -21946,7 +22274,9 @@ const OBSERVER_LIBRARY = {
       28: { bg: '#2f5d50', deep: '#18352c', foil: '#e9c77d', ink: '#f4f9f4' },
       29: { bg: '#7a4a5e', deep: '#482836', foil: '#f0d2a0', ink: '#fdf3f2' },
       30: { bg: '#1f4d8a', deep: '#0f2c55', foil: '#cfe2ff', ink: '#f4f9ff' },
-      31: { bg: '#6e2a2e', deep: '#41161a', foil: '#f0cf86', ink: '#fff4e0' }
+      31: { bg: '#6e2a2e', deep: '#41161a', foil: '#f0cf86', ink: '#fff4e0' },
+      32: { bg: '#1e3350', deep: '#0e1b2c', foil: '#ffd76a', ink: '#fff7e4' },
+      33: { bg: '#42362b', deep: '#241d16', foil: '#e6c27a', ink: '#fff4e0' }
     };
     function libSpineTheme(item) {
       const p = LIB_SPINE_PALETTE[item.n];
@@ -22073,8 +22403,8 @@ const OBSERVER_LIBRARY = {
       els.shelves.scrollTop = 0;
       if (els.hint) {
         els.hint.innerHTML = kind === 'magazines'
-          ? '『觀察者』 잡지 <b>VOL. 06 — 31</b> · 모두 <b>' + LIB.magazines.length + '권</b> — 책등을 누르면 책이 꺼내져 펼쳐집니다.'
-          : '『觀察者』 신문 <b>제1호 — 제21호</b> · 모두 <b>' + LIB.newspapers.length + '호</b> — 1면 표지를 누르면 신문이 꺼내져 펼쳐집니다.';
+          ? '『觀察者』 잡지 <b>VOL. 06 — ' + (all.length ? String(all[0].vol || all[0].n) : '') + '</b> · 모두 <b>' + LIB.magazines.length + '권</b> — 책등을 누르면 책이 꺼내져 펼쳐집니다.'
+          : '『觀察者』 신문 <b>제1호 — 제' + maxN + '호</b> · 모두 <b>' + LIB.newspapers.length + '호</b> — 1면 표지를 누르면 신문이 꺼내져 펼쳐집니다.';
       }
 
       // 신문 탭은 책등이 아니라 1면 표지를 넓게 걸어 둔 가판대(열람대)로 진열합니다.
@@ -22827,6 +23157,194 @@ const OBSERVER_LIBRARY = {
       bindEvents();
       libState.open = false;
       window.__observerLibrary = { state: libState, data: LIB };
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
+
+  <script id="observer-pc-script">
+  /* ========================================================================
+     공용 PC — 카페 라운지 1·2층 우측 자리의 데스크톱 PC 런처
+     - 평면도 PC(1층 03 · 2층 09) / 모바일 「공용 PC」 버튼으로 열림
+     - 홈 화면(앱 2개: 3D · map) → 앱 창(iframe) + 앱 바(← 앱 목록 · 새로고침 · 새 탭 · ✕)
+     - 앱을 닫거나 돌아가면 iframe 을 지워 리소스를 정리합니다
+     ======================================================================== */
+  (function () {
+    'use strict';
+
+    const PC_APPS = {
+      '3d': {
+        key: '3d', name: '3D', icon: '🧊', desc: '극한 종이접기 3D',
+        url: 'https://observerless.github.io/3D/'
+      },
+      'map': {
+        key: 'map', name: 'map', icon: '🗺️', desc: '도서관 지도',
+        url: 'https://observerless.github.io/map/'
+      }
+    };
+
+    const pcState = { open: false, app: null, loadSeq: 0 };
+
+    const $ = (id) => document.getElementById(id);
+    const els = {};
+    let frameEl = null;
+    let loadTimer = null;
+
+    function cacheEls() {
+      els.overlay = $('cafe-pc');
+      els.panel = els.overlay ? els.overlay.querySelector('.pc-panel') : null;
+      els.close = $('pc-close');
+      els.home = $('pc-home');
+      els.appview = $('pc-appview');
+      els.back = $('pc-back');
+      els.reload = $('pc-reload');
+      els.newTab = $('pc-newtab');
+      els.appClose = $('pc-app-close');
+      els.appIco = $('pc-app-ico');
+      els.appName = $('pc-app-name');
+      els.appUrl = $('pc-app-url');
+      els.stage = $('pc-stage');
+      els.loading = $('pc-loading');
+      els.loadingSub = $('pc-loading-sub');
+    }
+
+    function removeFrame() {
+      clearTimeout(loadTimer);
+      loadTimer = null;
+      if (frameEl) {
+        try { frameEl.src = 'about:blank'; } catch (e) {}
+        try { frameEl.remove(); } catch (e) {}
+        frameEl = null;
+      }
+    }
+
+    function setDock() {
+      document.querySelectorAll('.pc-dock-btn').forEach((btn) => {
+        const on = !!pcState.app && btn.dataset.pcApp === pcState.app;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    function showHome() {
+      pcState.app = null;
+      pcState.loadSeq += 1;
+      removeFrame();
+      if (els.home) els.home.hidden = false;
+      if (els.appview) els.appview.hidden = true;
+      setDock();
+    }
+
+    function showLoading() {
+      if (!els.loading) return;
+      els.loading.hidden = false;
+      els.loading.classList.remove('is-slow');
+      if (els.loadingSub) els.loadingSub.textContent = '';
+    }
+
+    function launchApp(key) {
+      const app = PC_APPS[key];
+      if (!app || !els.overlay) return;
+      if (!els.overlay.classList.contains('is-open')) openPc();
+      pcState.app = key;
+      pcState.loadSeq += 1;
+      const seq = pcState.loadSeq;
+      if (els.home) els.home.hidden = true;
+      if (els.appview) els.appview.hidden = false;
+      if (els.appIco) els.appIco.textContent = app.icon;
+      if (els.appName) els.appName.textContent = app.name;
+      if (els.appUrl) els.appUrl.textContent = app.url.replace(/^https?:\/\//, '');
+      if (els.newTab) els.newTab.href = app.url;
+      setDock();
+      removeFrame();
+      showLoading();
+      const fr = document.createElement('iframe');
+      fr.className = 'pc-frame';
+      fr.title = app.name + ' 앱 — ' + app.desc;
+      fr.setAttribute('allow', 'fullscreen');
+      fr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+      fr.setAttribute('loading', 'eager');
+      fr.addEventListener('load', () => {
+        if (pcState.loadSeq !== seq) return;
+        clearTimeout(loadTimer);
+        loadTimer = setTimeout(() => {
+          if (pcState.loadSeq === seq && els.loading) els.loading.hidden = true;
+        }, 100);
+      });
+      frameEl = fr;
+      els.stage.appendChild(fr);
+      fr.src = app.url;
+      loadTimer = setTimeout(() => {
+        if (pcState.loadSeq !== seq || !els.loading || els.loading.hidden) return;
+        els.loading.classList.add('is-slow');
+        if (els.loadingSub) els.loadingSub.innerHTML = '불러오는 데 시간이 걸리면 <b>새 탭으로 열기</b>를 눌러 주세요.';
+      }, 9000);
+      try { if (els.back) els.back.focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    function reloadApp() {
+      if (pcState.app) launchApp(pcState.app);
+    }
+
+    function openPc() {
+      if (!els.overlay || pcState.open) return;
+      pcState.open = true;
+      els.overlay.classList.add('is-open');
+      els.overlay.setAttribute('aria-hidden', 'false');
+      showHome();
+      try { if (els.close) els.close.focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    function closePc() {
+      if (!els.overlay || !pcState.open) return;
+      pcState.open = false;
+      pcState.app = null;
+      pcState.loadSeq += 1;
+      removeFrame();
+      els.overlay.classList.remove('is-open');
+      els.overlay.setAttribute('aria-hidden', 'true');
+      setDock();
+    }
+
+    function bindEvents() {
+      // 평면도 PC(1·2층) · 모바일 버튼 → 캡처 단계에서 좌석 클릭과 겹치지 않게
+      document.addEventListener('click', (e) => {
+        const trigger = e.target && e.target.closest ? e.target.closest('[data-pc-open]') : null;
+        if (!trigger) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openPc();
+      }, true);
+
+      document.querySelectorAll('[data-pc-app]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.pcApp;
+          if (!key || !PC_APPS[key]) return;
+          if (pcState.app === key && frameEl) return;   // 같은 앱을 다시 누르면 유지
+          launchApp(key);
+        });
+      });
+
+      if (els.close) els.close.addEventListener('click', closePc);
+      if (els.appClose) els.appClose.addEventListener('click', closePc);
+      if (els.back) els.back.addEventListener('click', showHome);
+      if (els.reload) els.reload.addEventListener('click', reloadApp);
+      if (els.overlay) els.overlay.addEventListener('click', (e) => { if (e.target === els.overlay) closePc(); });
+
+      document.addEventListener('keydown', (e) => {
+        if (!pcState.open) return;
+        if (e.key === 'Escape') { e.preventDefault(); closePc(); }
+      });
+    }
+
+    function init() {
+      cacheEls();
+      if (!els.overlay) return;
+      bindEvents();
+      pcState.open = false;
+      window.__observerPc = { state: pcState, apps: PC_APPS, open: openPc, close: closePc, launch: launchApp, home: showHome };
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
