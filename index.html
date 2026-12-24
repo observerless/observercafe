@@ -3297,6 +3297,20 @@
 .farm-decor-opt.is-prop.is-sel::after { content: '✓ 놓음'; }
 .farm-decor-opt:disabled { opacity: .46; cursor: default; }
 .farm-decor-foot { margin-top: 8px; }
+.farm-empty-left { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; color: #8a6a3a; padding: 2px 8px; border-radius: 999px; background: #fdf0cf; border: 1px dashed #c9a26a; }
+.farm-empty-note { margin: 4px 0 6px; padding: 7px 9px; border-radius: 10px; background: #fff2c4; border: 1.5px dashed #b07a3a; font-size: 11px; font-weight: 800; color: #7a4a20; line-height: 1.55; }
+.farm-memo { margin: 3px 0 5px; font-size: 11.5px; color: #6b4a2c; background: #fffdf4; border-left: 3px solid #c9a26a; padding: 4px 8px; border-radius: 0 8px 8px 0; white-space: pre-wrap; }
+.farm-goal-edit-box { max-width: 520px; }
+.farm-goal-edit-form { display: flex; flex-direction: column; gap: 7px; }
+.farm-goal-edit-form label { font-size: 11.5px; font-weight: 800; color: #6b4a2c; }
+.farm-goal-edit-form input[type="text"], .farm-goal-edit-form input[type="date"], .farm-goal-edit-form input[type="number"], .farm-goal-edit-form select, .farm-goal-edit-form textarea {
+  font: 700 12.5px 'Gowun Dodum', 'Noto Sans KR', sans-serif; padding: 6px 8px; border-radius: 8px;
+  border: 2px solid #b98c56; background: #fffdf4; color: #4a2b16; outline: none;
+}
+.farm-goal-edit-form input[type="text"], .farm-goal-edit-form textarea { width: 100%; box-sizing: border-box; }
+.farm-goal-edit-form input[type="number"] { width: 58px; }
+.farm-goal-edit-form textarea { min-height: 48px; resize: vertical; }
+.farm-goal-edit-form select:focus, .farm-goal-edit-form input:focus, .farm-goal-edit-form textarea:focus { border-color: var(--farm-green); }
 
 /* 농장 층에서는 좌석 전용 UI를 잠시 숨깁니다 */
 .is-farm-floor #cafe-seat-footbar { display: none !important; }
@@ -3336,6 +3350,52 @@
 }
 </style>
 <!-- FARM-STYLE-END -->
+<style id="cafe-waiting-style">
+/* =====================================================================
+   카페 라운지 대기 모드 배너 · 만석 안내 팝업
+   ===================================================================== */
+.cafe-waiting-banner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 9px 12px; border-radius: 14px; border: 1.5px solid #c9a26a;
+  background: linear-gradient(180deg, #fff9e8, #f6ebd2); color: #4a2b16;
+  box-shadow: 0 2px 8px -4px rgba(70,45,20,.35);
+}
+.cafe-waiting-banner[hidden] { display: none !important; }
+.cwb-icon { font-size: 18px; line-height: 1; }
+.cwb-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 180px; }
+.cwb-copy strong { font-size: 12.5px; font-weight: 800; color: #3f6b26; }
+.cwb-copy span { font-size: 11px; color: #6b4a2c; }
+.cwb-status { font-size: 10.5px; font-weight: 800; color: #7a5a3a; white-space: nowrap; }
+.cwb-btn { padding: 5px 10px; border-radius: 999px; border: 1.5px solid #2f6b2f; background: #5f9c3b; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; }
+.cwb-btn:hover { background: #68a842; }
+.cwb-btn[hidden] { display: none !important; }
+.cafe-full-modal {
+  position: fixed; inset: 0; z-index: 2750; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(24,14,6,.6);
+}
+.cafe-full-modal[hidden] { display: none !important; }
+.cafe-full-box {
+  width: 100%; max-width: 410px; padding: 20px 18px 16px; border-radius: 20px; border: 2px solid #c9a26a;
+  background: linear-gradient(180deg, #fffaf0, #f4e8cd); color: #4a2b16; text-align: center;
+  box-shadow: 0 18px 48px rgba(0,0,0,.4);
+}
+.cafe-full-icon { font-size: 38px; line-height: 1; margin-bottom: 4px; }
+.cafe-full-box h3 { font-size: 17px; font-weight: 800; margin: 0 0 6px; }
+.cafe-full-box p { font-size: 12.5px; line-height: 1.65; color: #6b4a2c; margin: 0 0 14px; word-break: keep-all; }
+.cafe-full-actions { display: flex; flex-direction: column; gap: 7px; }
+.cafe-full-btn {
+  padding: 9px 12px; border-radius: 11px; border: 2px solid #b98c56; background: #fffdf4; color: #4a2b16;
+  font: 800 12.5px 'Gowun Dodum', 'Noto Sans KR', sans-serif; cursor: pointer;
+}
+.cafe-full-btn:hover { background: #fff3c8; }
+.cafe-full-btn.primary { background: #5f9c3b; border-color: #2f6b2f; color: #fff; }
+.cafe-full-btn.primary:hover { background: #68a842; }
+@media (max-width: 767px) {
+  .cafe-waiting-banner { padding: 8px 10px; gap: 8px; }
+  .cwb-copy strong { font-size: 11.5px; }
+  .cwb-status { font-size: 10px; }
+}
+</style>
 <style id="pc-style">
 /* =====================================================================
    공용 PC — 카페 라운지 1·2층 우측 빈 자리의 데스크톱 PC
@@ -3795,6 +3855,19 @@
     <!-- ======================================================================
          뷰 B: 서재 카페 — 한 매장 안에 여러 종류의 좌석이 섞여 있는 단일 평면도
          ====================================================================== -->
+    <!-- 카페 라운지 만석 안내 팝업 -->
+    <div id="cafe-full-modal" class="cafe-full-modal" hidden role="dialog" aria-modal="true" aria-label="만석 안내">
+      <div class="cafe-full-box">
+        <div class="cafe-full-icon" aria-hidden="true">🪑</div>
+        <h3>모든 자리가 채워져 있어요</h3>
+        <p id="cafe-full-text">모든 자리가 채워져 있어 앉을 수 없습니다. 빈 자리가 생기면 다시 시도해 주세요.</p>
+        <div class="cafe-full-actions">
+          <button type="button" id="cafe-full-farm" class="cafe-full-btn primary">🌾 옥상 농장 구경하기</button>
+          <button type="button" id="cafe-full-ok" class="cafe-full-btn">확인</button>
+        </div>
+      </div>
+    </div>
+
     <section id="cafe-lounge-view" class="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-6 md:px-8 py-5 hidden">
       <div class="max-w-7xl mx-auto space-y-4 pb-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -3973,6 +4046,15 @@
             </div>
           </div>
           <div id="cafe-floor-tabs" class="cafe-floor-tabs" role="tablist" aria-label="카페 층 선택"></div>
+          <div id="cafe-waiting-banner" class="cafe-waiting-banner" hidden role="status" aria-live="polite">
+            <span class="cwb-icon" aria-hidden="true">🪑</span>
+            <div class="cwb-copy">
+              <strong>대기 중 · 원하는 빈 자리를 눌러 앉아 보세요</strong>
+              <span id="cafe-waiting-sub">지금은 좌석을 차지하지 않아요. 빈 자리를 누르면 바로 앉습니다.</span>
+            </div>
+            <span id="cafe-waiting-status" class="cwb-status">1층 0/30 · 2층 0/30</span>
+            <button type="button" id="cafe-waiting-other-floor" class="cwb-btn" hidden></button>
+          </div>
           <div id="mobile-room-lobby" class="mobile-room-lobby hidden" aria-label="카페 공간 목록">
             <div class="mobile-room-grid" id="mobile-room-grid"></div>
             <button type="button" id="mobile-library-open" class="mobile-library-open" data-library-open aria-label="『觀察者』 서고 열기 — 라운지 02 책장에서 발행한 잡지 28권과 신문 23호를 꺼내 봅니다"><span class="mlo-icon" aria-hidden="true">📖</span><span class="mlo-copy"><b>書架 · 『觀察者』 서고</b><small>라운지 02 책장 — 잡지 28권 · 신문 23호</small></span><span class="mlo-arrow">열기 →</span></button>
@@ -4158,13 +4240,21 @@
             </div>
           </div>
 
+          <!-- 목표 수정 모달 -->
+          <div id="farm-goal-edit" class="farm-modal" hidden role="dialog" aria-modal="true" aria-label="목표 수정">
+            <div class="farm-modal-box farm-goal-edit-box">
+              <div class="farm-card-head" style="margin-bottom:6px"><strong>✏️ 목표 수정</strong><span id="farm-ge-tag" class="farm-card-tag"></span><button type="button" id="farm-ge-close" class="farm-btn">✕ 닫기</button></div>
+              <div id="farm-ge-body"></div>
+            </div>
+          </div>
+
           <!-- 비로그인(게스트) 경작 안내 -->
           <div id="farm-guard" class="farm-modal" hidden role="dialog" aria-modal="true" aria-label="카페회원 안내">
             <div class="farm-modal-box farm-guard-box">
               <div class="farm-guard-icon" aria-hidden="true">🌱</div>
               <h3>카페회원 등록 후 나만의 밭을 가꿀 수 있어요!</h3>
               <p>옥상 농장은 카페회원 100명이 함께 가꾸는 공동 텃밭이에요. 지금은 5개 구역(20칸씩)을 자유롭게 둘러보며 다른 작가님들의 목표와 작물을 구경할 수 있어요.</p>
-              <p>카페회원으로 등록하거나 로그인하면 빈 밭 1칸에 목표 씨앗을 심고, 물을 주고, 체크리스트를 체크하며 키우고, 내 밭 이름과 주변 소품도 꾸밀 수 있어요.</p>
+              <p>카페회원으로 등록하거나 로그인하면 빈 밭 1칸에 목표 씨앗을 심고, 물을 주고, 체크리스트를 체크하며 키우고, 내 밭 이름과 주변 소품도 꾸밀 수 있어요. 아직 씨앗을 안 심은 빈 밭도 이름과 꾸미기로 먼저 선점할 수 있어요.</p>
               <div class="farm-guard-actions">
                 <button type="button" class="farm-btn farm-btn-primary" id="farm-guard-login">☕ 카페회원 등록 / 로그인</button>
                 <button type="button" class="farm-btn" id="farm-guard-preview">🪴 미리보기로 혼자 가꿔보기 (이 기기에만 저장)</button>
@@ -5170,19 +5260,8 @@
         };
       });
 
-      // 첫 방(room-1) 1번 창가석에 기본 유저 자리 배정
-      if (!rooms['room-1'].seats[0].occupant) {
-        rooms['room-1'].seats[0].occupant = {
-          id: 'local-user',
-          nickname: '작가님',
-          status: '집필 집중 중 ✍️',
-          avatarEmoji: '🦊',
-          photoDataUrl: '',
-          avatarConfig: null,
-          isUser: true,
-          isLiveTab: true
-        };
-      }
+      // 카페 링크로 들어오면 자동으로 앉지 않고 대기 모드(좌석 미배정)로 시작합니다.
+      // 빈 자리를 직접 눌러야 그 자리에 앉습니다. (실제 좌석 문서도 그때 올립니다)
       return rooms;
     }
 
@@ -5251,6 +5330,7 @@
         cafe: {
           activeRoomId: 'room-1',
           activeFloor: 1,
+          waitingMode: true,          // 카페 진입 시 대기 모드(좌석 미배정)로 시작
           selectedEmoji: '☕',
           musicTrack: 'lofi',
           playerMode: 'vinyl',
@@ -6301,6 +6381,10 @@
     let cafeLobbyLastError = '';
     let cafeLobbyPushing = false;
     let cafeLobbyPushQueued = 0;
+    let cafeMockFullSeats = false;   // 검증용: 60석 만석 상태를 로컬에서만 재현
+    let cafeMockFullFloor = 0;       // 0=전체, 1=1층만, 2=2층만
+    let cafeFullModalShown = false;
+    let cafeLastAllFull = false;
 
     /* ---------- 기기 세션(다른 기기·다른 브라우저와 같은 계정으로 접속해도 카페에는 1명) ----------
        - 좌석 문서 하나에 { sessionId, seatUpdatedAt }을 같이 기록합니다.
@@ -6476,6 +6560,11 @@
     function cafeLobbyResolveSeats() {
       const room = cafeLobbyRoom();
       if (!room || !Array.isArray(room.seats)) return;
+      if (cafeMockFullSeats) {
+        cafeApplyMockFullSeats(room);
+        cafeLobbyUpdateOccupancy();
+        return;
+      }
       const now = Date.now();
 
       // 1) 문서 → 사람 목록. 갱신이 오래 끊긴 문서는 '지금 없는 사람'으로 봅니다.
@@ -6704,6 +6793,106 @@
       const badge = document.getElementById('my-seat-badge');
       if (badge) badge.textContent = mySeat ? `${mySeat}번 좌석 착석 중` : (state.cafe.waitingMode ? '대기 모드' : '좌석 선택 중');
       try { renderCafeFloorTabs(); } catch (err) {}
+      try { cafeUpdateWaitingUI(); } catch (err) {}
+    }
+
+    /* ---------- 대기 모드 배너 · 만석 안내 ---------- */
+    function cafeSeatCounts(room) {
+      const out = { total: 0, used: 0, f1: { used: 0, total: 0 }, f2: { used: 0, total: 0 } };
+      if (!room || !Array.isArray(room.seats)) return out;
+      room.seats.forEach(seat => {
+        const f = cafeFloorOfSeat(seat.seatNumber) === 2 ? 2 : 1;
+        const bucket = f === 2 ? out.f2 : out.f1;
+        out.total++; bucket.total++;
+        if (seat.occupant) { out.used++; bucket.used++; }
+      });
+      return out;
+    }
+    function cafeUpdateWaitingUI(forceCheck) {
+      const room = cafeLobbyRoom();
+      const banner = document.getElementById('cafe-waiting-banner');
+      const mySeat = room ? getMySeatNumberInRoom(room) : null;
+      const waiting = Boolean(state.cafe && state.cafe.waitingMode && !mySeat);
+      const c = cafeSeatCounts(room);
+      const full = c.total > 0 && c.used >= c.total;
+      const inCafe = state.viewMode === 'cafe' && activeCafeFloor() !== 3;
+      if (banner) {
+        banner.hidden = !(waiting && inCafe);
+        if (waiting && inCafe) {
+          const status = document.getElementById('cafe-waiting-status');
+          if (status) status.textContent = `1층 ${c.f1.used}/${c.f1.total} · 2층 ${c.f2.used}/${c.f2.total}`;
+          const sub = document.getElementById('cafe-waiting-sub');
+          const otherBtn = document.getElementById('cafe-waiting-other-floor');
+          const curFloor = activeCafeFloor() === 2 ? 2 : 1;
+          const cur = curFloor === 2 ? c.f2 : c.f1;
+          const other = curFloor === 2 ? c.f1 : c.f2;
+          const curFull = cur.total > 0 && cur.used >= cur.total;
+          const otherFree = Math.max(0, other.total - other.used);
+          const otherFloor = curFloor === 2 ? 1 : 2;
+          if (full) {
+            if (sub) sub.textContent = '지금 모든 자리가 채워져 있어요. 빈 자리가 생기면 다시 시도해 주세요.';
+            if (otherBtn) otherBtn.hidden = true;
+          } else if (curFull && otherFree > 0) {
+            if (sub) sub.textContent = `${curFloor}층은 만석이에요. ${otherFloor}층에 빈 자리가 ${otherFree}개 있어요.`;
+            if (otherBtn) {
+              otherBtn.hidden = false;
+              otherBtn.textContent = `${otherFloor}층으로 이동해 앉기 (${otherFree}석) →`;
+              otherBtn.dataset.floor = String(otherFloor);
+            }
+          } else {
+            if (sub) sub.textContent = '지금은 좌석을 차지하지 않아요. 빈 자리를 누르면 바로 앉습니다.';
+            if (otherBtn) otherBtn.hidden = true;
+          }
+        }
+      }
+      if (inCafe) {
+        if (waiting && full) {
+          if (forceCheck) cafeShowFullModal(true);
+          else if (!cafeLastAllFull) cafeShowFullModal(false);
+        } else if (!full) {
+          cafeFullModalShown = false;
+        }
+        cafeLastAllFull = full;
+      }
+      return { waiting, full, counts: c };
+    }
+    function cafeShowFullModal(force) {
+      const m = document.getElementById('cafe-full-modal'); if (!m) return;
+      if (cafeFullModalShown && !force) return;
+      cafeFullModalShown = true;
+      const txt = document.getElementById('cafe-full-text');
+      if (txt) txt.textContent = '모든 자리가 채워져 있어 앉을 수 없습니다. 빈 자리가 생기면 다시 시도해 주세요.';
+      m.hidden = false;
+    }
+    function cafeHideFullModal() { const m = document.getElementById('cafe-full-modal'); if (m) m.hidden = true; }
+    function cafeApplyMockFullSeats(room) {
+      room.seats.forEach((seat, i) => {
+        if (cafeMockFullFloor && cafeFloorOfSeat(seat.seatNumber) !== cafeMockFullFloor) return;
+        if (!seat.occupant) seat.occupant = {
+          id: 'mock-full-' + seat.seatNumber, nickname: '손님 ' + String(seat.seatNumber).padStart(2, '0'),
+          status: '카페에서 쉬는 중', avatarEmoji: ['🦊', '🐱', '🐰', '🐻'][i % 4],
+          photoDataUrl: '', avatarConfig: null, isUser: false
+        };
+      });
+    }
+    function cafeSetMockFull(on, floor) {
+      const room = cafeLobbyRoom(); if (!room) return false;
+      cafeMockFullSeats = Boolean(on);
+      cafeMockFullFloor = cafeMockFullSeats && (Number(floor) === 1 || Number(floor) === 2) ? Number(floor) : 0;
+      if (cafeMockFullSeats) {
+        cafeEnterWaitingMode();
+        cafeApplyMockFullSeats(room);
+        cafeLastAllFull = false; cafeFullModalShown = false; cafeHideFullModal();
+        renderCafeLounge();
+        cafeUpdateWaitingUI(true);
+      } else {
+        room.seats.forEach(seat => { if (seat.occupant && /^mock-full-/.test(String(seat.occupant.id || ''))) seat.occupant = null; });
+        cafeFullModalShown = false; cafeLastAllFull = false; cafeHideFullModal();
+        renderCafeLounge();
+        try { cafeLobbyResolveSeats(); } catch (err) {}
+        cafeUpdateWaitingUI();
+      }
+      return true;
     }
 
     function cafeLobbyUpdateSeatNode(node, seat, room) {
@@ -6778,6 +6967,7 @@
       cafeLobbyUpdateOccupancy();
       try { cafeLobbyUpdateMobileCards(room); } catch (err) {}
       try { cafeVoiceApplyHeadsets(); } catch (err) {}
+      try { cafeUpdateWaitingUI(); } catch (err) {}
     }
 
     /* ---------- 창밖 날씨 / 이모지 인사 ---------- */
@@ -6983,6 +7173,15 @@
       get yieldingTo() { return cafeLobbyYieldDoc ? String(cafeLobbyYieldDoc.sessionId || '') : null; },
       get docIsMine() { return cafeLobbyDocIsMine(); },
       get seatUpdatedAt() { return cafeLobbySeatUpdatedAt; },
+      get waitingMode() { return Boolean(state.cafe && state.cafe.waitingMode); },
+      get fullModalOpen() { const m = document.getElementById('cafe-full-modal'); return Boolean(m && !m.hidden); },
+      get waitingBannerOpen() { const b = document.getElementById('cafe-waiting-banner'); return Boolean(b && !b.hidden); },
+      mockFull(on, floor) { return cafeSetMockFull(on, floor); },
+      occupancy() {
+        const room = cafeLobbyRoom(); const c = cafeSeatCounts(room);
+        const my = room ? getMySeatNumberInRoom(room) : null;
+        return { total: c.total, used: c.used, f1: { ...c.f1 }, f2: { ...c.f2 }, mySeat: my ? Number(my) : null, waiting: Boolean(state.cafe && state.cafe.waitingMode) };
+      },
       get seatDocs() {
         return cafeLobbySeatDocs.map(entry => ({
           id: entry.id,
@@ -10426,6 +10625,7 @@ const AV_HAIR_BEHIND = {};
       const p = state.profile;
       const mainRoom = state.cafe.rooms['room-1'];
       if (!mainRoom || !Array.isArray(mainRoom.seats)) return;
+      // 대기 모드에서는 어느 좌석에도 내 캐릭터를 앉히지 않습니다. (자동 착석 금지)
       if (state.cafe.waitingMode) {
         Object.values(state.cafe.rooms).forEach(room => {
           if (room && Array.isArray(room.seats)) room.seats.forEach(seat => {
@@ -10435,40 +10635,42 @@ const AV_HAIR_BEHIND = {};
         return;
       }
       let userOccupant = null;
-      let previousSeat = null;
       Object.entries(state.cafe.rooms).forEach(([roomId, room]) => {
         if (!room || !Array.isArray(room.seats)) return;
         room.seats.forEach(seat => {
           if (seat.occupant && seat.occupant.isUser) {
-            if (!userOccupant) { userOccupant = { ...seat.occupant }; previousSeat = seat.seatNumber; }
-            if (roomId !== 'room-1' || seat !== mainRoom.seats.find(s => s.occupant && s.occupant.isUser)) seat.occupant = null;
+            if (roomId === 'room-1' && !userOccupant) { userOccupant = { ...seat.occupant }; }
+            else seat.occupant = null;
           }
         });
       });
-      let mainSeat = mainRoom.seats.find(seat => seat.occupant && seat.occupant.isUser);
-      if (!mainSeat && userOccupant) {
-        const target = mainRoom.seats.find(seat => !seat.occupant) || mainRoom.seats[0];
-        target.occupant = userOccupant;
-        mainSeat = target;
-      }
+      // 내 자리가 없으면(대기 모드에서 직접 자리를 고르지 않았으면) 빈 자리에 자동으로 앉히지 않습니다.
+      const mainSeat = mainRoom.seats.find(seat => seat.occupant && seat.occupant.isUser);
       if (!mainSeat) {
-        const preferred = Number(state.cafe.lastSeat) || 0;
-        const preferredFree = preferred ? mainRoom.seats.find(seat => Number(seat.seatNumber) === preferred && !seat.occupant) : null;
-        const empty = preferredFree || mainRoom.seats.find(seat => !seat.occupant);
-        if (empty) {
-          empty.occupant = {
-            id:p.clientId, nickname:p.nickname||'작가님', status:p.status||'집필 집중 중 ✍️',
-            avatarEmoji:p.avatarEmoji||'🦊', photoDataUrl:p.photoDataUrl||'', avatarConfig:cafeSanitizeAvatarConfig(p.avatarConfig), isUser:true, isLiveTab:true
-          };
-          mainSeat = empty;
-        }
-      }
-      if (mainSeat && mainSeat.occupant) {
-        Object.assign(mainSeat.occupant, {
-          id:p.clientId, nickname:p.nickname||'작가님', status:p.status||'집필 집중 중 ✍️',
-          avatarEmoji:p.avatarEmoji||'🦊', photoDataUrl:p.photoDataUrl||'', avatarConfig:cafeSanitizeAvatarConfig(p.avatarConfig), isUser:true, isLiveTab:true
+        state.cafe.waitingMode = true;
+        Object.values(state.cafe.rooms).forEach(room => {
+          if (room && Array.isArray(room.seats)) room.seats.forEach(seat => {
+            if (seat.occupant && seat.occupant.isUser) seat.occupant = null;
+          });
         });
+        return;
       }
+      Object.assign(mainSeat.occupant, {
+        id:p.clientId, nickname:p.nickname||'작가님', status:p.status||'집필 집중 중 ✍️',
+        avatarEmoji:p.avatarEmoji||'🦊', photoDataUrl:p.photoDataUrl||'', avatarConfig:cafeSanitizeAvatarConfig(p.avatarConfig), isUser:true, isLiveTab:true
+      });
+    }
+
+    // 카페에 들어올 때(또는 계정이 바뀔 때) 항상 대기 모드로 되돌립니다.
+    // 저장된 내 좌석 표시는 지우되 마지막으로 앉았던 자리(lastSeat)는 기억해 둡니다.
+    function cafeEnterWaitingMode() {
+      if (!state.cafe) return;
+      Object.values(state.cafe.rooms || {}).forEach(room => {
+        if (room && Array.isArray(room.seats)) room.seats.forEach(seat => {
+          if (seat.occupant && seat.occupant.isUser) seat.occupant = null;
+        });
+      });
+      state.cafe.waitingMode = true;
     }
 
     function getMySeatNumberInRoom(room) {
@@ -10618,6 +10820,7 @@ const AV_HAIR_BEHIND = {};
       try { refreshDeskChatPanels(); } catch (err) {}
       try { refreshDeskPencilStates(); } catch (err) {}
       try { renderCafeMiniPreview(true); } catch (err) {}
+      try { cafeUpdateWaitingUI(); } catch (err) {}
       if (!opts || opts.persist !== false) { try { persistState(); } catch (err) {} }
     }
     (function bindCafeFloorTabs() {
@@ -11023,6 +11226,7 @@ const AV_HAIR_BEHIND = {};
       resizeCafeWeatherCanvas();
       try { refreshDeskChatPanels(); } catch (err) {}
       try { redrawCafeSpeakingDots(); } catch (err) {}
+      try { cafeUpdateWaitingUI(); } catch (err) {}
     }
 
     // 좌석 버튼 클릭 처리 (PC 평면도 + 모바일 자리 목록 공용)
@@ -11031,6 +11235,11 @@ const AV_HAIR_BEHIND = {};
       const seat = roomData.seats.find(item => Number(item.seatNumber) === seatNumber);
       if (!seat) return;
       const occ = seat.occupant;
+      // 대기 모드에서 60석이 모두 차 있으면 안내 팝업을 다시 띄웁니다.
+      if (state.cafe.waitingMode) {
+        const cnt = cafeSeatCounts(roomData);
+        if (cnt.total > 0 && cnt.used >= cnt.total) { cafeLastAllFull = false; cafeUpdateWaitingUI(true); return; }
+      }
       const seatType = getCafeSeatType(seatNumber);
       if (!occ) {
         state.cafe.waitingMode = false;
@@ -14284,6 +14493,15 @@ const AV_HAIR_BEHIND = {};
         persistState(true);
         showToast('대기 모드로 전환했어요. 어떤 공간에도 착석하지 않았습니다.');
       };
+      // 대기 모드 배너의 다른 층 이동 버튼 · 만석 안내 팝업 버튼
+      const waitOther = document.getElementById('cafe-waiting-other-floor');
+      if (waitOther) waitOther.onclick = () => { const f = Number(waitOther.dataset.floor) === 2 ? 2 : 1; setCafeFloor(f); };
+      const fullOk = document.getElementById('cafe-full-ok');
+      if (fullOk) fullOk.onclick = cafeHideFullModal;
+      const fullFarm = document.getElementById('cafe-full-farm');
+      if (fullFarm) fullFarm.onclick = () => { cafeHideFullModal(); setCafeFloor(3, { persist: false }); };
+      const fullModal = document.getElementById('cafe-full-modal');
+      if (fullModal) fullModal.addEventListener('click', (e) => { if (e.target === fullModal) cafeHideFullModal(); });
 
       // 뽀모도로 타이머
       bindPomodoroEvents();
@@ -17673,6 +17891,17 @@ ${navList}
       const mineSeat = mine && mine.seat ? Number(mine.seat) : null;
       const remoteSession = mine ? String(mine.sessionId || '') : '';
 
+      // 0) 대기 모드: 자동으로 빈 자리에 앉거나 다른 기기의 자리를 따라가지 않습니다.
+      //    (같은 탭 세션이 새로고침 직전 남긴 좌석 문서만 안전하게 내립니다)
+      if (state.cafe.waitingMode && !current) {
+        cafeLobbyYieldDoc = null;
+        if (mineSeat && (!remoteSession || remoteSession === cafeLobbySessionId)) {
+          cafeLobbyMyClaim = { seat: mineSeat, claimedAt: Number((mine || {}).claimedAt) || now };
+          if (cafeLobbyIsPresenceOwner && cafeLobbyFirstSnapshotAt) cafeLobbyPushPresence(true);
+        }
+        return;
+      }
+
       // 1) 내 문서가 없거나 자리가 없음 → 이 기기가 올릴 차례
       if (!mineSeat) {
         cafeLobbyYieldDoc = null;
@@ -18424,6 +18653,8 @@ ${navList}
         if (prevNickname && prevNickname !== '작가님') state.profile.nickname = prevNickname;
       }
       mobileCafeSelectedZoneId = null;
+      // 계정을 바꿨을 때도 자동으로 빈 자리에 앉히지 않고 대기 모드로 시작합니다.
+      try { cafeEnterWaitingMode(); } catch (err) {}
       injectAllCustomFonts();
       applyTheme(state.theme || 'light');
       renderSidebar();
@@ -18716,7 +18947,7 @@ ${navList}
       } else {
         state = fresh;
       }
-      // 이전 버전에서 저장된 가상 손님(npc-*)과 다른 탭에서 남은 유령 좌석 정리: 내 자리만 남김
+      // 이전 버전에서 저장된 가상 손님(npc-*)과 다른 탭에서 남은 유령 좌석 정리
       try {
         Object.values(state.cafe.rooms || {}).forEach(room => {
           if (!room || !Array.isArray(room.seats)) return;
@@ -18725,6 +18956,8 @@ ${navList}
           });
         });
       } catch (err) { console.warn('좌석 정리 실패:', err); }
+      // 카페 링크로 들어오면 예전에 앉았던 자리가 저장돼 있어도 자동 착석하지 않고 대기 모드로 시작합니다.
+      try { cafeEnterWaitingMode(); } catch (err) {}
     }
 
     // 화면만 다시 그립니다. (이벤트 리스너는 한 번만 붙입니다)
@@ -18831,13 +19064,20 @@ ${navList}
     const FARM_ZONE_N = 20, FARM_ZONE_COUNT = 5;     // 5구역 × 20칸 (저장 인덱스 p000~p099 그대로)
     const FARM_ZONE_RANGES = [[1, 20], [21, 40], [41, 60], [61, 80], [81, 100]];
     const FARM_PLOTNAME_MAX = 16;
-    const FARM_DECOR_MAX_PROPS = 3;
+    const FARM_DECOR_MAX_PROPS = 5;
+    const FARM_EMPTY_TTL_MS = 10 * 24 * 60 * 60 * 1000;   // 미파종 빈 밭 자동 해제(10일)
+    const FARM_EMPTY_RELEASE_DAYS = 10;
     const FARM_FENCES = [
       { id: 'wood', name: '기본 원목' },
       { id: 'stone', name: '돌담' },
       { id: 'picket', name: '흰 피켓 울타리' },
       { id: 'bamboo', name: '대나무 울타리' },
-      { id: 'brick', name: '벽돌 화단' }
+      { id: 'brick', name: '벽돌 화단' },
+      { id: 'lattice', name: '격자 울타리' },
+      { id: 'vine', name: '꽃덩굴 울타리' },
+      { id: 'hedge', name: '초록 생울타리' },
+      { id: 'cobble', name: '둥근 자갈 테두리' },
+      { id: 'iron', name: '검은 철제 울타리' }
     ];
     const FARM_PROPS = [
       { id: 'lantern', name: '미니 랜턴' },
@@ -18849,14 +19089,31 @@ ${navList}
       { id: 'can', name: '물뿌리개 통' },
       { id: 'mushroom', name: '버섯 무리' },
       { id: 'flag', name: '표지판 깃발' },
-      { id: 'catbed', name: '고양이 방석' }
+      { id: 'catbed', name: '고양이 방석' },
+      { id: 'barrel', name: '나무 배럴' },
+      { id: 'logbench', name: '통나무 벤치' },
+      { id: 'mailbox', name: '우편함' },
+      { id: 'pinwheel', name: '미니 풍차' },
+      { id: 'pebbles', name: '조약돌 탑' },
+      { id: 'teapot', name: '찻주전자 테이블' },
+      { id: 'pond', name: '작은 연못' },
+      { id: 'birdbath', name: '새 목욕탕' },
+      { id: 'haystack', name: '볏짚 더미' },
+      { id: 'bucket', name: '물 양동이' },
+      { id: 'redmushroom', name: '빨간 버섯' },
+      { id: 'cat', name: '작은 고양이' }
     ];
     const FARM_GROUNDS = [
       { id: 'grass', name: '기본 잔디' },
       { id: 'stones', name: '돌 징검다리' },
       { id: 'petals', name: '꽃잎 흩날림' },
       { id: 'leaves', name: '낙엽' },
-      { id: 'clover', name: '하얀 클로버' }
+      { id: 'clover', name: '하얀 클로버' },
+      { id: 'dandelion', name: '민들레' },
+      { id: 'puddle', name: '물웅덩이' },
+      { id: 'shells', name: '조개·모래' },
+      { id: 'pebbletrail', name: '작은 돌길' },
+      { id: 'moss', name: '초록 이끼' }
     ];
     const FARM_FENCE_IDS = FARM_FENCES.map(x => x.id);
     const FARM_PROP_IDS = FARM_PROPS.map(x => x.id);
@@ -18911,6 +19168,8 @@ ${navList}
 
     let farmDecorDraft = null;         // { plotName, fence, props[], ground } 실시간 미리보기용
     let farmDecorIdx = -1;
+    let farmDecorNewClaim = false;      // 빈 밭을 새로 선점하는 꾸미기인지
+    let farmGoalEdit = null;            // 목표 수정 모달 초안
 
     const farmWorldCv = document.createElement('canvas');
     farmWorldCv.width = FARM_LAYOUT_PC.worldW; farmWorldCv.height = FARM_LAYOUT_PC.worldH;
@@ -18924,8 +19183,36 @@ ${navList}
     function farmPid(i) { return 'p' + String(i).padStart(3, '0'); }
     function farmPidToIdx(pid) { const s = String(pid || ''); if (!/^p\d{3}$/.test(s)) return -1; const n = Number(s.slice(1)); return n >= 0 && n < FARM_N ? n : -1; }
     function farmToday() { return Math.floor((Date.now() + FARM_KST_MS) / FARM_DAY_MS); }
+    function farmDayToDateStr(day) { try { return new Date(Number(day) * FARM_DAY_MS).toISOString().slice(0, 10); } catch (err) { return ''; } }
+    function farmDateStrToDay(str) { const t = Date.parse(String(str || '') + 'T00:00:00Z'); return Number.isFinite(t) ? Math.floor(t / FARM_DAY_MS) : NaN; }
     function farmIsPreviewPlot(p) { return !!(p && p.ownerUid === FARM_PREVIEW_UID); }
     function farmTodayFor(p) { return farmToday() + (farmIsPreviewPlot(p) ? (farmPreview.off | 0) : 0); }
+    // 빈 밭(씨앗을 아직 심지 않았거나 수확·정리 후 다시 심지 않은 밭) 판별과 10일 자동 해제 계산
+    function farmIsEmptyPlot(p) { return Boolean(p && p.empty === true); }
+    function farmHasCrop(p) { return Boolean(p && !p.empty && Array.isArray(p.tasks) && p.tasks.length > 0); }
+    function farmNowFor(p) { return Date.now() + (farmIsPreviewPlot(p) ? (farmPreview.off | 0) * FARM_DAY_MS : 0); }
+    function farmEmptySinceMs(p) {
+      if (!farmIsEmptyPlot(p)) return 0;
+      return Number(p.emptySince) || Number(p.claimedAt) || 0;
+    }
+    function farmIsExpiredEmptyPlot(p, nowMs) {
+      if (!farmIsEmptyPlot(p)) return false;
+      const since = farmEmptySinceMs(p);
+      if (!since) return false;
+      const now = typeof nowMs === 'number' ? nowMs : farmNowFor(p);
+      return now - since >= FARM_EMPTY_TTL_MS;
+    }
+    function farmEmptyRemainMs(p) {
+      const since = farmEmptySinceMs(p); if (!since) return 0;
+      return Math.max(0, FARM_EMPTY_TTL_MS - (farmNowFor(p) - since));
+    }
+    function farmEmptyRemainText(p) {
+      const ms = farmEmptyRemainMs(p);
+      if (ms <= 0) return '곧 자동 해제';
+      const days = Math.ceil(ms / FARM_DAY_MS);
+      if (ms < FARM_DAY_MS) return '약 ' + Math.max(1, Math.ceil(ms / 3600000)) + '시간 남음';
+      return days + '일 남음';
+    }
     function farmZoneOf(i) { return Math.max(0, Math.min(FARM_ZONE_COUNT - 1, Math.floor((Number(i) || 0) / FARM_ZONE_N))); }
     function farmZoneGeomInfo() { return (farmView.cssW && farmView.cssW < 560) ? FARM_LAYOUT_M : FARM_LAYOUT_PC; }
     function farmEnsureWorldCanvas() {
@@ -18947,9 +19234,9 @@ ${navList}
       return { bx, by, cx: bx + lay.bedW / 2, cy: by + lay.bedH / 2, standX: bx + Math.round(lay.bedW * 0.28), standY: by + lay.bedH + 10, cellX, cellY, c, r };
     }
     function farmPlotAt(i) { return (i >= 0 && i < FARM_N) ? (farmPlotsCache[farmPid(i)] || null) : null; }
-    function farmPlanted() { let n = 0; for (let i = 0; i < FARM_N; i++) if (farmPlotsCache[farmPid(i)]) n++; return n; }
-    function farmPlantedReal() { let n = 0; for (let i = 0; i < FARM_N; i++) { const p = farmPlotsCache[farmPid(i)]; if (p && !farmIsPreviewPlot(p)) n++; } return n; }
-    function farmPlantedInZone(z) { let n = 0; const base = z * FARM_ZONE_N; for (let l = 0; l < FARM_ZONE_N; l++) if (farmPlotsCache[farmPid(base + l)]) n++; return n; }
+    function farmPlanted() { let n = 0; for (let i = 0; i < FARM_N; i++) if (farmHasCrop(farmPlotsCache[farmPid(i)])) n++; return n; }
+    function farmPlantedReal() { let n = 0; for (let i = 0; i < FARM_N; i++) { const p = farmPlotsCache[farmPid(i)]; if (farmHasCrop(p) && !farmIsPreviewPlot(p)) n++; } return n; }
+    function farmPlantedInZone(z) { let n = 0; const base = z * FARM_ZONE_N; for (let l = 0; l < FARM_ZONE_N; l++) if (farmHasCrop(farmPlotsCache[farmPid(base + l)])) n++; return n; }
     function farmFirstFree() { for (let i = 0; i < FARM_N; i++) if (!farmPlotsCache[farmPid(i)]) return i; return -1; }
     function farmFirstFreeInZone(z) { const base = z * FARM_ZONE_N; for (let l = 0; l < FARM_ZONE_N; l++) if (!farmPlotsCache[farmPid(base + l)]) return base + l; return -1; }
 
@@ -18961,6 +19248,7 @@ ${navList}
       return p.tasks.reduce((a, k) => a + Math.min(1, k.log.length / k.n), 0) / p.tasks.length;
     }
     function farmInfo(p) {
+      if (!farmHasCrop(p)) return { day: 0, over: 0, miss: 0, gap: 0, total: 0, daily: 0, wet: 0, anyWater: false, done: false, dead: false };
       const today = farmTodayFor(p);
       const day = today - p.start, over = day - p.due;
       let miss = 0, gap = 0, total = 0, daily = 0, wet = 0, anyWater = false;
@@ -18979,7 +19267,7 @@ ${navList}
     function farmTier(miss, goal) { return !miss ? 'S' : (miss <= goal * 0.2 ? 'B' : (miss <= goal * 0.5 ? 'C' : 'D')); }
     function farmGrade(p, i) { const t = farmTier(i.miss, i.total); return (i.over > 0 && t === 'S') ? 'B' : t; }
     function farmNeedsWater(p, i) {
-      if (!p) return false;
+      if (!farmHasCrop(p)) return false;
       i = i || farmInfo(p);
       if (i.dead) return false;
       return p.tasks.some(k => k.t === 'daily' && !farmFin(k) && !k.log.includes(farmPer(p, k)));
@@ -19006,13 +19294,14 @@ ${navList}
     function farmPlotLabelForDraw(p, i) {
       if (farmPanelMode === 'decor' && farmDecorIdx === i && farmDecorDraft) {
         const n = String(farmDecorDraft.plotName || '').trim().slice(0, FARM_PLOTNAME_MAX);
-        return n || ((p && p.ownerName ? p.ownerName : '작가') + '의 밭');
+        return n || ((p && p.ownerName ? p.ownerName : farmMyName()) + '의 밭');
       }
       return farmPlotLabel(p);
     }
 
     function farmNormalizePlot(raw) {
       if (!raw || typeof raw !== 'object') return null;
+      const ownerUid = farmStr(raw.ownerUid, 128);
       const tasksRaw = Array.isArray(raw.tasks) ? raw.tasks.slice(0, FARM_MAX_TASKS) : [];
       const tasks = tasksRaw.map(k => {
         if (!k || typeof k !== 'object') return null;
@@ -19020,18 +19309,66 @@ ${navList}
         const log = Array.isArray(k.log) ? k.log.filter(x => Number.isInteger(x)).slice(-400) : [];
         return { t, name: farmStr(k.name || '할 일', FARM_TASK_NAME_MAX), every: farmClampInt(k.every, 1, 60, 1), n: farmClampInt(k.n, 1, 365, 1), d: farmClampInt(k.d, 0, FARM_MAX_DAYS, 30), log };
       }).filter(Boolean);
-      if (!tasks.length) return null;
+      // 작물이 없으면 이름·꾸미기만 선점한 빈 밭(10일 지나면 자동 해제)
+      if (!tasks.length) {
+        if (!ownerUid) return null;
+        const claimedAt = Number(raw.claimedAt) || Number(raw.plantedAt) || Number(raw.updatedAt) || 0;
+        const emptySince = Number(raw.emptySince) || claimedAt;
+        const plotName = farmStr(String(raw.plotName || '').trim(), FARM_PLOTNAME_MAX);
+        return {
+          empty: true,
+          ownerUid, ownerName: farmStr(raw.ownerName || '작가님', FARM_OWNER_MAX),
+          avatar: (raw.avatar && typeof raw.avatar === 'object') ? raw.avatar : null,
+          plotName, decor: farmNormalizeDecor(raw.decor),
+          claimedAt, emptySince, updatedAt: Number(raw.updatedAt) || 0
+        };
+      }
       const size = raw.size === 'big' ? 'big' : 'small';
       const kind = size === 'big' ? (FARM_TREE[raw.kind] ? raw.kind : '사과나무') : (FARM_CROP[raw.kind] ? raw.kind : '당근');
       return {
-        ownerUid: farmStr(raw.ownerUid, 128), ownerName: farmStr(raw.ownerName || '작가님', FARM_OWNER_MAX),
+        empty: false,
+        ownerUid, ownerName: farmStr(raw.ownerName || '작가님', FARM_OWNER_MAX),
         avatar: (raw.avatar && typeof raw.avatar === 'object') ? raw.avatar : null,
         name: farmStr(raw.name || '목표', FARM_NAME_MAX), size, kind,
         plotName: farmStr(String(raw.plotName || '').trim(), FARM_PLOTNAME_MAX),
         decor: farmNormalizeDecor(raw.decor),
         due: farmClampInt(raw.due, 1, FARM_MAX_DAYS, 60), limit: farmClampInt(raw.limit, 2, 30, 5),
         start: farmClampInt(raw.start, 0, 9999999, farmToday()), tasks,
-        plantedAt: Number(raw.plantedAt) || 0, updatedAt: Number(raw.updatedAt) || 0
+        plantedAt: Number(raw.plantedAt) || 0, claimedAt: Number(raw.claimedAt) || Number(raw.plantedAt) || 0,
+        emptySince: 0,
+        dueDate: farmStr(raw.dueDate || '', 10), memo: farmStr(raw.memo || '', 120),
+        updatedAt: Number(raw.updatedAt) || 0
+      };
+    }
+    // Firestore에는 정규화된 밭 객체 대신, 빈 밭 전환 시 작물 필드를 지우는 deleteField를 함께 보냅니다.
+    const FARM_CROP_FIELDS = ['name', 'size', 'kind', 'due', 'limit', 'start', 'tasks', 'plantedAt', 'dueDate', 'memo'];
+    function farmPlotWriteValue(plot) {
+      if (!plot) return deleteField();
+      const out = {
+        ownerUid: plot.ownerUid, ownerName: plot.ownerName, avatar: plot.avatar || null,
+        plotName: plot.plotName || '', decor: farmNormalizeDecor(plot.decor),
+        claimedAt: Number(plot.claimedAt) || Number(plot.plantedAt) || Date.now(),
+        emptySince: farmIsEmptyPlot(plot) ? (Number(plot.emptySince) || Number(plot.claimedAt) || Date.now()) : 0,
+        updatedAt: Number(plot.updatedAt) || Date.now()
+      };
+      if (farmIsEmptyPlot(plot)) {
+        FARM_CROP_FIELDS.forEach(k => { out[k] = deleteField(); });
+      } else {
+        out.name = plot.name; out.size = plot.size; out.kind = plot.kind;
+        out.due = plot.due; out.limit = plot.limit; out.start = plot.start; out.tasks = plot.tasks;
+        out.plantedAt = plot.plantedAt;
+        if (plot.dueDate) out.dueDate = String(plot.dueDate).slice(0, 10); else out.dueDate = deleteField();
+        if (plot.memo) out.memo = String(plot.memo).slice(0, 120); else out.memo = deleteField();
+      }
+      return out;
+    }
+    function farmMakeEmptyPlotFrom(plot, now) {
+      const t = Number(now) || Date.now();
+      return {
+        empty: true, ownerUid: plot.ownerUid, ownerName: plot.ownerName, avatar: plot.avatar || null,
+        plotName: plot.plotName || '', decor: farmNormalizeDecor(plot.decor),
+        claimedAt: Number(plot.claimedAt) || Number(plot.plantedAt) || t,
+        emptySince: t, updatedAt: t
       };
     }
 
@@ -19075,9 +19412,66 @@ ${navList}
     function farmSavePreview() { try { localStorage.setItem('seojae.farm.preview', JSON.stringify(farmPreview)); } catch (err) {} }
     function farmRebuildPlots() {
       const map = {};
-      if (farmPreview.on) Object.keys(farmPreview.plots).forEach(pid => { if (farmPidToIdx(pid) >= 0) map[pid] = farmPreview.plots[pid]; });
-      Object.keys(farmRemote.plots || {}).forEach(pid => { if (farmPidToIdx(pid) < 0) return; const p = farmNormalizePlot(farmRemote.plots[pid]); if (p) map[pid] = p; });
+      const now = Date.now();
+      if (farmPreview.on) Object.keys(farmPreview.plots).forEach(pid => {
+        if (farmPidToIdx(pid) < 0) return;
+        const p = farmNormalizePlot(farmPreview.plots[pid]);
+        if (!p || farmIsExpiredEmptyPlot(p, farmNowFor(p))) return;   // 미파종 10일 경과 → 빈 밭
+        map[pid] = p;
+      });
+      Object.keys(farmRemote.plots || {}).forEach(pid => {
+        if (farmPidToIdx(pid) < 0) return;
+        const p = farmNormalizePlot(farmRemote.plots[pid]);
+        if (!p || farmIsExpiredEmptyPlot(p, now)) return;             // 미파종 10일 경과 → 빈 밭
+        map[pid] = p;
+      });
       farmPlotsCache = map;
+    }
+
+    /* ---------- 미파종 빈 밭 10일 경과 자동 해제 ---------- */
+    let farmSweepBusy = false;
+    let farmSweepTried = new Set();
+    function farmSweepExpired() {
+      if (farmSweepBusy) return;
+      const now = Date.now();
+      let previewChanged = false;
+      if (farmPreview.on) {
+        Object.keys(farmPreview.plots || {}).forEach(pid => {
+          const p = farmNormalizePlot(farmPreview.plots[pid]);
+          if (p && farmIsExpiredEmptyPlot(p, farmNowFor(p))) {
+            delete farmPreview.plots[pid];
+            if (farmPreview.cheers) delete farmPreview.cheers[pid];
+            previewChanged = true;
+          }
+        });
+        if (previewChanged) farmSavePreview();
+      }
+      const patches = {};
+      let remoteChanged = false;
+      Object.keys(farmRemote.plots || {}).forEach(pid => {
+        const raw = farmRemote.plots[pid];
+        const p = farmNormalizePlot(raw);
+        if (!p) return;
+        if (farmIsExpiredEmptyPlot(p, now)) {
+          const key = pid + '|' + farmEmptySinceMs(p);
+          if (farmSweepTried.has(key)) { delete farmRemote.plots[pid]; remoteChanged = true; return; }
+          // 권한이 있는 경우(카페회원 · 서버 연결)에만 Firestore 정리. 구경 모드에서는 UI만 빈 밭으로 보여 줍니다.
+          if (farmIsMember() && serverReady && fbDb) {
+            farmSweepTried.add(key);
+            patches[pid] = deleteField();
+            delete farmRemote.plots[pid];
+            remoteChanged = true;
+          }
+        }
+      });
+      if (remoteChanged) { farmRebuildPlots(); farmAfterDataChange(); }
+      else if (previewChanged) { farmRebuildPlots(); farmAfterDataChange(); }
+      if (Object.keys(patches).length) {
+        farmSweepBusy = true;
+        setDoc(farmDocRef(), { farm: { plots: patches, updatedAt: serverTimestamp() } }, { merge: true })
+          .catch(err => console.warn('만료된 빈 밭 정리 실패:', err))
+          .finally(() => { farmSweepBusy = false; });
+      }
     }
     function farmAfterDataChange(first) {
       farmRebuildPlots();
@@ -19085,7 +19479,12 @@ ${navList}
       try { farmRenderZoneTabs(); } catch (err) {}
       if (!farmPlaced && farmState.synced && farmActive) farmPlaceInitial();
       farmUpdateChips();
-      if (farmActive) { if (farmPanelMode === 'auto') farmRenderPanel(); else if (farmPanelMode === 'help') farmRenderPanel(); }
+      if (farmActive) {
+        if (farmPanelMode === 'auto') farmRenderPanel();
+        else if (farmPanelMode === 'help') farmRenderPanel();
+        else if (farmPanelMode === 'decor' && farmDecorIdx >= 0 && farmDecorDraft && !farmPlotAt(farmDecorIdx) && !farmDecorNewClaim) { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmRenderPanel(); }
+      }
+      try { farmSweepExpired(); } catch (err) {}
     }
     function farmSetPreview(on) {
       if (on && farmIsMember()) { farmPreview.on = false; farmSavePreview(); farmRebuildPlots(); farmAfterDataChange(); return; }
@@ -19117,7 +19516,7 @@ ${navList}
       if (plot) farmRemote.plots[pid] = plot; else delete farmRemote.plots[pid];
       farmRebuildPlots(); farmAfterDataChange();
       try {
-        await setDoc(farmDocRef(), { farm: { plots: { [pid]: plot === null ? deleteField() : plot }, updatedAt: serverTimestamp() } }, { merge: true });
+        await setDoc(farmDocRef(), { farm: { plots: { [pid]: plot === null ? deleteField() : farmPlotWriteValue(plot) }, updatedAt: serverTimestamp() } }, { merge: true });
         return true;
       } catch (err) {
         console.warn('농장 밭 저장 실패:', err);
@@ -19127,16 +19526,21 @@ ${navList}
       }
     }
 
-    async function farmHarvestWrite(pid, entry) {
-      if (farmPreview.on && farmIsPreviewPlot(farmPlotsCache[pid] || { ownerUid: FARM_PREVIEW_UID })) {
-        delete farmPreview.plots[pid]; if (farmPreview.cheers) delete farmPreview.cheers[pid];
+    async function farmHarvestWrite(pid, entry, prevPlot) {
+      const now = Date.now();
+      // 수확·정리 뒤에는 밭을 지우지 않고 '빈 밭(이름·꾸미기 유지)'으로 남깁니다.
+      // 10일 안에 다시 심지 않으면 farmSweepExpired가 자동으로 빈 밭을 되돌립니다.
+      const next = prevPlot ? farmMakeEmptyPlotFrom(prevPlot, now) : null;
+      if (farmPreview.on && farmIsPreviewPlot(prevPlot || farmPlotsCache[pid] || { ownerUid: FARM_PREVIEW_UID })) {
+        if (next) farmPreview.plots[pid] = next; else delete farmPreview.plots[pid];
+        if (farmPreview.cheers) delete farmPreview.cheers[pid];
         farmPreview.barn.unshift(entry); farmPreview.barn = farmPreview.barn.slice(0, 60);
         farmSavePreview(); farmRebuildPlots(); farmAfterDataChange();
         return true;
       }
       if (!farmIsMember() || !serverReady || !fbDb) { farmShowGuard(); return false; }
       farmSnapshotRemote();
-      delete farmRemote.plots[pid];
+      if (next) farmRemote.plots[pid] = next; else delete farmRemote.plots[pid];
       farmRemote.barn[entry.id] = entry;
       // 오래된 수확 소식 정리 (최근 100개·120일만 남김)
       const keys = Object.keys(farmRemote.barn);
@@ -19146,7 +19550,7 @@ ${navList}
       drop.forEach(k => { if (k !== entry.id) { barnPatch[k] = deleteField(); delete farmRemote.barn[k]; } });
       farmRebuildPlots(); farmAfterDataChange();
       try {
-        await setDoc(farmDocRef(), { farm: { plots: { [pid]: deleteField() }, barn: barnPatch, updatedAt: serverTimestamp() } }, { merge: true });
+        await setDoc(farmDocRef(), { farm: { plots: { [pid]: next ? farmPlotWriteValue(next) : deleteField() }, barn: barnPatch, updatedAt: serverTimestamp() } }, { merge: true });
         return true;
       } catch (err) {
         console.warn('농장 수확 저장 실패:', err);
@@ -19269,7 +19673,7 @@ ${navList}
         if (farmPreview.on) me.textContent = '🪴 미리보기(로컬) · 이 기기에만 저장';
         else if (farmIsMember()) {
           const mi = farmOwnIdx(farmMyUid()); const p = mi >= 0 ? farmPlotAt(mi) : null;
-          me.textContent = p ? ('🌱 내 밭 ' + String(mi + 1).padStart(2, '0') + '번 · 🪧 ' + farmPlotLabel(p) + ' · ' + p.name) : ('🌱 ' + farmMyName() + '님 · 아직 빈 밭');
+          me.textContent = p ? ('🌱 내 밭 ' + String(mi + 1).padStart(2, '0') + '번 · 🪧 ' + farmPlotLabel(p) + (farmIsEmptyPlot(p) ? ' · 빈 밭(' + farmEmptyRemainText(p) + ')' : ' · ' + p.name)) : ('🌱 ' + farmMyName() + '님 · 아직 빈 밭');
         } else me.textContent = '👀 게스트 구경 중 · 경작은 카페회원만';
       }
       const latest = document.getElementById('farm-latest-harvest');
@@ -19283,7 +19687,7 @@ ${navList}
       P.hidden = false;
       if (farmPanelMode === 'seed') { farmRenderSeedPanel(); return; }
       if (farmPanelMode === 'help') { farmRenderHelpPanel(); return; }
-      if (farmPanelMode === 'decor' && farmDecorDraft && farmDecorIdx >= 0 && farmPlotAt(farmDecorIdx)) { farmRenderDecorPanel(); return; }
+      if (farmPanelMode === 'decor' && farmDecorDraft && farmDecorIdx >= 0 && (farmPlotAt(farmDecorIdx) || farmDecorNewClaim)) { farmRenderDecorPanel(); return; }
       const idx = farmNearIdx >= 0 ? farmNearIdx : farmSelectedIdx;
       P.innerHTML = farmPlotCardHtml(idx >= 0 ? idx : -1);
       farmDrawPanelCanvas(P);
@@ -19323,9 +19727,30 @@ ${navList}
         const isGuest = !farmIsMember() && !farmPreview.on;
         return '<div class="farm-card">' + (farmPreview.on ? farmPreviewBannerHtml() : '') +
           '<div class="farm-card-head"><strong>' + pad + '번 칸 · 빈 밭</strong><span class="farm-card-tag">빈 밭</span></div>' +
-          '<p class="farm-meta">' + (isGuest ? '카페회원 등록 후 이 밭에 나만의 목표 씨앗을 심을 수 있어요.' : '이 밭에 🌰 씨앗을 심어 목표를 키워보세요.') + '</p>' +
-          '<div class="farm-actions">' + (farmPreview.on && farmOwnIdx(FARM_PREVIEW_UID) >= 0 ? '' : '<button type="button" class="farm-btn farm-btn-primary" data-farm-seed-at="' + idx + '">🌰 여기에 씨앗 심기</button>') +
+          '<p class="farm-meta">' + (isGuest ? '카페회원 등록 후 이 밭에 이름을 붙이고 나만의 목표 씨앗을 심을 수 있어요.' : '이 밭에 🌰 씨앗을 심거나, 아무것도 안 심어도 🪧 밭 이름과 꾸미기로 먼저 선점할 수 있어요.') + '</p>' +
+          '<div class="farm-actions">' + (farmPreview.on && farmOwnIdx(FARM_PREVIEW_UID) >= 0 ? '' : '<button type="button" class="farm-btn farm-btn-primary" data-farm-seed-at="' + idx + '">🌰 여기에 씨앗 심기</button><button type="button" class="farm-btn" data-farm-decor="' + idx + '">🪧 밭 이름·꾸미기</button>') +
           '<button type="button" class="farm-btn" data-farm-action="free">🔎 빈 밭 찾기</button></div></div>';
+      }
+      // 이름·꾸미기만 선점한 빈 밭 (씨앗 미파종 · 10일 지나면 자동 해제)
+      if (farmIsEmptyPlot(p)) {
+        const mine = farmIsMine(p);
+        const head = '<div class="farm-card-head"><div class="farm-owner">' + farmOwnerMiniHtml(p) + '<strong>' + escapeHtml(p.ownerName) + '</strong><span class="farm-card-tag farm-plotname-tag">🪧 ' + escapeHtml(farmPlotLabel(p)) + '</span><span class="farm-card-tag">' + pad + '번 칸 · 빈 밭</span></div>' +
+          '<span class="farm-card-tag">' + (mine ? '🌱 내 밭' : '👀 구경 카드') + '</span></div>';
+        const note = '<p class="farm-meta" style="margin:4px 0 0">' + (mine ? '아직 씨앗을 심지 않은 내 빈 밭이에요. 🌰 씨앗을 심으면 이 이름과 꾸미기를 그대로 이어서 키워요.' : escapeHtml(p.ownerName) + '님이 이름과 꾸미기로 선점해 둔 빈 밭이에요. 아직 씨앗을 심지 않았어요.') + '</p>';
+        const decorLine = '<div class="farm-card-row" style="margin-top:4px"><span class="farm-meta">🎨 ' + escapeHtml(farmDecorSummary(p)) + '</span></div>';
+        const remainRow = '<div class="farm-card-row" style="margin-top:5px"><span class="farm-empty-left">⏳ 미파종 자동 해제까지 ' + escapeHtml(farmEmptyRemainText(p)) + '</span></div>';
+        let actions;
+        if (mine) {
+          actions = '<div class="farm-actions">' +
+            '<button type="button" class="farm-btn farm-btn-primary" data-farm-seed-at="' + idx + '">🌰 여기에 씨앗 심기</button>' +
+            '<button type="button" class="farm-btn" data-farm-decor="' + idx + '">✏️ 밭 이름·주변 꾸미기</button>' +
+            '<button type="button" class="farm-btn" data-farm-action="free">🔎 빈 밭 찾기</button></div>';
+          if (farmPreview.on) actions += farmPreviewMiniNote();
+        } else {
+          actions = '<div class="farm-actions"><button type="button" class="farm-btn" data-farm-action="free">🔎 빈 밭 찾기</button></div>' +
+            ((!farmIsMember() && !farmPreview.on) ? '<p class="farm-meta">구경만 가능해요. 경작과 꾸미기는 카페회원 등록 후!</p>' : '');
+        }
+        return '<div class="farm-card">' + (farmPreview.on && mine ? farmPreviewBannerHtml() : '') + head + note + decorLine + remainRow + actions + '</div>';
       }
       const info = farmInfo(p), prog = farmProgress(p), pct = Math.floor(prog * 100);
       const mine = farmIsMine(p);
@@ -19346,7 +19771,8 @@ ${navList}
       const head = '<div class="farm-card-head"><div class="farm-owner">' + farmOwnerMiniHtml(p) + '<strong>' + escapeHtml(p.ownerName) + '</strong><span class="farm-card-tag farm-plotname-tag">🪧 ' + escapeHtml(farmPlotLabel(p)) + '</span><span class="farm-card-tag">' + pad + '번 칸 · ' + (isBig ? '큰 목표 🌳' : '작은 목표') + '</span></div>' +
         '<span class="farm-card-tag">' + (mine ? '🌱 내 밭' : '👀 구경 카드') + '</span></div>';
       const decorLine = '<div class="farm-card-row" style="margin-top:4px"><span class="farm-meta">🎨 ' + escapeHtml(farmDecorSummary(p)) + '</span></div>';
-      const titleRow = '<div class="farm-card-row" style="margin-bottom:5px"><strong style="font-size:14.5px">' + escapeHtml(p.name) + '</strong><span class="farm-meta">(' + escapeHtml(p.kind) + ')</span></div>';
+      const titleRow = '<div class="farm-card-row" style="margin-bottom:5px"><strong style="font-size:14.5px">' + escapeHtml(p.name) + '</strong><span class="farm-meta">(' + escapeHtml(p.kind) + ')' + (p.dueDate ? ' · 기한 ' + escapeHtml(String(p.dueDate).replace(/-/g, '.')) : '') + '</span></div>' +
+        (p.memo ? '<p class="farm-memo">📝 ' + escapeHtml(p.memo) + '</p>' : '');
       const progRow = '<div class="farm-card-row"><div class="farm-progress" title="' + pct + '%"><i style="width:' + Math.max(2, Math.min(100, pct)) + '%"></i></div><strong>' + pct + '%</strong></div>';
       const metaLine = '<div class="farm-meta" style="margin-top:5px">' + gradeTxt + '</div>';
       let extra = '';
@@ -19354,6 +19780,7 @@ ${navList}
         const canWater = farmNeedsWater(p, info);
         extra = '<div class="farm-actions">' +
           (canWater ? '<button type="button" class="farm-btn farm-btn-primary" data-farm-water="' + idx + '">🚿 오늘 물주기</button>' : '') +
+          '<button type="button" class="farm-btn" data-farm-goaledit="' + idx + '">✏️ 목표 수정</button>' +
           '<button type="button" class="farm-btn" data-farm-decor="' + idx + '">✏️ 밭 이름·주변 꾸미기</button>' +
           '<button type="button" class="farm-btn" data-farm-hoe="' + idx + '">🌙 낫으로 정리</button>' +
           '<button type="button" class="farm-btn" data-farm-action="barn">📦 수확 상태창</button></div>';
@@ -19393,17 +19820,24 @@ ${navList}
       if (!farmIsMember() && !farmPreview.on) { farmShowGuard(); return; }
       const uid = farmNowOwnerUid();
       const mineIdx = farmOwnIdx(uid);
+      let idx = -1;
       if (mineIdx >= 0) {
-        farmPanelMode = 'auto'; farmGoToPlot(mineIdx); farmSay('한 사람당 1칸이에요! 이미 가꾸는 밭을 열었어요.');
-        return;
+        const mp = farmPlotAt(mineIdx);
+        if (farmHasCrop(mp)) {
+          farmPanelMode = 'auto'; farmGoToPlot(mineIdx); farmSay('한 사람당 1칸이에요! 이미 가꾸는 밭을 열었어요.');
+          return;
+        }
+        // 이름·꾸미기만 선점해 둔 내 빈 밭에는 그 밭에 씨앗을 심습니다. (이름·꾸미기 유지)
+        idx = mineIdx;
+      } else {
+        idx = (Number.isInteger(targetIdx) && targetIdx >= 0 && targetIdx < FARM_N && !farmPlotAt(targetIdx)) ? targetIdx : -1;
+        if (idx < 0 && farmNearIdx >= 0 && !farmPlotAt(farmNearIdx)) idx = farmNearIdx;
+        if (idx < 0) idx = farmFirstFreeInZone(farmZone);
+        if (idx < 0) idx = farmFirstFree();
+        if (idx < 0) { farmSay('100칸이 모두 경작 중이에요! 누군가 수확하면 빈 밭이 생겨요.'); return; }
       }
-      let idx = (Number.isInteger(targetIdx) && targetIdx >= 0 && targetIdx < FARM_N && !farmPlotAt(targetIdx)) ? targetIdx : -1;
-      if (idx < 0 && farmNearIdx >= 0 && !farmPlotAt(farmNearIdx)) idx = farmNearIdx;
-      if (idx < 0) idx = farmFirstFreeInZone(farmZone);
-      if (idx < 0) idx = farmFirstFree();
-      if (idx < 0) { farmSay('100칸이 모두 경작 중이에요! 누군가 수확하면 빈 밭이 생겨요.'); return; }
       if (farmZoneOf(idx) !== farmZone) farmSetZone(farmZoneOf(idx));
-      farmSeedTargetIdx = idx; farmPanelMode = 'seed'; farmRenderPanel();
+      farmSeedTargetIdx = idx; farmSelectedIdx = idx; farmPanelMode = 'seed'; farmRenderPanel();
       setTimeout(() => { try { farmRevealPanel(); } catch (err) {} }, 50);
       setTimeout(() => { const el = document.getElementById('farm-nm'); if (el) { try { el.focus({ preventScroll: true }); } catch (err) {} } }, 120);
     }
@@ -19412,10 +19846,13 @@ ${navList}
       const idx = farmSeedTargetIdx;
       if (idx < 0) { P.innerHTML = farmPlotCardHtml(-1); farmDrawPanelCanvas(P); return; }
       const pad = String(idx + 1).padStart(2, '0');
+      const targetPlot = farmPlotAt(idx);
+      const prePlotName = (targetPlot && targetPlot.empty) ? String(targetPlot.plotName || '') : '';
       P.innerHTML = '<div class="farm-card">' + (farmPreview.on ? farmPreviewBannerHtml() : '') +
         '<div class="farm-card-head"><strong>🌰 씨앗 심기</strong><span class="farm-card-tag">' + pad + '번 칸 · ' + escapeHtml(farmMyName()) + '</span><button type="button" class="farm-btn" data-farm-close-panel>닫기</button></div>' +
+        (targetPlot && targetPlot.empty ? '<p class="farm-meta" style="margin:0 0 6px">🪧 이미 선점해 둔 빈 밭이에요. 이름과 꾸미기는 그대로 유지하고 씨앗만 심어요.' + ' · ⏳ 미파종 자동 해제까지 ' + escapeHtml(farmEmptyRemainText(targetPlot)) + '</p>' : '') +
         '<div class="farm-seed-form">' +
-          '<label>🪧 밭 이름 <input id="farm-plotname" type="text" maxlength="' + FARM_PLOTNAME_MAX + '" placeholder="예: 예린의 딸기밭 (비워두면 &quot;이름의 밭&quot;)" autocomplete="off"></label>' +
+          '<label>🪧 밭 이름 <input id="farm-plotname" type="text" maxlength="' + FARM_PLOTNAME_MAX + '" placeholder="예: 예린의 딸기밭 (비워두면 &quot;이름의 밭&quot;)" autocomplete="off" value="' + escapeHtml(prePlotName) + '"></label>' +
           '<div class="farm-seed-line"><label>목표 크기 <select id="farm-tp" aria-label="목표 크기"><option value="small">작은 목표 (채소·과일)</option><option value="big">큰 목표 (🌳나무)</option></select></label>' +
           '<label>작물 <select id="farm-kd" aria-label="작물"></select></label></div>' +
           '<label>목표 이름 <input id="farm-nm" type="text" maxlength="30" placeholder="예: 자격증 따기" autocomplete="off"></label>' +
@@ -19487,11 +19924,29 @@ ${navList}
       if (size === 'big' ? !FARM_TREE[kind] : !FARM_CROP[kind]) { farmSay('작물을 골라주세요!'); return; }
       const uid = farmNowOwnerUid();
       const preMine = farmOwnIdx(uid);
-      if (preMine >= 0) { farmPanelMode = 'auto'; farmGoToPlot(preMine); farmSay('이미 가꾸는 밭이 있어요! 한 사람당 1칸이에요.'); return; }
       let idx = farmSeedTargetIdx;
-      if (farmPlotAt(idx)) { idx = farmFirstFree(); if (idx < 0) { farmSay('밭이 꽉 찼어요! 다른 작가님이 수확하면 빈 밭이 생겨요.'); return; } farmSeedTargetIdx = idx; }
+      let prev = null;
+      if (preMine >= 0) {
+        const mp = farmPlotAt(preMine);
+        if (farmHasCrop(mp)) { farmPanelMode = 'auto'; farmGoToPlot(preMine); farmSay('이미 가꾸는 밭이 있어요! 한 사람당 1칸이에요.'); return; }
+        // 이름·꾸미기만 선점한 내 빈 밭에 심기 — 기존 이름·꾸미기·선점 시각 유지
+        idx = preMine; prev = mp;
+      } else {
+        if (!(idx >= 0 && idx < FARM_N && !farmPlotAt(idx))) idx = farmFirstFree();
+        if (idx < 0) { farmSay('밭이 꽉 찼어요! 다른 작가님이 수확하면 빈 밭이 생겨요.'); return; }
+        farmSeedTargetIdx = idx;
+      }
       const now = Date.now();
-      const plot = { ownerUid: uid, ownerName: farmMyName(), avatar: farmMyAvatar(), name: nm, plotName, decor: farmNormalizeDecor(null), size, kind, due, limit, start: farmToday(), tasks, plantedAt: now, updatedAt: now };
+      const plantedDay = farmToday();
+      const plot = {
+        empty: false, ownerUid: uid, ownerName: farmMyName(), avatar: farmMyAvatar(), name: nm, plotName,
+        decor: prev ? farmNormalizeDecor(prev.decor) : farmNormalizeDecor(null),
+        size, kind, due, limit, start: plantedDay, tasks, plantedAt: now,
+        claimedAt: (prev && Number(prev.claimedAt)) || now,
+        emptySince: 0,
+        dueDate: farmDayToDateStr(plantedDay + due), memo: '',
+        updatedAt: now
+      };
       farmWritePlot(farmPid(idx), plot).then(ok => {
         if (!ok) return;
         farmPanelMode = 'auto'; farmSelectedIdx = idx;
@@ -19592,7 +20047,9 @@ ${navList}
           '<li><b>사용</b>: 스페이스 / E 또는 목표 카드의 버튼. 💧 반복 습관은 물, 🍀 한 번만 · ⏰ 기한 있음은 영양분(카드에서 체크).</li>' +
           '<li><b>등급</b>: S(한 번도 안 놓치고 완주) · B~D(놓치거나 늦었지만 완주) · 시듦(연속으로 놓치거나 마감 30일 초과)</li>' +
           '<li><b>공동 농장</b>: 5개 구역 × 20칸(총 100칸) · 카페회원 한 사람당 1칸 · 위 구역 탭으로 20칸씩 크게 둘러봐요. 다른 작가님 밭은 구경하고 💧 응원할 수 있어요.</li>' +
-          '<li><b>내 밭 꾸미기</b>: 🎨 밭 꾸미기(또는 내 밭 카드의 ✏️ 밭 이름·주변 꾸미기)에서 밭 이름(최대 16자)과 테두리·주변 소품(최대 3개)·바닥 포인트를 바꿀 수 있어요.</li>' +
+          '<li><b>내 밭 꾸미기</b>: 🎨 밭 꾸미기(또는 빈 밭 카드의 🪧 밭 이름·꾸미기)에서 밭 이름(최대 16자)과 테두리 10종·주변 소품(최대 5개, 22종)·바닥 포인트 10종을 고를 수 있어요. 씨앗을 안 심은 빈 밭도 이름·꾸미기로 먼저 선점할 수 있고, 이미 선점한 빈 밭에 씨앗을 심으면 이름·꾸미기가 그대로 유지돼요.</li>' +
+          '<li><b>미파종 자동 해제</b>: 씨앗을 심지 않은 빈 밭(이름·꾸미기만 있는 밭, 수확·정리 후 다시 심지 않은 밭)은 10일이 지나면 자동으로 빈 밭으로 돌아가요. 남은 기간은 밭 카드에 표시돼요.</li>' +
+          '<li><b>목표 수정</b>: 내 밭 카드의 ✏️ 목표 수정에서 목표 이름·작물·기한 날짜·메모·할 일 유형(반복·한 번만·기한)을 바꿀 수 있어요. 물주기 기록·연속 일수·성장 단계·밭 이름·꾸미기는 그대로 유지돼요.</li>' +
           '<li><b>S티어</b>로 완주하면 S 축하 팡파르가 울리고 공동 수확 소식에 남아요.</li>' +
         '</ul>' + pv +
         '<div class="farm-actions"><button type="button" class="farm-btn" id="farm-demo">🎆 S티어 축하 미리보기</button>' +
@@ -19602,11 +20059,26 @@ ${navList}
     /* ---------- 밭 이름 · 주변 꾸미기 패널 ---------- */
     function farmOpenDecorPanel(idx) {
       if (!farmIsMember() && !farmPreview.on) { farmShowGuard(); return; }
+      const uid = farmNowOwnerUid();
+      const mineIdx = farmOwnIdx(uid);
       let i = Number.isInteger(idx) && idx >= 0 ? idx : -1;
-      if (i < 0) i = farmOwnIdx(farmNowOwnerUid());
-      if (i < 0) { farmSay('먼저 씨앗을 심어 내 밭을 만든 뒤 꾸밀 수 있어요!'); farmOpenSeedPanel(); return; }
+      if (i < 0) {
+        const sel = farmNearIdx >= 0 ? farmNearIdx : farmSelectedIdx;
+        if (sel >= 0 && (!farmPlotAt(sel) || farmIsMine(farmPlotAt(sel)))) i = sel;
+      }
+      if (i < 0 && mineIdx >= 0) i = mineIdx;
+      if (i < 0) {
+        // 내 밭이 없으면 지금 보고 있는 구역의 빈 밭을 골라 이름·꾸미기로 선점할 수 있어요.
+        i = farmFirstFreeInZone(farmZone); if (i < 0) i = farmFirstFree();
+      }
+      if (i < 0) { farmSay('100칸이 모두 사용 중이에요! 누군가 수확하면 빈 밭이 생겨요.'); return; }
       const p = farmPlotAt(i);
-      if (!p || !farmIsMine(p)) { farmSay('내 밭에서만 이름과 꾸미기를 바꿀 수 있어요.'); return; }
+      if (p && !farmIsMine(p)) { farmSay(farmIsEmptyPlot(p) ? '다른 작가님이 선점한 빈 밭이에요. 내 밭에서 꾸며주세요.' : '다른 작가님의 밭은 꾸밀 수 없어요.'); return; }
+      if (!p && mineIdx >= 0) {
+        farmSay('이미 내 밭이 있어요. 한 사람당 1칸이에요.');
+        farmGoToPlot(mineIdx); farmOpenDecorPanel(mineIdx);
+        return;
+      }
       const z = farmZoneOf(i);
       if (z !== farmZone) farmSetZone(z);
       const ge = farmPlotGeom(i);
@@ -19614,32 +20086,50 @@ ${navList}
       farmGoal = null; farmSelectedIdx = i; farmNearIdx = i; farmArmedIdx = -1;
       farmSnapCameraTo(farmPlayer.x, farmPlayer.y - 10);
       farmDecorIdx = i;
-      const d = farmNormalizeDecor(p.decor);
-      farmDecorDraft = { plotName: p.plotName || '', fence: d.fence, props: d.props.slice(), ground: d.ground };
+      farmDecorNewClaim = !p;
+      const d = farmNormalizeDecor(p && p.decor);
+      farmDecorDraft = { plotName: p ? (p.plotName || '') : '', fence: d.fence, props: d.props.slice(), ground: d.ground };
       farmPanelMode = 'decor';
       farmRenderPanel();
       setTimeout(() => { try { farmRevealPanel(); } catch (err) {} }, 50);
     }
     function farmDecorSave() {
       const idx = farmDecorIdx; const p = farmPlotAt(idx);
-      if (!p || !farmDecorDraft) return;
-      if (!farmIsMine(p)) { farmShowGuard(); return; }
+      if (!farmDecorDraft) return;
       if (!farmCanWriteNow()) { farmShowGuard(); return; }
-      const next = farmClonePlot(p);
-      next.plotName = String(farmDecorDraft.plotName || '').trim().slice(0, FARM_PLOTNAME_MAX);
-      next.decor = farmNormalizeDecor(farmDecorDraft);
-      next.updatedAt = Date.now();
+      const uid = farmNowOwnerUid();
+      const pn = String(farmDecorDraft.plotName || '').trim().slice(0, FARM_PLOTNAME_MAX);
+      const dc = farmNormalizeDecor(farmDecorDraft);
+      let next = null; let created = false; let resumed = false;
+      if (!p) {
+        if (farmOwnIdx(uid) >= 0) { farmSay('이미 내 밭이 있어요. 한 사람당 1칸이에요.'); return; }
+        const now = Date.now();
+        next = { empty: true, ownerUid: uid, ownerName: farmMyName(), avatar: farmMyAvatar(), plotName: pn, decor: dc, claimedAt: now, emptySince: now, updatedAt: now };
+        created = true;
+      } else if (farmIsMine(p)) {
+        next = farmClonePlot(p);
+        next.plotName = pn; next.decor = dc; next.updatedAt = Date.now();
+        if (farmIsEmptyPlot(next)) {
+          next.claimedAt = Number(next.claimedAt) || Number(next.emptySince) || Date.now();
+          next.emptySince = Number(next.emptySince) || next.claimedAt;
+        }
+        resumed = farmIsEmptyPlot(p);
+      } else { farmShowGuard(); return; }
       farmWritePlot(farmPid(idx), next).then(ok => {
         if (!ok) return;
-        farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1;
+        farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false;
+        farmSelectedIdx = idx;
         farmRenderPanel(); farmUpdateChips(); farmRenderZoneTabs();
-        farmSay('🪧 밭 이름과 꾸미기를 저장했어요!');
+        if (created) farmSay('🪧 빈 밭을 선점했어요! 이름과 꾸미기를 저장했어요. 10일 안에 씨앗을 심어주세요.');
+        else if (resumed) farmSay('🪧 밭 이름과 꾸미기를 저장했어요! 10일 안에 씨앗을 심어주세요.');
+        else farmSay('🪧 밭 이름과 꾸미기를 저장했어요!');
       });
     }
     function farmRenderDecorPanel() {
       const P = document.getElementById('farm-panel'); if (!P) return;
       const idx = farmDecorIdx; const p = farmPlotAt(idx);
-      if (!p || !farmDecorDraft) { farmPanelMode = 'auto'; farmRenderPanel(); return; }
+      if (!farmDecorDraft || (!p && !farmDecorNewClaim)) { farmPanelMode = 'auto'; farmRenderPanel(); return; }
+      if (p && !farmIsMine(p)) { farmPanelMode = 'auto'; farmRenderPanel(); return; }
       const d = farmNormalizeDecor(farmDecorDraft);
       const pad = String(idx + 1).padStart(2, '0');
       const opt = (kind, id, name, sel, extra) => {
@@ -19654,9 +20144,12 @@ ${navList}
         return opt('prop', pr.id, pr.name, sel, full ? ' disabled' : '');
       }).join('');
       const groundBtns = FARM_GROUNDS.map(gr => opt('ground', gr.id, gr.name, d.ground === gr.id)).join('');
+      const statusNote = !p
+        ? '<p class="farm-empty-note">🌱 아직 씨앗을 심지 않은 빈 밭이에요. 이름·꾸미기만 저장해도 내 밭으로 선점돼요. 10일 안에 씨앗을 심지 않으면 자동으로 빈 밭이 됩니다.</p>'
+        : (farmIsEmptyPlot(p) ? '<p class="farm-empty-note">⏳ 미파종 자동 해제까지 <b>' + escapeHtml(farmEmptyRemainText(p)) + '</b> · 씨앗을 심으면 이 이름과 꾸미기를 그대로 이어서 키워요.</p>' : '');
       P.innerHTML = '<div class="farm-card farm-decor-card">' + (farmPreview.on ? farmPreviewBannerHtml() : '') +
-        '<div class="farm-card-head"><strong>🎨 밭 이름 · 주변 꾸미기</strong><span class="farm-card-tag">' + pad + '번 칸 · ' + (farmZone + 1) + '구역</span>' +
-        '<button type="button" class="farm-btn" data-farm-close-panel>닫기</button></div>' +
+        '<div class="farm-card-head"><strong>🎨 밭 이름 · 주변 꾸미기</strong><span class="farm-card-tag">' + pad + '번 칸 · ' + (farmZone + 1) + '구역' + (!p ? ' · 새 빈 밭' : '') + '</span>' +
+        '<button type="button" class="farm-btn" data-farm-close-panel>닫기</button></div>' + statusNote +
         '<label class="farm-decor-name">🪧 밭 이름 <input id="farm-decor-name" type="text" maxlength="' + FARM_PLOTNAME_MAX + '" placeholder="예: 예린의 딸기밭 (비워두면 &quot;이름의 밭&quot;)" autocomplete="off" value="' + escapeHtml(String(farmDecorDraft.plotName || '')) + '"></label>' +
         '<div class="farm-decor-sec"><div class="farm-decor-title">1. 테두리 / 울타리 <small>(1개 선택)</small></div><div class="farm-decor-grid">' + fenceBtns + '</div></div>' +
         '<div class="farm-decor-sec"><div class="farm-decor-title">2. 주변 소품 <small>(최대 ' + FARM_DECOR_MAX_PROPS + '개 · ' + d.props.length + '/' + FARM_DECOR_MAX_PROPS + ' 놓음)</small></div><div class="farm-decor-grid">' + propBtns + '</div></div>' +
@@ -19695,6 +20188,159 @@ ${navList}
         g.fillStyle = '#a06a35'; g.fillRect(bxT + 3, byT + 3, layT.bedW - 6, layT.bedH - 6);
         g.fillStyle = '#7d4f26'; g.fillRect(bxT + 5, byT + Math.round(layT.bedH * 0.55), layT.bedW - 10, 1);
       }
+    }
+
+    /* ---------- 목표 수정 모달 ---------- */
+    function farmOpenGoalEdit(idx) {
+      let i = Number.isInteger(idx) && idx >= 0 ? idx : (farmNearIdx >= 0 ? farmNearIdx : farmSelectedIdx);
+      const p = farmPlotAt(i);
+      if (!p || farmIsEmptyPlot(p)) { farmSay('씨앗을 심은 내 밭에서 목표를 수정할 수 있어요.'); return; }
+      if (!farmIsMine(p)) { if (!farmIsMember() && !farmPreview.on) farmShowGuard(); else farmSay('다른 작가님의 목표는 수정할 수 없어요.'); return; }
+      if (!farmCanWriteNow()) { farmShowGuard(); return; }
+      const dueStr = p.dueDate || farmDayToDateStr(p.start + p.due);
+      farmGoalEdit = {
+        idx: i, name: p.name, size: p.size, kind: p.kind, dueDate: dueStr, memo: p.memo || '', limit: p.limit,
+        logs: p.tasks.map(k => k.log.slice()),
+        rows: p.tasks.map(k => ({ t: k.t, name: k.name, every: k.every, n: k.n, d: k.d }))
+      };
+      const m = document.getElementById('farm-goal-edit'); if (m) m.hidden = false;
+      farmRenderGoalEdit();
+    }
+    function farmCloseGoalEdit() {
+      farmGoalEdit = null;
+      const m = document.getElementById('farm-goal-edit'); if (m) m.hidden = true;
+    }
+    function farmGoalEditRowHtml(row) {
+      const d = document.createElement('div'); d.className = 'farm-seed-row';
+      d.innerHTML = '<select aria-label="할 일 종류"><option value="daily">💧 반복 습관</option><option value="once">🍀 한 번만</option><option value="due">⏰ 기한 있음</option></select>' +
+        '<input type="text" maxlength="40" placeholder="할 일" aria-label="할 일 이름"><span></span>';
+      const sel = d.children[0], nm = d.children[1], params = d.children[2];
+      sel.value = (row.t === 'once' || row.t === 'due') ? row.t : 'daily';
+      nm.value = row.name || '';
+      const opt = () => {
+        params.innerHTML = sel.value === 'daily'
+          ? '<input type="number" min="1" max="60" value="' + (row.every || 1) + '" aria-label="며칠에 한 번">일에 1번, 총 <input type="number" min="1" max="365" value="' + (row.n || 30) + '" aria-label="총 횟수">번'
+          : (sel.value === 'due' ? '<input type="number" min="1" max="' + FARM_MAX_DAYS + '" value="' + (row.d || 14) + '" aria-label="기한">일 안에' : '');
+      };
+      opt();
+      sel.onchange = () => { row.t = sel.value; opt(); };
+      return d;
+    }
+    function farmGoalEditRenderRows() {
+      const rowsEl = document.getElementById('farm-ge-rows'); if (!rowsEl || !farmGoalEdit) return;
+      rowsEl.innerHTML = '';
+      farmGoalEdit.rows.forEach((row, i) => {
+        const d = farmGoalEditRowHtml(row);
+        d.dataset.rowIndex = String(i);
+        rowsEl.appendChild(d);
+      });
+    }
+    function farmGoalEditSyncRows() {
+      const rowsEl = document.getElementById('farm-ge-rows'); if (!rowsEl || !farmGoalEdit) return;
+      Array.from(rowsEl.children).forEach((d, i) => {
+        const row = farmGoalEdit.rows[i]; if (!row) return;
+        const sel = d.children[0], nm = d.children[1], params = d.children[2];
+        const ins = params.querySelectorAll('input');
+        row.t = sel.value === 'once' || sel.value === 'due' ? sel.value : 'daily';
+        row.name = String((nm && nm.value) || '').trim().slice(0, FARM_TASK_NAME_MAX);
+        if (row.t === 'daily') { row.every = farmClampInt(ins[0] && ins[0].value, 1, 60, 1); row.n = farmClampInt(ins[1] && ins[1].value, 1, 365, 30); }
+        else if (row.t === 'due') { row.d = farmClampInt(ins[0] && ins[0].value, 1, FARM_MAX_DAYS, 14); row.every = 1; row.n = 1; }
+        else { row.every = 1; row.n = 1; }
+      });
+    }
+    function farmRenderGoalEdit() {
+      const body = document.getElementById('farm-ge-body'); if (!body || !farmGoalEdit) return;
+      const g = farmGoalEdit;
+      const pad = String(g.idx + 1).padStart(2, '0');
+      const tag = document.getElementById('farm-ge-tag'); if (tag) tag.textContent = pad + '번 칸 · ' + farmMyName();
+      body.innerHTML = '<div class="farm-goal-edit-form">' +
+        '<label>목표 이름 <input id="farm-ge-name" type="text" maxlength="' + FARM_NAME_MAX + '" value="' + escapeHtml(g.name || '') + '" autocomplete="off"></label>' +
+        '<div class="farm-seed-line"><label>목표 크기 <select id="farm-ge-tp" aria-label="목표 크기"><option value="small"' + (g.size === 'big' ? '' : ' selected') + '>작은 목표 (채소·과일)</option><option value="big"' + (g.size === 'big' ? ' selected' : '') + '>큰 목표 (🌳나무)</option></select></label>' +
+        '<label>작물 <select id="farm-ge-kd" aria-label="작물"></select></label></div>' +
+        '<div class="farm-seed-line"><label>기한 날짜 <input id="farm-ge-due" type="date" value="' + escapeHtml(g.dueDate || '') + '"></label>' +
+        '<label>연속 <input id="farm-ge-lm" type="number" min="2" max="30" value="' + farmClampInt(g.limit, 2, 30, 5) + '">번 놓치면 시듦</label></div>' +
+        '<label>📝 메모 (선택) <textarea id="farm-ge-memo" maxlength="120" placeholder="예: 매일 아침 30분씩">' + escapeHtml(g.memo || '') + '</textarea></label>' +
+        '<div class="farm-decor-title" style="margin-top:2px">할 일 · 목표 유형 <small>(물주기 기록과 연속 일수는 그대로 유지돼요)</small></div>' +
+        '<div id="farm-ge-rows" style="display:flex;flex-direction:column;gap:5px"></div>' +
+        '<div class="farm-actions"><button type="button" class="farm-btn" id="farm-ge-add">➕ 할 일 추가</button>' +
+        '<button type="button" class="farm-btn farm-btn-primary" id="farm-ge-save">💾 수정 저장</button>' +
+        '<button type="button" class="farm-btn" id="farm-ge-cancel">취소</button></div>' +
+        '<p class="farm-meta">성장 단계·물주기 기록·연속 일수·밭 이름·꾸미기는 그대로 두고 목표 정보만 바뀌어요.</p>' +
+      '</div>';
+      const tp = document.getElementById('farm-ge-tp'); const kd = document.getElementById('farm-ge-kd');
+      const kinds = () => {
+        if (!tp || !kd) return;
+        const src = tp.value === 'big' ? FARM_TREE : FARM_CROP;
+        const list = Object.keys(src);
+        const cur = list.includes(g.kind) ? g.kind : list[0];
+        kd.innerHTML = list.map(k => '<option' + (k === cur ? ' selected' : '') + '>' + k + '</option>').join('');
+      };
+      if (tp) tp.onchange = () => { g.size = tp.value === 'big' ? 'big' : 'small'; kinds(); };
+      kinds();
+      farmGoalEditRenderRows();
+      const addBtn = document.getElementById('farm-ge-add');
+      if (addBtn) addBtn.onclick = () => {
+        farmGoalEditSyncRows();
+        if (g.rows.length >= FARM_MAX_TASKS) { farmSay('할 일은 최대 ' + FARM_MAX_TASKS + '개까지 넣을 수 있어요.'); return; }
+        g.rows.push({ t: 'once', name: '', every: 1, n: 1, d: 14 });
+        farmGoalEditRenderRows();
+      };
+      const saveBtn = document.getElementById('farm-ge-save'); if (saveBtn) saveBtn.onclick = farmGoalEditSave;
+      const cancelBtn = document.getElementById('farm-ge-cancel'); if (cancelBtn) cancelBtn.onclick = farmCloseGoalEdit;
+      const closeBtn = document.getElementById('farm-ge-close'); if (closeBtn) closeBtn.onclick = farmCloseGoalEdit;
+    }
+    function farmGoalEditSave() {
+      if (!farmGoalEdit) return;
+      farmGoalEditSyncRows();
+      const g = farmGoalEdit;
+      const p = farmPlotAt(g.idx);
+      if (!p || !farmIsMine(p)) { farmCloseGoalEdit(); return; }
+      if (!farmCanWriteNow()) { farmShowGuard(); return; }
+      const nmEl = document.getElementById('farm-ge-name');
+      const name = String((nmEl && nmEl.value) || '').trim().slice(0, FARM_NAME_MAX);
+      if (!name) { farmSay('목표 이름을 적어주세요!'); if (nmEl) nmEl.focus(); return; }
+      const size = ((document.getElementById('farm-ge-tp') || {}).value === 'big') ? 'big' : 'small';
+      const kind = String((document.getElementById('farm-ge-kd') || {}).value || '');
+      if (size === 'big' ? !FARM_TREE[kind] : !FARM_CROP[kind]) { farmSay('작물을 골라주세요!'); return; }
+      const dueStr = String((document.getElementById('farm-ge-due') || {}).value || '').trim();
+      let due = p.due;
+      let dueDate = p.dueDate || farmDayToDateStr(p.start + p.due);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dueStr)) {
+        const day = farmDateStrToDay(dueStr);
+        if (Number.isFinite(day)) {
+          due = Math.max(1, Math.min(FARM_MAX_DAYS, day - p.start));
+          dueDate = farmDayToDateStr(p.start + due);
+        }
+      }
+      const limit = farmClampInt((document.getElementById('farm-ge-lm') || {}).value, 2, 30, p.limit || 5);
+      const memo = String((document.getElementById('farm-ge-memo') || {}).value || '').trim().slice(0, 120);
+      const tasks = [];
+      g.rows.forEach((r, i) => {
+        const tname = String(r.name || '').trim().slice(0, FARM_TASK_NAME_MAX); if (!tname) return;
+        const log = (g.logs[i] || []).slice();
+        const t = (r.t === 'once' || r.t === 'due') ? r.t : 'daily';
+        if (t === 'daily') {
+          const every = farmClampInt(r.every, 1, 60, 1);
+          const total = Math.min(farmClampInt(r.n, 1, 365, 30), Math.max(1, Math.ceil(due / every)));
+          tasks.push({ t, name: tname, every, n: Math.max(1, total), d: due, log });
+        } else if (t === 'due') {
+          const dd = Math.min(due, farmClampInt(r.d, 1, FARM_MAX_DAYS, 14));
+          tasks.push({ t, name: tname, every: 1, n: 1, d: Math.max(1, dd), log });
+        } else {
+          tasks.push({ t, name: tname, every: 1, n: 1, d: due, log });
+        }
+      });
+      if (!tasks.length) { farmSay('할 일을 하나 이상 적어주세요!'); return; }
+      const next = farmClonePlot(p);
+      // plantedAt · start · 성장 단계(로그) · plotName · decor · claimedAt 그대로 유지
+      next.name = name; next.size = size; next.kind = kind; next.due = due; next.dueDate = dueDate;
+      next.memo = memo; next.limit = limit; next.tasks = tasks; next.updatedAt = Date.now();
+      farmWritePlot(farmPid(g.idx), next).then(ok => {
+        if (!ok) return;
+        farmCloseGoalEdit();
+        farmRenderPanel(); farmUpdateChips(); farmRenderZoneTabs();
+        farmSay('✏️ 목표를 수정했어요!');
+      });
     }
 
     /* ---------- 수확 상태창 ---------- */
@@ -19775,7 +20421,7 @@ ${navList}
     function farmHarvest(idx, plot, tier) {
       const pid = farmPid(idx); const now = Date.now();
       const entry = { id: 'h' + now.toString(36) + Math.random().toString(36).slice(2, 6), name: plot.name, kind: plot.kind, size: plot.size, tier, day: farmTodayFor(plot), at: now, by: plot.ownerName || farmMyName(), byUid: plot.ownerUid || farmMyUid(), n: plot.tasks.reduce((a, x) => a + x.log.length, 0) };
-      farmHarvestWrite(pid, entry).then(ok => {
+      farmHarvestWrite(pid, entry, plot).then(ok => {
         if (!ok) return;
         farmSplash(idx, '#ffd61f');
         farmSay('🎉 목표 달성! ' + tier + '티어 ' + plot.kind);
@@ -19787,6 +20433,7 @@ ${navList}
       const p = farmPlotAt(idx); if (!p) { farmArriveAtPlot(idx); return; }
       if (!farmIsMine(p)) { if (!farmIsMember() && !farmPreview.on) farmShowGuard(); else farmSay('다른 작가님의 밭은 구경만 할 수 있어요.'); return; }
       if (!farmCanWriteNow()) { farmShowGuard(); return; }
+      if (farmIsEmptyPlot(p)) { farmSay('아직 씨앗을 심지 않은 빈 밭이에요. 🌰 씨앗을 먼저 심어주세요.'); return; }
       const info = farmInfo(p);
       if (info.dead) { farmSay('시든 작물이에요. 낫(2번)으로 정리해요.'); return; }
       const j = p.tasks.findIndex(k => k.t === 'daily' && !farmFin(k) && !k.log.includes(farmPer(p, k)));
@@ -19797,6 +20444,7 @@ ${navList}
       const p = farmPlotAt(idx); if (!p) return;
       if (!farmIsMine(p)) { if (!farmIsMember() && !farmPreview.on) farmShowGuard(); else farmSay('다른 작가님의 밭은 구경만 할 수 있어요.'); return; }
       if (!farmCanWriteNow()) { farmShowGuard(); return; }
+      if (farmIsEmptyPlot(p)) { farmSay('이미 씨앗을 심지 않은 빈 밭이에요.'); return; }
       if (farmArmedIdx !== idx) { farmArmedIdx = idx; farmSay('정말 "' + p.name + '" 정리할까요? 한 번 더 누르면 밭이 비워져요!'); return; }
       farmArmedIdx = -1;
       const info = farmInfo(p);
@@ -19805,7 +20453,15 @@ ${navList}
         farmSay('시든 밭을 정리했어요 🧹');
         return;
       }
-      farmWritePlot(farmPid(idx), null).then(ok => { if (ok) { farmSplash(idx, '#c9b48f'); farmSay('밭을 정리했어요 🧹'); farmRenderPanel(); } });
+      // 정리해도 밭 이름·꾸미기는 남기고 빈 밭으로 돌립니다. 10일 안에 다시 심지 않으면 자동 해제돼요.
+      const emptied = farmMakeEmptyPlotFrom(p, Date.now());
+      farmWritePlot(farmPid(idx), emptied).then(ok => {
+        if (ok) {
+          farmSplash(idx, '#c9b48f');
+          farmSay('밭을 정리했어요 🧹 이름·꾸미기는 유지되고, 10일 안에 다시 심지 않으면 빈 밭으로 돌아가요.');
+          farmRenderPanel();
+        }
+      });
     }
     function farmCheer(idx) {
       const p = farmPlotAt(idx); if (!p) return;
@@ -19824,11 +20480,16 @@ ${navList}
     }
     function farmArriveAtPlot(idx) {
       if (!farmPlotAt(idx)) {
+        // 빈 밭에 도착하면 먼저 밭 카드를 엽니다. — 거기서 🌰 씨앗 심기 또는 🪧 밭 이름·꾸미기(선점)를 고를 수 있어요.
         if (farmIsMember() || farmPreview.on) {
           const mineIdx = farmOwnIdx(farmNowOwnerUid());
-          if (mineIdx < 0 || mineIdx === idx) farmOpenSeedPanel(idx);
-          else { farmPanelMode = 'auto'; farmRenderPanel(); farmSay('이미 가꾸는 밭이 있어요. 내 밭으로 가서 가꿔보세요!'); }
-        } else { farmPanelMode = 'auto'; farmRenderPanel(); farmShowGuard(); }
+          if (mineIdx >= 0 && mineIdx !== idx) {
+            farmPanelMode = 'auto'; farmRenderPanel();
+            farmSay('이미 가꾸는 밭이 있어요. 내 밭으로 가서 가꿔보세요!');
+            return;
+          }
+        }
+        farmSelectedIdx = idx; farmPanelMode = 'auto'; farmRenderPanel();
       } else { farmPanelMode = 'auto'; farmRenderPanel(); }
     }
     function farmSetZone(z, opts) {
@@ -19843,7 +20504,7 @@ ${navList}
         const lay = farmZoneGeomInfo();
         farmPlayer.x = Math.round(lay.worldW / 2); farmPlayer.y = lay.gy + 22; farmPlayer.dir = 'front'; farmPlayer.moving = false;
         farmSnapCameraTo(farmPlayer.x, farmPlayer.y + 70);
-        if (farmPanelMode === 'decor') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; }
+        if (farmPanelMode === 'decor') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false; }
       }
       try { farmRenderZoneTabs(); } catch (err) {}
       const lbl = document.getElementById('farm-minimap-label');
@@ -20260,6 +20921,85 @@ ${navList}
         R('#4fbf46', bx + 10, by - 4, 5, 3); R('#7ddc63', bx + 12, by - 5, 2, 2); R('#4fbf46', bx + bw - 18, by - 4, 5, 3); R('#7ddc63', bx + bw - 16, by - 5, 2, 2);
         return;
       }
+      if (style === 'lattice') {
+        // 격자 울타리 — 원목 테두리 안에 가로·세로 격자살
+        R('#6b4525', bx, by, bw, bh);
+        R('#c9a26a', bx + 2, by + 2, bw - 4, bh - 4);
+        for (let x = 10; x < bw - 6; x += 11) R('#8a5a2b', bx + x, by + 3, 2, bh - 6);
+        for (let y = 9; y < bh - 6; y += 10) R('#a5713b', bx + 3, by + y, bw - 6, 2);
+        R('#5d3a1a', bx, by, bw, 3); R('#5d3a1a', bx, by + bh - 3, bw, 3);
+        R('#5d3a1a', bx, by, 3, bh); R('#5d3a1a', bx + bw - 3, by, 3, bh);
+        R('#e2b97a', bx + 2, by + 2, bw - 4, 1);
+        return;
+      }
+      if (style === 'vine') {
+        // 꽃덩굴 울타리 — 흰 울타리를 덩굴과 꽃이 감싸요
+        R('#efe6cf', bx + 3, by + 3, bw - 6, bh - 6);
+        const gcol = '#3fae3f', ghi = '#7ddc63';
+        R('#d9cfb6', bx, by + 1, bw, 4); R('#fffdf4', bx, by, bw, 3);
+        R('#fffdf4', bx, by + bh - 5, bw, 3); R('#d9cfb6', bx, by + bh - 2, bw, 2);
+        R('#fffdf4', bx, by, 3, bh); R('#fffdf4', bx + bw - 3, by, 3, bh);
+        for (let x = 8; x < bw - 6; x += 12) {
+          R('#fffdf4', bx + x, by - 1, 4, 6); R('#d9cfb6', bx + x + 3, by + 1, 1, 4);
+          R('#fffdf4', bx + x, by + bh - 5, 4, 6);
+        }
+        for (let x = 14; x < bw - 8; x += 17) {
+          R(gcol, bx + x, by - 1, 5, 3); R(ghi, bx + x + 1, by - 2, 2, 2);
+          R(gcol, bx + x + 2, by + bh - 4, 5, 3); R(ghi, bx + x + 4, by + bh - 5, 2, 2);
+        }
+        for (let y = 9; y < bh - 8; y += 15) {
+          R(gcol, bx - 1, by + y, 5, 3); R(ghi, bx + 1, by + y - 1, 2, 2);
+          R(gcol, bx + bw - 4, by + y + 2, 5, 3); R(ghi, bx + bw - 2, by + y + 1, 2, 2);
+        }
+        [[12, -1, '#ff4f7b'], [30, 1, '#ffd61f'], [52, -1, '#ffb7d5'], [78, 1, '#ff8c1a'], [bw - 18, -1, '#ff4f7b'], [bw - 36, 1, '#ffd61f']].forEach(([dx, side, col]) => {
+          const fx = bx + Math.max(2, Math.min(bw - 6, dx)), fy = side < 0 ? by - 3 : by + bh - 2;
+          R(col, fx, fy, 4, 4); R('#fff6e0', fx + 1, fy + 1, 2, 2); R(gcol, fx + 1, fy + 4, 1, 2);
+        });
+        return;
+      }
+      if (style === 'hedge') {
+        // 초록 생울타리 — 동그랗게 다듬은 잎덩어리들
+        R('#2f6b2f', bx, by, bw, bh);
+        R('#3f8f3f', bx + 1, by + 1, bw - 2, bh - 2);
+        for (let x = 2; x < bw - 6; x += 12) {
+          R('#4fae4a', bx + x, by + 1, 10, 4); R('#7ddc63', bx + x + 2, by + 1, 4, 1);
+          R('#4fae4a', bx + x, by + bh - 5, 10, 4); R('#2f6b2f', bx + x + 1, by + bh - 2, 8, 1);
+        }
+        for (let y = 6; y < bh - 6; y += 11) {
+          R('#4fae4a', bx + 1, by + y, 4, 9); R('#7ddc63', bx + 1, by + y + 1, 1, 4);
+          R('#4fae4a', bx + bw - 5, by + y, 4, 9); R('#2f6b2f', bx + bw - 2, by + y + 2, 1, 5);
+        }
+        [[8, '#ffd61f'], [26, '#ff8fae'], [48, '#ffffff'], [70, '#ffd61f'], [bw - 14, '#ff8fae']].forEach(([dx, col]) => {
+          if (dx > bw - 8) return;
+          R(col, bx + dx, by + 2, 2, 2); R(col, bx + dx, by + bh - 3, 2, 2);
+        });
+        return;
+      }
+      if (style === 'cobble') {
+        // 둥근 자갈 테두리 — 회색·베이지 자갈 조약돌을 빽빽하게
+        R('#8d887c', bx, by, bw, bh);
+        const cols = ['#c4beb0', '#b3ada0', '#d6d0c2', '#a8a295', '#cfc7b5'];
+        const stone = (x, y, w, h, k) => {
+          const c = cols[k % cols.length];
+          R(c, x, y, w, h); R('#e6e0d2', x + 1, y + 1, Math.max(1, w - 4), 1); R('#7d786c', x + 1, y + h - 1, w - 2, 1);
+        };
+        let k = 0;
+        for (let x = 1; x < bw - 8; x += 11) { stone(bx + x, by + 1, 10, 6, k++); stone(bx + x, by + bh - 7, 10, 6, k + 2); }
+        for (let y = 8; y < bh - 8; y += 11) { stone(bx + 1, by + y, 6, 10, k++); stone(bx + bw - 7, by + y, 6, 10, k + 1); }
+        return;
+      }
+      if (style === 'iron') {
+        // 검은 철제 울타리 — 창살과 창끝 장식
+        R('#2b2d33', bx, by, bw, bh);
+        R('#4a4e57', bx + 1, by + 2, bw - 2, 2); R('#4a4e57', bx + 1, by + bh - 4, bw - 2, 2);
+        for (let x = 8; x < bw - 6; x += 14) {
+          R('#3b3f47', bx + x, by - 3, 3, 6); R('#6b707a', bx + x + 1, by - 4, 1, 3);
+          R('#3b3f47', bx + x, by + 3, 3, bh - 6); R('#5d626c', bx + x, by + 4, 1, bh - 8);
+          R('#3b3f47', bx + x, by + bh - 3, 3, 5);
+        }
+        for (let y = 10; y < bh - 8; y += 14) { R('#3b3f47', bx, by + y, 4, 3); R('#3b3f47', bx + bw - 4, by + y, 4, 3); }
+        return;
+      }
       // 기본 원목 화단
       R('#5d3a1a', bx, by, bw, bh);
       R('#8a5a2b', bx + 1, by + 1, bw - 2, bh - 2);
@@ -20341,6 +21081,92 @@ ${navList}
         R('#d9886a', -4, -10, 8, 1); R('#d9886a', 4, -8, 3, 2); R('#f6e7d2', 5, -7, 2, 1);
         return;
       }
+      if (id === 'barrel') {
+        R('#6b4525', -8, -15, 16, 15); R('#8a5a2b', -7, -14, 14, 13); R('#a5713b', -6, -13, 2, 11);
+        R('#4a5560', -8, -12, 16, 2); R('#4a5560', -8, -5, 16, 2);
+        R('#6b4525', -8, -16, 16, 2); R('#c99a5e', -6, -15, 12, 1);
+        R('#5d3a1a', -4, -2, 3, 2); R('#5d3a1a', 2, -2, 3, 2);
+        return;
+      }
+      if (id === 'logbench') {
+        R('#6b4525', -12, -9, 24, 6); R('#8a5a2b', -11, -10, 22, 6); R('#b9824d', -11, -9, 22, 2);
+        R('#e0c68f', -4, -8, 6, 4); R('#c9a26a', -2, -7, 2, 2);
+        R('#6b4525', -9, -4, 3, 4); R('#6b4525', 6, -4, 3, 4);
+        R('#a5713b', 8, -8, 4, 4); R('#7ddc63', 6, -10, 3, 2);
+        return;
+      }
+      if (id === 'mailbox') {
+        R('#6b4525', -2, -14, 4, 14); R('#8a5a2b', -5, -1, 10, 2);
+        R('#c94f3a', -8, -24, 16, 10); R('#e26a52', -7, -23, 14, 3); R('#a63a2a', -8, -15, 16, 2);
+        R('#f6d99a', -5, -21, 10, 1);
+        R('#e8382f', 8, -24, 5, 7); R('#c9251f', 9, -23, 3, 3);
+        return;
+      }
+      if (id === 'pinwheel') {
+        R('#8a5a2b', -1, -22, 2, 22); R('#6b4525', -3, -1, 6, 2);
+        const hx = 0, hy = -24;
+        R('#ffffff', hx - 2, hy - 2, 4, 4); R('#ffd61f', hx - 1, hy - 1, 2, 2);
+        R('#e8382f', hx, hy - 7, 4, 7); R('#ff8c7a', hx + 1, hy - 6, 2, 2);
+        R('#3f8fdd', hx, hy, 7, 4); R('#8fd3ff', hx + 1, hy + 1, 2, 2);
+        R('#ffd61f', hx - 4, hy, 4, 7); R('#fff0a8', hx - 3, hy + 1, 1, 2);
+        R('#4fbf46', hx - 7, hy - 4, 7, 4); R('#7ddc63', hx - 6, hy - 3, 2, 1);
+        return;
+      }
+      if (id === 'pebbles') {
+        R('#8d887c', -7, -5, 14, 5); R('#b3ada0', -6, -7, 12, 4); R('#d6d0c2', -5, -6, 6, 2);
+        R('#8d887c', -5, -12, 10, 5); R('#c4beb0', -4, -13, 8, 4); R('#e6e0d2', -3, -12, 3, 1);
+        R('#8d887c', -3, -17, 6, 5); R('#d6d0c2', -2, -18, 4, 3); R('#ffffff', -1, -17, 1, 1);
+        R('#7ddc63', 5, -2, 3, 2); R('#4fbf46', -8, -1, 3, 1);
+        return;
+      }
+      if (id === 'teapot') {
+        R('#b9824d', -12, -7, 24, 3); R('#8a5a2b', -10, -4, 2, 4); R('#8a5a2b', 8, -4, 2, 4);
+        R('#fff9ee', -5, -15, 10, 8); R('#e9e2d4', -4, -14, 7, 2); R('#fff9ee', -7, -13, 3, 4); R('#fff9ee', 5, -15, 4, 2);
+        R('#c96f4a', -5, -18, 10, 3); R('#ffd61f', -1, -19, 2, 2);
+        R('#fff9ee', 6, -11, 5, 4); R('#e9e2d4', 7, -10, 3, 2); R('#8fd3ff', 9, -12, 2, 1);
+        return;
+      }
+      if (id === 'pond') {
+        R('#6b6358', -12, -6, 24, 6); R('#8d887c', -11, -8, 22, 6); R('#5fbbe8', -9, -7, 18, 4); R('#bfe9ff', -6, -6, 6, 1);
+        R('#4fbf46', -5, -6, 4, 2); R('#7ddc63', -4, -6, 2, 1); R('#ffb7d5', 4, -7, 3, 2);
+        R('#5f9c3b', 8, -2, 3, 2); R('#4fbf46', -11, -2, 2, 2);
+        return;
+      }
+      if (id === 'birdbath') {
+        R('#b9b0a0', -2, -12, 4, 12); R('#8e8676', -4, -2, 8, 2); R('#8e8676', -6, -14, 12, 3);
+        R('#c9c2b2', -9, -18, 18, 4); R('#e9e2d4', -8, -19, 16, 2); R('#5fbbe8', -7, -18, 14, 2); R('#bfe9ff', -4, -18, 4, 1);
+        R('#8fd3ff', 4, -21, 1, 2); R('#8fd3ff', -6, -22, 1, 2);
+        return;
+      }
+      if (id === 'haystack') {
+        R('#d9b34f', -10, -4, 20, 4); R('#e8c66a', -9, -9, 18, 6); R('#f0d27a', -7, -13, 14, 5); R('#c99a2e', -5, -16, 10, 4);
+        R('#fff3b0', -4, -15, 3, 1); R('#a8782e', -9, -5, 18, 1); R('#a8782e', -3, -10, 1, 6); R('#a8782e', 4, -9, 1, 5);
+        R('#d9b34f', -10, -3, 4, 2); R('#d9b34f', 6, -3, 4, 2);
+        return;
+      }
+      if (id === 'bucket') {
+        R('#7b8794', -6, -12, 12, 12); R('#a9b4c0', -5, -11, 10, 3); R('#4a5560', -6, -1, 12, 1);
+        R('#8fd3ff', -4, -10, 8, 2); R('#4a5560', -7, -13, 14, 2);
+        R('#4a5560', -6, -16, 12, 1); R('#4a5560', -6, -16, 1, 4); R('#4a5560', 5, -16, 1, 4);
+        R('#ffd61f', 2, -8, 2, 2);
+        return;
+      }
+      if (id === 'redmushroom') {
+        R('#efd9a8', -3, -7, 6, 7); R('#e8382f', -10, -13, 20, 7); R('#ff6a52', -8, -14, 16, 4);
+        R('#ffffff', -6, -12, 3, 2); R('#ffffff', 3, -11, 3, 2); R('#ffffff', -1, -8, 2, 2); R('#ffffff', 6, -13, 2, 1);
+        R('#c9251f', -9, -7, 18, 1); R('#7ddc63', -9, -2, 4, 2); R('#4fbf46', 6, -1, 4, 1);
+        return;
+      }
+      if (id === 'cat') {
+        R('#e8a04a', -7, -9, 11, 9); R('#f6c47a', -6, -10, 8, 4);
+        R('#f6e7d2', -6, -10, 6, 4); R('#ffffff', -6, -8, 5, 3);
+        R('#e8a04a', -9, -17, 8, 7);
+        R('#e8a04a', -9, -20, 3, 3); R('#e8a04a', -4, -20, 3, 3);
+        R('#ffb7a0', -8, -19, 2, 1); R('#ffb7a0', -3, -19, 2, 1);
+        R('#4a2b16', -7, -15, 1, 1); R('#4a2b16', -4, -15, 1, 1); R('#ffb7a0', -6, -13, 2, 1);
+        R('#e8a04a', 3, -5, 5, 2); R('#f6c47a', 5, -7, 3, 4);
+        return;
+      }
     }
 
     function farmDrawGroundAccent(g, kind, ge, lay, i) {
@@ -20373,6 +21199,38 @@ ${navList}
           R('#4fbf46', px, py, 3, 3); R('#7ddc63', px + 3, py + 1, 2, 2); R('#4fbf46', px + 1, py + 3, 2, 2);
           if (k % 2 === 0) { R('#ffffff', px + 2, py + 2, 2, 2); R('#fff3b0', px + 2, py + 2, 1, 1); }
         }
+      } else if (kind === 'dandelion') {
+        for (let k = 0; k < 8; k++) {
+          const px = x0 + 6 + Math.floor(h(k) * (cw - 14)), py = y0 + 6 + Math.floor(h(k + 25) * (ch - 16));
+          R('#3fae3f', px + 1, py + 1, 1, 3); R('#4fbf46', px, py + 3, 2, 1); R('#7ddc63', px + 2, py + 3, 2, 1);
+          R('#ffd61f', px, py - 1, 4, 3); R('#fff0a8', px + 1, py, 2, 1);
+          if (k % 3 === 0) { R('#ffffff', px + 2, py + 1, 1, 1); }
+        }
+      } else if (kind === 'puddle') {
+        for (let k = 0; k < 3; k++) {
+          const px = x0 + 12 + Math.floor(h(k + 3) * (cw - 40)), py = y0 + 12 + Math.floor(h(k + 33) * (ch - 32));
+          R('#4f8fbf', px, py + 2, 26, 4); R('#5fbbe8', px + 2, py + 1, 22, 4); R('#7fd0f2', px + 4, py, 18, 3);
+          R('#bfe9ff', px + 5, py + 1, 5, 1); R('#8d887c', px - 2, py + 5, 4, 2); R('#b3ada0', px + 25, py + 4, 4, 2);
+        }
+      } else if (kind === 'shells') {
+        const sand = (sx, sy) => { R('#e8d3a0', sx, sy, 34, 3); R('#f4e4bb', sx + 3, sy + 1, 24, 2); R('#d6ba82', sx + 2, sy + 3, 28, 1); };
+        sand(ge.bx + 2, ge.by + bh + 12); sand(ge.bx + bw - 30, ge.by - 15);
+        [[ge.bx + 12, ge.by + bh + 8, '#ffb7d5'], [ge.bx + bw - 18, ge.by + bh + 11, '#fff6e0'], [ge.bx + bw + 1, ge.by + 26, '#ffd61f'], [ge.cellX + 5, ge.by + 30, '#ffb7d5']].forEach(([px, py, col]) => {
+          R(col, px, py, 5, 4); R('#ffffff', px + 1, py, 2, 1); R('#d9886a', px + 2, py + 3, 1, 2);
+        });
+        R('#ff8c5a', ge.bx + bw - 24, ge.by + 32, 3, 6); R('#ff8c5a', ge.bx + bw - 26, ge.by + 34, 7, 2);
+      } else if (kind === 'pebbletrail') {
+        for (let k = 0; k < 7; k++) {
+          const px = x0 + 6 + Math.floor((k * (cw - 28)) / 6), py = y0 + ch - 18 - Math.floor(Math.sin(k * 1.1) * 6) - (k % 2) * 4;
+          R('#8d846f', px, py + 3, 9, 1); R('#b8ad98', px + 1, py, 8, 3); R('#d6ccb2', px + 2, py, 4, 1);
+        }
+        R('#b8ad98', x0 + 10, y0 + 10, 6, 3); R('#d6ccb2', x0 + 11, y0 + 10, 3, 1);
+      } else if (kind === 'moss') {
+        for (let k = 0; k < 11; k++) {
+          const px = x0 + 4 + Math.floor(h(k + 5) * (cw - 16)), py = y0 + 4 + Math.floor(h(k + 45) * (ch - 14));
+          R('#3f7a2c', px, py, 7, 4); R('#5fa83f', px + 1, py, 5, 2); R('#7ddc63', px + 2, py, 2, 1);
+          if (k % 3 === 0) R('#ffd61f', px + 5, py - 1, 2, 2);
+        }
       }
       g.restore();
     }
@@ -20384,7 +21242,9 @@ ${navList}
       return [
         { cx: bx - mid + 2, y: by + bh + 2 },
         { cx: bx + bw + mid - 2, y: by + bh + 2 },
-        { cx: bx + 18, y: frontY }
+        { cx: bx + 18, y: frontY },
+        { cx: bx + bw - 18, y: frontY },
+        { cx: bx + Math.round(bw / 2), y: frontY }
       ];
     }
 
@@ -20404,8 +21264,9 @@ ${navList}
       const ge = farmPlotGeom(i);
       const bx = ge.bx, by = ge.by, bw = lay.bedW, bh = lay.bedH;
       const p = farmPlotsCache[farmPid(i)];
+      const drafting = farmPanelMode === 'decor' && farmDecorIdx === i && farmDecorDraft;
       const mine = p ? farmIsMine(p) : false;
-      const dec = p ? farmDecorForDraw(p, i) : null;
+      const dec = (p || drafting) ? farmDecorForDraw(p, i) : null;
       // shadow + 테두리
       farmR(g, 'rgba(40,30,10,.25)', bx + 3, by + bh - 1, bw - 4, 6);
       farmDrawBedFrame(g, bx, by, bw, bh, dec ? dec.fence : 'wood');
@@ -20426,8 +21287,10 @@ ${navList}
       if (wet) { farmR(g, '#8a6a44', sx + 8, sy + 7, 14, 1); farmR(g, '#8a6a44', sx + sw - 34, sy + sh - 12, 16, 1); }
       const cx = bx + bw / 2;
       if (!p) {
-        farmR(g, 'rgba(255,244,208,.34)', cx - 5, by + bh / 2 - 1, 11, 3);
-        farmR(g, 'rgba(255,244,208,.34)', cx - 1, by + bh / 2 - 6, 3, 12);
+        if (!drafting) {
+          farmR(g, 'rgba(255,244,208,.34)', cx - 5, by + bh / 2 - 1, 11, 3);
+          farmR(g, 'rgba(255,244,208,.34)', cx - 1, by + bh / 2 - 6, 3, 12);
+        }
       } else {
         farmDrawOwnerTag(g, p, bx, by, lay);
         if (mine) {
@@ -20442,6 +21305,7 @@ ${navList}
       const lay = farmZoneGeomInfo();
       const ge = farmPlotGeom(i);
       const p = farmPlotsCache[farmPid(i)]; if (!p) return;
+      if (!farmHasCrop(p)) return;
       const info = farmInfo(p), prog = farmProgress(p);
       const stage = Math.min(4, Math.floor(prog * 5));
       const cx = ge.bx + lay.bedW / 2, baseY = ge.by + lay.bedH - 8;
@@ -20452,14 +21316,16 @@ ${navList}
       g.restore();
     }
     function farmDrawPlotTall(g, i, t, out) {
-      const p = farmPlotsCache[farmPid(i)]; if (!p) return;
+      const p = farmPlotsCache[farmPid(i)];
+      const drafting = farmPanelMode === 'decor' && farmDecorIdx === i && farmDecorDraft;
+      if (!p && !drafting) return;
       const lay = farmZoneGeomInfo();
       const ge = farmPlotGeom(i);
-      out.push({ y: ge.by + lay.bedH - 8, k: 0, i });
+      if (p && farmHasCrop(p)) out.push({ y: ge.by + lay.bedH - 8, k: 0, i });
       const dec = farmDecorForDraw(p, i);
       if (dec && dec.props && dec.props.length) {
         const slots = farmPropSlots(ge, lay);
-        for (let k = 0; k < Math.min(dec.props.length, 3); k++) {
+        for (let k = 0; k < Math.min(dec.props.length, slots.length); k++) {
           const id = dec.props[k]; if (!FARM_PROP_IDS.includes(id)) continue;
           out.push({ y: slots[k].y, k: 2, i, prop: id, cx: slots[k].cx });
         }
@@ -20530,7 +21396,7 @@ ${navList}
         corner(bx - pulse, by + bh + pulse, -1, 1); corner(bx + bw + pulse, by + bh + pulse, 1, 1);
         // 선택한 밭 목표 이름 말풍선 ( 밭 앞쪽 )
         const p = farmPlotAt(sel);
-        const label = String(sel + 1).padStart(2, '0') + (p ? (' · ' + p.name) : ' · 빈 밭');
+        const label = String(sel + 1).padStart(2, '0') + (p ? (' · ' + (farmIsEmptyPlot(p) ? farmPlotLabel(p) : p.name)) : ' · 빈 밭');
         if (farmPanelMode === 'auto') {
           g.font = 'bold ' + (lay.key === 'm' ? 10 : 8) + 'px "Noto Sans KR", sans-serif';
           let tw = 80; try { tw = Math.min(lay.bedW, Math.max(34, g.measureText(label).width + 10)); } catch (err) {}
@@ -20578,7 +21444,8 @@ ${navList}
       // 1) 바닥 장식 레이어 — 꽃잎·징검다리·낙엽·클로버는 항상 사람과 화단 아래에 깔린다.
       for (let l = 0; l < FARM_ZONE_N; l++) {
         const i = base + l; const p = farmPlotsCache[farmPid(i)];
-        if (!p) continue;
+        const drafting = farmPanelMode === 'decor' && farmDecorIdx === i && farmDecorDraft;
+        if (!p && !drafting) continue;
         const dec = farmDecorForDraw(p, i);
         if (dec && dec.ground && dec.ground !== 'grass') farmDrawGroundAccent(g, dec.ground, farmPlotGeom(i), lay, i);
       }
@@ -20611,7 +21478,9 @@ ${navList}
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const maxW = Math.max(lay.key === 'm' ? 88 : 132, lay.bedW * zoom - 6);
       for (let l = 0; l < FARM_ZONE_N; l++) {
-        const i = base + l; const p = farmPlotsCache[farmPid(i)]; if (!p) continue;
+        const i = base + l; const p = farmPlotsCache[farmPid(i)];
+        const drafting = farmPanelMode === 'decor' && farmDecorIdx === i && farmDecorDraft;
+        if (!p && !drafting) continue;
         const ge = farmPlotGeom(i);
         const text = farmPlotLabelForDraw(p, i);
         let shown = text, tw = 0;
@@ -20791,11 +21660,14 @@ ${navList}
         const p = farmPlotsCache[farmPid(i)];
         let col = '#dcc59a', col2 = '#c9b086';
         if (p) {
-          const info = farmInfo(p), prog = farmProgress(p), st = Math.min(4, Math.floor(prog * 5));
-          if (info.dead) { col = '#a08a6a'; col2 = '#7a6548'; }
-          else if (st <= 1) { col = '#b5dd7e'; col2 = '#8fbf5a'; }
-          else if (st <= 3) { col = '#6fb84a'; col2 = '#4f9434'; }
-          else { col = (FARM_CROP[p.kind] || FARM_TREE[p.kind] || '#ffd23f'); col2 = '#ffffff'; }
+          if (farmIsEmptyPlot(p)) { col = '#d8cfa8'; col2 = '#b3a77e'; }
+          else {
+            const info = farmInfo(p), prog = farmProgress(p), st = Math.min(4, Math.floor(prog * 5));
+            if (info.dead) { col = '#a08a6a'; col2 = '#7a6548'; }
+            else if (st <= 1) { col = '#b5dd7e'; col2 = '#8fbf5a'; }
+            else if (st <= 3) { col = '#6fb84a'; col2 = '#4f9434'; }
+            else { col = (FARM_CROP[p.kind] || FARM_TREE[p.kind] || '#ffd23f'); col2 = '#ffffff'; }
+          }
         }
         g.fillStyle = col; g.fillRect(x + 1.5, y + 1.5, cw - 3, chh - 3);
         g.fillStyle = col2; g.fillRect(x + 1.5, y + 1.5, cw - 3, 2.5);
@@ -21141,11 +22013,13 @@ ${navList}
       if (panel) {
         panel.addEventListener('click', (e) => {
           const t = e.target;
-          if (t.closest('[data-farm-close-panel]')) { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmRenderPanel(); return; }
+          if (t.closest('[data-farm-close-panel]')) { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false; farmRenderPanel(); return; }
           const decBtn = t.closest('[data-farm-decor]');
           if (decBtn) { farmOpenDecorPanel(Number(decBtn.dataset.farmDecor)); return; }
+          const geBtn = t.closest('[data-farm-goaledit]');
+          if (geBtn) { farmOpenGoalEdit(Number(geBtn.dataset.farmGoaledit)); return; }
           if (t.closest('#farm-decor-save')) { farmDecorSave(); return; }
-          if (t.closest('#farm-decor-cancel')) { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmRenderPanel(); return; }
+          if (t.closest('#farm-decor-cancel')) { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false; farmRenderPanel(); return; }
           if (t.closest('#farm-decor-reset')) {
             if (farmDecorDraft) { farmDecorDraft.fence = FARM_DECOR_DEFAULT.fence; farmDecorDraft.props = []; farmDecorDraft.ground = FARM_DECOR_DEFAULT.ground; }
             farmRenderDecorPanel(); return;
@@ -21187,6 +22061,8 @@ ${navList}
       const partyOk = document.getElementById('farm-party-ok'); if (partyOk) partyOk.onclick = farmCloseParty;
       const barnClose = document.getElementById('farm-barn-close'); if (barnClose) barnClose.onclick = farmCloseBarn;
       const barn = document.getElementById('farm-barn'); if (barn) barn.addEventListener('click', (e) => { if (e.target === barn) farmCloseBarn(); });
+      const geModal = document.getElementById('farm-goal-edit'); if (geModal) geModal.addEventListener('click', (e) => { if (e.target === geModal) farmCloseGoalEdit(); });
+      const geCloseStatic = document.getElementById('farm-ge-close'); if (geCloseStatic) geCloseStatic.onclick = farmCloseGoalEdit;
       const guard = document.getElementById('farm-guard'); if (guard) guard.addEventListener('click', (e) => { if (e.target === guard) farmHideGuard(); });
       const gLogin = document.getElementById('farm-guard-login'); if (gLogin) gLogin.onclick = () => { farmHideGuard(); try { openAccountModal(); } catch (err) {} };
       const gClose = document.getElementById('farm-guard-close'); if (gClose) gClose.onclick = farmHideGuard;
@@ -21197,8 +22073,8 @@ ${navList}
       if (canvas) {
         canvas.addEventListener('pointerdown', (e) => {
           if (!farmActive) return;
-          const party = document.getElementById('farm-party'); const gd = document.getElementById('farm-guard'); const bn = document.getElementById('farm-barn');
-          if ((party && !party.hidden) || (gd && !gd.hidden) || (bn && !bn.hidden)) return;
+          const party = document.getElementById('farm-party'); const gd = document.getElementById('farm-guard'); const bn = document.getElementById('farm-barn'); const ge = document.getElementById('farm-goal-edit');
+          if ((party && !party.hidden) || (gd && !gd.hidden) || (bn && !bn.hidden) || (ge && !ge.hidden)) return;
           const rect = canvas.getBoundingClientRect();
           const lay = farmZoneGeomInfo();
           const wx = farmCam.x + (e.clientX - rect.left) / farmView.zoom;
@@ -21213,7 +22089,7 @@ ${navList}
             if (!pth || !pth.length) { farmSay('그 밭 앞으로 가는 길을 찾지 못했어요.'); return; }
             farmGoal = { path: pth, plot: idx };
             farmSay((idx + 1) + '번 칸으로 걸어가요…', 1400);
-            if (farmPanelMode !== 'auto') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmRenderPanel(); }
+            if (farmPanelMode !== 'auto') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false; farmRenderPanel(); }
           } else {
             const tx = Math.max(10 + FARM_FOOT_HW, Math.min(lay.worldW - 10 - FARM_FOOT_HW, wx));
             const ty = Math.max(Math.max(FARM_PLAYER_H, lay.gy - 24), Math.min(lay.worldH - 12, wy));
@@ -21236,7 +22112,7 @@ ${navList}
           const r = Math.max(0, Math.min(lay.rows - 1, Math.floor((e.clientY - rect.top) / rect.height * lay.rows)));
           const i = farmZone * FARM_ZONE_N + r * lay.cols + c;
           const p = farmPlotAt(i);
-          mini.title = (i + 1) + '번 칸 · ' + (p ? (p.ownerName + ' · ' + farmPlotLabel(p) + ' · ' + p.name + ' (' + p.kind + ')') : '빈 밭');
+          mini.title = (i + 1) + '번 칸 · ' + (p ? (p.ownerName + ' · ' + farmPlotLabel(p) + (farmIsEmptyPlot(p) ? ' · 빈 밭 (미파종)' : ' · ' + p.name + ' (' + p.kind + ')')) : '빈 밭');
         });
       }
 
@@ -21244,13 +22120,14 @@ ${navList}
       document.addEventListener('keydown', (e) => {
         if (!farmActive || state.viewMode !== 'cafe' || activeCafeFloor() !== 3) return;
         if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-        const party = document.getElementById('farm-party'); const gd = document.getElementById('farm-guard'); const bn = document.getElementById('farm-barn');
-        const blocking = (party && !party.hidden) || (gd && !gd.hidden) || (bn && !bn.hidden);
+        const party = document.getElementById('farm-party'); const gd = document.getElementById('farm-guard'); const bn = document.getElementById('farm-barn'); const ge = document.getElementById('farm-goal-edit');
+        const blocking = (party && !party.hidden) || (gd && !gd.hidden) || (bn && !bn.hidden) || (ge && !ge.hidden);
         if (e.key === 'Escape') {
           if (party && !party.hidden) farmCloseParty();
           else if (bn && !bn.hidden) farmCloseBarn();
+          else if (ge && !ge.hidden) farmCloseGoalEdit();
           else if (gd && !gd.hidden) farmHideGuard();
-          else if (farmPanelMode !== 'auto') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmRenderPanel(); }
+          else if (farmPanelMode !== 'auto') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false; farmRenderPanel(); }
           return;
         }
         if (blocking) return;
@@ -21317,15 +22194,30 @@ ${navList}
       get layout() { const l = farmZoneGeomInfo(); return { key: l.key, cols: l.cols, rows: l.rows, worldW: l.worldW, worldH: l.worldH, gx: l.gx, gy: l.gy, cellW: l.cellW, cellH: l.cellH, bedW: l.bedW, bedH: l.bedH, cssW: farmView.cssW, cssH: farmView.cssH, zoom: Number(farmView.zoom.toFixed(3)) }; },
       plotGeom(i) { return farmPlotGeom(Number(i) || 0); },
       get decorDraft() { return farmDecorDraft ? JSON.parse(JSON.stringify(farmDecorDraft)) : null; },
+      get emptyTtlMs() { return FARM_EMPTY_TTL_MS; },
+      get decorCatalog() { return { maxProps: FARM_DECOR_MAX_PROPS, fences: FARM_FENCES.map(x => ({ ...x })), props: FARM_PROPS.map(x => ({ ...x })), grounds: FARM_GROUNDS.map(x => ({ ...x })) }; },
+      get goalEditOpen() { const m = document.getElementById('farm-goal-edit'); return Boolean(m && !m.hidden); },
+      get goalEdit() { return farmGoalEdit ? JSON.parse(JSON.stringify(farmGoalEdit)) : null; },
+      openGoalEdit(idx) { farmOpenGoalEdit(Number.isInteger(idx) ? Number(idx) : undefined); return farmGoalEdit ? farmGoalEdit.idx : -1; },
+      closeGoalEdit() { farmCloseGoalEdit(); },
       setZone(z) { farmSetZone(Number(z)); return farmZone; },
       openDecor(idx) { farmOpenDecorPanel(Number.isInteger(idx) ? Number(idx) : undefined); return farmPanelMode; },
       get plots() {
         const out = {};
         Object.keys(farmPlotsCache).forEach(pid => {
-          const p = farmPlotsCache[pid], i = farmInfo(p), prog = farmProgress(p);
-          out[pid] = { ownerName: p.ownerName, ownerUid: p.ownerUid, name: p.name, plotName: p.plotName, plotLabel: farmPlotLabel(p), decor: farmNormalizeDecor(p.decor), size: p.size, kind: p.kind, progress: Math.round(prog * 100), stage: Math.min(4, Math.floor(prog * 5)), grade: i.dead ? '시듦' : farmGrade(p, i), dead: i.dead, day: i.day, over: i.over, gap: i.gap, start: p.start, tasks: p.tasks.map(k => ({ t: k.t, name: k.name, n: k.n, every: k.every, d: k.d, logged: k.log.length })) };
+          const p = farmPlotsCache[pid];
+          if (farmIsEmptyPlot(p)) {
+            out[pid] = { empty: true, ownerName: p.ownerName, ownerUid: p.ownerUid, plotName: p.plotName, plotLabel: farmPlotLabel(p), decor: farmNormalizeDecor(p.decor), claimedAt: p.claimedAt, emptySince: p.emptySince, remainMs: farmEmptyRemainMs(p), remainText: farmEmptyRemainText(p) };
+            return;
+          }
+          const i = farmInfo(p), prog = farmProgress(p);
+          out[pid] = { empty: false, ownerName: p.ownerName, ownerUid: p.ownerUid, name: p.name, plotName: p.plotName, plotLabel: farmPlotLabel(p), decor: farmNormalizeDecor(p.decor), size: p.size, kind: p.kind, progress: Math.round(prog * 100), stage: Math.min(4, Math.floor(prog * 5)), grade: i.dead ? '시듦' : farmGrade(p, i), dead: i.dead, day: i.day, over: i.over, gap: i.gap, start: p.start, plantedAt: p.plantedAt, claimedAt: p.claimedAt, emptySince: p.emptySince, due: p.due, dueDate: p.dueDate, memo: p.memo, tasks: p.tasks.map(k => ({ t: k.t, name: k.name, n: k.n, every: k.every, d: k.d, logged: k.log.length })) };
         });
         return out;
+      },
+      expiryInfo(emptySince, nowMs) {
+        const p = { empty: true, emptySince: Number(emptySince), claimedAt: Number(emptySince) };
+        return { expired: farmIsExpiredEmptyPlot(p, Number(nowMs) || Date.now()), remainText: farmEmptyRemainText(p) };
       },
       goToPlot(idx, snap) { farmGoToPlot(Number(idx), snap !== false); return true; },
       openSeed() { farmOpenSeedPanel(); return farmPanelMode; },
