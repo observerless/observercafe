@@ -1107,6 +1107,15 @@
     .cafe-voice-person-state { font-size:8px; color:var(--text-muted); white-space:nowrap; }
     .cafe-voice-person.is-self { border-color:color-mix(in srgb, var(--accent) 35%, var(--border-subtle)); }
     .cafe-voice-person.is-muted .cafe-voice-person-state { color:#b77942; }
+    .cafe-voice-panel.hidden { display:none !important; }
+    .cafe-voice-hint { margin-top:6px; padding:6px 9px; border-radius:9px; background:var(--bg-hover); color:var(--text-secondary); font-size:10.5px; line-height:1.5; word-break:keep-all; }
+    .cafe-voice-hint.warn { background:rgba(190,70,55,.08); color:#a94438; }
+    .cafe-voice-hint.hidden { display:none !important; }
+    .cafe-voice-reconnect { background:var(--accent-soft); color:var(--accent); border-color:color-mix(in srgb, var(--accent) 45%, var(--border-subtle)); }
+    .cafe-voice-unlock { background:#2f7a55; border-color:#2f7a55; color:#fff; }
+    .cafe-voice-unlock.hidden { display:none !important; }
+    /* iOS Safari는 display:none 안의 <audio>를 재생하지 않을 수 있어, 화면 밖 1px 요소로 DOM에 붙여 둡니다. */
+    .cafe-voice-audio-bin { position:fixed; left:0; bottom:0; width:1px; height:1px; overflow:hidden; opacity:0.01; pointer-events:none; z-index:-1; }
     @media(max-width:640px) {
       .cafe-voice-panel { padding:11px !important; }
       .cafe-voice-panel > .flex > .flex.shrink-0 { width:100%; }
@@ -3908,16 +3917,23 @@
           </div>
         </div>
 
-        <!-- 음성 기능은 프로필 옆 헤드폰 버튼으로 간단히 켜고 끕니다. 아래 노드는 연결 상태/오디오용 내부 요소입니다. -->
-        <div id="cafe-voice-panel" class="hidden" aria-hidden="true" data-voice-state="idle">
-          <span id="cafe-voice-status-chip">대기 중</span>
-          <span id="cafe-voice-count">0명 참여</span>
-          <p id="cafe-voice-status">음성 대기 중</p>
-          <button id="btn-cafe-voice-join" type="button">음성 참여</button>
-          <button id="btn-cafe-voice-mute" type="button">음소거</button>
-          <button id="btn-cafe-voice-leave" type="button">나가기</button>
-          <div id="cafe-voice-participants"></div>
-          <div id="cafe-voice-audio-bin"></div>
+        <!-- 음성 대화: 프로필 옆 헤드폰 버튼으로 켜고 끄고, 켜져 있는 동안에는 아래 패널에 연결 상태를 보여 줍니다. -->
+        <div id="cafe-voice-panel" class="cafe-voice-panel hidden rounded-2xl border p-3.5" aria-hidden="true" data-voice-state="idle">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="cafe-voice-status-chip" class="cafe-voice-status-chip">대기 중</span>
+            <span id="cafe-voice-count" class="text-[10px] font-bold" style="color:var(--text-muted);">0명 참여</span>
+            <span id="cafe-voice-zone" class="text-[10px] font-bold" style="color:var(--accent);"></span>
+            <span class="flex-1"></span>
+            <button id="btn-cafe-voice-mute" type="button" class="cafe-voice-btn cafe-voice-mute hidden">🔇 음소거</button>
+            <button id="btn-cafe-voice-reconnect" type="button" class="cafe-voice-btn cafe-voice-reconnect hidden" title="음성 연결을 다시 시도합니다">🔄 재연결</button>
+            <button id="btn-cafe-voice-leave" type="button" class="cafe-voice-btn cafe-voice-leave hidden">나가기</button>
+          </div>
+          <p id="cafe-voice-status" class="mt-2 text-[11.5px] leading-relaxed" style="color:var(--text-secondary);" aria-live="polite">음성 대기 중</p>
+          <p id="cafe-voice-hint" class="cafe-voice-hint hidden"></p>
+          <button id="btn-cafe-voice-unlock" type="button" class="cafe-voice-btn cafe-voice-unlock mt-2 hidden">🔊 소리 켜기</button>
+          <div id="cafe-voice-participants-wrap" class="cafe-voice-participants-wrap">
+            <div id="cafe-voice-participants" class="cafe-voice-participants"></div>
+          </div>
         </div>
 
         <!-- 음악 플레이어와 뽀모도로: 두 영역만 좌우 1:1 배치 -->
@@ -5034,6 +5050,8 @@
     <button id="voice-hud-mute" type="button" class="voice-hud-btn" title="마이크 켜기/끄기" aria-label="마이크 켜기/끄기">🎙️</button>
     <button id="voice-hud-leave" type="button" class="voice-hud-btn" title="음성 대화 나가기" aria-label="음성 대화 나가기">✕</button>
   </div>
+  <!-- 원격 음성 재생용 (화면에는 보이지 않지만 DOM에는 붙어 있어야 iOS Safari에서도 재생됩니다) -->
+  <div id="cafe-voice-audio-bin" class="cafe-voice-audio-bin" aria-hidden="true"></div>
   <!-- 처음 접속 시 바로 뜨는 닉네임 설정 팝업 -->
   <div id="modal-nickname" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] items-center justify-center hidden">
     <div class="nk-card" role="dialog" aria-modal="true" aria-labelledby="nickname-title">
@@ -5681,18 +5699,46 @@
       if (!key) return '';
       return CAFE_VOICE_ROOM_PREFIX + key;
     }
-    // 공용 STUN. 직접 연결이 막히는 통신사망·학교망에서는 아래 배열에 자기 TURN 서버를 추가하면 됩니다.
-    // (공개 무료 TURN relay 인증키(openrelayproject)는 2026년 10월 폐지되어 넣지 않았습니다.)
-    const CAFE_VOICE_ICE_SERVERS = [
+    // 공용 STUN. 직접 연결이 막히는 통신사망(대칭 NAT)·학교/회사 와이파이에서는 TURN 중계가 있어야 목소리가 들립니다.
+    const CAFE_VOICE_STUN_SERVERS = [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
       { urls: 'stun:stun.cloudflare.com:3478' }
-      // , { urls: 'turn:내_TURN_주소:3478', username: 'USER', credential: 'PASS' }
     ];
-    const CAFE_VOICE_PEER_OPTIONS = {
-      debug: 0,
-      config: { iceServers: CAFE_VOICE_ICE_SERVERS }
-    };
+    // 2026-12-25 기준 TURN 할당(relay 후보)까지 실제로 되는 것을 확인한 공개 TURN 중계(임시).
+    // (openrelayproject·PeerJS 클라우드 TURN은 폐지되어 넣지 않았습니다. 아래 Worker의 Cloudflare TURN이
+    //  설정되면 그 자격증명을 먼저 함께 쓰고, 이 공개 목록은 보조로만 남깁니다.)
+    const CAFE_VOICE_PUBLIC_TURN_SERVERS = [
+      { urls: 'turn:188.40.107.24:3478', username: 'M9DRVaByiujoXeuYAAAG', credential: 'TpHR9HQNZ8taxjb3' },
+      { urls: 'turn:146.190.244.213:3478', username: 'quickblox', credential: 'baccb97ba2d92d71e26eb9886da5f1e0' },
+      { urls: 'turn:152.67.9.43:3478', username: 'contus', credential: 'SAE@admin' },
+      { urls: 'turn:47.96.130.35:3478', username: 'webrtc', credential: 'Webrtc987123654' }
+    ];
+    // 우리 Cloudflare Worker(seojae-spell)의 /turn 이 TURN 키로 만든 짧은 수명의 Cloudflare Realtime TURN
+    // 자격증명(iceServers)을 돌려줍니다. TURN 키가 아직 설정되지 않았으면 503을 돌려주고 그냥 넘어갑니다.
+    const CAFE_VOICE_TURN_ENDPOINT = 'https://seojae-spell.observerkim503.workers.dev/turn';
+    let cafeVoiceExtraIceServers = [];      // Worker에서 받아온 TURN (Cloudflare Realtime 등)
+    let cafeVoiceExtraIceAt = 0;
+    function cafeVoiceIceServers() {
+      return CAFE_VOICE_STUN_SERVERS.concat(CAFE_VOICE_PUBLIC_TURN_SERVERS, cafeVoiceExtraIceServers);
+    }
+    function cafeVoicePeerOptions() {
+      return { debug: 0, config: { iceServers: cafeVoiceIceServers() } };
+    }
+    async function cafeVoiceLoadExtraIceServers() {
+      if (Date.now() - cafeVoiceExtraIceAt < 5 * 60 * 1000) return;
+      cafeVoiceExtraIceAt = Date.now();
+      try {
+        const ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (err) {} }, 3500) : null;
+        const res = await fetch(CAFE_VOICE_TURN_ENDPOINT, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+        if (timer) clearTimeout(timer);
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data && data.iceServers) ? data.iceServers : [];
+        cafeVoiceExtraIceServers = list.filter(s => s && (typeof s.urls === 'string' || Array.isArray(s.urls))).slice(0, 8);
+      } catch (err) { cafeVoiceExtraIceAt = 0; }
+    }
     const CAFE_VOICE_APP_TAG = 'seojae-cafe-voice-v1';
     const CAFE_VOICE_RECONCILE_MS = 2500;
     const CAFE_VOICE_PRESENCE_FRESH_MS = 25000;   // 음성 연결에 쓰는 좌석 문서의 신선도(끊긴 사람에게 계속 전화하지 않도록)
@@ -5713,6 +5759,12 @@
     const cafeVoiceDeadSince = new Map();        // peerId -> 연결 실패를 처음 본 시각
     const cafeVoicePeerSeenAt = new Map();       // peerId -> 처음 본 시각
     const cafeVoiceRemotePeople = new Map();     // uid -> 좌석 문서에서 받은 사람 정보(음성 포함)
+    const cafeVoiceLinkStates = new Map();       // peerId -> 'connected' | 'connecting' | 'disconnected' | 'failed'
+    let cafeVoiceAudioBlocked = false;           // iOS 등에서 자동 재생이 막혀 '소리 켜기'를 눌러야 하는 상태
+    let cafeVoiceUnlockAudioEl = null;
+    let cafeVoiceAudioCtx = null;
+    let cafeVoiceStartSeq = 0;                   // 연결 시작/취소 경합을 막는 번호
+    let cafeVoiceStartMessage = '';
 
     function cafeVoiceActive() {
       return Boolean(cafeVoiceOn && cafeVoiceLocalStream);
@@ -5749,14 +5801,19 @@
       };
     }
 
-    function cafeVoiceSetStatus(message, status = 'idle') {
+    function cafeVoiceSetStatus(message, status = 'idle', chipText = '') {
       const panel = document.getElementById('cafe-voice-panel');
       const textEl = document.getElementById('cafe-voice-status');
       const chip = document.getElementById('cafe-voice-status-chip');
       if (!panel || !textEl || !chip) return;
       panel.dataset.voiceState = status;
       textEl.textContent = message;
-      chip.textContent = status === 'live' ? '연결됨' : status === 'connecting' ? '연결 중' : status === 'error' ? '연결 오류' : '대기 중';
+      chip.textContent = chipText || (status === 'live' ? '연결됨' : status === 'connecting' ? '연결 중' : status === 'error' ? '연결 실패' : '대기 중');
+      const show = Boolean(cafeVoiceOn || cafeVoiceStarting || status === 'error');
+      panel.classList.toggle('hidden', !show);
+      panel.setAttribute('aria-hidden', show ? 'false' : 'true');
+      const zone = document.getElementById('cafe-voice-zone');
+      if (zone) zone.textContent = (cafeVoiceOn && cafeVoiceRoomKeyValue) ? `내 구역 · ${cafeVoiceZoneLabel(cafeVoiceRoomKeyValue)}` : '';
       cafeVoiceSyncButtons();
     }
 
@@ -5764,18 +5821,19 @@
       cafeVoiceApplyHeadsets();
       cafeVoiceUpdateHud();
       const active = Boolean(cafeVoiceOn || cafeVoiceStarting);
-      const join = document.getElementById('btn-cafe-voice-join');
       const mute = document.getElementById('btn-cafe-voice-mute');
+      const reconnect = document.getElementById('btn-cafe-voice-reconnect');
       const leave = document.getElementById('btn-cafe-voice-leave');
-      const toggle = document.getElementById('btn-cafe-voice-toggle');
-      if (join && mute && leave) {
-        join.classList.toggle('hidden', active);
+      const unlock = document.getElementById('btn-cafe-voice-unlock');
+      if (mute) {
         mute.classList.toggle('hidden', !cafeVoiceOn || !cafeVoiceLocalStream);
-        leave.classList.toggle('hidden', !active);
-        join.disabled = cafeVoiceStarting;
         mute.disabled = !cafeVoiceLocalStream;
         mute.textContent = cafeVoiceMuted ? '🎙️ 마이크 켜기' : '🔇 음소거';
       }
+      if (reconnect) reconnect.classList.toggle('hidden', !cafeVoiceOn);
+      if (leave) leave.classList.toggle('hidden', !active);
+      if (unlock) unlock.classList.toggle('hidden', !(cafeVoiceOn && cafeVoiceAudioBlocked));
+      const toggle = document.getElementById('btn-cafe-voice-toggle');
       if (toggle) {
         toggle.classList.toggle('is-active', active && !cafeVoiceStarting);
         toggle.classList.toggle('is-connecting', cafeVoiceStarting);
@@ -5796,13 +5854,150 @@
         const quietType = seatNumber ? getCafeSeatType(seatNumber).id : '';
         const isQuietDesk = quietType === 'single' || quietType === 'single2';
         const message = isQuietDesk
-          ? '1인 집중 자리는 무음 구역이라 마이크를 사용할 수 없어요.'
+          ? '1인 집중 자리는 무음 구역이라 마이크를 사용할 수 없어요. 다른 구역 자리로 옮기면 음성 대화를 켤 수 있어요.'
           : '먼저 카페 좌석을 선택해 주세요. 대기 모드에서는 음성 연결이 되지 않습니다.';
-        cafeVoiceSetStatus(message, 'idle');
+        cafeVoiceSetStatus(message, 'error', isQuietDesk ? '무음 구역' : '좌석 필요');
         showToast(message);
         return;
       }
       cafeVoiceTurnOn();
+    }
+
+    // ---------- 실제 WebRTC 연결 상태(연결됨/연결 중/실패) ----------
+    function cafeVoiceCallLinkState(pc) {
+      if (!pc) return 'connecting';
+      const cs = String(pc.connectionState || '');
+      const ics = String(pc.iceConnectionState || '');
+      if (cs === 'connected' || ics === 'connected' || ics === 'completed') return 'connected';
+      if (cs === 'failed' || cs === 'closed' || ics === 'failed' || ics === 'closed') return 'failed';
+      if (cs === 'disconnected' || ics === 'disconnected') return 'disconnected';
+      return 'connecting';
+    }
+    function cafeVoiceLinkStateOf(peerId) {
+      const call = cafeVoiceMediaCalls.get(peerId);
+      if (call) return cafeVoiceCallLinkState(call.peerConnection);
+      return cafeVoiceLinkStates.get(peerId) || '';
+    }
+    // 다른 구역에 앉아서 음성 대화를 켜 둔 손님 (같은 구역이 아니면 연결되지 않습니다)
+    function cafeVoiceOtherZoneVoicePeople() {
+      const out = [];
+      if (!cafeVoiceOn || !cafeVoiceRoomKeyValue) return out;
+      const nowMs = Date.now();
+      cafeVoiceRemotePeople.forEach(person => {
+        if (!person || !person.voiceOn || !person.peerId) return;
+        const roomKey = String(person.voiceRoom || '');
+        if (!roomKey || roomKey === cafeVoiceRoomKeyValue) return;
+        if (person.updatedMs && nowMs - person.updatedMs > CAFE_VOICE_PRESENCE_FRESH_MS) return;
+        out.push({ nickname: String(person.nickname || '손님'), voiceRoom: roomKey });
+      });
+      return out;
+    }
+
+    function cafeVoiceRenderHint() {
+      const hint = document.getElementById('cafe-voice-hint');
+      if (!hint) return;
+      const lines = [];
+      let warn = false;
+      if (cafeVoiceOn && cafeVoiceAudioBlocked) {
+        lines.push('브라우저가 자동 소리를 막았어요. 위의 ‘소리 켜기’ 버튼을 한 번 눌러 주세요.');
+        warn = true;
+      }
+      if (cafeVoiceOn && cafeVoiceRoomKeyValue) {
+        const elsewhere = cafeVoiceOtherZoneVoicePeople();
+        if (elsewhere.length) {
+          lines.push('다른 구역에 음성 켠 손님: ' + elsewhere.slice(0, 3).map(p => `${p.nickname}(${cafeVoiceZoneLabel(p.voiceRoom)})`).join(', '));
+        }
+        if (cafeVoiceParticipants.size <= 1 && !elsewhere.length) {
+          lines.push(`같은 구역(${cafeVoiceZoneLabel(cafeVoiceRoomKeyValue)})에 앉은 손님끼리만 들려요.`);
+        }
+      }
+      hint.textContent = lines.join(' · ');
+      hint.classList.toggle('hidden', !lines.length);
+      hint.classList.toggle('warn', warn);
+    }
+
+    // 화면에 보이는 연결 상태를 실제 RTCPeerConnection 상태에서 계산합니다.
+    function cafeVoiceRefreshStatus() {
+      if (!cafeVoiceOn) return;
+      const others = Array.from(cafeVoiceParticipants.values()).filter(p => p.peerId !== cafeVoiceMyPeerId);
+      const connected = others.filter(p => cafeVoiceLinkStateOf(p.peerId) === 'connected').length;
+      const failed = others.filter(p => cafeVoiceLinkStateOf(p.peerId) === 'failed').length;
+      const mutedPrefix = cafeVoiceMuted ? '마이크 꺼짐 · ' : '';
+      if (!cafeVoiceRoomKeyValue) {
+        const curRoom = cafeLobbyRoom();
+        const curSeat = curRoom ? getMySeatNumberInRoom(curRoom) : null;
+        if (!curSeat) cafeVoiceSetStatus('좌석에 앉지 않아 음성 연결이 잠시 멈춰 있어요. 빈 자리를 누르면 같은 구역 손님과 다시 연결돼요.', 'connecting', '좌석 필요');
+        else cafeVoiceSetStatus('무음 구역이에요. 마이크는 켜 둔 채로 두고, 음성 구역으로 돌아오면 자동으로 다시 연결됩니다.', 'live', '무음 구역');
+        cafeVoiceRenderHint();
+        return;
+      }
+      if (!others.length) {
+        const elsewhere = cafeVoiceOtherZoneVoicePeople();
+        if (elsewhere.length) {
+          const p = elsewhere[0];
+          cafeVoiceSetStatus(`${p.nickname}님은 다른 구역(${cafeVoiceZoneLabel(p.voiceRoom)})에서 음성 대화를 켜고 있어요. 같은 구역 자리로 옮겨 앉으면 바로 연결돼요.`, 'connecting', '구역 다름');
+        } else {
+          cafeVoiceSetStatus(mutedPrefix + '마이크 켜짐 · 같은 구역에 앉은 손님이 음성 대화를 켜면 자동으로 연결돼요.', cafeVoiceMuted ? 'idle' : 'live', cafeVoiceMuted ? '마이크 꺼짐' : '마이크 켜짐');
+        }
+        cafeVoiceRenderHint();
+        return;
+      }
+      if (connected >= others.length) {
+        cafeVoiceSetStatus(mutedPrefix + `${connected}명과 연결됨 · 이제 서로 목소리가 들려요.`, cafeVoiceMuted ? 'idle' : 'live', cafeVoiceMuted ? '마이크 꺼짐' : '연결됨');
+      } else if (failed > 0 && connected === 0) {
+        cafeVoiceSetStatus(mutedPrefix + '연결 실패 — 서로 다른 네트워크라 직접 연결이 막혔다면 중계(TURN)로 다시 시도하고 있어요. 잠시 기다리거나 재연결을 눌러 주세요.', 'error', '연결 실패');
+      } else if (connected > 0) {
+        cafeVoiceSetStatus(mutedPrefix + `${connected}/${others.length}명 연결됨 · 나머지와 연결 중이에요.`, 'live', '연결됨');
+      } else {
+        cafeVoiceSetStatus(mutedPrefix + `${others.length}명과 연결 중이에요… 네트워크에 따라 몇 초 걸릴 수 있어요.`, 'connecting', '연결 중');
+      }
+      cafeVoiceRenderHint();
+    }
+
+    // 사용자가 누른 그 순간(제스처 안)에 오디오 재생 잠금을 미리 풀어 둡니다. (iOS Safari)
+    function cafeVoicePrimeAudioPlayback() {
+      try {
+        if (!cafeVoiceUnlockAudioEl) {
+          const a = document.createElement('audio');
+          a.setAttribute('playsinline', '');
+          a.setAttribute('webkit-playsinline', '');
+          a.preload = 'auto';
+          a.src = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+          const bin = document.getElementById('cafe-voice-audio-bin');
+          if (bin) bin.appendChild(a);
+          cafeVoiceUnlockAudioEl = a;
+        }
+        try { cafeVoiceUnlockAudioEl.currentTime = 0; } catch (err) {}
+        const p = cafeVoiceUnlockAudioEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (err) {}
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          if (!cafeVoiceAudioCtx) cafeVoiceAudioCtx = new AC();
+          if (cafeVoiceAudioCtx.state === 'suspended') cafeVoiceAudioCtx.resume().catch(() => {});
+        }
+      } catch (err) {}
+    }
+
+    function cafeVoiceUnlockAudioPlayback() {
+      cafeVoicePrimeAudioPlayback();
+      let pending = 0;
+      cafeVoiceAudioElements.forEach(audio => {
+        try {
+          const p = audio.play();
+          if (p && typeof p.then === 'function') {
+            pending++;
+            p.then(() => {
+              pending--;
+              if (pending <= 0) { cafeVoiceAudioBlocked = false; cafeVoiceSyncButtons(); cafeVoiceRenderHint(); cafeVoiceRefreshStatus(); }
+            }).catch(() => { pending--; });
+          } else { cafeVoiceAudioBlocked = false; }
+        } catch (err) {}
+      });
+      if (!pending) cafeVoiceAudioBlocked = false;
+      cafeVoiceSyncButtons();
+      cafeVoiceRenderHint();
     }
 
     function cafeVoiceRenderParticipants() {
@@ -5814,6 +6009,8 @@
       const participants = Array.from(cafeVoiceParticipants.values())
         .sort((a, b) => (a.peerId === cafeVoiceMyPeerId ? -1 : b.peerId === cafeVoiceMyPeerId ? 1 : String(a.nickname).localeCompare(String(b.nickname), 'ko')));
       count.textContent = `${participants.length}명 참여`;
+      const wrapBox = document.getElementById('cafe-voice-participants-wrap');
+      if (wrapBox) wrapBox.classList.toggle('hidden', !participants.length);
       if (!participants.length) {
         wrap.innerHTML = '<span class="cafe-voice-empty">아직 음성 대화에 참여한 사람이 없어요.</span>';
         return;
@@ -5822,7 +6019,13 @@
         const self = person.peerId === cafeVoiceMyPeerId;
         const muted = self && cafeVoiceMuted;
         const avatar = escapeHtml(person.avatarEmoji || '🦊');
-        const stateText = muted ? '내 마이크 음소거' : self ? (cafeVoiceRoomKeyValue ? '나 · 마이크 켜짐' : '나 · 무음 구역') : (cafeVoiceAudioElements.has(person.peerId) ? '음성 연결됨' : '연결 중');
+        let stateText = '연결 중';
+        if (muted) stateText = '내 마이크 음소거';
+        else if (self) stateText = cafeVoiceRoomKeyValue ? '나 · 마이크 켜짐' : '나 · 무음 구역';
+        else {
+          const st = cafeVoiceLinkStateOf(person.peerId);
+          stateText = st === 'connected' ? '음성 연결됨' : st === 'failed' ? '연결 실패' : st === 'disconnected' ? '연결 끊김 · 복구 중' : '연결 중';
+        }
         return `<div class="cafe-voice-person ${self ? 'is-self' : ''} ${muted ? 'is-muted' : ''}" title="${escapeHtml(person.nickname || '손님')}">
           <span class="cafe-voice-avatar">${avatar}</span>
           <span class="min-w-0"><span class="cafe-voice-person-name block">${escapeHtml(person.nickname || '손님')}${self ? ' (나)' : ''}</span><span class="cafe-voice-person-state block">${stateText}</span></span>
@@ -5840,23 +6043,45 @@
         audio.playsInline = true;
         audio.setAttribute('playsinline', '');
         audio.setAttribute('webkit-playsinline', '');
+        audio.setAttribute('preload', 'auto');
         audio.dataset.voicePeerId = peerId;
+        audio.addEventListener('playing', () => {
+          if (cafeVoiceAudioBlocked) {
+            cafeVoiceAudioBlocked = false;
+            cafeVoiceSyncButtons();
+            cafeVoiceRenderHint();
+            cafeVoiceRefreshStatus();
+          }
+        });
         audioBin.appendChild(audio);
         cafeVoiceAudioElements.set(peerId, audio);
       }
       if (audio.srcObject !== stream) audio.srcObject = stream;
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          // iOS 등에서 자동 재생이 막히면 다음 탭(사용자 조작) 때 다시 재생을 시도합니다.
-          const retry = () => { try { audio.play(); } catch {} ; document.removeEventListener('pointerdown', retry, true); };
-          document.addEventListener('pointerdown', retry, true);
-          cafeVoiceSetStatus('음성 연결은 됐어요. 화면을 한 번 눌러 주시면 목소리가 들려요.', 'live');
-        });
-      }
+      audio.muted = false;
+      try { audio.volume = 1; } catch (err) {}
+      try {
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            // iOS 등에서 자동 재생이 막히면 ‘소리 켜기’ 버튼을 보여 주고, 다음 탭(사용자 조작) 때 다시 재생을 시도합니다.
+            cafeVoiceAudioBlocked = true;
+            cafeVoiceSyncButtons();
+            cafeVoiceRenderHint();
+            const retry = () => {
+              try {
+                const p2 = audio.play();
+                if (p2 && typeof p2.then === 'function') {
+                  p2.then(() => { cafeVoiceAudioBlocked = false; cafeVoiceSyncButtons(); cafeVoiceRenderHint(); cafeVoiceRefreshStatus(); }).catch(() => {});
+                } else { cafeVoiceAudioBlocked = false; }
+              } catch (err) {}
+              document.removeEventListener('pointerdown', retry, true);
+            };
+            document.addEventListener('pointerdown', retry, true);
+          });
+        }
+      } catch (err) {}
       cafeVoiceRenderParticipants();
-      const n = cafeVoiceParticipants.size;
-      cafeVoiceSetStatus(`${n}명 참여 · 목소리가 연결됐어요.`, 'live');
+      cafeVoiceRefreshStatus();
     }
 
     function cafeVoiceRemoveRemoteAudio(peerId) {
@@ -5865,6 +6090,7 @@
         try { audio.pause(); audio.srcObject = null; audio.remove(); } catch {}
         cafeVoiceAudioElements.delete(peerId);
       }
+      if (!cafeVoiceAudioElements.size) cafeVoiceAudioBlocked = false;
     }
 
     function cafeVoiceCloseCall(peerId) {
@@ -5872,12 +6098,14 @@
       if (call) { try { call.close(); } catch {} cafeVoiceMediaCalls.delete(peerId); }
       cafeVoiceCallStarted.delete(peerId);
       cafeVoiceDeadSince.delete(peerId);
+      cafeVoiceLinkStates.delete(peerId);
       cafeVoiceRemoveRemoteAudio(peerId);
     }
 
     function cafeVoiceCloseAllCalls() {
       Array.from(cafeVoiceMediaCalls.keys()).forEach(peerId => cafeVoiceCloseCall(peerId));
       Array.from(cafeVoiceAudioElements.keys()).forEach(peerId => cafeVoiceRemoveRemoteAudio(peerId));
+      cafeVoiceLinkStates.clear();
     }
 
     function cafeVoiceRegisterMediaCall(call) {
@@ -5888,24 +6116,36 @@
       cafeVoiceMediaCalls.set(peerId, call);
       cafeVoiceCallStarted.set(peerId, Date.now());
       cafeVoiceDeadSince.delete(peerId);
+      cafeVoiceLinkStates.set(peerId, 'connecting');
       call.on('stream', stream => cafeVoiceAddRemoteAudio(peerId, stream));
       call.on('close', () => {
-        if (cafeVoiceMediaCalls.get(peerId) === call) cafeVoiceMediaCalls.delete(peerId);
+        if (cafeVoiceMediaCalls.get(peerId) === call) {
+          cafeVoiceMediaCalls.delete(peerId);
+          cafeVoiceLinkStates.delete(peerId);
+        }
         cafeVoiceRemoveRemoteAudio(peerId);
         cafeVoiceRenderParticipants();
+        cafeVoiceRefreshStatus();
         if (cafeVoiceOn) cafeVoiceScheduleReconcile(1500);
       });
       call.on('error', err => {
         console.warn('카페 음성 통화 오류:', err);
-        if (cafeVoiceMediaCalls.get(peerId) === call) cafeVoiceMediaCalls.delete(peerId);
+        if (cafeVoiceMediaCalls.get(peerId) === call) {
+          cafeVoiceMediaCalls.delete(peerId);
+          cafeVoiceLinkStates.set(peerId, 'failed');
+        }
         cafeVoiceRemoveRemoteAudio(peerId);
+        cafeVoiceRenderParticipants();
+        cafeVoiceRefreshStatus();
         if (cafeVoiceOn) cafeVoiceScheduleReconcile(3000);
       });
-      // 연결이 끊기거나 실패하면 ICE를 다시 협상해 끊김을 스스로 복구합니다.
+      // 연결이 끊기거나 실패하면 ICE를 다시 협상해 끊김을 스스로 복구합니다. 상태는 화면에 그대로 보여 줍니다.
       const pc = call.peerConnection;
       if (pc && typeof pc.addEventListener === 'function') {
-        pc.addEventListener('iceconnectionstatechange', () => {
-          const st = pc.iceConnectionState;
+        const onState = () => {
+          if (cafeVoiceMediaCalls.get(peerId) !== call) return;
+          const st = cafeVoiceCallLinkState(pc);
+          cafeVoiceLinkStates.set(peerId, st);
           if (st === 'failed') {
             try { if (typeof pc.restartIce === 'function') pc.restartIce(); } catch {}
             cafeVoiceScheduleReconcile(1200);
@@ -5917,9 +6157,14 @@
               cafeVoiceScheduleReconcile(2000);
             }, 2500);
           }
-        });
+          cafeVoiceRenderParticipants();
+          cafeVoiceRefreshStatus();
+        };
+        pc.addEventListener('iceconnectionstatechange', onState);
+        pc.addEventListener('connectionstatechange', onState);
       }
       cafeVoiceRenderParticipants();
+      cafeVoiceRefreshStatus();
     }
 
     function cafeVoiceHandleIncomingCall(call) {
@@ -5930,7 +6175,8 @@
       if (meta.room && String(meta.room) !== cafeVoiceRoomKeyValue) { try { call.close(); } catch {} return; }
       if (!cafeVoiceOn || !cafeVoiceRoomKeyValue || !cafeVoiceLocalStream) { try { call.close(); } catch {} return; }
       const cap = cafeVoiceMaxPeople();
-      if (cap > 0 && cafeVoiceParticipants.size > cap && !cafeVoiceParticipants.has(call.peer)) { try { call.close(); } catch {} return; }
+      // 이 통화를 받으면 정원을 넘는 경우(참여자 수는 나를 포함)에만 거절합니다.
+      if (cap > 0 && cafeVoiceParticipants.size >= cap && !cafeVoiceParticipants.has(call.peer)) { try { call.close(); } catch {} return; }
       try {
         call.answer(cafeVoiceLocalStream);
         cafeVoiceRegisterMediaCall(call);
@@ -6033,16 +6279,7 @@
       cafeVoiceRenderParticipants();
       cafeVoiceUpdateHud();
       cafeVoiceEnsureMesh();
-      if (cafeVoiceOn && myKey) {
-        const n = cafeVoiceParticipants.size;
-        if (cafeVoiceMediaCalls.size > 0 && cafeVoiceAudioElements.size >= cafeVoiceMediaCalls.size) {
-          cafeVoiceSetStatus(`${n}명 참여 · 목소리가 연결됐어요.`, 'live');
-        } else if (n > 1) {
-          cafeVoiceSetStatus(`${n}명이 음성 라운지에 있어요. 목소리를 연결하고 있습니다.`, 'connecting');
-        } else if (!document.getElementById('cafe-voice-panel') || true) {
-          cafeVoiceSetStatus('음성 대화를 켰어요. 같은 구역에 앉은 손님을 기다리는 중이에요.', 'live');
-        }
-      }
+      if (cafeVoiceOn && myKey) cafeVoiceRefreshStatus();
     }
 
     // 좌석 문서가 갱신될 때마다 호출됩니다. (구역이 바뀌었으면 방을 옮기고, 명단을 다시 맞춥니다)
@@ -6080,11 +6317,7 @@
       try { cafeLobbyPushPresence(true); } catch (err) {}
       cafeVoiceSyncRoster();
       cafeVoiceSyncButtons();
-      if (!nextKey) {
-        cafeVoiceSetStatus('무음 구역이에요. 마이크는 켜 둔 채로 두고, 음성 구역으로 돌아오면 자동으로 다시 연결됩니다.', 'live');
-      } else {
-        cafeVoiceSetStatus(`${cafeVoiceZoneLabel(nextKey)} 손님과 연결하는 중이에요.`, 'connecting');
-      }
+      cafeVoiceRefreshStatus();
     }
 
     function cafeVoiceStartReconcile() {
@@ -6093,6 +6326,7 @@
         if (!cafeVoiceOn) return;
         try { cafeVoiceSyncRoom(); } catch (err) {}
         try { cafeVoiceSyncRoster(); } catch (err) {}
+        try { cafeVoiceRefreshStatus(); } catch (err) {}
       }, CAFE_VOICE_RECONCILE_MS);
     }
 
@@ -6104,6 +6338,7 @@
       setTimeout(() => {
         if (!cafeVoiceOn) return;
         try { cafeVoiceSyncRoster(); } catch (err) {}
+        try { cafeVoiceRefreshStatus(); } catch (err) {}
       }, Number(delay) || 1500);
     }
 
@@ -6123,41 +6358,48 @@
 
     function cafeVoiceEnsureMediaPeer() {
       if (!cafeVoicePeerCtor) return Promise.reject(new Error('음성 연결 라이브러리가 준비되지 않았어요.'));
-      if (cafeVoicePeer && !cafeVoicePeer.destroyed && !cafeVoicePeer.disconnected) return Promise.resolve(cafeVoicePeer);
+      if (cafeVoicePeer && !cafeVoicePeer.destroyed && !cafeVoicePeer.disconnected && cafeVoiceMyPeerId) return Promise.resolve(cafeVoicePeer);
       if (cafeVoicePeer && !cafeVoicePeer.destroyed) {
         try { cafeVoicePeer.destroy(); } catch {}
         cafeVoicePeer = null;
+        cafeVoiceMyPeerId = '';
       }
       return new Promise((resolve, reject) => {
         let settled = false;
-        const peer = new cafeVoicePeerCtor(undefined, CAFE_VOICE_PEER_OPTIONS);
+        const peer = new cafeVoicePeerCtor(undefined, cafeVoicePeerOptions());
         cafeVoicePeer = peer;
         const finish = (fn, arg) => { if (settled) return; settled = true; fn(arg); };
+        const timer = setTimeout(() => {
+          if (settled) return;
+          if (cafeVoicePeer === peer) { try { peer.destroy(); } catch {} cafeVoicePeer = null; }
+          finish(reject, new Error('음성 신호 서버에 연결하지 못했어요. 네트워크를 확인한 뒤 재연결을 눌러 주세요.'));
+        }, 15000);
         peer.on('open', id => {
           if (cafeVoicePeer !== peer) { try { peer.destroy(); } catch {} ; return; }
+          clearTimeout(timer);
           cafeVoiceMyPeerId = id;
           console.info('[서재] 음성 피어 연결됨:', id);
           finish(resolve, peer);
-          try { cafeVoiceSyncRoster(); } catch (err) {}
-          try { cafeLobbyPushPresence(true); } catch (err) {}
+          try { if (cafeVoiceOn) cafeVoiceSyncRoster(); } catch (err) {}
+          try { if (cafeVoiceOn) cafeLobbyPushPresence(true); } catch (err) {}
         });
         peer.on('call', call => cafeVoiceHandleIncomingCall(call));
         peer.on('disconnected', () => {
           try { if (!peer.destroyed) peer.reconnect(); } catch {}
-          if (cafeVoiceOn) cafeVoiceSetStatus('음성 신호 연결이 잠시 끊겼어요. 연결을 복구하는 중입니다.', 'connecting');
+          if (cafeVoiceOn) { try { cafeVoiceRefreshStatus(); } catch (err) {} }
         });
         peer.on('close', () => {
-          if (cafeVoicePeer === peer) cafeVoicePeer = null;
-          cafeVoiceMyPeerId = '';
+          if (cafeVoicePeer === peer) { cafeVoicePeer = null; cafeVoiceMyPeerId = ''; }
+          if (!settled) { clearTimeout(timer); finish(reject, new Error('음성 신호 연결이 닫혔어요. 재연결을 눌러 주세요.')); }
         });
         peer.on('error', err => {
           console.warn('카페 음성 Peer 오류:', err);
           const type = err && err.type;
           if (type === 'peer-unavailable') { cafeVoiceScheduleReconcile(2500); return; }
           if (type === 'network' || type === 'disconnected') { cafeVoiceScheduleReconcile(2500); return; }
+          clearTimeout(timer);
           finish(reject, err || new Error('음성 연결을 만들지 못했어요.'));
         });
-        setTimeout(() => finish(reject, new Error('음성 신호 서버에 연결하지 못했어요. 네트워크를 확인해 주세요.')), 15000);
       });
     }
 
@@ -6168,11 +6410,16 @@
         cafeVoiceTogglePower();
         return;
       }
+      cafeVoicePrimeAudioPlayback();   // 눌린 순간(사용자 조작)에 오디오 재생 잠금을 미리 풀어 둡니다. (iOS Safari)
+      const startSeq = ++cafeVoiceStartSeq;
       cafeVoiceStarting = true;
       cafeVoiceLeaving = false;
       cafeVoiceSyncButtons();
-      if (!cafeVoiceLocalStream) cafeVoiceSetStatus('마이크 권한을 확인하고 있어요…', 'connecting');
-      else cafeVoiceSetStatus('음성 대화를 다시 연결하고 있어요…', 'connecting');
+      cafeVoiceStartMessage = !cafeVoiceLocalStream
+        ? '마이크 권한을 확인하고 있어요… (브라우저가 마이크 사용을 물으면 허용해 주세요)'
+        : '음성 대화를 다시 연결하고 있어요…';
+      cafeVoiceSetStatus(cafeVoiceStartMessage, 'connecting');
+      const extraIcePromise = cafeVoiceLoadExtraIceServers().catch(() => {});
       try {
         if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           throw new Error('마이크 사용에는 HTTPS 또는 localhost의 안전한 접속이 필요합니다.');
@@ -6183,23 +6430,37 @@
             video: false
           });
         }
+        if (startSeq !== cafeVoiceStartSeq || cafeVoiceLeaving) throw new Error('cancelled');
+        cafeVoiceStartMessage = '음성 신호 서버에 연결하고 있어요…';
+        cafeVoiceSetStatus(cafeVoiceStartMessage, 'connecting');
         cafeVoicePeerCtor = await cafeVoiceLoadPeerLibrary();
+        await extraIcePromise;
+        if (startSeq !== cafeVoiceStartSeq || cafeVoiceLeaving) throw new Error('cancelled');
+        cafeVoiceStartMessage = '음성 연결을 준비하고 있어요…';
+        cafeVoiceSetStatus(cafeVoiceStartMessage, 'connecting');
+        await cafeVoiceEnsureMediaPeer();
+        if (startSeq !== cafeVoiceStartSeq || cafeVoiceLeaving) throw new Error('cancelled');
+        cafeVoiceStarting = false;
         cafeVoiceOn = true;
         cafeVoiceMuted = false;
-        cafeVoiceStarting = false;
         CAFE_VOICE_ROOM_ID = targetRoom;
         cafeVoiceRoomKeyValue = cafeVoiceRoomKeyOf(targetRoom);
         cafeVoiceApplyMicEnabled();
-        await cafeVoiceEnsureMediaPeer();
-        cafeVoiceStarting = false;
         cafeVoiceSyncButtons();
         // 마이크를 켠 기기를 좌석 주인으로 삼킵니다. (같은 계정의 다른 기기 화면도 이 자리·이 음성으로 맞춰짐)
         try { cafeLobbyMarkLocalSeatAction(); } catch (err) {}
         try { cafeLobbyPushPresence(true); } catch (err) {}
         cafeVoiceStartReconcile();
         cafeVoiceSyncRoster();
-        cafeVoiceSetStatus('음성 대화를 켰어요. 같은 구역 손님을 연결하는 중이에요.', 'connecting');
+        cafeVoiceRefreshStatus();
       } catch (err) {
+        if (err && err.message === 'cancelled') {
+          if (!cafeVoiceOn && cafeVoiceLocalStream) {
+            cafeVoiceLocalStream.getTracks().forEach(track => { try { track.stop(); } catch {} });
+            cafeVoiceLocalStream = null;
+          }
+          return;
+        }
         console.warn('카페 음성 참여 실패:', err);
         cafeVoiceStarting = false;
         cafeVoiceOn = false;
@@ -6212,16 +6473,19 @@
           cafeVoiceLocalStream = null;
         }
         cafeVoiceSyncButtons();
-        const message = err && err.name === 'NotAllowedError'
-          ? '마이크 권한이 거부됐어요. 브라우저 주소창의 마이크 권한을 허용해 주세요.'
-          : (err && err.message ? err.message : '음성 기능을 시작하지 못했어요.');
-        cafeVoiceSetStatus(message, 'error');
+        let message;
+        if (err && err.name === 'NotAllowedError') message = '마이크 권한이 거부됐어요. 브라우저 주소창의 마이크 권한을 허용해 주세요.';
+        else if (err && err.name === 'NotFoundError') message = '이 기기에서 마이크를 찾지 못했어요. 마이크가 연결돼 있는지 확인해 주세요.';
+        else if (err && err.name === 'NotReadableError') message = '다른 앱이 마이크를 쓰고 있어요. 그 앱을 닫고 다시 시도해 주세요.';
+        else message = (err && err.message ? err.message : '음성 기능을 시작하지 못했어요.');
+        cafeVoiceSetStatus(message, 'error', '연결 실패');
         showToast(message);
       }
     }
 
     function cafeVoiceTurnOff(opts = {}) {
       const silent = Boolean(opts && opts.silent);
+      cafeVoiceStartSeq++;
       cafeVoiceOn = false;
       cafeVoiceLeaving = true;
       cafeVoiceStarting = false;
@@ -6230,6 +6494,10 @@
       cafeVoiceParticipants.clear();
       cafeVoiceCallAttempts.clear();
       cafeVoicePeerSeenAt.clear();
+      cafeVoiceLinkStates.clear();
+      cafeVoiceDeadSince.clear();
+      cafeVoiceCallStarted.clear();
+      cafeVoiceAudioBlocked = false;
       if (cafeVoicePeer) { try { cafeVoicePeer.destroy(); } catch {} cafeVoicePeer = null; }
       cafeVoiceMyPeerId = '';
       cafeVoiceRoomKeyValue = '';
@@ -6243,9 +6511,47 @@
       cafeVoiceSyncButtons();
       cafeVoiceUpdateHud();
       try { cafeLobbyPushPresence(true); } catch (err) {}
-      cafeVoiceSetStatus(silent ? '음성 대화를 껐어요.' : '음성 대화를 껐어요.', 'idle');
+      cafeVoiceSetStatus('음성 대화를 껐어요.', 'idle');
       if (!silent) showToast('음성 대화를 껐습니다.');
       cafeVoiceLeaving = false;
+    }
+
+    // 연결이 끊겼거나 실패했을 때: 통화를 새로 걸고(필요하면 신호 피어도 새로 연결) 다시 시도합니다.
+    function cafeVoiceReconnect() {
+      if (!cafeVoiceOn) { cafeVoiceTogglePower(); return; }
+      const othersNow = Array.from(cafeVoiceParticipants.values()).filter(p => p.peerId !== cafeVoiceMyPeerId);
+      const connectedNow = othersNow.filter(p => cafeVoiceLinkStateOf(p.peerId) === 'connected').length;
+      if (othersNow.length && connectedNow >= othersNow.length) {
+        cafeVoiceRefreshStatus();
+        showToast('이미 목소리가 잘 연결되어 있어요.');
+        return;
+      }
+      cafeVoiceCallAttempts.clear();
+      Array.from(cafeVoiceMediaCalls.keys()).forEach(peerId => {
+        const call = cafeVoiceMediaCalls.get(peerId);
+        const st = call ? cafeVoiceCallLinkState(call.peerConnection) : '';
+        if (st !== 'connected') cafeVoiceCloseCall(peerId);
+      });
+      if (!cafeVoicePeer || cafeVoicePeer.destroyed || cafeVoicePeer.disconnected || !cafeVoiceMyPeerId) {
+        if (cafeVoicePeer) { try { cafeVoicePeer.destroy(); } catch {} }
+        cafeVoicePeer = null; cafeVoiceMyPeerId = '';
+        cafeVoiceSetStatus('음성 신호 서버에 다시 연결하는 중이에요…', 'connecting', '재연결 중');
+        cafeVoiceEnsureMediaPeer().then(() => {
+          try { cafeLobbyPushPresence(true); } catch (err) {}
+          cafeVoiceSyncRoster();
+        }).catch(err => {
+          cafeVoiceSetStatus((err && err.message) || '음성 신호 서버에 다시 연결하지 못했어요.', 'error', '연결 실패');
+        });
+      } else {
+        cafeVoiceSetStatus('다시 연결하는 중이에요…', 'connecting', '재연결 중');
+        cafeVoiceSyncRoster();
+        cafeVoiceEnsureMesh();
+      }
+      cafeVoiceAudioBlocked = false;
+      Array.from(cafeVoiceAudioElements.values()).forEach(audio => { try { const p = audio.play(); if (p && p.catch) p.catch(() => {}); } catch (err) {} });
+      cafeVoiceSyncButtons();
+      cafeVoiceRenderHint();
+      try { cafeLobbyPushPresence(true); } catch (err) {}
     }
 
     function cafeVoiceToggleMute() {
@@ -6254,7 +6560,7 @@
       cafeVoiceApplyMicEnabled();
       cafeVoiceSyncButtons();
       cafeVoiceRenderParticipants();
-      cafeVoiceSetStatus(cafeVoiceMuted ? '마이크가 꺼져 있어요. 다른 사람의 목소리는 계속 들을 수 있습니다.' : '마이크가 켜졌어요. 자유롭게 이야기해 보세요.', 'live');
+      cafeVoiceRefreshStatus();
     }
 
     // 프로필(닉네임·상태·캐릭터)이 바뀌면 좌석 문서를 즉시 다시 올려 다른 기기에 바로 반영합니다.
@@ -7207,16 +7513,27 @@
       get noteOwner() { return isCafeNoteOwner(); },
       openNotes(deskId) { openDeskNotes(deskId); return deskNotesModal.open ? deskNotesModal.deskId : null; },
       get voice() {
+        const panelEl = document.getElementById('cafe-voice-panel');
         return {
           on: cafeVoiceOn,
+          starting: cafeVoiceStarting,
           muted: cafeVoiceMuted,
           room: cafeVoiceRoomKeyValue,
           myPeerId: cafeVoiceMyPeerId,
           participants: Array.from(cafeVoiceParticipants.values()).map(p => ({
-            peerId: p.peerId, nickname: p.nickname, seat: p.seat || null, self: Boolean(p.self)
+            peerId: p.peerId, nickname: p.nickname, seat: p.seat || null, self: Boolean(p.self),
+            link: p.self ? 'self' : cafeVoiceLinkStateOf(p.peerId)
           })),
           calls: Array.from(cafeVoiceMediaCalls.keys()),
           audios: Array.from(cafeVoiceAudioElements.keys()),
+          linkStates: Object.fromEntries(Array.from(cafeVoiceLinkStates.entries())),
+          status: (document.getElementById('cafe-voice-status') || {}).textContent || '',
+          hint: (document.getElementById('cafe-voice-hint') || {}).textContent || '',
+          statusState: panelEl ? String(panelEl.dataset.voiceState || '') : '',
+          panelVisible: Boolean(panelEl && !panelEl.classList.contains('hidden')),
+          audioBlocked: cafeVoiceAudioBlocked,
+          extraIceServers: cafeVoiceExtraIceServers.length,
+          iceServerCount: cafeVoiceIceServers().length,
           micTrackEnabled: cafeVoiceLocalStream ? cafeVoiceLocalStream.getAudioTracks().map(t => t.enabled) : [],
           micReadyState: cafeVoiceLocalStream ? cafeVoiceLocalStream.getAudioTracks().map(t => t.readyState) : []
         };
@@ -7230,13 +7547,35 @@
           out[peerId] = pc ? {
             ice: pc.iceConnectionState,
             conn: pc.connectionState,
+            link: cafeVoiceCallLinkState(pc),
             open: Boolean(call.open),
             sendTracks: senders,
             recvTracks: receivers,
-            remoteStreams: (call._remoteStreams || []).length,
+            remoteStreams: call.remoteStream ? 1 : 0,
             audioEl: cafeVoiceAudioElements.has(peerId)
           } : null;
         });
+        return out;
+      },
+      // 선택된 ICE 후보 쌍(직접 연결 host/srflx 인지, TURN relay 인지)을 읽는 진단용 창구
+      async voiceStats() {
+        const out = {};
+        for (const [peerId, call] of cafeVoiceMediaCalls.entries()) {
+          const pc = call.peerConnection;
+          if (!pc) { out[peerId] = null; continue; }
+          const all = [];
+          try { const stats = await pc.getStats(); stats.forEach(s => all.push(s)); } catch (err) {}
+          const cands = {};
+          all.forEach(s => { if (s.type === 'local-candidate' || s.type === 'remote-candidate') cands[s.id] = { t: s.candidateType, proto: s.protocol, addr: s.address || s.ip || '', port: s.port || 0, url: s.url || '' }; });
+          let selected = null;
+          all.forEach(s => {
+            if (s.type !== 'candidate-pair') return;
+            if (s.state === 'succeeded' && (s.selected || s.nominated || s.bytesSent > 0)) {
+              selected = { local: cands[s.localCandidateId] || null, remote: cands[s.remoteCandidateId] || null };
+            }
+          });
+          out[peerId] = { ice: pc.iceConnectionState, conn: pc.connectionState, selected };
+        }
         return out;
       },
       occupants() {
@@ -7280,9 +7619,12 @@
       hud.classList.toggle('hidden', !(active && state.viewMode !== 'cafe'));
       if (!active) return;
       const key = String(CAFE_VOICE_ROOM_ID || '').slice(CAFE_VOICE_ROOM_PREFIX.length);
-      const n = cafeVoiceParticipants.size;
+      const others = Array.from(cafeVoiceParticipants.values()).filter(p => p.peerId !== cafeVoiceMyPeerId);
+      const connected = others.filter(p => cafeVoiceLinkStateOf(p.peerId) === 'connected').length;
+      const failed = others.filter(p => cafeVoiceLinkStateOf(p.peerId) === 'failed' || cafeVoiceLinkStateOf(p.peerId) === 'disconnected').length;
+      const sub = connected > 0 ? `${connected}명 연결됨` : others.length > 0 ? (failed > 0 ? '연결 실패 · 재시도 중' : '연결 중') : '다른 손님 기다리는 중';
       document.getElementById('voice-hud-title').textContent = cafeVoiceZoneLabel(key);
-      document.getElementById('voice-hud-sub').textContent = (n > 1 ? `${n}명 연결` : '다른 손님 기다리는 중') + ' · ' + (cafeVoiceMuted ? '마이크 꺼짐' : '마이크 켜짐');
+      document.getElementById('voice-hud-sub').textContent = sub + ' · ' + (cafeVoiceMuted ? '마이크 꺼짐' : '마이크 켜짐');
       document.getElementById('voice-hud-mute').textContent = cafeVoiceMuted ? '🔇' : '🎙️';
     }
 
@@ -11268,6 +11610,8 @@ const AV_HAIR_BEHIND = {};
         showEmojiBubbleOnSeat(seatNumber, '🪑');
         broadcastCafeEvent({ type:'seat-move', roomId:activeRoomId, seatNumber, occupant:{ ...seat.occupant, isUser:false } });
         persistState(true);
+        // 자리를 잡기 전에 '좌석 필요' 안내가 떠 있었다면 함께 지웁니다.
+        if (!cafeVoiceOn) { try { cafeVoiceSetStatus('음성 대기 중', 'idle'); } catch (err) {} }
         showToast(`${seatNumber}번 · ${seatType.name}에 앉았습니다!`);
         return;
       }
@@ -14477,9 +14821,10 @@ const AV_HAIR_BEHIND = {};
     function bindEvents() {
       // 프로필 옆 헤드폰 아이콘 하나로 음성 참여/종료
       document.getElementById('btn-cafe-voice-toggle').onclick = cafeVoiceTogglePower;
-      document.getElementById('btn-cafe-voice-join').onclick = cafeVoiceJoin;
-      document.getElementById('btn-cafe-voice-mute').onclick = cafeVoiceToggleMute;
-      document.getElementById('btn-cafe-voice-leave').onclick = cafeVoiceLeave;
+      const vMuteBtn = document.getElementById('btn-cafe-voice-mute'); if (vMuteBtn) vMuteBtn.onclick = cafeVoiceToggleMute;
+      const vLeaveBtn = document.getElementById('btn-cafe-voice-leave'); if (vLeaveBtn) vLeaveBtn.onclick = () => cafeVoiceLeave();
+      const vReconnectBtn = document.getElementById('btn-cafe-voice-reconnect'); if (vReconnectBtn) vReconnectBtn.onclick = cafeVoiceReconnect;
+      const vUnlockBtn = document.getElementById('btn-cafe-voice-unlock'); if (vUnlockBtn) vUnlockBtn.onclick = cafeVoiceUnlockAudioPlayback;
       document.getElementById('btn-cafe-seat-leave').onclick = () => {
         const room = state.cafe.rooms[state.cafe.activeRoomId || 'room-1'];
         if (!room || !Array.isArray(room.seats)) return;
