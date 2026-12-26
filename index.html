@@ -2162,7 +2162,9 @@
       position: fixed; z-index: 1200; left: var(--chat-x, 12px); top: var(--chat-y, 68px);
       width: var(--chat-w, 320px); max-width: calc(100vw - 20px); min-height: 0; height: auto; margin: 0 !important;
       box-shadow: 0 16px 40px rgba(40,28,16,.22), 0 3px 8px rgba(40,28,16,.12);
+      transition: left .18s ease, top .18s ease;
     }
+    #cafe-chat-panel.chat-dock.chat-dragging { transition: none; }
     #cafe-chat-panel.chat-dock.chat-floating { box-shadow: 0 18px 44px rgba(40,28,16,.28), 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
     #cafe-chat-panel.is-min { min-height: 0 !important; }
     #cafe-chat-panel.chat-dock .desk-chat-head { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; align-items: center; }
@@ -16887,14 +16889,15 @@ const AV_HAIR_BEHIND = {};
       const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
       const header = document.querySelector('header.glass-bar');
       let baseTop = Math.round((header ? header.getBoundingClientRect().bottom : 52) + 8);
-      // 음성 패널(마이크 레벨·상태)이 화면 위쪽에 떠 있으면 그 아래로 내려서 가리지 않는다.
-      const voicePanel = document.getElementById('cafe-voice-panel');
-      if (voicePanel && !voicePanel.classList.contains('hidden')) {
+      // 화면 위쪽에 떠 있는 음성 패널(마이크 레벨·상태)과 사운드룸·뽀모도로 줄은 가리지 않고 그 아래로 내려서 도킹한다.
+      ['cafe-voice-panel', 'cafe-focus-tools'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || el.classList.contains('hidden')) return;
         try {
-          const vr = voicePanel.getBoundingClientRect();
-          if (vr.top < 220 && vr.bottom > 0) baseTop = Math.max(baseTop, Math.round(vr.bottom) + 8);
+          const r = el.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < Math.max(260, Math.round(vh * 0.35)) && r.bottom < vh * 0.8) baseTop = Math.max(baseTop, Math.round(r.bottom) + 8);
         } catch (err) {}
-      }
+      });
       const w = Math.round(Math.max(280, Math.min(336, vw * 0.25)));
       const margin = 12;
       // 왼쪽 도킹은 화면 맨 끝이 아니라 '서가 사이드바 오른쪽'에서 시작한다. (사이드바가 레이아웃을 차지할 때만)
@@ -16983,6 +16986,7 @@ const AV_HAIR_BEHIND = {};
         };
         try { head.setPointerCapture(e.pointerId); } catch (err) {}
         head.classList.add('is-dragging');
+        panel.classList.add('chat-dragging');
         e.preventDefault();
       });
       head.addEventListener('pointermove', (e) => {
@@ -17007,6 +17011,7 @@ const AV_HAIR_BEHIND = {};
         const st = cafeChatDragState;
         if (!st || (e && st.pointerId !== e.pointerId)) return;
         head.classList.remove('is-dragging');
+        panel.classList.remove('chat-dragging');
         try { head.releasePointerCapture(st.pointerId); } catch (err) {}
         if (!st.moved) { cafeChatDragState = null; return; }
         const rect = panel.getBoundingClientRect();
