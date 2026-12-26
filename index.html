@@ -5296,7 +5296,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, EmailAuthProvider, linkWithCredential, setPersistence, browserLocalPersistence, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, deleteField, collection, getDocs, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, deleteField, collection, getDocs, getDocsFromServer, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /* ========================================================================
        1. 기본 폰트 & 초기 상태 (스튜디오 + 2층 카페 평면도 · 60석)
@@ -6900,7 +6900,24 @@
     let cafeLobbyLastError = '';
     let cafeLobbyPushing = false;
     let cafeLobbyPushQueued = 0;
+    let cafeLobbyPushRetryTimer = null;
+    /* ---------- 시계 오차에 흔들리지 않는 '방금 쓴 좌석' 판정 ----------
+       - 기기마다 시계가 1~3분 어긋나 있으면, 서버가 찍은 updatedAt과 이 기기의 Date.now()를 빼서
+         '오래된 좌석'으로 잘못 판단해 방금 앉은 사람이 화면에서 사라졌습니다.
+       - ① 서버 시각 기준점(anchor)을 인증 토큰 발급 시각(iat)과, 이 기기에서 실제로 바뀐 updatedAt으로
+            잡아 서버 시각을 추정하고, ② 이 기기가 그 값을 실제로 받은 뒤 흐른 시간(observedAt)도 함께 봅니다.
+         — 기기 시계와 무관하게 방금 앉은 좌석은 절대 바로 숨겨지지 않습니다. */
+    let cafeLobbySeen = new Map();          // uid -> { updatedMs, seenAt, changed } 이 기기가 그 문서 값을 처음/다시 본 시각
+    let cafeLobbySeatsPrimed = false;       // 이번 구독에서 첫 좌석표를 이미 받았는지(첫 좌석표의 오래된 문서를 '방금 바뀐 것'으로 치지 않기 위함)
+    let cafeLobbyServerAnchorMs = 0;        // 서버 시각 기준점: 서버가 찍은 updatedAt(ms)
+    let cafeLobbyServerAnchorAt = 0;        // 위 기준점을 이 기기가 받은 시각(Date.now)
+    let cafeLobbyLastLiveSnapshotAt = 0;    // 실시간(onSnapshot) 좌석표를 마지막으로 받은 기기 시각
+    let cafeLobbyResumeAt = 0;              // 마지막 복귀 처리 시각
+    let cafeLobbyResumeTimer = null;
+    let cafeLobbyBoostBusy = false;
+    let cafeLobbyBoostAt = 0;
     let cafeMockFullSeats = false;   // 검증용: 60석 만석 상태를 로컬에서만 재현
+
     let cafeMockFullFloor = 0;       // 0=전체, 1=1층만, 2=2층만
     let cafeFullModalShown = false;
     let cafeLastAllFull = false;
@@ -6960,6 +6977,78 @@
       return 0;
     }
 
+    /* 서버 시각 기준점(anchor) — 서버가 찍은 updatedAt이 이 기기에서 새로 바뀐 순간을 기준으로
+       "지금 서버 시각은 얼마쯤인지"를 기기 시계와 상관없이 계산합니다. */
+    function cafeLobbyNoteServerTime(updatedMs, trusted) {
+      const n = Number(updatedMs) || 0;
+      if (n <= 0) return;
+      // 관찰로 얻은 값은 기기 시계와 많이 떨어진(오래된·잠든 사이 밀린 변경) 것이면 기준점으로 받아들이지 않습니다.
+      // (토큰 발급 시각처럼 서버가 직접 준 값은 trusted=true)
+      if (!trusted && n < Date.now() - 8 * 60000) return;
+      const est = cafeLobbyServerNow();
+      if (!est || n > est) {
+        cafeLobbyServerAnchorMs = n;
+        cafeLobbyServerAnchorAt = Date.now();
+      }
+    }
+
+    /* 인증 토큰을 지금 새로 발급받아 그 발급 시각(iat)으로 '지금 서버 시각'을 바로 맞춥니다.
+       — 기기 시계가 몇 분 어긋나 있어도 방금 쓴 좌석을 정확히 '지금'으로 판정할 수 있게.
+       — 5분에 한 번꼴로만 합니다. (토큰을 새로 받는 일은 가벼운 편이지만 매 스냅샷마다 할 필요는 없음) */
+    let cafeLobbyClockSyncAt = 0;
+    let cafeLobbyClockSyncBusy = false;
+    async function cafeLobbySyncServerClock(force = false) {
+      if (!fbUser || typeof fbUser.getIdTokenResult !== 'function') return false;
+      const t = Date.now();
+      if (!force && t - cafeLobbyClockSyncAt < 5 * 60000) return false;
+      if (cafeLobbyClockSyncBusy) return false;
+      cafeLobbyClockSyncBusy = true;
+      try {
+        const res = await fbUser.getIdTokenResult(true);
+        const iat = Date.parse(String((res && (res.issuedAtTime || res.authTime)) || ''));
+        if (iat > 0) {
+          cafeLobbyClockSyncAt = Date.now();
+          cafeLobbyNoteServerTime(iat, true);
+          try { cafeLobbyResolveSeats(); } catch (err) {}
+          return true;
+        }
+      } catch (err) {
+        console.warn('서버 시각 동기화 실패:', err && err.code ? err.code : err);
+      } finally {
+        cafeLobbyClockSyncBusy = false;
+      }
+      return false;
+    }
+    // 지금 서버 시각 추정값(ms) — 기준점이 없으면 0. 기기 시계가 어긋나도 값이 흔들리지 않습니다.
+    function cafeLobbyServerNow() {
+      if (!cafeLobbyServerAnchorMs || !cafeLobbyServerAnchorAt) return 0;
+      return cafeLobbyServerAnchorMs + Math.max(0, Date.now() - cafeLobbyServerAnchorAt);
+    }
+    // 좌석표 스냅샷마다 '이 문서 값을 언제 처음/다시 보았는지'를 기록합니다.
+    // noAnchor=true(서버본 보강 읽기): 잠들어 있던 사이의 오래된 변경을 '지금의 서버 시각'으로 삼지 않습니다.
+    function cafeLobbyTrackSeen(docs, fromCache, noAnchor) {
+      const localNow = Date.now();
+      const firstSnapshot = !cafeLobbySeatsPrimed;
+      const next = new Map();
+      docs.forEach(entry => {
+        const data = entry.data || {};
+        const uid = String(data.uid || entry.id || '');
+        if (!uid) return;
+        const updatedMs = cafeLobbyTsToMs(data.updatedAt);
+        const prev = cafeLobbySeen.get(uid);
+        let rec;
+        if (!prev) rec = { updatedMs, seenAt: localNow, changed: !firstSnapshot };
+        else if (prev.updatedMs !== updatedMs) rec = { updatedMs, seenAt: localNow, changed: true };
+        else rec = prev;
+        next.set(uid, rec);
+        // 서버 시각 기준점: 이 기기에서 값이 바뀐 순간(내 문서가 서버에 반영된 순간·다른 사람의 변경)만 삼습니다.
+        // (첫 좌석표에 들어 있는 오래된 문서는 받은 시각과 쓰인 시각이 다르므로 기준점으로 쓰지 않습니다)
+        if (!fromCache && !noAnchor && updatedMs > 0 && rec.changed) cafeLobbyNoteServerTime(updatedMs);
+      });
+      cafeLobbySeen = next;
+      if (!fromCache && !noAnchor) cafeLobbySeatsPrimed = true;
+    }
+
     function cafeLobbyHash(str) {
       let hash = 0;
       const text = String(str || '');
@@ -6989,7 +7078,7 @@
     }
 
     /* ---------- 내 자리 올리기 / 지우기 ---------- */
-    async function cafeLobbyPushPresence(force = false) {
+    async function cafeLobbyPushPresence(force = false, retry = 0) {
       if (cafeLobbyStopped || !serverReady || !fbDb || !cafeLobbyMyUid) return false;
       if (!cafeLobbyIsPresenceOwner) return false;   // 같은 브라우저의 다른 탭이 대표로 기록 중
       if (cafeLobbySeatReleased || cafeLobbySeatSwitch || cafeLobbySeatRetired) return false;   // 로그인/로그아웃 직전에 비운 자리 — 새 세션이 시작될 때까지 올리지 않음
@@ -6998,8 +7087,8 @@
         if (!cafeLobbyPushQueued) {
           cafeLobbyPushQueued = setTimeout(() => {
             cafeLobbyPushQueued = 0;
-            cafeLobbyPushPresence(force);
-          }, 400);
+            cafeLobbyPushPresence(force, retry);
+          }, 120);
         }
         return false;
       }
@@ -7038,6 +7127,8 @@
           updatedAt: serverTimestamp()
         };
         await setDoc(ref, payload);
+        cafeLobbyLastError = '';
+        if (cafeLobbyPushRetryTimer) { clearTimeout(cafeLobbyPushRetryTimer); cafeLobbyPushRetryTimer = null; }
         if (!cafeLobbyConnected) {
           cafeLobbyConnected = true;
           if (state.viewMode === 'cafe') renderCafeLounge();
@@ -7046,6 +7137,14 @@
       } catch (err) {
         cafeLobbyLastError = String((err && err.code) || err);
         console.warn('좌석 동기화 전송 실패:', err);
+        // 일시적인 인증 반영 지연·네트워크 끊김: 조용히 삼키지 않고 곧바로 다시 올립니다.
+        if (retry < 2 && !cafeLobbyStopped && !cafeLobbySeatReleased && !cafeLobbySeatSwitch) {
+          if (cafeLobbyPushRetryTimer) clearTimeout(cafeLobbyPushRetryTimer);
+          cafeLobbyPushRetryTimer = setTimeout(() => {
+            cafeLobbyPushRetryTimer = null;
+            cafeLobbyPushPresence(true, retry + 1);
+          }, retry === 0 ? 220 : 700);
+        }
         return false;
       } finally {
         cafeLobbyPushing = false;
@@ -7053,11 +7152,13 @@
     }
 
     /* ---------- 실시간 좌석표 반영 ---------- */
-    function cafeLobbyHandleSeats(snap) {
+    function cafeLobbyHandleSeats(snap, fromBoost = false) {
       const docs = [];
       snap.forEach(docSnap => docs.push({ id: docSnap.id, data: docSnap.data() || {} }));
+      const fromCache = Boolean(snap.metadata && snap.metadata.fromCache);
       cafeLobbySeatDocs = docs;
-      cafeLobbySeatsAuthoritative = !(snap.metadata && snap.metadata.fromCache);
+      cafeLobbySeatsAuthoritative = !fromCache;
+      try { cafeLobbyTrackSeen(docs, fromCache, fromBoost); } catch (err) {}
       if (!cafeLobbyFirstSnapshotAt) {
         cafeLobbyFirstSnapshotAt = Date.now();
         const waiters = cafeLobbyFirstSnapshotWaiters.slice();
@@ -7087,7 +7188,10 @@
         cafeLobbyUpdateOccupancy();
         return;
       }
-      const now = Date.now();
+      const localNow = Date.now();
+      const serverNow = cafeLobbyServerNow();   // 기준점이 있으면 '지금 서버 시각' 추정값(기기 시계와 무관)
+      const now = localNow;
+      const clockNow = serverNow > 0 ? serverNow : localNow;
 
       // 1) 문서 → 사람 목록. 갱신이 오래 끊긴 문서는 '지금 없는 사람'으로 봅니다.
       const people = new Map();
@@ -7106,7 +7210,20 @@
           else return;
         }
         const freshTtl = data.guest === true ? CAFE_GUEST_TTL_MS : CAFE_PRESENCE_TTL_MS;
-        const fresh = isMe ? true : Boolean(updatedMs) && (now - updatedMs <= freshTtl);
+        /* '방금 쓴 좌석' 판정 — 기기 시계(Date.now)가 1~3분 어긋나도 방금 앉은 사람이 즉시 숨겨지지 않게:
+           ① 서버 시각 기준점(서버가 찍은 updatedAt·토큰 발급 시각)으로 계산한 나이,
+           ② 이 기기가 실제로 '바뀐 값'을 받은 뒤 흐른 시간 — 둘 중 하나라도 신선하면 신선으로 봅니다. */
+        const seenRec = cafeLobbySeen.get(uid);
+        const seenSame = Boolean(seenRec && seenRec.updatedMs === updatedMs);
+        const seenAt = seenSame ? seenRec.seenAt : localNow;
+        const seenChanged = Boolean(seenSame && seenRec.changed);
+        const observedAge = localNow - seenAt;
+        // 서버 시각 기준점(anchor)이 있으면 그 기준 나이(기기 시계와 무관), 없으면 예전처리 기기 시계 기준 나이.
+        const ageRef = serverNow > 0 ? serverNow : localNow;
+        const freshByClock = Boolean(updatedMs) && (ageRef - updatedMs <= freshTtl);
+        // 이 기기가 실제로 '바뀐 값'을 받은 뒤 아직 TTL 안이면 신선(시계 오차와 무관한 안전망)
+        const freshByObservation = Boolean(updatedMs) && seenChanged && observedAge <= freshTtl;
+        const fresh = isMe ? true : Boolean(updatedMs) && (freshByClock || freshByObservation);
         people.set(uid, {
           uid,
           isMe,
@@ -7139,7 +7256,7 @@
           const data = entry.data || {};
           const uid = String(data.uid || entry.id || '');
           const updatedMs = cafeLobbyTsToMs(data.updatedAt);
-          if (uid === cafeLobbyMyUid || !updatedMs || now - updatedMs < 11 * 60000) return;
+          if (uid === cafeLobbyMyUid || !updatedMs || clockNow - updatedMs < 11 * 60000) return;
           if (cafeLobbyPrunedIds.has(entry.id)) return;
           cafeLobbyPrunedIds.add(entry.id);
           try { deleteDoc(doc(fbDb, CAFE_SEATS_COLL, entry.id)).catch(() => {}); } catch (err) {}
@@ -7237,7 +7354,7 @@
           || mineDoc.voiceRoom !== profile.voiceRoom
           || mineDoc.voiceOn !== profile.voiceOn;
         // 방금 누군가(같은 계정의 다른 탭 등) 쓴 문서를 곧바로 덮어써서 서로 밀어내지 않도록 잠깐 기다립니다.
-        const justWritten = mineDoc && mineDoc.updatedMs && (now - mineDoc.updatedMs < 2000);
+        const justWritten = mineDoc && mineDoc.updatedMs && (clockNow - mineDoc.updatedMs < 2000);
         if (!justWritten && (yielding ? profileDrift : (seatDrift || profileDrift))) cafeLobbyPushPresence(true);
       } else if (mineDoc && !yielding) {
         cafeLobbyPushPresence(false);
@@ -7496,8 +7613,23 @@
       });
       cafeLobbyUpdateOccupancy();
       try { cafeLobbyUpdateMobileCards(room); } catch (err) {}
+      try { cafeLobbyUpdateMobileDetailCount(room); } catch (err) {}
       try { cafeVoiceApplyHeadsets(); } catch (err) {}
       try { cafeUpdateWaitingUI(); } catch (err) {}
+    }
+
+    // 모바일에서 한 공간을 열어 둔 채(onSnapshot 도착) 인원이 바뀌면 그 머리말의 'n / m명'도 바로 고칩니다.
+    function cafeLobbyUpdateMobileDetailCount(room) {
+      if (!mobileCafeSelectedZoneId || !room) return;
+      const detailCount = document.getElementById('mobile-room-detail-count');
+      if (!detailCount) return;
+      const detail = document.getElementById('mobile-room-detail');
+      if (!detail || detail.classList.contains('hidden')) return;
+      const type = (typeof CAFE_SEAT_TYPES !== 'undefined' ? CAFE_SEAT_TYPES : []).find(t => t.id === mobileCafeSelectedZoneId);
+      if (!type) return;
+      const seats = room.seats.filter(seat => type.seats.includes(Number(seat.seatNumber)));
+      const people = seats.filter(seat => Boolean(seat.occupant)).length;
+      detailCount.textContent = `${people} / ${seats.length}명`;
     }
 
     /* ---------- 창밖 날씨 / 이모지 인사 ---------- */
@@ -7580,6 +7712,10 @@
       if (cafeLobbyLastError.indexOf('permission-denied') !== -1) {
         // 인증이 아직 반영되지 않았을 수 있으니 잠시 뒤 다시 붙습니다.
         cafeLobbyScheduleBoot(6000);
+      } else {
+        // 일시적인 스트림 끊김(unavailable 등) — SDK가 스스로 다시 붙지만, 안 붙으면 탭 복귀/온라인 이벤트 때
+        // cafeLobbyResume이 서버본을 다시 읽고 리스너를 새로 붙입니다. 여기서도 한 번 보강을 예약합니다.
+        setTimeout(() => { try { if (!cafeLobbyStopped) cafeLobbyBoostFromServer(false); } catch (e) {} }, 2500);
       }
     }
 
@@ -7629,6 +7765,8 @@
       cafeLobbyBooting = true;
       try {
         cafeLobbyMyUid = fbUser.uid;
+        // 기기 시계가 어긋나 있어도 '방금 쓴 좌석'을 정확히 가려내도록 서버 시각을 맞춰 둡니다. (기다리지 않고 병행)
+        try { cafeLobbySyncServerClock(false); } catch (err) {}
         // 같은 브라우저의 다른 탭이 이미 로그인해 이 게스트 자리를 내려놓았으면, 다시 붙어도 올리지 않습니다.
         if (fbUser.isAnonymous === true && cafeLobbyHiddenUids.has(fbUser.uid)) cafeLobbySeatRetired = true;
         // 계정을 바꾸는 중(로그인·가입)이면 이 잠금을 유지합니다. (예전에는 boot가 풀어서 게스트 자리가 되살아났습니다)
@@ -7636,9 +7774,14 @@
         cafeLobbyDetachListeners();
 
         // 1) 좌석 현황 실시간 구독
+        cafeLobbySeatsPrimed = false;
+        cafeLobbySeen = new Map();
         cafeLobbyUnsubs.push(onSnapshot(
           collection(fbDb, CAFE_SEATS_COLL),
-          snap => { try { cafeLobbyHandleSeats(snap); } catch (err) { console.warn('좌석 반영 실패:', err); } },
+          snap => {
+            cafeLobbyLastLiveSnapshotAt = Date.now();
+            try { cafeLobbyHandleSeats(snap); } catch (err) { console.warn('좌석 반영 실패:', err); }
+          },
           cafeLobbyHandleError
         ));
         // 2) 창밖 날씨 공용 상태
@@ -7680,6 +7823,77 @@
       }
     }
 
+    /* ---------- 탭 복귀·네트워크 복구: 밀린 좌석 변화를 바로 따라잡기 ----------
+       모바일 Safari/Chrome은 앱을 잠시 떠나 있는 동안 페이지를 얼리고, 돌아왔을 때 Firestore 스트림이
+       늦게 붙거나 캐시만 보여 줄 때가 있습니다. 탭이 다시 보이면(pageshow·visibilitychange·focus·online)
+       ① 멈췄던 좌석 동기화를 다시 켜고 ② 서버본을 한 번 보강 읽어 좌석표를 맞추고 ③ 내 자리 심박을 바로 올리고
+       ④ 2.5초 안에 실시간 좌석표가 오지 않으면 리스너를 새로 붙입니다. */
+    async function cafeLobbyBoostFromServer(force = false) {
+      if (!serverReady || !fbDb || !fbUser || cafeLobbyStopped) return false;
+      const t = Date.now();
+      if (!force && t - cafeLobbyBoostAt < 4000) return false;
+      if (cafeLobbyBoostBusy) return false;
+      cafeLobbyBoostAt = t;
+      cafeLobbyBoostBusy = true;
+      try {
+        const snap = await getDocsFromServer(collection(fbDb, CAFE_SEATS_COLL));
+        // 읽는 사이에 실시간 스냅샷이 더 새로운 내용을 받았으면 그대로 둡니다.
+        if (cafeLobbyStopped || cafeLobbyLastLiveSnapshotAt > t) return true;
+        try { cafeLobbyHandleSeats(snap, true); } catch (err) { console.warn('좌석 보강 반영 실패:', err); }
+        return true;
+      } catch (err) {
+        cafeLobbyLastError = String((err && err.code) || err);
+        console.warn('좌석 보강 읽기 실패:', err);
+        return false;
+      } finally {
+        cafeLobbyBoostBusy = false;
+      }
+    }
+
+    function cafeLobbyResume(reason) {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      const t = Date.now();
+      const hard = reason === 'pageshow-persisted' || reason === 'pagehide-resume';
+      if (!hard && t - cafeLobbyResumeAt < 600) return;
+      // 아직 좌석 동기화가 시작되지 않은 상태(앱 부팅 전)면 bootApp이 cafeLobbyBoot를 부릅니다.
+      if (!cafeLobbyStopped && !cafeLobbyBooting && !cafeLobbyUnsubs.length && !cafeLobbyFirstSnapshotAt) return;
+      cafeLobbyResumeAt = t;
+      if (!serverReady || !fbDb || !fbUser) {
+        try { cafeLobbyScheduleBoot(600); } catch (err) {}
+        return;
+      }
+      const wasStopped = cafeLobbyStopped;
+      cafeLobbyStopped = false;
+      if (wasStopped) {
+        // pagehide로 멈춰 있던 동기화를 다시 켭니다. (내 자리가 남아 있으면 boot가 다시 올립니다)
+        cafeLobbyBooting = false;
+        try { cafeLobbyBoot(); } catch (err) {}
+      } else if (!cafeLobbyUnsubs.length) {
+        // 아직 구독 전(첫 부팅 중)이거나 이벤트 유실로 리스너가 비었으면 다시 붙입니다.
+        if (!cafeLobbyBooting) { try { cafeLobbyBoot(); } catch (err) {} }
+      } else if (!cafeLobbyConnected) {
+        cafeLobbyScheduleBoot(600);
+      }
+      // 서버 시각 기준을 새로 맞추고(필요할 때) 서버본 한 번 보강 읽기 — 잠들어 있던 동안 놓친 자리 변화를 바로 반영합니다.
+      try { cafeLobbySyncServerClock(false); } catch (err) {}
+      try { cafeLobbyBoostFromServer(false); } catch (err) {}
+      // 내 자리가 있으면 심박(내 좌석 문서 갱신)을 즉시 한 번 올립니다.
+      try {
+        if (getMySeatNumberInRoom(cafeLobbyRoom())) cafeLobbyPushPresence(true);
+      } catch (err) {}
+      // 2.5초 안에 실시간 좌석표가 오지 않으면 스트림이 멈춘 것으로 보고 리스너를 새로 붙입니다.
+      if (cafeLobbyResumeTimer) clearTimeout(cafeLobbyResumeTimer);
+      cafeLobbyResumeTimer = setTimeout(() => {
+        cafeLobbyResumeTimer = null;
+        if (cafeLobbyStopped || document.visibilityState === 'hidden') return;
+        if (!serverReady || !fbDb || !fbUser) return;
+        if (cafeLobbyLastLiveSnapshotAt >= t) return;   // 살아 있음
+        try { cafeLobbyBoostFromServer(true); } catch (err) {}
+        try { cafeLobbyBoot(); } catch (err) {}
+      }, 2500);
+    }
+    window.__seojaeCafeResume = cafeLobbyResume;
+
     window.addEventListener('pagehide', () => {
       cafeLobbyStopped = true;
       // 내 세션이 올린 좌석만 지웁니다. (같은 계정의 다른 기기 자리를 지우지 않도록)
@@ -7689,8 +7903,15 @@
       cafeLobbyDetachListeners();
     });
     window.addEventListener('pageshow', (e) => {
-      if (e.persisted) { cafeLobbyStopped = false; cafeLobbyBoot(); }
+      if (e.persisted) { cafeLobbyStopped = false; cafeLobbyResume('pageshow-persisted'); }
+      else if (cafeLobbyFirstSnapshotAt || cafeLobbyStopped) cafeLobbyResume('pageshow');
     });
+    // iOS Safari/Chrome: 다른 앱·탭에 갔다 돌아오거나(visibilitychange·focus), 네트워크가 다시 붙을 때(online)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') { try { cafeLobbyResume('visible'); } catch (err) {} }
+    });
+    window.addEventListener('focus', () => { try { cafeLobbyResume('focus'); } catch (err) {} });
+    window.addEventListener('online', () => { try { cafeLobbyResume('online'); } catch (err) {} });
 
     // 바깥(검증 스크립트 등)에서 상태를 확인할 수 있는 읽기 전용 창구
     window.__seojaeCafe = {
@@ -7698,6 +7919,7 @@
       get realtime() { return cafeLobbyConnected; },
       get uid() { return cafeLobbyMyUid; },
       get lastError() { return cafeLobbyLastError; },
+      get serverClock() { const s = cafeLobbyServerNow(); return s ? { serverNow: s, offsetMs: s - Date.now() } : null; },
       get myClaim() { return cafeLobbyMyClaim ? { ...cafeLobbyMyClaim } : null; },
       get sessionId() { return cafeLobbySessionId; },
       get yieldingTo() { return cafeLobbyYieldDoc ? String(cafeLobbyYieldDoc.sessionId || '') : null; },
@@ -8239,54 +8461,58 @@
       setInterval(() => { try { renderCafeMiniPreview(); } catch (err) {} }, 1000);
     })();
 
-    /* 음악 플레이어 접기/펼치기 — PC·모바일 모두 (처음에는 모바일만 접힘, 선택은 기억) */
-    (function bindPlayerFold() {
-      const box = document.getElementById('cafe-music-player');
-      const section = document.getElementById('cafe-music-section');
-      const btn = document.getElementById('lp-fold-btn');
-      if (!box || !btn) return;
+    /* 상단 도구(사운드룸 LP 플레이어 · 토마토 뽀모도로) 접기/펼치기 — 둘을 하나로 묶어 항상 같이 접히고 같이 펼쳐집니다.
+       - 어느 쪽 접기 버튼을 눌러도 두 패널이 한 번에 같이 접히고/펼쳐집니다.
+       - 접힌 막대에는 곡명·재생 표시(lp-compact-track·상태 배지)와 남은 타이머 시간(pomodoro-fold-time)이 그대로 보이고
+         재생·타이머는 멈추지 않습니다.
+       - 선택은 하나의 키(seojae.topToolsFolded)로 기억하고, 예전에 따로 저장된 seojae.lpFolded / seojae.pomodoroFolded 값이
+         서로 다르면 하나라도 접혀 있으면 '접힘'으로 통일합니다. (그 상태를 두 예전 키에도 다시 써 둠) */
+    (function bindTopToolsFold() {
+      const lpBox = document.getElementById('cafe-music-player');
+      const lpSection = document.getElementById('cafe-music-section');
+      const lpBtn = document.getElementById('lp-fold-btn');
+      const pomoBox = document.getElementById('cafe-pomodoro');
+      const pomoBtn = document.getElementById('pomodoro-fold-btn');
+      if (!lpBox && !pomoBox) return;
+      const KEY = 'seojae.topToolsFolded';
       let folded = false;
       try {
-        const saved = localStorage.getItem('seojae.lpFolded');
-        folded = saved === null ? window.matchMedia('(max-width:767px)').matches : saved === '1';
-      } catch (err) {}
+        const unified = localStorage.getItem(KEY);
+        const lpSaved = localStorage.getItem('seojae.lpFolded');
+        const pomoSaved = localStorage.getItem('seojae.pomodoroFolded');
+        if (unified === '1' || unified === '0') folded = unified === '1';
+        else if (lpSaved === '1' || pomoSaved === '1') folded = true;      // 둘 중 하나라도 접혀 있었으면 접힘으로 통일
+        else if (lpSaved === '0' && pomoSaved === '0') folded = false;
+        else folded = window.matchMedia('(max-width:767px)').matches;
+      } catch (err) { folded = false; }
       const apply = () => {
-        box.classList.toggle('is-folded', folded);
-        if (section) section.classList.toggle('is-folded', folded);
-        btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
-        btn.setAttribute('aria-label', folded ? '사운드룸 펼치기' : '사운드룸 접기');
-        btn.title = folded ? '사운드룸 펼치기' : '사운드룸 접기';
+        if (lpBox) lpBox.classList.toggle('is-folded', folded);
+        if (lpSection) lpSection.classList.toggle('is-folded', folded);
+        if (pomoBox) pomoBox.classList.toggle('is-folded', folded);
+        if (lpBtn) {
+          lpBtn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+          lpBtn.setAttribute('aria-label', folded ? '사운드룸 펼치기' : '사운드룸 접기');
+          lpBtn.title = folded ? '사운드룸 펼치기' : '사운드룸 접기';
+        }
+        if (pomoBtn) {
+          pomoBtn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+          pomoBtn.setAttribute('aria-label', folded ? '뽀모도로 펼치기' : '뽀모도로 접기');
+          pomoBtn.title = folded ? '뽀모도로 펼치기' : '뽀모도로 접기';
+        }
       };
-      apply();
-      btn.addEventListener('click', () => {
-        folded = !folded;
-        try { localStorage.setItem('seojae.lpFolded', folded ? '1' : '0'); } catch (err) {}
-        apply();
-      });
-    })();
-
-    /* 토마토 뽀모도로 접기/펼치기 — PC·모바일 모두 (처음에는 모바일만 접힘, 선택은 기억) */
-    (function bindPomodoroFold() {
-      const box = document.getElementById('cafe-pomodoro');
-      const btn = document.getElementById('pomodoro-fold-btn');
-      if (!box || !btn) return;
-      let folded = false;
-      try {
-        const saved = localStorage.getItem('seojae.pomodoroFolded');
-        folded = saved === null ? window.matchMedia('(max-width:767px)').matches : saved === '1';
-      } catch (err) {}
-      const apply = () => {
-        box.classList.toggle('is-folded', folded);
-        btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
-        btn.setAttribute('aria-label', folded ? '뽀모도로 펼치기' : '뽀모도로 접기');
-        btn.title = folded ? '뽀모도로 펼치기' : '뽀모도로 접기';
+      const save = () => {
+        try {
+          localStorage.setItem(KEY, folded ? '1' : '0');
+          localStorage.setItem('seojae.lpFolded', folded ? '1' : '0');
+          localStorage.setItem('seojae.pomodoroFolded', folded ? '1' : '0');
+        } catch (err) {}
       };
+      const toggle = () => { folded = !folded; save(); apply(); };
       apply();
-      btn.addEventListener('click', () => {
-        folded = !folded;
-        try { localStorage.setItem('seojae.pomodoroFolded', folded ? '1' : '0'); } catch (err) {}
-        apply();
-      });
+      save();   // 예전에 서로 달랐던 저장값도 지금 통일된 상태로 맞춰 둡니다
+      if (lpBtn) lpBtn.addEventListener('click', toggle);
+      if (pomoBtn) pomoBtn.addEventListener('click', toggle);
+      window.__seojaeTopToolsFolded = () => folded;
     })();
 
 /* ==========================================================================
@@ -19658,6 +19884,8 @@ ${navList}
         cafeLobbyConnected = false;
         cafeLobbyYieldDoc = null;
         cafeLobbyFirstSnapshotAt = 0;   // 새 계정의 좌석표를 다시 기다립니다 (예전 uid 기준으로 바로 올리지 않도록)
+        cafeLobbySeen = new Map();
+        cafeLobbySeatsPrimed = false;
       } catch (err) {}
       try { cafeAvatarCloudWatch(); } catch (err) {}
       if (serverReady && fbUser) {
