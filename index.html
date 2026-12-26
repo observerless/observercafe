@@ -1393,12 +1393,12 @@
     /* 프로필 사진 + 도트 몸통: 사진(머리) 아래에 목·어깨·소매가 있는 미니 몸통을 붙여 앉힌 모습 */
     .px-photo-seat { position:relative; display:block; width:100%; height:100%; }
     .px-photo-seat .px-photo-seat-body { position:absolute; left:0; top:42px; width:100% !important; height:54px !important; max-width:none !important; margin:0 !important; border:0 !important; border-radius:0 !important; object-fit:contain; image-rendering:pixelated; pointer-events:none; }
-    /* PC 좌석: 사진은 동그라미가 아니라 도트 캐릭터 얼굴 폭에 맞춘 네모 액자(모서리 3px만 깎음) */
-    .px-photo-seat .px-photo-seat-face { position:absolute; left:24% !important; top:32px !important; width:52% !important; height:44px !important; margin:0 !important; border:0 !important; border-radius:3px !important; object-fit:cover; image-rendering:auto !important; background:#fff6e4; box-shadow:0 0 0 2px var(--px-ink); }
+    /* PC 좌석: 사진은 동그라미가 아니라 도트 캐릭터 얼굴 폭에 맞춘 정사각형(1:1) 액자 — 세로로 길쭉하던 25×44(52%×44px) 프레임을 40×40 정사각형으로 */
+    .px-photo-seat .px-photo-seat-face { position:absolute; left:4px !important; top:32px !important; width:40px !important; height:40px !important; aspect-ratio:1 / 1; margin:0 !important; border:0 !important; border-radius:4px !important; object-fit:cover; image-rendering:auto !important; background:#fff6e4; box-shadow:0 0 0 2px var(--px-ink); }
     .fp-seat-btn .fp-seat-avatar .px-photo-seat { width:48px; height:96px; }
     .fp-seat-btn .fp-seat-avatar .px-photo-seat-face { box-shadow:0 0 0 2px var(--px-ink); }
-    /* 모바일 좌석: 몸통 없이 동그란 액자 사진만 */
-    .px-photo-round { position:relative; display:block; width:100%; height:100%; }
+    /* 모바일 좌석: 몸통 없이 동그란 액자 사진만 — 좌석 칸(msr-ava 44×88 등)이 세로로 길어도 동그란 틀은 1:1 정사각형 */
+    .px-photo-round { position:relative; display:block; width:100%; height:auto; aspect-ratio:1 / 1; flex:none; }
     .px-photo-round .px-photo-round-face { display:block; width:100% !important; height:100% !important; margin:0 !important; border:2px solid var(--px-ink) !important; border-radius:50% !important; object-fit:cover; image-rendering:auto !important; background:#fff6e4; box-sizing:border-box; }
     /* 매장 프레임 + 통창 */
     .cafe-floorplan { padding:6px; background:#8a5a33; border:4px solid var(--px-ink); border-radius:0; box-shadow:4px 4px 0 rgba(58,42,34,.25); }
@@ -1519,8 +1519,8 @@
     .fp-seat-btn.ava-custom.has-headset .fp-seat-avatar::after { left:3px; top:1px; width:42px; height:42px; background-size:42px 42px; }
     /* 기본 도트 캐릭터: 48×48 스프라이트가 위에서 44px 아래(margin-top 44px)에 앉아 있어 머리 위가 아니라 얼굴에 쓴다 */
     .fp-seat-btn.ava-default.has-headset .fp-seat-avatar::after { left:0; top:44px; width:48px; height:48px; background-size:48px 48px; }
-    /* 프로필 사진 캐릭터: 사진 액자(left 24%, top 32px, 가로 52%, 높이 44px)의 양옆 귀 자리에 */
-    .fp-seat-btn.ava-photo.has-headset .fp-seat-avatar::after { left:4px; top:31px; width:40px; height:40px; background-size:40px 40px; }
+    /* 프로필 사진 캐릭터: 정사각형 사진 액자(left 4px, top 32px, 40×40)의 머리 꼭대기와 양옆 귀 자리에 맞춘 48px 헤드셋 */
+    .fp-seat-btn.ava-photo.has-headset .fp-seat-avatar::after { left:0; top:28px; width:48px; height:48px; background-size:48px 48px; }
     #fp-window-seats .fp-seat-btn.has-headset .fp-seat-avatar::after { background-image:url(images/headset_back.png); }
     /* 입구 매트 */
     .fp-door { width:42%; margin:0 auto; height:24px; display:flex; align-items:center; justify-content:center; font-family:var(--px-font); font-size:6px; color:#fff6e4;
@@ -5424,7 +5424,10 @@
           status: '집필 집중 중 ✍️',
           avatarEmoji: '🦊',
           photoDataUrl: '',
-          avatarConfig: null
+          avatarConfig: null,
+          avatarMode: 'default',      // 마지막으로 고른 캐릭터 종류: 'custom'(스타듀밸리 꾸미기) | 'photo'(프로필 사진) | 'default'(기본 도트)
+          avatarUpdatedAt: 0,          // 마지막으로 캐릭터를 꾸민 시각(ms) — 기기·계정 값 중 더 최신인 쪽을 고르는 기준
+          avatarOwnerUid: ''           // 이 캐릭터가 묶여 있는 계정 uid (비로그인은 '')
         },
         // 정밀 맞춤법 검사: 기본 중계 서버(직접 올린 Cloudflare Worker)를 기본으로 쓴다.
         // 사용자가 [정밀 검사 서버 · 고급]에서 끄거나 다른 주소로 바꿀 수 있다.
@@ -5620,9 +5623,14 @@
         if (safeProfile.photoDataUrl && safeProfile.photoDataUrl.length > 200000) {
           safeProfile.photoDataUrl = '';
         }
-        if (safeProfile.avatarConfig) {
-          safeProfile.avatarConfig = cafeSanitizeAvatarConfig(safeProfile.avatarConfig);
-        }
+        // 캐릭터는 avatarMode·avatarConfig·photoDataUrl·avatarUpdatedAt을 한 묶음(마지막으로 꾸민 값)으로 계정에 저장합니다.
+        const safeAv = cafeAvatarSnapshot(safeProfile);
+        safeProfile.avatarMode = safeAv.mode;
+        safeProfile.avatarConfig = safeAv.mode === 'custom' ? safeAv.config : null;
+        safeProfile.photoDataUrl = safeAv.mode === 'photo' ? safeAv.photo : '';
+        safeProfile.avatarEmoji = safeAv.emoji;
+        safeProfile.avatarUpdatedAt = safeAv.updatedAt;
+        if (fbUser && fbUser.isAnonymous !== true && fbUser.email) safeProfile.avatarOwnerUid = String(fbUser.uid);
 
         const metaPayload = {
           theme: data.theme,
@@ -6970,6 +6978,9 @@
         photoDataUrl: cafeSeatPhotoValue(p.photoDataUrl),
         // 스타듀밸리식 커스텀 캐릭터 설정(작은 JSON)도 같은 좌석 문서에 실어 실시간 공유합니다.
         avatarConfig: cafeSeatAvatarValue(p.avatarConfig),
+        // 마지막으로 고른 캐릭터 종류(custom | photo | default)와 꾸민 시각 — 어느 화면이든 이 값이 최우선입니다.
+        avatarMode: cafeAvatarKindOf(p),
+        avatarUpdatedAt: Number(p.avatarUpdatedAt) || 0,
         // 같은 좌석 문서로 음성 연결 정보를 함께 나눕니다. (방장 없는 메시 연결)
         peerId: String(cafeVoiceMyPeerId || ''),
         voiceRoom: String(cafeVoiceRoomKeyValue || ''),
@@ -7107,6 +7118,8 @@
           avatarEmoji: String(data.avatarEmoji || '🐱').slice(0, 4),
           photoDataUrl: cafeSeatPhotoValue(data.photoDataUrl),
           avatarConfig: cafeSanitizeAvatarConfig(data.avatarConfig),
+          avatarMode: String(data.avatarMode || ''),
+          avatarUpdatedAt: Number(data.avatarUpdatedAt) || 0,
           peerId: String(data.peerId || ''),
           voiceRoom: String(data.voiceRoom || ''),
           voiceOn: data.voiceOn === true,
@@ -7177,6 +7190,8 @@
           avatarEmoji: person.avatarEmoji,
           photoDataUrl: person.photoDataUrl || '',
           avatarConfig: person.avatarConfig || null,
+          avatarMode: person.avatarMode || '',
+          avatarUpdatedAt: Number(person.avatarUpdatedAt) || 0,
           isUser: false,
           isLiveTab: true
         });
@@ -7195,6 +7210,7 @@
           && cur.status === want.status
           && cur.avatarEmoji === want.avatarEmoji
           && (cur.photoDataUrl || '') === (want.photoDataUrl || '')
+          && String(cur.avatarMode || '') === String(want.avatarMode || '')
           && avatarConfigSig(cur.avatarConfig) === avatarConfigSig(want.avatarConfig));
         if (same) return;
         seat.occupant = want;
@@ -7215,6 +7231,7 @@
           || mineDoc.status !== profile.status
           || mineDoc.avatarEmoji !== profile.avatarEmoji
           || (mineDoc.photoDataUrl || '') !== (profile.photoDataUrl || '')
+          || String(mineDoc.avatarMode || '') !== String(profile.avatarMode || '')
           || avatarConfigSig(mineDoc.avatarConfig) !== avatarConfigSig(profile.avatarConfig)
           || mineDoc.peerId !== profile.peerId
           || mineDoc.voiceRoom !== profile.voiceRoom
@@ -7280,7 +7297,8 @@
       state.cafe.waitingMode = false;
       target.occupant = {
         id: me.clientId, nickname: me.nickname || '작가님', status: me.status || '집필 집중 중 ✍️',
-        avatarEmoji: me.avatarEmoji || '🦊', photoDataUrl: me.photoDataUrl || '', avatarConfig: cafeSanitizeAvatarConfig(me.avatarConfig), isUser: true, isLiveTab: true
+        avatarEmoji: me.avatarEmoji || '🦊', photoDataUrl: me.photoDataUrl || '', avatarConfig: cafeSanitizeAvatarConfig(me.avatarConfig),
+        avatarMode: cafeAvatarKindOf(me), avatarUpdatedAt: Number(me.avatarUpdatedAt) || 0, isUser: true, isLiveTab: true
       };
       cafeLobbyMyClaim = { seat: targetNum, claimedAt: Date.now() };
       cafeLobbyMarkLocalSeatAction();
@@ -7701,6 +7719,8 @@
           floor: Number((entry.data || {}).floor) === 2 ? 2 : 1,
           nickname: (entry.data || {}).nickname || '',
           avatarEmoji: (entry.data || {}).avatarEmoji || '',
+          avatarMode: (entry.data || {}).avatarMode || '',
+          avatarUpdatedAt: Number((entry.data || {}).avatarUpdatedAt) || 0,
           voiceRoom: (entry.data || {}).voiceRoom || '',
           voiceOn: (entry.data || {}).voiceOn === true,
           peerId: (entry.data || {}).peerId || ''
@@ -8144,7 +8164,7 @@
       const skyTod = CAFE_SKY.tod || 'day';
       const floor = activeCafeFloor();
       const sig = [weather, skyTod, floor, state.cafe.waitingMode ? 'w' : 'a', cafeMiniFolded ? 'f' : 'o',
-        room.seats.map(seat => seat.occupant ? `${seat.seatNumber}:${seat.occupant.id}:${seat.occupant.avatarEmoji}:${seat.occupant.photoDataUrl ? 'p' + String(seat.occupant.photoDataUrl).length : ''}:${avatarConfigSig(seat.occupant.avatarConfig)}:${seat.occupant.isUser ? 1 : 0}` : '').join('|')].join('#');
+        room.seats.map(seat => seat.occupant ? `${seat.seatNumber}:${seat.occupant.id}:${seat.occupant.avatarEmoji}:${seat.occupant.avatarMode || ''}:${seat.occupant.photoDataUrl ? 'p' + String(seat.occupant.photoDataUrl).length : ''}:${avatarConfigSig(seat.occupant.avatarConfig)}:${seat.occupant.isUser ? 1 : 0}` : '').join('|')].join('#');
       if (!force && sig === cafeMiniLastSig) return;
       cafeMiniLastSig = sig;
 
@@ -8153,9 +8173,10 @@
         const occ = seatOf.get(n) && seatOf.get(n).occupant;
         if (!occ) return `<i class="cm-seat cm-${kind}" title="${n}번"></i>`;
         const key = PX_CHARS[occ.avatarEmoji || '🦊'];
-        const customCfg = cafeSanitizeAvatarConfig(occ.avatarConfig);
+        const occKind = cafeAvatarKindOf(occ);
+        const customCfg = occKind === 'custom' ? cafeSanitizeAvatarConfig(occ.avatarConfig) : null;
         const customMini = customCfg ? avatarPngDataUrl(customCfg, { dir: n <= 6 ? 'back' : 'front', mini: true, pose: 'sit' }) : '';
-        const photo = (!customMini && occ.photoDataUrl) ? String(occ.photoDataUrl) : '';
+        const photo = (!customMini && occKind === 'photo' && occ.photoDataUrl) ? String(occ.photoDataUrl) : '';
         const title = escapeHtml(`${n}번 · ${occ.nickname || '손님'}${occ.isUser ? ' (나)' : ''}`);
         const cls = `cm-seat cm-${kind} is-taken${occ.isUser ? ' is-mine' : ''}${(key || customMini) ? '' : ' no-ava'}${photo ? ' has-photo' : ''}`;
         const style = customMini
@@ -11138,10 +11159,181 @@ const AV_HAIR_BEHIND = {};
       return `<img src="${src}" alt="${name}" class="${sizeClass} px-ava px-custom-ava${sitCls} shrink-0" style="image-rendering:pixelated;object-fit:contain;border-radius:0;" draggable="false" />`;
     }
 
+    /* ===== 로그인 계정 캐릭터(스타듀밸리 꾸미기 / 프로필 사진 / 기본 도트) 동기화 =====
+       - 마지막으로 꾸민 캐릭터 하나를 { avatarMode, avatarConfig, photoDataUrl, avatarEmoji, avatarUpdatedAt }로 묶어
+         이 기기(localStorage 'seojae.avatar.v1' + IndexedDB) · 계정(artifacts/.../users/{uid}/seojae_meta/workspace) ·
+         좌석 문서(cafe_seats/{uid})에 함께 저장합니다.
+       - 다른 기기에서 로그인하거나 새로고침하면 계정에 저장된 avatarUpdatedAt이 더 새로운 값(기본)을 적용하고,
+         이 기기에 더 새로운 값이 있으면 그것을 계정에 올립니다.
+       - avatarMode가 최종 선택이며 예전 저장값(모드 없음)은 avatarConfig > photoDataUrl > 기본 순으로 읽습니다. */
+    const CAFE_AVATAR_LS_KEY = 'seojae.avatar.v1';
+    const CAFE_AVATAR_MODE_VALUES = ['custom', 'photo', 'default'];
+
+    // 프로필(또는 좌석 사람)에서 캐릭터 상태를 정리해 읽습니다. 모드가 없으면 예전 저장값을 추정합니다.
+    function cafeAvatarSnapshot(person) {
+      const p = person || {};
+      const cfg = cafeSanitizeAvatarConfig(p.avatarConfig);
+      const rawPhoto = String(p.photoDataUrl || '');
+      const photo = rawPhoto.indexOf('data:image/') === 0 ? rawPhoto : '';
+      let mode = CAFE_AVATAR_MODE_VALUES.indexOf(String(p.avatarMode || '')) !== -1 ? String(p.avatarMode) : '';
+      if (!mode) mode = cfg ? 'custom' : (photo ? 'photo' : 'default');
+      if (mode === 'custom' && !cfg) mode = photo ? 'photo' : 'default';
+      if (mode === 'photo' && !photo) mode = cfg ? 'custom' : 'default';
+      const tsNum = Number(p.avatarUpdatedAt);
+      return {
+        mode,
+        config: mode === 'custom' ? cfg : null,
+        photo: mode === 'photo' ? photo : '',
+        emoji: String(p.avatarEmoji || '🦊').slice(0, 4) || '🦊',
+        updatedAt: Number.isFinite(tsNum) && tsNum > 0 ? Math.floor(tsNum) : 0
+      };
+    }
+
+    // 렌더러가 쓸 최종 캐릭터 종류 — 마지막으로 고른 avatarMode가 최우선(예전 사진이 꾸미기 캐릭터를 가리지 않음)
+    function cafeAvatarKindOf(person) { return cafeAvatarSnapshot(person).mode; }
+
+    // 정리한 캐릭터 상태를 프로필에 적용합니다. (고른 모드의 데이터만 남깁니다)
+    function cafeAvatarApplyToProfile(profile, snap) {
+      if (!profile || !snap) return profile;
+      profile.avatarMode = snap.mode;
+      profile.avatarConfig = snap.mode === 'custom' ? (cafeSanitizeAvatarConfig(snap.config) || null) : null;
+      profile.photoDataUrl = snap.mode === 'photo' ? String(snap.photo || '') : '';
+      if (snap.emoji) profile.avatarEmoji = snap.emoji;
+      profile.avatarUpdatedAt = Number(snap.updatedAt) || 0;
+      if (profile.avatarMode === 'custom' && !profile.avatarConfig) profile.avatarMode = profile.photoDataUrl ? 'photo' : 'default';
+      if (profile.avatarMode === 'photo' && !profile.photoDataUrl) profile.avatarMode = profile.avatarConfig ? 'custom' : 'default';
+      return profile;
+    }
+
+    // 캐릭터를 바꿀 때: 모드·데이터를 정리하고 avatarUpdatedAt을 새로 찍어 이 기기(localStorage)에도 저장합니다.
+    function cafeProfileSetAvatar(profile, mode, data) {
+      if (!profile) return 0;
+      const d = data || {};
+      const next = cafeAvatarSnapshot({
+        avatarMode: mode,
+        avatarConfig: mode === 'custom' ? (d.avatarConfig || profile.avatarConfig) : null,
+        photoDataUrl: mode === 'photo' ? (d.photoDataUrl || '') : '',
+        avatarEmoji: d.avatarEmoji || profile.avatarEmoji || '🦊',
+        avatarUpdatedAt: 0
+      });
+      next.updatedAt = Math.max(Date.now(), (Number(profile.avatarUpdatedAt) || 0) + 1);
+      cafeAvatarApplyToProfile(profile, next);
+      try { cafeAvatarSaveLS(profile); } catch (err) {}
+      return next.updatedAt;
+    }
+
+    function cafeAvatarSaveLS(profile) {
+      try {
+        const s = cafeAvatarSnapshot(profile);
+        localStorage.setItem(CAFE_AVATAR_LS_KEY, JSON.stringify({
+          v: 1, mode: s.mode, config: s.config, photo: s.photo, emoji: s.emoji, updatedAt: s.updatedAt,
+          owner: String((profile && profile.avatarOwnerUid) || '')
+        }));
+      } catch (err) {}
+    }
+    function cafeAvatarReadLS() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CAFE_AVATAR_LS_KEY) || 'null');
+        if (!raw || typeof raw !== 'object') return null;
+        const s = cafeAvatarSnapshot({ avatarMode: raw.mode, avatarConfig: raw.config, photoDataUrl: raw.photo, avatarEmoji: raw.emoji, avatarUpdatedAt: raw.updatedAt });
+        s.owner = String(raw.owner || '');
+        return s;
+      } catch (err) { return null; }
+    }
+    function cafeAvatarClearLS() { try { localStorage.removeItem(CAFE_AVATAR_LS_KEY); } catch (err) {} }
+
+    // 부팅 때 IndexedDB 원본이 비었거나 localStorage 거울보다 옛 값이면 거울에 남은 마지막 캐릭터를 되살립니다.
+    function cafeAvatarAdoptLSIfNewer() {
+      const ls = cafeAvatarReadLS();
+      if (!ls || !state || !state.profile) return false;
+      const cur = cafeAvatarSnapshot(state.profile);
+      if (String(ls.owner || '') !== String(state.profile.avatarOwnerUid || '')) return false;
+      if (!(ls.updatedAt > cur.updatedAt)) return false;
+      cafeAvatarApplyToProfile(state.profile, ls);
+      return true;
+    }
+
+    // 이 기기(로컬) 값과 계정(클라우드) 값 중 마지막으로 꾸민 쪽을 고릅니다.
+    //  - 다른 회원 계정의 캐릭터가 이 기기에 남아 있으면 클라우드 우선
+    //  - avatarUpdatedAt이 더 큰 쪽이 이깁니다. 같거나 예전 저장값(0)이면 클라우드(계정 기본값) 우선
+    function cafeAvatarReconcile(localProfile, cloudProfile) {
+      const l = cafeAvatarSnapshot(localProfile || {});
+      const c = cafeAvatarSnapshot(cloudProfile || {});
+      const myUid = String((fbUser && fbUser.uid) || '');
+      const localOwner = String((localProfile && localProfile.avatarOwnerUid) || '');
+      if (localOwner && myUid && localOwner !== myUid) return { winner: 'cloud', snap: c };
+      if (l.updatedAt > c.updatedAt) return { winner: 'local', snap: l };
+      return { winner: 'cloud', snap: c };
+    }
+
+    let cafeAvatarCloudUnsub = null;
+    let cafeAvatarCloudUid = '';
+    let cafeAvatarRepushTimer = null;
+    let cafeAvatarLastCloudSnap = null;
+
+    function cafeAvatarCloudStop() {
+      try { if (cafeAvatarCloudUnsub) cafeAvatarCloudUnsub(); } catch (err) {}
+      cafeAvatarCloudUnsub = null;
+      cafeAvatarCloudUid = '';
+      cafeAvatarLastCloudSnap = null;
+      if (cafeAvatarRepushTimer) { clearTimeout(cafeAvatarRepushTimer); cafeAvatarRepushTimer = null; }
+    }
+
+    // 다른 기기에서 캐릭터를 바꾸면 로그인된 이 기기에도 실시간으로 반영합니다. (계정 문서의 profile만 봅니다)
+    function cafeAvatarCloudWatch() {
+      cafeAvatarCloudStop();
+      if (!serverReady || !fbDb || !fbUser) return;
+      if (!accountIsMember()) return;
+      const uid = String(fbUser.uid || '');
+      if (!uid) return;
+      cafeAvatarCloudUid = uid;
+      try {
+        cafeAvatarCloudUnsub = onSnapshot(doc(fbDb, 'artifacts', appId, 'users', uid, 'seojae_meta', 'workspace'), snap => {
+          if (!snap.exists()) return;
+          try { cafeAvatarOnCloudMeta(snap.data() || {}, uid); } catch (err) {}
+        }, err => { console.warn('계정 캐릭터 동기화 구독 오류:', err && err.code ? err.code : err); });
+      } catch (err) { console.warn('계정 캐릭터 동기화 구독 실패:', err); }
+    }
+
+    function cafeAvatarOnCloudMeta(meta, uid) {
+      if (!accountIsMember() || !fbUser || String(fbUser.uid) !== String(uid || cafeAvatarCloudUid)) return;
+      if (!state || !state.profile) return;
+      const c = cafeAvatarSnapshot((meta && meta.profile) || {});
+      const l = cafeAvatarSnapshot(state.profile);
+      cafeAvatarLastCloudSnap = c;
+      if (!(c.updatedAt > l.updatedAt)) {
+        // 다른 기기가 옛 캐릭터로 계정을 덮어썼다면(계정 값이 이 기기보다 오래됨) 이 기기의 마지막 캐릭터를 다시 올립니다.
+        const diff = c.mode !== l.mode || avatarConfigSig(c.config) !== avatarConfigSig(l.config) || (c.photo || '') !== (l.photo || '');
+        if (l.updatedAt > 0 && diff && !cafeAvatarRepushTimer) {
+          cafeAvatarRepushTimer = setTimeout(() => {
+            cafeAvatarRepushTimer = null;
+            if (!accountIsMember() || !state || !state.profile) return;
+            const nowL = cafeAvatarSnapshot(state.profile);
+            if (!cafeAvatarLastCloudSnap || nowL.updatedAt > cafeAvatarLastCloudSnap.updatedAt) {
+              try { persistState(true); } catch (err) {}
+            }
+          }, 1500);
+        }
+        return;   // 이 기기 값이 같거나 더 새로우면 캐릭터는 그대로 둡니다
+      }
+      cafeAvatarApplyToProfile(state.profile, c);
+      state.profile.avatarOwnerUid = String(fbUser.uid);
+      try { cafeAvatarSaveLS(state.profile); } catch (err) {}
+      try { saveToDeviceDB(state); } catch (err) {}
+      try { cafeVoiceRefreshIdentity(); } catch (err) {}
+      try { syncUserPresenceInRooms(); } catch (err) {}
+      try { if (state.viewMode === 'cafe') renderCafeLounge(); } catch (err) {}
+      try { renderCafeMiniPreview(true); } catch (err) {}
+      try { renderAccountUI(); } catch (err) {}
+      try { if (getMySeatNumberInRoom(cafeLobbyRoom())) cafeLobbyPushPresence(true); } catch (err) {}
+    }
+
     function renderAvatarHtml(person, sizeClass = 'w-11 h-11 text-xl', opts = {}) {
-      const cfg = cafeSanitizeAvatarConfig(person && person.avatarConfig);
+      // 마지막으로 고른 캐릭터 종류(avatarMode)가 최우선 — 예전 사진이 꾸미기 캐릭터를 가리지 않습니다.
+      const kind = cafeAvatarKindOf(person);
+      const cfg = kind === 'custom' ? cafeSanitizeAvatarConfig(person && person.avatarConfig) : null;
       if (cfg) return renderCustomAvatarHtml(person, cfg, sizeClass, Boolean(opts && opts.back));
-      if (person && person.photoDataUrl) {
+      if (kind === 'photo' && person && person.photoDataUrl) {
         return `<img src="${person.photoDataUrl}" alt="${escapeHtml(person.nickname)}" class="${sizeClass} rounded-full object-cover border border-black/15 shrink-0" />`;
       }
       const em = (person && person.avatarEmoji) ? person.avatarEmoji : '🦊';
@@ -11157,7 +11349,7 @@ const AV_HAIR_BEHIND = {};
       return `images/char_body_${key}${back ? '_back' : ''}.png`;
     }
     function renderSeatedAvatarHtml(person, back = false) {
-      if (!person || !person.photoDataUrl) return '';
+      if (!person || !person.photoDataUrl || cafeAvatarKindOf(person) !== 'photo') return '';
       const photo = String(person.photoDataUrl);
       const name = escapeHtml(person.nickname || '손님');
       return `<span class="px-photo-seat${back ? ' is-back' : ''}">`
@@ -11167,22 +11359,24 @@ const AV_HAIR_BEHIND = {};
     }
     // 모바일 좌석 카드: 몸통 없이 동그란 액자 사진만.
     function renderRoundPhotoAvatarHtml(person) {
-      if (!person || !person.photoDataUrl) return '';
+      if (!person || !person.photoDataUrl || cafeAvatarKindOf(person) !== 'photo') return '';
       return `<span class="px-photo-round">`
         + `<img class="px-photo-round-face" src="${String(person.photoDataUrl)}" alt="${escapeHtml(person.nickname || '손님')}" draggable="false" />`
         + `</span>`;
     }
     function seatAvatarHtml(person, sizeClass = 'w-7 h-7 text-sm', mode = 'seat', back = false) {
-      const cfg = cafeSanitizeAvatarConfig(person && person.avatarConfig);
+      const kind = cafeAvatarKindOf(person);
+      const cfg = kind === 'custom' ? cafeSanitizeAvatarConfig(person && person.avatarConfig) : null;
       if (cfg) return renderCustomAvatarHtml(person, cfg, sizeClass, back, { pose: 'sit', dir: back ? 'back' : 'front' });
-      if (mode === 'round') return renderRoundPhotoAvatarHtml(person) || renderAvatarHtml(person, sizeClass);
-      return renderSeatedAvatarHtml(person, back) || renderAvatarHtml(person, sizeClass);
+      if (mode === 'round') return (kind === 'photo' && renderRoundPhotoAvatarHtml(person)) || renderAvatarHtml(person, sizeClass);
+      return (kind === 'photo' && renderSeatedAvatarHtml(person, back)) || renderAvatarHtml(person, sizeClass);
     }
     // 좌석 캐릭터 유형 (헤드셋 위치를 유형별로 맞추기 위한 클래스): custom=스타듀밸리 꾸미기 / photo=프로필 사진 액자 / default=기본 도트 캐릭터
     function seatAvatarKindClass(person) {
       if (!person) return '';
-      if (cafeSanitizeAvatarConfig(person.avatarConfig)) return 'ava-custom';
-      if (person.photoDataUrl) return 'ava-photo';
+      const kind = cafeAvatarKindOf(person);
+      if (kind === 'custom') return 'ava-custom';
+      if (kind === 'photo') return 'ava-photo';
       return 'ava-default';
     }
     function applySeatAvatarKindClass(node, person) {
@@ -11228,7 +11422,8 @@ const AV_HAIR_BEHIND = {};
       }
       Object.assign(mainSeat.occupant, {
         id:p.clientId, nickname:p.nickname||'작가님', status:p.status||'집필 집중 중 ✍️',
-        avatarEmoji:p.avatarEmoji||'🦊', photoDataUrl:p.photoDataUrl||'', avatarConfig:cafeSanitizeAvatarConfig(p.avatarConfig), isUser:true, isLiveTab:true
+        avatarEmoji:p.avatarEmoji||'🦊', photoDataUrl:p.photoDataUrl||'', avatarConfig:cafeSanitizeAvatarConfig(p.avatarConfig),
+        avatarMode:cafeAvatarKindOf(p), avatarUpdatedAt:Number(p.avatarUpdatedAt)||0, isUser:true, isLiveTab:true
       });
     }
 
@@ -11830,6 +12025,8 @@ const AV_HAIR_BEHIND = {};
           avatarEmoji: state.profile.avatarEmoji || '🦊',
           photoDataUrl: state.profile.photoDataUrl || '',
           avatarConfig: cafeSanitizeAvatarConfig(state.profile.avatarConfig),
+          avatarMode: cafeAvatarKindOf(state.profile),
+          avatarUpdatedAt: Number(state.profile.avatarUpdatedAt) || 0,
           isUser: true,
           isLiveTab: true
         };
@@ -13050,8 +13247,8 @@ const AV_HAIR_BEHIND = {};
 
     function applyAvatarConfigToProfile(cfg) {
       const clean = cafeSanitizeAvatarConfig(cfg) || avatarConfigDefault();
-      state.profile.avatarConfig = clean;
-      state.profile.photoDataUrl = '';
+      // 캐릭터 종류를 'custom'으로 확정하고 avatarUpdatedAt을 찍습니다. (계정·다른 기기 동기화 기준값)
+      cafeProfileSetAvatar(state.profile, 'custom', { avatarConfig: clean });
       try { cafeVoiceRefreshIdentity(); } catch (err) {}
       try { syncUserPresenceInRooms(); } catch (err) {}
       try { renderCafeLounge(); } catch (err) {}
@@ -13117,6 +13314,11 @@ const AV_HAIR_BEHIND = {};
 
     window.__seojaeAvatar = {
       get config() { return cafeSanitizeAvatarConfig(state.profile && state.profile.avatarConfig); },
+      get mode() { return cafeAvatarKindOf(state.profile); },
+      get state() {
+        const s = cafeAvatarSnapshot(state.profile);
+        return { mode: s.mode, config: s.config, photoLen: (s.photo || '').length, emoji: s.emoji, updatedAt: s.updatedAt, owner: String((state.profile && state.profile.avatarOwnerUid) || '') };
+      },
       get draft() { return avcDraft ? { ...avcDraft } : null; },
       get open() { const m = document.getElementById('modal-avatar-custom'); return Boolean(m && !m.classList.contains('hidden')); },
       get tab() { return avcTab; },
@@ -15186,9 +15388,16 @@ const AV_HAIR_BEHIND = {};
         const st = document.getElementById('input-profile-status').value.trim();
         state.profile.nickname = nick || '작가님';
         state.profile.status = st || '집필 집중 중 ✍️';
-        state.profile.avatarEmoji = draftProfile.avatarEmoji || '🦊';
-        state.profile.avatarConfig = cafeSanitizeAvatarConfig(draftProfile.avatarConfig);
-        state.profile.photoDataUrl = state.profile.avatarConfig ? '' : (draftProfile.photoDataUrl || '');
+        const prevAv = cafeAvatarSnapshot(state.profile);
+        const draftAv = cafeAvatarSnapshot({ avatarMode: '', avatarConfig: draftProfile.avatarConfig, photoDataUrl: draftProfile.photoDataUrl, avatarEmoji: draftProfile.avatarEmoji || '🦊', avatarUpdatedAt: 0 });
+        const avChanged = prevAv.mode !== draftAv.mode || avatarConfigSig(prevAv.config) !== avatarConfigSig(draftAv.config)
+          || (prevAv.photo || '') !== (draftAv.photo || '') || prevAv.emoji !== draftAv.emoji;
+        if (avChanged) {
+          // 캐릭터를 바꿨을 때만 avatarUpdatedAt을 새로 찍어 계정·다른 기기의 '마지막 꾸민 값'이 되게 합니다.
+          cafeProfileSetAvatar(state.profile, draftAv.mode, { avatarConfig: draftAv.config, photoDataUrl: draftAv.photo, avatarEmoji: draftAv.emoji });
+        } else {
+          cafeAvatarApplyToProfile(state.profile, { ...prevAv, emoji: draftAv.emoji });
+        }
         cafeVoiceRefreshIdentity();
 
         syncUserPresenceInRooms();
@@ -15497,12 +15706,18 @@ const AV_HAIR_BEHIND = {};
         if (!serverReady) { showToast('현재 서버에 연결되어 있지 않습니다.'); return; }
         const loaded = await loadFromServerDB();
         if (!loaded) { showToast('서버에 저장된 데이터가 아직 없습니다.'); return; }
+        const prevProfLoad = state.profile || {};
+        const nextProfLoad = { ...createFreshInitialState().profile, ...(loaded.profile || {}) };
+        const avRecLoad = cafeAvatarReconcile(prevProfLoad, nextProfLoad);
+        cafeAvatarApplyToProfile(nextProfLoad, avRecLoad.snap);
+        nextProfLoad.avatarOwnerUid = (fbUser && fbUser.uid) || String(prevProfLoad.avatarOwnerUid || '');
         state = {
           ...createFreshInitialState(),
           ...loaded,
-          profile: { ...createFreshInitialState().profile, ...(loaded.profile || {}) },
+          profile: nextProfLoad,
           effects: { ...createFreshInitialState().effects, ...(loaded.effects || {}) }
         };
+        try { cafeAvatarSaveLS(state.profile); } catch (err) {}
         injectAllCustomFonts();
         applyTheme(state.theme || 'light');
         renderSidebar();
@@ -18702,8 +18917,14 @@ ${navList}
       const input = deskEl('nickname-input');
       const value = String((input && input.value) || '').trim().slice(0, 16);
       if (!value) { if (input) input.focus(); return; }
+      const prevAvNick = cafeAvatarSnapshot(state.profile);
       state.profile.nickname = value;
-      state.profile.avatarEmoji = nickDraftEmoji;
+      if (cafeAvatarKindOf(state.profile) === 'default' && cafeSanitizeAvatarConfig(state.profile.avatarConfig) === null && prevAvNick.emoji !== nickDraftEmoji) {
+        // 기본 도트 캐릭터의 동물을 바꿨으면 마지막 꾸민 값으로 기록합니다.
+        cafeProfileSetAvatar(state.profile, 'default', { avatarEmoji: nickDraftEmoji });
+      } else {
+        state.profile.avatarEmoji = nickDraftEmoji;
+      }
       try { localStorage.setItem('seojae.nicknameChosen', '1'); } catch (err) {}
       closeNicknameModal();
       try { persistState(true); } catch (err) {}
@@ -18798,7 +19019,8 @@ ${navList}
       const p = state.profile || {};
       target.occupant = {
         id: p.clientId, nickname: p.nickname || '작가님', status: p.status || '집필 집중 중 ✍️',
-        avatarEmoji: p.avatarEmoji || '🦊', photoDataUrl: p.photoDataUrl || '', avatarConfig: cafeSanitizeAvatarConfig(p.avatarConfig), isUser: true, isLiveTab: true
+        avatarEmoji: p.avatarEmoji || '🦊', photoDataUrl: p.photoDataUrl || '', avatarConfig: cafeSanitizeAvatarConfig(p.avatarConfig),
+        avatarMode: cafeAvatarKindOf(p), avatarUpdatedAt: Number(p.avatarUpdatedAt) || 0, isUser: true, isLiveTab: true
       };
       cafeLobbyMyClaim = { seat: Number(mineSeat), claimedAt: Number((mine || {}).claimedAt) || now };
       cafeRememberMySeat(mineSeat);
@@ -18956,9 +19178,8 @@ ${navList}
       document.querySelectorAll('#modal-nickname .nk-avatar').forEach(btn => {
         btn.addEventListener('click', () => {
           nickDraftEmoji = btn.dataset.emoji || '🦊';
-          if (state.profile.avatarConfig) {
-            state.profile.avatarConfig = null;
-            state.profile.photoDataUrl = '';
+          if (cafeAvatarKindOf(state.profile) !== 'default' || state.profile.avatarConfig || state.profile.photoDataUrl) {
+            cafeProfileSetAvatar(state.profile, 'default', { avatarEmoji: nickDraftEmoji });
             try { persistState(); } catch (err) {}
             try { cafeLobbyPushPresence(true); } catch (err) {}
             try { syncUserPresenceInRooms(); if (state.viewMode === 'cafe') renderCafeLounge(); renderCafeMiniPreview(true); } catch (err) {}
@@ -18971,8 +19192,7 @@ ${navList}
         openAvatarCustomizer({
           initial: state.profile.avatarConfig || null,
           onApply: (cfg) => {
-            state.profile.avatarConfig = cfg;
-            state.profile.photoDataUrl = '';
+            cafeProfileSetAvatar(state.profile, 'custom', { avatarConfig: cfg });
             try { persistState(true); } catch (err) {}
             try { cafeLobbyPushPresence(true); } catch (err) {}
             try { syncUserPresenceInRooms(); if (state.viewMode === 'cafe') renderCafeLounge(); renderCafeMiniPreview(true); } catch (err) {}
@@ -19439,6 +19659,7 @@ ${navList}
         cafeLobbyYieldDoc = null;
         cafeLobbyFirstSnapshotAt = 0;   // 새 계정의 좌석표를 다시 기다립니다 (예전 uid 기준으로 바로 올리지 않도록)
       } catch (err) {}
+      try { cafeAvatarCloudWatch(); } catch (err) {}
       if (serverReady && fbUser) {
         try { await cafeLobbyBoot(); } catch (err) { console.warn('카페 동기화 재시작 실패:', err); }
       }
@@ -19471,6 +19692,8 @@ ${navList}
         try { localStorage.setItem('seojae.nicknameChosen', '1'); } catch (err) {}
       }
       rememberAccountEmail(email);
+      state.profile.avatarOwnerUid = String(fbUser.uid || '');
+      try { cafeAvatarSaveLS(state.profile); } catch (err) {}
       try { saveCurrentDocFromDOM(); } catch (err) {}
       await saveToServerDB(state);
       updateStorageBadgeUI('saved');
@@ -19485,12 +19708,19 @@ ${navList}
 
     async function applyAccountWorkspace(loaded) {
       const fresh = createFreshInitialState();
-      const prevNickname = String((state.profile && state.profile.nickname) || '').trim();
+      const prevProfile = state.profile || {};
+      const prevNickname = String(prevProfile.nickname || '').trim();
+      const myUid = String((fbUser && fbUser.uid) || '');
       if (loaded && Array.isArray(loaded.docs) && loaded.docs.length > 0) {
+        const nextProf = { ...fresh.profile, ...(loaded.profile || {}) };
+        // 로그인: 계정의 마지막 캐릭터(클라우드)가 기본값. 다만 이 기기에서 그보다 더 최근에 꾸몄으면 그 값을 계정에 올립니다.
+        const avRec = cafeAvatarReconcile(prevProfile, nextProf);
+        cafeAvatarApplyToProfile(nextProf, avRec.snap);
+        nextProf.avatarOwnerUid = myUid;
         state = {
           ...fresh,
           ...loaded,
-          profile: { ...fresh.profile, ...(loaded.profile || {}) },
+          profile: nextProf,
           effects: { ...fresh.effects, ...(loaded.effects || {}) },
           cafe: {
             ...fresh.cafe,
@@ -19502,7 +19732,12 @@ ${navList}
       } else {
         state = { ...fresh };
         if (prevNickname && prevNickname !== '작가님') state.profile.nickname = prevNickname;
+        // 이 계정에 아직 저장된 원고·프로필이 없으면 이 기기의 캐릭터(더 최근 값)를 그대로 이어받습니다.
+        const avRec0 = cafeAvatarReconcile(prevProfile, fresh.profile);
+        cafeAvatarApplyToProfile(state.profile, avRec0.snap);
+        state.profile.avatarOwnerUid = myUid;
       }
+      try { cafeAvatarSaveLS(state.profile); } catch (err) {}
       mobileCafeSelectedZoneId = null;
       // 계정을 바꿨을 때도 자동으로 빈 자리에 앉히지 않고 대기 모드로 시작합니다.
       try { cafeEnterWaitingMode(); } catch (err) {}
@@ -19555,6 +19790,8 @@ ${navList}
       // 이 기기에 남은 계정 원고를 지우고 게스트 화면으로 초기화합니다.
       state = createFreshInitialState();
       mobileCafeSelectedZoneId = null;
+      try { cafeAvatarClearLS(); } catch (err) {}
+      try { cafeAvatarCloudStop(); } catch (err) {}
       try { localStorage.removeItem('seojae.nicknameChosen'); } catch (err) {}
       renderSidebar();
       renderFontList();
@@ -19747,6 +19984,7 @@ ${navList}
           const small = cafeCompactPhotoDataUrl(img);
           if (!small || small.length >= cur.length) return;
           state.profile.photoDataUrl = small;
+          try { cafeAvatarSaveLS(state.profile); } catch (err) {}
           try { persistState(true); } catch (err) {}
           try { cafeLobbyPushPresence(true); } catch (err) {}
           try { renderAccountUI(); } catch (err) {}
@@ -19779,13 +20017,22 @@ ${navList}
     let bootHydrating = true;   // 부팅 중 서버 덮어쓰기 방지
     let bootUIReady = false;
 
+    let bootAvatarLocalWon = false;   // 부팅 때 이 기기의 캐릭터(더 최신)를 골라 계정으로 올려야 하는지
     function applyLoadedStateIntoApp(loaded) {
       const fresh = createFreshInitialState();
+      bootAvatarLocalWon = false;
       if (loaded && Array.isArray(loaded.docs) && loaded.docs.length > 0) {
+        const localProf = (state && state.profile) || {};
+        const nextProf = { ...fresh.profile, ...(loaded.profile || {}) };
+        // 마지막으로 꾸민 캐릭터: 이 기기 값과 계정(또는 기기 저장) 값 중 avatarUpdatedAt이 더 새로운 쪽을 씁니다.
+        const avRec = cafeAvatarReconcile(localProf, nextProf);
+        cafeAvatarApplyToProfile(nextProf, avRec.snap);
+        bootAvatarLocalWon = avRec.winner === 'local';
+        nextProf.avatarOwnerUid = accountIsMember() ? String(fbUser.uid) : String(localProf.avatarOwnerUid || '');
         state = {
           ...fresh,
           ...loaded,
-          profile: { ...fresh.profile, ...(loaded.profile || {}) },
+          profile: nextProf,
           effects: { ...fresh.effects, ...(loaded.effects || {}) },
           cafe: {
             ...fresh.cafe,
@@ -19798,6 +20045,8 @@ ${navList}
       } else {
         state = fresh;
       }
+      // IndexedDB 원본이 비었거나 옛 값이면 localStorage 거울에 남은 마지막 캐릭터를 되살립니다.
+      try { cafeAvatarAdoptLSIfNewer(); } catch (err) {}
       // 이전 버전에서 저장된 가상 손님(npc-*)과 다른 탭에서 남은 유령 좌석 정리
       try {
         Object.values(state.cafe.rooms || {}).forEach(room => {
@@ -19875,6 +20124,12 @@ ${navList}
       // 계정 원고를 못 가져왔는데 계정 로그인 상태라면, 이 기기 원고로 서버를 덮어쓰지 않습니다.
       // (그 외에는 부팅이 끝나는 즉시 자동 저장이 다시 서버로 나갑니다)
       bootHydrating = Boolean(accountIsMember() && !serverLoaded);
+      // 부팅 때 이 기기의 캐릭터가 계정보다 더 최근이면(오프라인·로그인 전에 꾸민 값) 계정의 기본값으로 올립니다.
+      try { cafeAvatarSaveLS(state.profile); } catch (err) {}
+      if (serverReady && bootAvatarLocalWon) {
+        try { await saveToServerDB(state); } catch (err) {}
+      }
+      try { cafeAvatarCloudWatch(); } catch (err) {}
       window.__seojaeBoot = 'server';
 
       // ③ 좌석 동기화·닉네임 팝업 등 나머지
