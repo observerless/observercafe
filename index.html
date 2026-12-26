@@ -5903,6 +5903,7 @@
       const zone = document.getElementById('cafe-voice-zone');
       if (zone) zone.textContent = (cafeVoiceOn && cafeVoiceRoomKeyValue) ? `내 구역 · ${cafeVoiceZoneLabel(cafeVoiceRoomKeyValue)}` : '';
       cafeVoiceSyncButtons();
+      try { if (cafeChatDockReady && state.viewMode === 'cafe') cafeChatApplyLayout(); } catch (err) {}
     }
 
     function cafeVoiceSyncButtons() {
@@ -16885,7 +16886,15 @@ const AV_HAIR_BEHIND = {};
       const vw = window.innerWidth;
       const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
       const header = document.querySelector('header.glass-bar');
-      const baseTop = Math.round((header ? header.getBoundingClientRect().bottom : 52) + 8);
+      let baseTop = Math.round((header ? header.getBoundingClientRect().bottom : 52) + 8);
+      // 음성 패널(마이크 레벨·상태)이 화면 위쪽에 떠 있으면 그 아래로 내려서 가리지 않는다.
+      const voicePanel = document.getElementById('cafe-voice-panel');
+      if (voicePanel && !voicePanel.classList.contains('hidden')) {
+        try {
+          const vr = voicePanel.getBoundingClientRect();
+          if (vr.top < 220 && vr.bottom > 0) baseTop = Math.max(baseTop, Math.round(vr.bottom) + 8);
+        } catch (err) {}
+      }
       const w = Math.round(Math.max(280, Math.min(336, vw * 0.25)));
       const margin = 12;
       // 왼쪽 도킹은 화면 맨 끝이 아니라 '서가 사이드바 오른쪽'에서 시작한다. (사이드바가 레이아웃을 차지할 때만)
@@ -17018,6 +17027,16 @@ const AV_HAIR_BEHIND = {};
       head.addEventListener('pointercancel', endDrag);
 
       window.addEventListener('resize', () => { try { cafeChatApplyLayout(); } catch (err) {} });
+      const loungeScroll = document.getElementById('cafe-lounge-view');
+      let chatScrollRaf = 0;
+      if (loungeScroll) loungeScroll.addEventListener('scroll', () => {
+        if (chatScrollRaf) return;
+        chatScrollRaf = requestAnimationFrame(() => {
+          chatScrollRaf = 0;
+          if (cafeChatDragState && cafeChatDragState.moved) return;
+          try { cafeChatApplyLayout(); } catch (err) {}
+        });
+      }, { passive: true });
       if (window.visualViewport) {
         try { window.visualViewport.addEventListener('resize', () => { try { cafeChatApplyLayout(); } catch (err) {} }); } catch (err) {}
       }
