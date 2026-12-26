@@ -1114,6 +1114,17 @@
     .cafe-voice-reconnect { background:var(--accent-soft); color:var(--accent); border-color:color-mix(in srgb, var(--accent) 45%, var(--border-subtle)); }
     .cafe-voice-unlock { background:#2f7a55; border-color:#2f7a55; color:#fff; }
     .cafe-voice-unlock.hidden { display:none !important; }
+    /* 마이크 입력 레벨 미터 */
+    .cafe-voice-mic-row { display:flex; align-items:center; gap:6px; margin-top:7px; min-width:0; }
+    .cafe-voice-mic-row.hidden { display:none !important; }
+    .cafe-voice-mic-ico { font-size:12px; line-height:1; }
+    .cafe-voice-mic-label { flex:0 1 auto; min-width:0; max-width:40%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10px; font-weight:700; color:var(--text-secondary); }
+    .cafe-voice-mic-meter { position:relative; flex:1 1 40px; height:8px; min-width:48px; border-radius:999px; background:var(--bg-hover); overflow:hidden; }
+    .cafe-voice-mic-fill { position:absolute; left:0; top:0; bottom:0; width:0%; border-radius:999px; background:linear-gradient(90deg,#4caf7d,#d49a43 72%,#c75b4e); transition:width .08s linear; }
+    .cafe-voice-mic-state { flex:0 0 auto; font-size:10px; font-weight:700; color:var(--text-muted); white-space:nowrap; }
+    .cafe-voice-mic-row.is-live .cafe-voice-mic-state { color:#2f7a55; }
+    .cafe-voice-mic-row.is-muted .cafe-voice-mic-state { color:#b77942; }
+    .cafe-voice-mic-row.is-quiet .cafe-voice-mic-state { color:#a94438; }
     /* iOS Safari는 display:none 안의 <audio>를 재생하지 않을 수 있어, 화면 밖 1px 요소로 DOM에 붙여 둡니다. */
     .cafe-voice-audio-bin { position:fixed; left:0; bottom:0; width:1px; height:1px; overflow:hidden; opacity:0.01; pointer-events:none; z-index:-1; }
     @media(max-width:640px) {
@@ -1501,8 +1512,15 @@
     /* 소파 자리: 소파 등받이에 기대어 앉은 모습 (의자 없음) */
     .cafe-floorplan .fp-sofa-scene .fp-seat-row { height:auto; min-height:0; padding-top:0; align-items:flex-start; }
     .cafe-floorplan .fp-sofa-scene .fp-seat-btn { height:110px; min-height:110px; max-height:110px; margin-top:-8px; }
-    /* 음성 대화 중인 사람은 헤드셋 착용 */
+    /* 음성 대화 중인 사람은 헤드셋 착용 — 캐릭터 유형별로 머리 위치에 맞춰 그린다
+       (기본 도트 캐릭터: 16×16 → 48px, 위쪽 48px 머리 / 사진 캐릭터: 액자 머리 / 꾸미기 캐릭터: 전신 48×96) */
     .fp-seat-btn.has-headset .fp-seat-avatar::after { content:''; position:absolute; left:3px; top:1px; width:42px; height:42px; z-index:3; pointer-events:none; background:url(images/headset_front.png) 0 0/42px 42px no-repeat; image-rendering:pixelated; }
+    /* 스타듀밸리식 꾸미기 캐릭터(전신 48×96)는 기존 위치가 잘 맞아 그대로 둔다 */
+    .fp-seat-btn.ava-custom.has-headset .fp-seat-avatar::after { left:3px; top:1px; width:42px; height:42px; background-size:42px 42px; }
+    /* 기본 도트 캐릭터: 48×48 스프라이트가 위에서 44px 아래(margin-top 44px)에 앉아 있어 머리 위가 아니라 얼굴에 쓴다 */
+    .fp-seat-btn.ava-default.has-headset .fp-seat-avatar::after { left:0; top:44px; width:48px; height:48px; background-size:48px 48px; }
+    /* 프로필 사진 캐릭터: 사진 액자(left 24%, top 32px, 가로 52%, 높이 44px)의 양옆 귀 자리에 */
+    .fp-seat-btn.ava-photo.has-headset .fp-seat-avatar::after { left:4px; top:31px; width:40px; height:40px; background-size:40px 40px; }
     #fp-window-seats .fp-seat-btn.has-headset .fp-seat-avatar::after { background-image:url(images/headset_back.png); }
     /* 입구 매트 */
     .fp-door { width:42%; margin:0 auto; height:24px; display:flex; align-items:center; justify-content:center; font-family:var(--px-font); font-size:6px; color:#fff6e4;
@@ -1801,8 +1819,29 @@
     /* =====================================================================
        다듬기 ④ 모바일 — 날씨 버튼 숨김 / 좌석 박스 격자 / 음악 플레이어 축소·접기
        ===================================================================== */
-    .lp-fold-btn { display:none; }
-    .pomodoro-fold-btn, .pomodoro-fold-time { display:none; }
+    /* 접기/펼치기 토글 — PC·태블릿·모바일 모두 같은 버튼을 보여 줍니다 (재생·타이머는 접혀도 계속 돕니다) */
+    .lp-fold-btn, .pomodoro-fold-btn { display:flex; align-items:center; justify-content:center; flex:0 0 28px; width:28px; height:28px; padding:0; border:3px solid var(--px-ink); background:#fff6e4; cursor:pointer; }
+    .lp-fold-btn::before, .pomodoro-fold-btn::before { content:''; border:4px solid transparent; border-top:5px solid var(--px-ink); border-bottom:0; margin-top:1px; }
+    #cafe-music-player.is-folded .lp-fold-btn::before, #cafe-pomodoro.is-folded .pomodoro-fold-btn::before { border-top:0; border-bottom:5px solid var(--px-ink); margin-top:0; margin-bottom:1px; }
+    .lp-compact-track { display:none; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--accent); font:800 9px/1.35 'Noto Sans KR',sans-serif; }
+    #cafe-music-player.is-folded .lp-compact-track { display:block; }
+    #cafe-music-player.is-folded #lp-vinyl-view, #cafe-music-player.is-folded #lp-radio-view, #cafe-music-player.is-folded .lp-mode-tabs { display:none !important; }
+    #cafe-music-player.is-folded { gap:0 !important; }
+    #cafe-music-player.is-folded .lp-player-head { margin-bottom:0; }
+    .pomodoro-fold-time { display:none; }
+    #cafe-pomodoro.is-folded .pomodoro-fold-time { display:inline-block; flex:0 0 auto; padding:3px 6px; border:2px solid var(--px-ink); background:#c9d29c; color:#3d4a2e; font-family:var(--px-font); font-size:13px; line-height:1; letter-spacing:0; font-variant-numeric:tabular-nums; }
+    #cafe-pomodoro.is-folded .pomodoro-main, #cafe-pomodoro.is-folded .pomodoro-settings, #cafe-pomodoro.is-folded .pomodoro-actions { display:none !important; }
+    #cafe-pomodoro.is-folded { gap:0 !important; padding-top:14px; }
+    #cafe-pomodoro.is-folded .pomodoro-kicker { display:none; }
+    #cafe-pomodoro.is-folded .pomodoro-head { align-items:center; }
+    #cafe-pomodoro.is-folded .pomodoro-head h3 { margin-top:0; }
+    @media (min-width:768px) {
+      #cafe-focus-tools { height:auto; grid-template-rows:auto; align-items:start; }
+      #cafe-music-section, #cafe-pomodoro, #cafe-music-player { height:250px; min-height:0; }
+      #cafe-music-section.is-folded, #cafe-music-section.is-folded #cafe-music-player, #cafe-pomodoro.is-folded { height:auto; }
+      #cafe-music-player.is-folded { padding:8px 12px !important; }
+      #cafe-pomodoro.is-folded { padding:14px 14px 12px; }
+    }
     #mobile-room-people { display:grid; grid-template-columns:repeat(var(--msr-cols,2),minmax(0,1fr)); gap:8px; border:0; background:none; box-shadow:none; }
     #mobile-room-people .msr-group { grid-column:1 / -1; margin-top:2px; padding:4px 10px; border:2px solid var(--px-ink); }
     #mobile-room-people .msr-group:not(:first-child) { border-top:2px solid var(--px-ink); }
@@ -2117,6 +2156,36 @@
 
     #cafe-chat-panel { display: flex; flex-direction: column; background: var(--bg-surface-solid); border: 1px solid var(--border-subtle); border-radius: 16px; overflow: hidden; min-height: 240px; }
     #cafe-chat-panel .desk-chat-messages { max-height: 240px; }
+
+    /* ---------- 테이블 채팅: 좌/우 사이드 도킹 + 드래그 (데스크톱·태블릿) ---------- */
+    #cafe-chat-panel.chat-dock {
+      position: fixed; z-index: 1200; left: var(--chat-x, 12px); top: var(--chat-y, 68px);
+      width: var(--chat-w, 320px); max-width: calc(100vw - 20px); min-height: 0; height: auto; margin: 0 !important;
+      box-shadow: 0 16px 40px rgba(40,28,16,.22), 0 3px 8px rgba(40,28,16,.12);
+    }
+    #cafe-chat-panel.chat-dock.chat-floating { box-shadow: 0 18px 44px rgba(40,28,16,.28), 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
+    #cafe-chat-panel.is-min { min-height: 0 !important; }
+    #cafe-chat-panel.chat-dock .desk-chat-head { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; align-items: center; }
+    #cafe-chat-panel.chat-dock .desk-chat-head.is-dragging { cursor: grabbing; }
+    .chat-grip { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 26px; margin-right: -1px; color: var(--text-muted); font-size: 14px; line-height: 1; cursor: grab; }
+    .chat-head-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .chat-sub-line { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-dock-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; }
+    .chat-dock-btn { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-subtle); border-radius: 8px; background: var(--bg-hover); color: var(--text-secondary); font-size: 12px; font-weight: 800; line-height: 1; cursor: pointer; }
+    .chat-dock-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .chat-dock-btn:active { transform: scale(.94); }
+    #cafe-chat-panel .chat-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+    #cafe-chat-panel.chat-dock .desk-chat-messages { flex: 1 1 auto; max-height: min(46vh, 360px); min-height: 120px; }
+    #cafe-chat-panel.is-min .chat-body { display: none !important; }
+    #cafe-chat-panel.is-min .desk-chat-head { border-bottom: 0; padding: 7px 9px; }
+    #cafe-chat-panel.is-min .chat-sub-line, #cafe-chat-panel.is-min .desk-chat-kicker { display: none; }
+    #cafe-chat-panel.is-min .desk-chat-title { font-size: 12px; }
+    @media (max-width: 767px) {
+      #cafe-chat-panel.chat-dock { position: static; width: auto; max-width: none; box-shadow: none; z-index: auto; }
+      #cafe-chat-panel.chat-dock .desk-chat-head { cursor: default; touch-action: auto; }
+      .chat-grip, #cafe-chat-dock-toggle { display: none !important; }
+      #cafe-chat-panel.chat-dock .desk-chat-messages { max-height: 34vh; }
+    }
 
     /* ---------- 닉네임 팝업 ---------- */
     #modal-nickname { z-index: 2650; }
@@ -3930,6 +3999,12 @@
           </div>
           <p id="cafe-voice-status" class="mt-2 text-[11.5px] leading-relaxed" style="color:var(--text-secondary);" aria-live="polite">음성 대기 중</p>
           <p id="cafe-voice-hint" class="cafe-voice-hint hidden"></p>
+          <div id="cafe-voice-mic-row" class="cafe-voice-mic-row hidden" aria-label="내 마이크 입력 레벨">
+            <span class="cafe-voice-mic-ico" aria-hidden="true">🎙️</span>
+            <span id="cafe-voice-mic-label" class="cafe-voice-mic-label">내 마이크</span>
+            <span id="cafe-voice-mic-meter" class="cafe-voice-mic-meter" role="meter" aria-label="마이크 입력 레벨" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="cafe-voice-mic-fill" class="cafe-voice-mic-fill"></i></span>
+            <span id="cafe-voice-mic-state" class="cafe-voice-mic-state">입력 없음</span>
+          </div>
           <button id="btn-cafe-voice-unlock" type="button" class="cafe-voice-btn cafe-voice-unlock mt-2 hidden">🔊 소리 켜기</button>
           <div id="cafe-voice-participants-wrap" class="cafe-voice-participants-wrap">
             <div id="cafe-voice-participants" class="cafe-voice-participants"></div>
@@ -3945,6 +4020,7 @@
               <div class="lp-player-title">
                 <div class="text-xs font-bold tracking-wide"><i class="px-ico ico-note" aria-hidden="true"></i>SEOJAE SOUND ROOM</div>
                 <div class="text-[10px] mt-0.5" style="color:var(--text-muted);">오늘의 카페 사운드</div>
+                <div id="lp-compact-track" class="lp-compact-track" aria-live="polite"></div>
               </div>
               <div class="lp-player-head-right">
                 <span id="music-playing-badge" class="lp-status-chip">정지됨</span>
@@ -4295,22 +4371,29 @@
           </div>
         </section>
 
-        <!-- 같은 테이블 채팅: 좌석표 아래에서 지금 앉은 테이블 사람들과 대화 -->
-        <section id="cafe-chat-panel" aria-label="같은 테이블 채팅">
-          <div class="desk-chat-head">
-            <div>
+        <!-- 같은 테이블 채팅: 좌석표 반대쪽 사이드에 떠서 캐릭터를 보면서 바로 대화 -->
+        <section id="cafe-chat-panel" class="chat-dock" aria-label="같은 테이블 채팅" data-dock-side="right">
+          <div class="desk-chat-head chat-drag-handle" id="cafe-chat-head">
+            <span class="chat-grip" aria-hidden="true" title="드래그해서 채팅창 옮기기">⠿</span>
+            <div class="chat-head-copy">
               <span class="desk-chat-kicker">TABLE CHAT</span>
               <strong id="cafe-chat-title" class="desk-chat-title">같은 테이블 채팅</strong>
+              <span id="cafe-chat-sub" class="chat-sub-line">자리에 앉으면 대화할 수 있어요</span>
             </div>
-            <span id="cafe-chat-sub" class="desk-chat-sub">자리에 앉으면 대화할 수 있어요</span>
+            <div class="chat-dock-actions">
+              <button type="button" id="cafe-chat-dock-toggle" class="chat-dock-btn" title="왼쪽/오른쪽으로 옮기기" aria-label="채팅창을 반대쪽으로 옮기기">⇄</button>
+              <button type="button" id="cafe-chat-min-btn" class="chat-dock-btn" title="채팅창 접기" aria-label="채팅창 접기" aria-expanded="true">▾</button>
+            </div>
           </div>
-          <div id="cafe-chat-messages" class="desk-chat-messages">
-            <p class="desk-chat-empty">같은 테이블에 앉은 사람끼리 나누는 이야기예요. 보낸 말은 상대 캐릭터 머리 위 말풍선으로도 뜹니다.</p>
+          <div class="chat-body">
+            <div id="cafe-chat-messages" class="desk-chat-messages">
+              <p class="desk-chat-empty">같은 테이블에 앉은 사람끼리 나누는 이야기예요. 보낸 말은 상대 캐릭터 머리 위 말풍선으로도 뜹니다.</p>
+            </div>
+            <form id="cafe-chat-form" class="desk-chat-form" autocomplete="off">
+              <input id="cafe-chat-input" type="text" maxlength="200" placeholder="같은 테이블 사람에게 한마디..." aria-label="테이블 채팅 입력" />
+              <button type="submit" id="cafe-chat-send" disabled>보내기</button>
+            </form>
           </div>
-          <form id="cafe-chat-form" class="desk-chat-form" autocomplete="off">
-            <input id="cafe-chat-input" type="text" maxlength="200" placeholder="같은 테이블 사람에게 한마디..." aria-label="테이블 채팅 입력" />
-            <button type="submit" id="cafe-chat-send" disabled>보내기</button>
-          </form>
         </section>
       </div>
     </section>
@@ -5708,11 +5791,15 @@
     // 2026-12-25 기준 TURN 할당(relay 후보)까지 실제로 되는 것을 확인한 공개 TURN 중계(임시).
     // (openrelayproject·PeerJS 클라우드 TURN은 폐지되어 넣지 않았습니다. 아래 Worker의 Cloudflare TURN이
     //  설정되면 그 자격증명을 먼저 함께 쓰고, 이 공개 목록은 보조로만 남깁니다.)
+    // 2026-12-26 재검증: 47.96.130.35(webrtc)는 relay 할당이 멈춰 목록에서 뺐습니다.
+    // 아래 세 곳은 지금도 UDP 3478 relay 할당이 되고, evan-brass 공개 서버는 TLS 443(turns)로 relay 할당이 됩니다
+    // (단, 이 서버는 IPv6 주소만 내주므로 양쪽 네트워크에 IPv6가 있을 때만 도움이 됩니다).
+    // UDP 3478이 막힌 IPv4 와이파이에서 확실한 길은 Cloudflare Realtime TURN(Worker /turn, 키 설정 필요)입니다.
     const CAFE_VOICE_PUBLIC_TURN_SERVERS = [
       { urls: 'turn:188.40.107.24:3478', username: 'M9DRVaByiujoXeuYAAAG', credential: 'TpHR9HQNZ8taxjb3' },
       { urls: 'turn:146.190.244.213:3478', username: 'quickblox', credential: 'baccb97ba2d92d71e26eb9886da5f1e0' },
       { urls: 'turn:152.67.9.43:3478', username: 'contus', credential: 'SAE@admin' },
-      { urls: 'turn:47.96.130.35:3478', username: 'webrtc', credential: 'Webrtc987123654' }
+      { urls: ['turns:turn.evan-brass.net:443?transport=tcp', 'turn:turn.evan-brass.net:3478?transport=udp'], username: 'user', credential: 'password' }
     ];
     // 우리 Cloudflare Worker(seojae-spell)의 /turn 이 TURN 키로 만든 짧은 수명의 Cloudflare Realtime TURN
     // 자격증명(iceServers)을 돌려줍니다. TURN 키가 아직 설정되지 않았으면 503을 돌려주고 그냥 넘어갑니다.
@@ -5741,7 +5828,8 @@
     }
     const CAFE_VOICE_APP_TAG = 'seojae-cafe-voice-v1';
     const CAFE_VOICE_RECONCILE_MS = 2500;
-    const CAFE_VOICE_PRESENCE_FRESH_MS = 25000;   // 음성 연결에 쓰는 좌석 문서의 신선도(끊긴 사람에게 계속 전화하지 않도록)
+    const CAFE_VOICE_PRESENCE_FRESH_MS = 60000;   // 음성 연결에 쓰는 좌석 문서의 신선도(끊긴 사람에게 계속 전화하지 않도록).
+    //   ※ 너무 짧으면(예: 25초) 휴대폰 데이터가 잠깐 느려져 하트비트가 늦어질 때 멀쩡한 상대와의 통화를 끊는다.
     let cafeVoicePeerCtor = null;
     let cafeVoicePeer = null;              // 내 미디어 피어(무작위 ID) — 이 피어로 1:1 통화를 겁니다.
     let cafeVoiceLocalStream = null;       // 마이크 스트림 (음성을 켜 둔 동안 계속 유지)
@@ -5820,6 +5908,7 @@
     function cafeVoiceSyncButtons() {
       cafeVoiceApplyHeadsets();
       cafeVoiceUpdateHud();
+      cafeVoiceSyncMicRow();
       const active = Boolean(cafeVoiceOn || cafeVoiceStarting);
       const mute = document.getElementById('btn-cafe-voice-mute');
       const reconnect = document.getElementById('btn-cafe-voice-reconnect');
@@ -5861,6 +5950,96 @@
         return;
       }
       cafeVoiceTurnOn();
+    }
+
+    // ---------- 마이크 입력 레벨 미터: 내 목소리가 실제로 잡히는지 눈으로 확인 ----------
+    let cafeVoiceMicAnalyser = null;
+    let cafeVoiceMicBuf = null;
+    let cafeVoiceMicSource = null;
+    let cafeVoiceMicSink = null;
+    let cafeVoiceMicRaf = 0;
+    let cafeVoiceMicPeakHold = 0;
+    let cafeVoiceMicLastTick = 0;
+    let cafeVoiceMicTrackLabel = '';
+    let cafeVoiceLastMicLevel = 0;
+
+    function cafeVoiceStopMicMeter() {
+      if (cafeVoiceMicRaf) { try { cancelAnimationFrame(cafeVoiceMicRaf); } catch (err) {} cafeVoiceMicRaf = 0; }
+      try { if (cafeVoiceMicSource) cafeVoiceMicSource.disconnect(); } catch (err) {}
+      try { if (cafeVoiceMicSink) cafeVoiceMicSink.disconnect(); } catch (err) {}
+      cafeVoiceMicSource = null; cafeVoiceMicSink = null;
+      cafeVoiceMicAnalyser = null; cafeVoiceMicBuf = null;
+      cafeVoiceMicPeakHold = 0; cafeVoiceLastMicLevel = 0;
+    }
+
+    function cafeVoiceStartMicMeter() {
+      try {
+        if (!cafeVoiceLocalStream) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!cafeVoiceAudioCtx) cafeVoiceAudioCtx = new AC();
+        if (cafeVoiceAudioCtx.state === 'suspended') cafeVoiceAudioCtx.resume().catch(() => {});
+        try { if (cafeVoiceMicSource) cafeVoiceMicSource.disconnect(); } catch (err) {}
+        try { if (cafeVoiceMicSink) cafeVoiceMicSink.disconnect(); } catch (err) {}
+        const src = cafeVoiceAudioCtx.createMediaStreamSource(cafeVoiceLocalStream);
+        const analyser = cafeVoiceAudioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.55;
+        const sink = cafeVoiceAudioCtx.createGain();
+        sink.gain.value = 0;       // 귀로 들리지 않게(하울링 방지) 0으로 두고 분석만 한다
+        src.connect(analyser); analyser.connect(sink); sink.connect(cafeVoiceAudioCtx.destination);
+        cafeVoiceMicSource = src; cafeVoiceMicSink = sink;
+        cafeVoiceMicAnalyser = analyser;
+        cafeVoiceMicBuf = new Uint8Array(analyser.fftSize);
+        const track = cafeVoiceLocalStream.getAudioTracks()[0];
+        cafeVoiceMicTrackLabel = String((track && track.label) || '내 마이크').slice(0, 26);
+        if (cafeVoiceMicRaf) { try { cancelAnimationFrame(cafeVoiceMicRaf); } catch (err) {} }
+        cafeVoiceMicRaf = 0;
+        cafeVoiceTickMicMeter();
+      } catch (err) { console.warn('마이크 레벨 측정 시작 실패:', err); }
+    }
+
+    function cafeVoiceTickMicMeter() {
+      if (!cafeVoiceMicAnalyser || !cafeVoiceMicBuf) return;
+      const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      if (now - cafeVoiceMicLastTick >= 70) {
+        cafeVoiceMicLastTick = now;
+        try {
+          cafeVoiceMicAnalyser.getByteTimeDomainData(cafeVoiceMicBuf);
+          let sum = 0;
+          for (let i = 0; i < cafeVoiceMicBuf.length; i++) { const v = (cafeVoiceMicBuf[i] - 128) / 128; sum += v * v; }
+          const rms = Math.sqrt(sum / cafeVoiceMicBuf.length);
+          const pct = Math.max(0, Math.min(100, Math.round(rms * 320)));
+          cafeVoiceMicPeakHold = Math.max(pct, cafeVoiceMicPeakHold * 0.84);
+          cafeVoiceLastMicLevel = pct;
+          const fill = document.getElementById('cafe-voice-mic-fill');
+          const meter = document.getElementById('cafe-voice-mic-meter');
+          const stateEl = document.getElementById('cafe-voice-mic-state');
+          const row = document.getElementById('cafe-voice-mic-row');
+          if (fill) fill.style.width = Math.round(Math.max(pct, cafeVoiceMicPeakHold * 0.55)) + '%';
+          if (meter) meter.setAttribute('aria-valuenow', String(pct));
+          if (row) {
+            row.classList.remove('is-live', 'is-muted', 'is-quiet');
+            if (cafeVoiceMuted) { row.classList.add('is-muted'); if (stateEl) stateEl.textContent = '음소거됨'; }
+            else if (pct >= 6) { row.classList.add('is-live'); if (stateEl) stateEl.textContent = '🎤 소리 잡힘'; }
+            else { row.classList.add('is-quiet'); if (stateEl) stateEl.textContent = '입력 없음 · 말해 보세요'; }
+          }
+        } catch (err) {}
+      }
+      cafeVoiceMicRaf = requestAnimationFrame(cafeVoiceTickMicMeter);
+    }
+
+    function cafeVoiceSyncMicRow() {
+      const row = document.getElementById('cafe-voice-mic-row');
+      const label = document.getElementById('cafe-voice-mic-label');
+      if (!row) return;
+      const show = Boolean(cafeVoiceOn && cafeVoiceLocalStream);
+      row.classList.toggle('hidden', !show);
+      if (show && label) label.textContent = cafeVoiceMicTrackLabel || '내 마이크';
+      if (!show) {
+        const fill = document.getElementById('cafe-voice-mic-fill');
+        if (fill) fill.style.width = '0%';
+      }
     }
 
     // ---------- 실제 WebRTC 연결 상태(연결됨/연결 중/실패) ----------
@@ -6403,6 +6582,24 @@
       });
     }
 
+    // 마이크 스트림을 엽니다. 일부 기기(구형 iOS Safari 등)가 제약조건 객체를 거부하면 기본 오디오로 한 번 더 요청합니다.
+    async function cafeVoiceOpenMicrophone() {
+      if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('마이크 사용에는 HTTPS 또는 localhost의 안전한 접속이 필요합니다.');
+      }
+      try {
+        return await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: false
+        });
+      } catch (err) {
+        if (err && (err.name === 'OverconstrainedError' || err.name === 'TypeError' || err.name === 'NotSupportedError')) {
+          return await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        }
+        throw err;
+      }
+    }
+
     async function cafeVoiceTurnOn() {
       if (cafeVoiceStarting || cafeVoiceOn) return;
       const targetRoom = cafeVoiceSelectedRoomId();
@@ -6421,14 +6618,17 @@
       cafeVoiceSetStatus(cafeVoiceStartMessage, 'connecting');
       const extraIcePromise = cafeVoiceLoadExtraIceServers().catch(() => {});
       try {
-        if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('마이크 사용에는 HTTPS 또는 localhost의 안전한 접속이 필요합니다.');
-        }
         if (!cafeVoiceLocalStream) {
-          cafeVoiceLocalStream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-            video: false
-          });
+          cafeVoiceLocalStream = await cafeVoiceOpenMicrophone();
+          try {
+            cafeVoiceLocalStream.getAudioTracks().forEach(tr => {
+              tr.addEventListener('ended', () => {
+                if (cafeVoiceLocalStream && cafeVoiceLocalStream.getAudioTracks().includes(tr)) {
+                  cafeVoiceSetStatus('마이크 입력이 끊겼어요. 마이크 기기를 확인하고 재연결을 눌러 주세요.', 'error', '마이크 끊김');
+                }
+              });
+            });
+          } catch (err) {}
         }
         if (startSeq !== cafeVoiceStartSeq || cafeVoiceLeaving) throw new Error('cancelled');
         cafeVoiceStartMessage = '음성 신호 서버에 연결하고 있어요…';
@@ -6446,6 +6646,7 @@
         CAFE_VOICE_ROOM_ID = targetRoom;
         cafeVoiceRoomKeyValue = cafeVoiceRoomKeyOf(targetRoom);
         cafeVoiceApplyMicEnabled();
+        cafeVoiceStartMicMeter();
         cafeVoiceSyncButtons();
         // 마이크를 켠 기기를 좌석 주인으로 삼킵니다. (같은 계정의 다른 기기 화면도 이 자리·이 음성으로 맞춰짐)
         try { cafeLobbyMarkLocalSeatAction(); } catch (err) {}
@@ -6490,6 +6691,7 @@
       cafeVoiceLeaving = true;
       cafeVoiceStarting = false;
       cafeVoiceStopReconcile();
+      cafeVoiceStopMicMeter();
       cafeVoiceCloseAllCalls();
       cafeVoiceParticipants.clear();
       cafeVoiceCallAttempts.clear();
@@ -7208,6 +7410,7 @@
       node.classList.toggle('is-taken', Boolean(occ));
       node.classList.toggle('is-mine', isMine);
       if (isMobileRow) node.classList.toggle('is-empty', !occ);
+      applySeatAvatarKindClass(node, occ);
       const avatar = node.querySelector('.fp-seat-avatar, .msr-ava');
       if (avatar) {
         if (!occ) {
@@ -7535,7 +7738,11 @@
           extraIceServers: cafeVoiceExtraIceServers.length,
           iceServerCount: cafeVoiceIceServers().length,
           micTrackEnabled: cafeVoiceLocalStream ? cafeVoiceLocalStream.getAudioTracks().map(t => t.enabled) : [],
-          micReadyState: cafeVoiceLocalStream ? cafeVoiceLocalStream.getAudioTracks().map(t => t.readyState) : []
+          micReadyState: cafeVoiceLocalStream ? cafeVoiceLocalStream.getAudioTracks().map(t => t.readyState) : [],
+          micLevel: cafeVoiceLastMicLevel,
+          micLabel: cafeVoiceMicTrackLabel,
+          micRowVisible: Boolean(document.getElementById('cafe-voice-mic-row') && !document.getElementById('cafe-voice-mic-row').classList.contains('hidden')),
+          micStateText: (document.getElementById('cafe-voice-mic-state') || {}).textContent || ''
         };
       },
       get voiceStates() {
@@ -8008,9 +8215,10 @@
       setInterval(() => { try { renderCafeMiniPreview(); } catch (err) {} }, 1000);
     })();
 
-    /* 모바일: 음악 플레이어 접기 (처음 열 때는 접힌 상태, 이후에는 선택을 기억) */
+    /* 음악 플레이어 접기/펼치기 — PC·모바일 모두 (처음에는 모바일만 접힘, 선택은 기억) */
     (function bindPlayerFold() {
       const box = document.getElementById('cafe-music-player');
+      const section = document.getElementById('cafe-music-section');
       const btn = document.getElementById('lp-fold-btn');
       if (!box || !btn) return;
       let folded = false;
@@ -8020,7 +8228,10 @@
       } catch (err) {}
       const apply = () => {
         box.classList.toggle('is-folded', folded);
+        if (section) section.classList.toggle('is-folded', folded);
         btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+        btn.setAttribute('aria-label', folded ? '사운드룸 펼치기' : '사운드룸 접기');
+        btn.title = folded ? '사운드룸 펼치기' : '사운드룸 접기';
       };
       apply();
       btn.addEventListener('click', () => {
@@ -8030,7 +8241,7 @@
       });
     })();
 
-    /* 모바일: 토마토 뽀모도로 접기 (사운드룸처럼 처음엔 접힌 상태, 선택은 기억) */
+    /* 토마토 뽀모도로 접기/펼치기 — PC·모바일 모두 (처음에는 모바일만 접힘, 선택은 기억) */
     (function bindPomodoroFold() {
       const box = document.getElementById('cafe-pomodoro');
       const btn = document.getElementById('pomodoro-fold-btn');
@@ -8043,6 +8254,8 @@
       const apply = () => {
         box.classList.toggle('is-folded', folded);
         btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+        btn.setAttribute('aria-label', folded ? '뽀모도로 펼치기' : '뽀모도로 접기');
+        btn.title = folded ? '뽀모도로 펼치기' : '뽀모도로 접기';
       };
       apply();
       btn.addEventListener('click', () => {
@@ -10962,6 +11175,19 @@ const AV_HAIR_BEHIND = {};
       if (mode === 'round') return renderRoundPhotoAvatarHtml(person) || renderAvatarHtml(person, sizeClass);
       return renderSeatedAvatarHtml(person, back) || renderAvatarHtml(person, sizeClass);
     }
+    // 좌석 캐릭터 유형 (헤드셋 위치를 유형별로 맞추기 위한 클래스): custom=스타듀밸리 꾸미기 / photo=프로필 사진 액자 / default=기본 도트 캐릭터
+    function seatAvatarKindClass(person) {
+      if (!person) return '';
+      if (cafeSanitizeAvatarConfig(person.avatarConfig)) return 'ava-custom';
+      if (person.photoDataUrl) return 'ava-photo';
+      return 'ava-default';
+    }
+    function applySeatAvatarKindClass(node, person) {
+      if (!node || !node.classList) return;
+      node.classList.remove('ava-custom', 'ava-photo', 'ava-default');
+      const kind = seatAvatarKindClass(person);
+      if (kind) node.classList.add(kind);
+    }
 
     function syncUserPresenceInRooms() {
       const p = state.profile;
@@ -11480,7 +11706,8 @@ const AV_HAIR_BEHIND = {};
       if (seatBack) avatar = avatar.replace(/char_(\w+)\.png/, 'char_$1_back.png');
       const name = occ ? escapeHtml(occ.nickname || '손님') : `${seat.seatNumber}번`;
       const title = occ ? `${seat.seatNumber}번 · ${type.name} · ${occ.nickname || '손님'}` : `${seat.seatNumber}번 · ${type.name} · 빈 자리, 클릭해서 앉기`;
-      return `<button type="button" class="fp-seat-btn ${occ ? 'is-taken' : ''} ${isMine ? 'is-mine' : ''}" data-seat-num="${seat.seatNumber}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}"><span class="fp-seat-avatar">${avatar}</span><span class="fp-seat-name${occ ? '' : ' is-seat-no'}">${name}</span></button>`;
+      const avaKindCls = seatAvatarKindClass(occ);
+      return `<button type="button" class="fp-seat-btn ${occ ? 'is-taken' : ''} ${isMine ? 'is-mine' : ''}${avaKindCls ? ' ' + avaKindCls : ''}" data-seat-num="${seat.seatNumber}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}"><span class="fp-seat-avatar">${avatar}</span><span class="fp-seat-name${occ ? '' : ' is-seat-no'}">${name}</span></button>`;
     }
 
     function renderCafeLounge() {
@@ -11514,11 +11741,11 @@ const AV_HAIR_BEHIND = {};
       const quietSeatType = mySeatNum ? getCafeSeatType(mySeatNum).id : '';
       const isQuietDesk = quietSeatType === 'single' || quietSeatType === 'single2';
       if (voiceToggleButton) {
-        voiceToggleButton.disabled = !!isQuietDesk && !cafeVoiceOn;
-        voiceToggleButton.title = isQuietDesk ? '1인 집중 자리는 마이크를 사용할 수 없습니다.' : (cafeVoiceOn ? '음성 대화 끄기' : '음성 대화 켜기');
+        voiceToggleButton.disabled = false;
+        voiceToggleButton.title = isQuietDesk ? '1인 집중 자리(무음 구역) — 눌러서 안내 보기' : (cafeVoiceOn ? '음성 대화 끄기' : '음성 대화 켜기');
         voiceToggleButton.setAttribute('aria-label', voiceToggleButton.title);
-        voiceToggleButton.style.opacity = isQuietDesk ? '.35' : '';
-        voiceToggleButton.style.cursor = isQuietDesk ? 'not-allowed' : '';
+        voiceToggleButton.style.opacity = isQuietDesk ? '.45' : '';
+        voiceToggleButton.style.cursor = '';
       }
       // 자리가 바뀌어도 마이크는 유지합니다. 연결할 구역만 새로 맞춥니다.
       if (cafeVoiceOn) { try { cafeVoiceSyncRoom(); } catch (err) {} }
@@ -12494,6 +12721,13 @@ const AV_HAIR_BEHIND = {};
       document.getElementById('lp-selected-title').textContent = selected.title;
       document.getElementById('lp-selected-subtitle').textContent = selected.subtitle;
       document.getElementById('lp-label-title').textContent = selected.label;
+      const compactTrack = document.getElementById('lp-compact-track');
+      if (compactTrack) {
+        const radioName = String((document.getElementById('lp-radio-current-name') || {}).textContent || '라디오');
+        compactTrack.textContent = state.cafe.playerMode === 'radio'
+          ? `📻 라디오 · ${radioName}`
+          : (playing ? `♪ ${selected.title} · 재생 중` : `■ ${selected.title} · 정지됨`);
+      }
       document.getElementById('music-volume-slider').value = state.cafe.musicVolume;
       document.getElementById('music-volume-val').textContent = `${state.cafe.musicVolume}%`;
       document.querySelectorAll('.music-track-btn').forEach(btn => {
@@ -12517,9 +12751,11 @@ const AV_HAIR_BEHIND = {};
       if (nextMode === 'radio' && state.cafe.musicPlaying) cafeMusicEngine.stop();
       if (nextMode === 'radio') cafeMp3Player.stop();
       const statusBadge = document.getElementById('music-playing-badge');
+      const compactTrackMode = document.getElementById('lp-compact-track');
       if (nextMode === 'radio') {
         statusBadge.textContent = 'RADIO READY';
         statusBadge.classList.remove('is-playing');
+        if (compactTrackMode) compactTrackMode.textContent = `📻 라디오 · ${(document.getElementById('lp-radio-current-name') || {}).textContent || '방송국'}`;
       } else {
         syncMusicUI();
       }
@@ -16465,6 +16701,7 @@ const AV_HAIR_BEHIND = {};
     }
 
     function refreshDeskChatPanels() {
+      try { if (!cafeChatDockReady) cafeChatBindDock(); cafeChatDockSyncFromSeat(); } catch (err) {}
       const seatedDesk = myDeskId();
       const openDesk = deskStudio.open ? deskStudio.deskId : null;
       const loungeDesk = seatedDesk;
@@ -16554,6 +16791,251 @@ const AV_HAIR_BEHIND = {};
         showEmojiBubbleOnSeat(seat, text, { fallbackToToast: true });
       }
     }
+
+    /* ==========================================================================
+       같은 테이블 채팅 — 좌/우 사이드 자동 도킹 + 드래그(PointerEvent) + 접기
+       - 앉은 자리 반대쪽에 연다: 왼쪽 구역 → 오른쪽 / 오른쪽 구역 → 왼쪽 / 가운데 → 오른쪽
+         (기준: 3열 평면도. 01·04·07·10 왼쪽 열 / 03·06·09·12 오른쪽 열 / 나머지 가운데)
+       - 헤더(그립)를 드래그해 화면 안 어디로든 옮길 수 있고, 좌/우 가장자리에 붙이면 그쪽으로 도킹
+       - 접기·좌우 선택은 localStorage(seojae.chatDock)에 기억. 휴대폰(≤767px)은 화면 흐름 안에서 접기만
+       ========================================================================== */
+    const CAFE_CHAT_DOCK_KEY = 'seojae.chatDock';
+    const cafeChatDock = { side: 'right', minimized: false, floating: null, manual: false, autoKey: '' };
+    let cafeChatDockReady = false;
+    let cafeChatDragState = null;
+
+    function cafeChatSeatSide(seatNumber) {
+      const n = Number(seatNumber);
+      if (!Number.isInteger(n) || n < 1) return '';
+      const rightCol = [[11,14],[25,30],[41,44],[55,60]];   // 03 소파 · 06 3인 · 09 빈백 · 12 3인
+      const leftCol = [[1,6],[15,18],[31,36],[45,48]];    // 01 창가 · 04 1인 · 07 테라스 · 10 1인
+      if (rightCol.some(([a,b]) => n >= a && n <= b)) return 'right';
+      if (leftCol.some(([a,b]) => n >= a && n <= b)) return 'left';
+      return 'center';                                    // 02 · 05 · 08 · 11
+    }
+    function cafeChatAutoSide(seatNumber) {
+      return cafeChatSeatSide(seatNumber) === 'right' ? 'left' : 'right';
+    }
+    function cafeChatIsPhone() { return window.matchMedia('(max-width:767px)').matches; }
+    function cafeChatClamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+    function cafeChatLoadDockState() {
+      try {
+        const raw = localStorage.getItem(CAFE_CHAT_DOCK_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw) || {};
+          if (saved.side === 'left' || saved.side === 'right') cafeChatDock.side = saved.side;
+          cafeChatDock.minimized = saved.minimized === true;
+          cafeChatDock.manual = saved.manual === true;
+          cafeChatDock.autoKey = String(saved.autoKey || '');
+        } else if (cafeChatIsPhone()) {
+          cafeChatDock.minimized = true;
+        }
+      } catch (err) {}
+    }
+    function cafeChatSaveDockState() {
+      try {
+        localStorage.setItem(CAFE_CHAT_DOCK_KEY, JSON.stringify({
+          side: cafeChatDock.side, minimized: cafeChatDock.minimized,
+          manual: cafeChatDock.manual, autoKey: cafeChatDock.autoKey
+        }));
+      } catch (err) {}
+    }
+
+    function cafeChatLeftEdge() {
+      const margin = 12;
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar) return margin;
+      try {
+        const sr = sidebar.getBoundingClientRect();
+        const pos = getComputedStyle(sidebar).position;
+        if (sr.width > 40 && (pos !== 'fixed' || sidebar.classList.contains('mobile-open'))) return Math.round(sr.right) + 8;
+      } catch (err) {}
+      return margin;
+    }
+
+    function cafeChatApplyLayout() {
+      const panel = document.getElementById('cafe-chat-panel');
+      if (!panel) return;
+      const phone = cafeChatIsPhone();
+      panel.classList.toggle('is-min', cafeChatDock.minimized);
+      panel.dataset.dockSide = cafeChatDock.side;
+      panel.dataset.minimized = cafeChatDock.minimized ? '1' : '0';
+      const minBtn = document.getElementById('cafe-chat-min-btn');
+      if (minBtn) {
+        minBtn.textContent = cafeChatDock.minimized ? '▴' : '▾';
+        minBtn.title = cafeChatDock.minimized ? '채팅창 펼치기' : '채팅창 접기';
+        minBtn.setAttribute('aria-label', minBtn.title);
+        minBtn.setAttribute('aria-expanded', cafeChatDock.minimized ? 'false' : 'true');
+      }
+      const sideBtn = document.getElementById('cafe-chat-dock-toggle');
+      if (sideBtn) {
+        sideBtn.title = cafeChatDock.side === 'left' ? '오른쪽에 도킹' : '왼쪽에 도킹';
+        sideBtn.setAttribute('aria-label', sideBtn.title);
+      }
+      if (phone) {
+        panel.classList.remove('chat-floating');
+        panel.style.removeProperty('--chat-x');
+        panel.style.removeProperty('--chat-y');
+        panel.style.removeProperty('--chat-w');
+        panel.style.removeProperty('max-height');
+        panel.dataset.mode = 'inline';
+        return;
+      }
+      const vw = window.innerWidth;
+      const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+      const header = document.querySelector('header.glass-bar');
+      const baseTop = Math.round((header ? header.getBoundingClientRect().bottom : 52) + 8);
+      const w = Math.round(Math.max(280, Math.min(336, vw * 0.25)));
+      const margin = 12;
+      // 왼쪽 도킹은 화면 맨 끝이 아니라 '서가 사이드바 오른쪽'에서 시작한다. (사이드바가 레이아웃을 차지할 때만)
+      const leftEdge = cafeChatLeftEdge();
+      let x, y;
+      if (cafeChatDock.floating) {
+        x = cafeChatClamp(cafeChatDock.floating.x, 8, Math.max(8, vw - w - 8));
+        y = cafeChatClamp(cafeChatDock.floating.y, 8, Math.max(8, vh - 120));
+      } else {
+        x = cafeChatDock.side === 'left' ? leftEdge : (vw - w - margin);
+        y = baseTop;
+      }
+      panel.classList.toggle('chat-floating', Boolean(cafeChatDock.floating));
+      panel.style.setProperty('--chat-w', w + 'px');
+      panel.style.setProperty('--chat-x', Math.round(x) + 'px');
+      panel.style.setProperty('--chat-y', Math.round(y) + 'px');
+      panel.style.maxHeight = Math.max(220, Math.round(vh - y - margin)) + 'px';
+      panel.dataset.mode = cafeChatDock.floating ? 'float' : ('dock-' + cafeChatDock.side);
+    }
+
+    // 앉은 자리가 바뀌면 반대쪽으로 자동 도킹. (같은 쪽 안에서 자리만 옮기면 사용자가 옮긴 위치를 존중)
+    function cafeChatDockSyncFromSeat() {
+      const room = cafeLobbyRoom();
+      const seat = room ? getMySeatNumberInRoom(room) : null;
+      const sideKey = seat ? (cafeChatSeatSide(seat) || 'center') : 'none';
+      if (sideKey !== cafeChatDock.autoKey) {
+        cafeChatDock.autoKey = sideKey;
+        cafeChatDock.manual = false;
+        cafeChatDock.floating = null;
+        if (seat) cafeChatDock.side = cafeChatAutoSide(seat);
+        cafeChatSaveDockState();
+      } else if (cafeChatDock.manual) {
+        // 사용자가 직접 고른 쪽을 그대로 둔다.
+      }
+      cafeChatApplyLayout();
+    }
+
+    function cafeChatSetDockSide(side, manual = true) {
+      cafeChatDock.side = side === 'left' ? 'left' : 'right';
+      cafeChatDock.manual = manual;
+      cafeChatDock.floating = null;
+      cafeChatSaveDockState();
+      cafeChatApplyLayout();
+    }
+    function cafeChatToggleMinimized(force) {
+      cafeChatDock.minimized = typeof force === 'boolean' ? force : !cafeChatDock.minimized;
+      cafeChatSaveDockState();
+      cafeChatApplyLayout();
+    }
+
+    function cafeChatBindDock() {
+      if (cafeChatDockReady) return;
+      const panel = document.getElementById('cafe-chat-panel');
+      const head = document.getElementById('cafe-chat-head');
+      if (!panel || !head) return;
+      cafeChatDockReady = true;
+      cafeChatLoadDockState();
+
+      const sideBtn = document.getElementById('cafe-chat-dock-toggle');
+      if (sideBtn) sideBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cafeChatSetDockSide(cafeChatDock.side === 'left' ? 'right' : 'left', true);
+      });
+      const minBtn = document.getElementById('cafe-chat-min-btn');
+      if (minBtn) minBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cafeChatToggleMinimized();
+      });
+
+      // 헤더의 빈 곳을 누르면 접힌 상태를 펼친다.
+      head.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        if (cafeChatDragState && cafeChatDragState.moved) return;
+        if (cafeChatDock.minimized) cafeChatToggleMinimized(false);
+      });
+
+      // 드래그: PC 마우스 · 태블릿/모바일 터치 모두 PointerEvent
+      head.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (cafeChatIsPhone()) return;
+        const rect = panel.getBoundingClientRect();
+        cafeChatDragState = {
+          pointerId: e.pointerId, startX: e.clientX, startY: e.clientY,
+          origX: rect.left, origY: rect.top, width: rect.width, moved: false
+        };
+        try { head.setPointerCapture(e.pointerId); } catch (err) {}
+        head.classList.add('is-dragging');
+        e.preventDefault();
+      });
+      head.addEventListener('pointermove', (e) => {
+        const st = cafeChatDragState;
+        if (!st || st.pointerId !== e.pointerId) return;
+        const dx = e.clientX - st.startX;
+        const dy = e.clientY - st.startY;
+        if (!st.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+        st.moved = true;
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const w = st.width || panel.getBoundingClientRect().width;
+        const x = cafeChatClamp(st.origX + dx, 8, Math.max(8, vw - w - 8));
+        const y = cafeChatClamp(st.origY + dy, 8, Math.max(8, vh - 64));
+        panel.classList.add('chat-floating');
+        panel.style.setProperty('--chat-w', Math.round(w) + 'px');
+        panel.style.setProperty('--chat-x', Math.round(x) + 'px');
+        panel.style.setProperty('--chat-y', Math.round(y) + 'px');
+        panel.style.maxHeight = Math.max(220, Math.round(vh - y - 12)) + 'px';
+        panel.dataset.mode = 'float';
+      });
+      const endDrag = (e) => {
+        const st = cafeChatDragState;
+        if (!st || (e && st.pointerId !== e.pointerId)) return;
+        head.classList.remove('is-dragging');
+        try { head.releasePointerCapture(st.pointerId); } catch (err) {}
+        if (!st.moved) { cafeChatDragState = null; return; }
+        const rect = panel.getBoundingClientRect();
+        const vw = window.innerWidth;
+        // 화면 가장자리에 가까이 놓으면 그쪽에 딱 붙이고, 아니면 떠 있는 위치를 기억한다.
+        if (rect.left <= cafeChatLeftEdge() + 16) cafeChatSetDockSide('left', true);
+        else if ((vw - rect.right) <= 28) cafeChatSetDockSide('right', true);
+        else {
+          cafeChatDock.floating = { x: Math.round(rect.left), y: Math.round(rect.top) };
+          cafeChatDock.manual = true;
+          cafeChatSaveDockState();
+          cafeChatApplyLayout();
+        }
+        // 드래그 직후 click이 접힌 패널을 펴 버리지 않게 한 박자 뒤 해제
+        setTimeout(() => { if (cafeChatDragState === st) cafeChatDragState = null; }, 80);
+      };
+      head.addEventListener('pointerup', endDrag);
+      head.addEventListener('pointercancel', endDrag);
+
+      window.addEventListener('resize', () => { try { cafeChatApplyLayout(); } catch (err) {} });
+      if (window.visualViewport) {
+        try { window.visualViewport.addEventListener('resize', () => { try { cafeChatApplyLayout(); } catch (err) {} }); } catch (err) {}
+      }
+      const input = document.getElementById('cafe-chat-input');
+      if (input) input.addEventListener('focus', () => {
+        setTimeout(() => { try { cafeChatApplyLayout(); } catch (err) {} }, 150);
+      });
+
+      if (!cafeChatDock.autoKey) cafeChatDockSyncFromSeat(); else cafeChatApplyLayout();
+    }
+
+    window.__seojaeCafeChatDock = {
+      get state() { return { ...cafeChatDock, floating: cafeChatDock.floating ? { ...cafeChatDock.floating } : null }; },
+      seatSide: cafeChatSeatSide,
+      autoSide: cafeChatAutoSide,
+      setSide: (s) => cafeChatSetDockSide(s, true),
+      toggleMin: (v) => cafeChatToggleMinimized(v)
+    };
 
     /* ==========================================================================
        13-E. 원고 내보내기 (EPUB · DOCX · Markdown · TXT) + 맞춤법 검사
