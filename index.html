@@ -25426,6 +25426,67 @@ ${navList}
       }
     }
 
+    /* 1층 평면도 위 우체통 — 화면 폭(--fpz)·층 전환에 따라 빈 바닥(01 구역 아래) 가운데에 맞춰 재배치 */
+    function postboxRelayout() {
+      const g = document.querySelector('#cafe-floor-1 .fp-floor-grid');
+      const b = document.getElementById('fp-postbox');
+      if (!g || !b) return;
+      const zones = g.querySelectorAll(':scope > .fp-zone');
+      if (zones.length < 4) return;
+      const gr = g.getBoundingClientRect();
+      if (gr.width < 120) return;                       // 모바일: 평면도가 숨겨져 있음
+      const z1 = zones[0], z4 = zones[3];
+      const z1r = z1.getBoundingClientRect();
+      if (z1r.width < 60) return;
+      const title = z1.querySelector('.fp-zone-title');
+      const desks = z4.querySelectorAll('.fp-mini-desk');
+      if (!desks.length) return;
+      let furnBottom = 0;
+      z1.querySelectorAll('.fp-seat-row, .fp-desk-surface, .fp-counter').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width > 1 && r.height > 1) furnBottom = Math.max(furnBottom, r.bottom);
+      });
+      if (!furnBottom) furnBottom = z1.getBoundingClientRect().top + 20;
+      let nextTop = Infinity;
+      desks.forEach((d) => { const r = d.getBoundingClientRect(); if (r.width > 1) nextTop = Math.min(nextTop, r.top); });
+      if (!Number.isFinite(nextTop)) nextTop = z4.getBoundingClientRect().top;
+      const W = 42, H = 66, TAG = 18;
+      const titleR = title ? title.getBoundingClientRect() : null;
+      const cs = getComputedStyle(g);
+      const padL = parseFloat(cs.borderLeftWidth) || 0, padT = parseFloat(cs.borderTopWidth) || 0;
+      let left = (z1r.left + z1r.right) / 2 - W / 2;
+      if (titleR && titleR.width > 1) left = Math.max(left, titleR.right + 6);
+      left = Math.min(left, z1r.right - W - 2);
+      const avail = nextTop - furnBottom;
+      let top = nextTop - (H + TAG + 2);
+      let zoom = 1;
+      if (avail < H + TAG + 4) {
+        zoom = Math.max(0.62, avail / (H + TAG + 4));
+        top = furnBottom + 2;
+      }
+      b.style.left = Math.round(left - gr.left - padL) + 'px';
+      b.style.top = Math.round(top - gr.top - padT) + 'px';
+      b.style.zoom = zoom < 1 ? String(zoom) : '';
+    }
+    function postboxWatchFloor() {
+      try {
+        postboxRelayout();
+      } catch (err) {}
+      try {
+        if (window.ResizeObserver) {
+          const g = document.querySelector('#cafe-floor-1 .fp-floor-grid');
+          if (g && !postboxState.floorRO) {
+            postboxState.floorRO = new ResizeObserver(() => { try { postboxRelayout(); } catch (err) {} });
+            postboxState.floorRO.observe(g);
+          }
+        }
+        window.addEventListener('resize', () => { try { postboxRelayout(); } catch (err) {} });
+        document.addEventListener('click', (e) => {
+          if (e.target && e.target.closest && e.target.closest('[data-floor-tab]')) setTimeout(() => { try { postboxRelayout(); } catch (err) {} }, 60);
+        }, true);
+      } catch (err) {}
+    }
+
     function postboxInit() {
       const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
       on('btn-postbox', 'click', () => postboxOpen());
@@ -25495,6 +25556,9 @@ ${navList}
       postboxUpdateBodyCount();
       postboxUpdateArrive();
       postboxUpdateHeaderBadge();
+      postboxWatchFloor();
+      setTimeout(() => { try { postboxRelayout(); } catch (err) {} }, 400);
+      setTimeout(() => { try { postboxRelayout(); } catch (err) {} }, 1600);
     }
     try { postboxInit(); } catch (err) { console.warn('미래 우체국 초기화 실패:', err); }
 
