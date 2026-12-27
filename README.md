@@ -109,3 +109,18 @@ tools/         ← 이미지 생성 스크립트 (선택, 올려도 되고 안 �
 - PC를 누르면 데스크톱 앱 런처 팝업이 열리고, 홈 화면의 앱 아이콘 두 개 — **3D**(`https://observerless.github.io/3D/` · 극한 종이접기 3D)와 **map**(`https://observerless.github.io/map/` · 도서관 지도) — 를 누르면 이 창 안에서 앱처럼 바로 열립니다. (두 사이트 모두 `iframe` 임베드를 막는 헤더가 없어 그대로 임베드됩니다. map의 위치 권한은 iframe에서 막혀도 기본 지역(서울)으로 자동 전환됩니다.)
 - 앱 창 상단 바: `← 앱 목록` · `새로고침` · `새 탭으로 열기 ↗` · `✕ 닫기`, 머리말의 앱 전환 바(3D / map)로 바로 다른 앱을 바꿔 열 수 있습니다. 로딩 표시가 있고, 앱 목록으로 돌아가거나 닫으면 iframe을 지워 리소스를 정리합니다. `ESC`·배경 클릭으로 닫힙니다.
 - 아이콘 스프라이트는 `images/pc_icon_3d.png`, `images/pc_icon_map.png` 이며 `tools/make_pc_sprite.py`로 다시 만들 수 있습니다.
+
+## 👥 친구 · 입장 알림 · 잠금화면 웹 푸시 (2026-12-27)
+- 상단 **👥 친구** 버튼 → 친구 패널. 카페회원(이메일 계정)끼리만 맺을 수 있고, 게스트가 누르면 카페회원 등록/로그인으로 안내합니다. (비로그인 게스트는 친구 대상이 아닙니다)
+- **친구 추가**: 내 친구 코드(6자리) 또는 가입 이메일로 요청 → 상대가 수락하면 양방향 친구. 패널의 **지금 카페에 있는 회원** 목록에서 같은 카페에 앉은 회원에게 바로 요청할 수도 있습니다.
+- **친구 목록**: 온라인/오프라인, 지금 앉은 자리(`1층 책장 옆 독서석 · 7번 자리`, 대기 모드·라운지 입장 직후면 `입장 중`), **자리 보기**(해당 층·구역으로 이동해 좌석 강조), 친구별 **알림 ON/OFF**, **삭제**(두 번 눌러 확인).
+- **앱 안 알림**: 친구가 들어오거나 자리에 앉으면 화면 상단 토스트 배너(`☕ OO님이 1층 책장 옆 독서석 7번 자리에 앉았어요`) + 부드러운 3음 알림음(패널에서 끌 수 있음). 배너를 누르면 친구가 있는 자리로 이동합니다.
+- **잠금화면 웹 푸시(PWA)**: `manifest.webmanifest` · `sw.js` · `icons/` 를 추가해 홈 화면에 추가할 수 있는 앱이 됐습니다. 친구 패널의 **이 기기에서 알림 받기** 로 구독하면 앱을 닫아 두거나 화면이 잠겨 있을 때도 알림이 옵니다. 알림을 누르면 `https://observerless.github.io/observercafe/?floor=…&zone=…&seat=…` 로 열려 그 자리로 이동합니다.
+  - **아이폰(iOS 16.4+)**: Safari 에서 **공유 → 홈 화면에 추가**로 설치한 앱에서만 잠금화면 푸시가 동작합니다. (패널 안에 단계별 안내가 보여요)
+  - 알림 문구: 입장 `☕ OO님이 카페에 들어왔어요` / `지금 카페 라운지에 입장했어요.` · 착석·이동 `☕ OO님이 자리에 앉았어요` / `1층 책장 옆 독서석 · 7번 자리`
+- **서버(Cloudflare Worker `seojae-spell`)**: 기존 맞춤법(`POST /`)·TURN(`GET /turn`) 위에 `/push/*` 라우트를 추가했습니다. Firebase ID Token(RS256 · Google JWKS)을 검증해 본인(uid)만 자기 구독·관계·상태를 다루고, 익명 게스트는 거부합니다.
+  - 저장은 Workers KV `PUSH_KV`(네임스페이스 `observercafe-push`): `oc:user:{uid}`·`oc:email:{email}`·`oc:code:{CODE}`·`oc:rel:{a}:{b}`·`oc:idx:{uid}`·`oc:presence:{uid}`·`oc:push:{uid}`·`oc:cd:{to}:{from}:{sig}`. (Firestore 보안 규칙은 넓히지 않았고 새 컬렉션도 만들지 않았습니다)
+  - 푸시는 RFC 8291(`aes128gcm`) 암호화 + RFC 8292 VAPID(ES256)로 Worker 가 직접 만듭니다. Worker Secret `VAPID_PRIVATE_KEY`(P-256 d, base64url) · plain binding `VAPID_PUBLIC_KEY` / `VAPID_SUBJECT` / `FIREBASE_PROJECT_ID`.
+  - **중복·스팸 방지**: 같은 친구·같은 상태/좌석은 4분(240초) 쿨다운, 상태가 그대로면 다시 보내지 않고, 앱이 화면에 떠 있으면 서비스 워커가 시스템 알림 대신 앱 안 배너로 넘깁니다.
+  - 엔드포인트: `GET /push/health`, `GET /push/vapid-public-key`, `GET /push/me`, `POST /push/register`, `GET /push/friends`, `POST /push/presence`, `POST /push/subscribe`, `POST /push/unsubscribe`, `POST /push/test`, `POST /push/friends/{request|accept|decline|cancel|remove|notify}`.
+- 회원이 로그아웃하면 기기 구독을 서버에서 떼고 브라우저 구독도 해제합니다.

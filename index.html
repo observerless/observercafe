@@ -6,6 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>observerCAFE</title>
   <link rel="icon" type="image/png" href="images/char_fox.png" />
+  <!-- PWA(홈 화면에 추가) · 잠금화면 웹 푸시 (2026-12-27) -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#8C5A3C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="서재 카페" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
   <!-- Tailwind CSS: 미리 만들어 둔 정적 CSS를 문서 끝(head 마지막)에 넣어 두었습니다. (CDN JIT 제거 → 첫 화면이 바로 뜸) -->
 
@@ -3820,6 +3828,13 @@
         <!-- 우측: 카페 라운지 전환 버튼 + 저장소 + 그리기 + 감성 효과 -->
         <div class="flex items-center gap-1 sm:gap-1.5">
           <!-- 계정: 게스트 모드 / 이메일 계정으로 다른 기기와 원고 이어쓰기 -->
+          <!-- 친구 · 입장 알림 · 잠금화면 웹 푸시 -->
+          <button id="btn-friends" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="친구 · 입장 알림 · 잠금화면 웹 푸시" aria-haspopup="dialog" aria-controls="modal-friends" aria-label="친구">
+            <span aria-hidden="true">👥</span>
+            <span class="hidden sm:inline whitespace-nowrap">친구</span>
+            <span id="friends-badge" class="fr-badge hidden">0</span>
+          </button>
+
           <button id="btn-account" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="계정 · 다른 기기와 원고 이어쓰기" aria-haspopup="dialog" aria-controls="modal-account">
             <span id="account-icon" aria-hidden="true">👤</span>
             <span id="account-label" class="hidden sm:inline max-w-[112px] truncate">카페회원 등록</span>
@@ -5240,6 +5255,189 @@
   </div>
 
   <div id="toast-box" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-layer-toast pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <style id="friends-style">
+    /* ===================== 친구 · 입장 알림 · 잠금화면 웹 푸시 (2026-12-27) ===================== */
+    #btn-friends { position: relative; }
+    .fr-badge { position: absolute; top: -6px; right: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #B8392F; color: #fff; font: 800 9.5px/17px 'Inter', system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px var(--bg-surface-solid); pointer-events: none; }
+    .fr-badge.hidden { display: none; }
+
+    #modal-friends { z-index: 2660; }
+    .fr-card { width: min(540px, calc(100vw - 20px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; overflow: hidden; background: var(--bg-surface-solid); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 22px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.5); }
+    .fr-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 18px 12px; border-bottom: 1px solid var(--border-subtle); background: linear-gradient(180deg, var(--accent-soft), transparent); }
+    .fr-kicker { font: 800 9px 'Inter', sans-serif; letter-spacing: .2em; color: var(--accent); }
+    .fr-title { margin: 3px 0 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; color: var(--text-primary); }
+    .fr-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 13px 15px 17px; display: flex; flex-direction: column; gap: 11px; }
+    .fr-scroll.hidden, .fr-block.hidden { display: none; }
+    .fr-block { border: 1px solid var(--border-subtle); border-radius: 15px; padding: 11px 12px; background: var(--bg-app); display: flex; flex-direction: column; gap: 8px; }
+    .fr-block-label { font-size: 10px; font-weight: 800; letter-spacing: .08em; color: var(--text-secondary); }
+    .fr-block-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .fr-count { font-size: 10px; font-weight: 700; color: var(--accent); }
+
+    .fr-guest { align-items: center; text-align: center; padding: 20px 16px; gap: 8px; }
+    .fr-guest.hidden { display: none; }
+    .fr-guest-ico { width: 52px; height: 52px; border-radius: 50%; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; font-size: 26px; }
+    .fr-guest strong { font-size: 14px; font-weight: 800; color: var(--text-primary); }
+    .fr-guest p { margin: 0; font-size: 11.5px; line-height: 1.65; color: var(--text-secondary); word-break: keep-all; }
+
+    .fr-code-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; background: linear-gradient(135deg, var(--accent-soft), var(--bg-app) 72%); border-style: dashed; border-color: var(--accent); }
+    .fr-code-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .fr-code { font: 800 22px 'Inter', ui-monospace, 'SFMono-Regular', monospace; letter-spacing: .16em; color: var(--accent); line-height: 1.15; }
+    .fr-code-copy small { font-size: 10px; line-height: 1.45; color: var(--text-muted); word-break: keep-all; }
+
+    .fr-add-row { display: flex; gap: 6px; }
+    .fr-add-row input { flex: 1; min-width: 0; border: 1.5px solid var(--border-strong); border-radius: 11px; background: var(--bg-surface-solid); color: var(--text-primary); padding: 9px 11px; font-size: 13px; font-weight: 600; outline: none; }
+    .fr-add-row input:focus { border-color: var(--accent); }
+    .fr-msg { margin: 0; font-size: 11px; line-height: 1.5; color: var(--text-muted); word-break: keep-all; }
+    .fr-msg:empty { display: none; }
+    .fr-msg.is-ok { color: #2f6b45; font-weight: 700; }
+    .fr-msg.is-err { color: #b23a2f; font-weight: 700; }
+
+    .fr-btn { border: 1px solid var(--border-strong); background: var(--bg-surface-solid); color: var(--text-primary); border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: transform .12s ease, background .15s ease, border-color .15s ease; }
+    .fr-btn:active { transform: scale(.97); }
+    .fr-btn:disabled { opacity: .55; cursor: progress; }
+    .fr-btn-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .fr-btn-sm { padding: 5px 9px; border-radius: 8px; font-size: 10.5px; }
+    .fr-btn-danger { color: #b23a2f; border-color: rgba(178,58,47,.4); background: transparent; }
+    .fr-btn-view { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .fr-rows { display: flex; flex-direction: column; gap: 6px; }
+    .fr-row { display: flex; align-items: center; gap: 9px; padding: 8px 9px; border-radius: 12px; background: var(--bg-surface-solid); border: 1px solid var(--border-subtle); }
+    .fr-ava { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+    .fr-ava-state.is-on { box-shadow: 0 0 0 2px var(--bg-surface-solid), 0 0 0 4px #57a773; }
+    .fr-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .fr-copy b { font-size: 12.5px; font-weight: 800; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fr-copy small { font-size: 10.5px; color: var(--text-muted); line-height: 1.4; word-break: keep-all; }
+    .fr-copy small.fr-status-online { color: #2f6b45; font-weight: 700; }
+    .fr-friend-row.is-offline .fr-copy b { color: var(--text-secondary); }
+    .fr-row-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .fr-toggle { border: 1px solid var(--border-subtle); background: var(--bg-hover); color: var(--text-muted); border-radius: 999px; padding: 4px 8px; font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .fr-toggle.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .fr-tag { font-size: 10px; font-weight: 800; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 4px 8px; white-space: nowrap; }
+    .fr-empty { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--text-muted); word-break: keep-all; }
+
+    .fr-push-block { gap: 8px; }
+    .fr-push-status { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--text-secondary); word-break: keep-all; font-weight: 600; }
+    .fr-ios-guide { border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; background: var(--bg-surface-solid); display: flex; flex-direction: column; gap: 6px; }
+    .fr-ios-guide.hidden { display: none; }
+    .fr-ios-guide strong { font-size: 11.5px; font-weight: 800; color: var(--accent); line-height: 1.45; }
+    .fr-ios-guide ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 11px; line-height: 1.55; color: var(--text-secondary); }
+    .fr-ios-guide small { font-size: 10px; line-height: 1.5; color: var(--text-muted); word-break: keep-all; }
+    .fr-push-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .fr-sound-toggle { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--text-secondary); cursor: pointer; }
+    .fr-sound-toggle input { accent-color: var(--accent); width: 15px; height: 15px; }
+    .fr-push-note { margin: 0; font-size: 10px; line-height: 1.55; color: var(--text-muted); word-break: keep-all; }
+
+    /* 상단 토스트 배너 (친구 입장·착석) */
+    #friends-toast-layer { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 2950; width: min(440px, calc(100vw - 14px)); display: flex; flex-direction: column; align-items: stretch; gap: 7px; pointer-events: none; }
+    .fr-toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 10px 10px 11px; border-radius: 16px; border: 1.5px solid var(--accent); background: var(--bg-surface-solid); color: var(--text-primary); box-shadow: 0 16px 36px -10px rgba(40,24,16,.45); cursor: pointer; animation: frToastIn .3s cubic-bezier(.2,.9,.3,1.2); transition: opacity .25s ease, transform .25s ease; }
+    .fr-toast.is-leaving { opacity: 0; transform: translateY(-10px); }
+    .fr-toast-ico { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+    .fr-toast-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .fr-toast-title { font-size: 12.5px; font-weight: 800; line-height: 1.4; color: var(--text-primary); word-break: keep-all; }
+    .fr-toast-sub { font-size: 10.5px; font-weight: 700; color: var(--accent); line-height: 1.4; word-break: keep-all; }
+    .fr-toast-x { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 8px; border: 0; background: var(--bg-hover); color: var(--text-secondary); font-size: 11px; cursor: pointer; }
+    @keyframes frToastIn { from { opacity: 0; transform: translateY(-12px) scale(.97); } to { opacity: 1; transform: none; } }
+
+    .fr-seat-flash { animation: frSeatFlash .9s ease 4 !important; border-radius: 12px; z-index: 6; }
+    @keyframes frSeatFlash { 0%, 100% { box-shadow: 0 0 0 3px var(--accent), 0 0 0 7px rgba(140,90,60,.18); } 50% { box-shadow: 0 0 0 4px var(--accent), 0 0 0 15px rgba(140,90,60,.34); } }
+
+    @media (max-width: 640px) {
+      #friends-toast-layer { top: 52px; width: calc(100vw - 12px); }
+      .fr-card { width: calc(100vw - 12px); max-height: calc(100dvh - 18px); border-radius: 18px; }
+      .fr-head { padding: 13px 14px 10px; }
+      .fr-scroll { padding: 11px 10px 14px; gap: 9px; }
+      .fr-block { padding: 10px 10px; }
+      .fr-btn-sm { padding: 6px 8px; }
+      .fr-code { font-size: 20px; }
+      .fr-toast-title { font-size: 12px; }
+    }
+  </style>
+
+  <!-- 친구 · 입장 알림 · 잠금화면 웹 푸시 패널 (2026-12-27) -->
+  <div id="modal-friends" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] items-center justify-center hidden">
+    <div class="fr-card" role="dialog" aria-modal="true" aria-labelledby="friends-title">
+      <div class="fr-head">
+        <div>
+          <div class="fr-kicker">FRIENDS · SEOJAE LOUNGE</div>
+          <h3 id="friends-title" class="fr-title">👥 친구</h3>
+        </div>
+        <button id="friends-close" type="button" class="acct-close" aria-label="친구 창 닫기">✕</button>
+      </div>
+      <div class="fr-scroll" id="friends-scroll">
+        <div id="friends-guest" class="fr-block fr-guest hidden">
+          <div class="fr-guest-ico" aria-hidden="true">👥</div>
+          <strong>카페회원끼리 친구를 맺을 수 있어요</strong>
+          <p>이메일 계정으로 카페회원 등록(로그인)하면 친구 코드나 이메일로 친구를 추가하고, 친구가 카페에 들어오거나 자리에 앉을 때 앱 안 배너와 잠금화면 알림을 받을 수 있어요.</p>
+          <button type="button" id="friends-guest-login" class="fr-btn fr-btn-primary">☕ 카페회원 등록 / 로그인</button>
+        </div>
+
+        <div id="friends-body" class="hidden">
+          <div class="fr-block fr-code-card" style="margin-bottom:11px;">
+            <div class="fr-code-copy">
+              <span class="fr-block-label">내 친구 코드</span>
+              <strong id="friends-my-code" class="fr-code">······</strong>
+              <small>이 코드나 가입 이메일을 알려 주면 친구가 나를 찾을 수 있어요.</small>
+            </div>
+            <button type="button" id="friends-code-copy" class="fr-btn">복사</button>
+          </div>
+
+          <div class="fr-block" style="margin-bottom:11px;">
+            <span class="fr-block-label">친구 추가</span>
+            <div class="fr-add-row">
+              <input id="friends-add-input" type="text" maxlength="120" autocomplete="off" placeholder="이메일 또는 친구 코드 (예: K7M2QX)" aria-label="이메일 또는 친구 코드" />
+              <button type="button" id="friends-add-btn" class="fr-btn fr-btn-primary">요청</button>
+            </div>
+            <p id="friends-add-msg" class="fr-msg" role="status"></p>
+          </div>
+
+          <div class="fr-block" style="margin-bottom:11px;display:flex;flex-direction:column;gap:11px;">
+            <div id="friends-incoming-block" class="fr-block hidden" style="background:var(--bg-surface-solid);">
+              <span class="fr-block-label">받은 친구 요청</span>
+              <div id="friends-incoming" class="fr-rows"></div>
+            </div>
+            <div id="friends-outgoing-block" class="fr-block hidden" style="background:var(--bg-surface-solid);">
+              <span class="fr-block-label">보낸 친구 요청</span>
+              <div id="friends-outgoing" class="fr-rows"></div>
+            </div>
+            <div class="fr-block" style="background:var(--bg-surface-solid);">
+              <div class="fr-block-head"><span class="fr-block-label">내 친구</span><span id="friends-count" class="fr-count"></span></div>
+              <div id="friends-list" class="fr-rows"></div>
+            </div>
+            <div id="friends-here-block" class="fr-block hidden" style="background:var(--bg-surface-solid);">
+              <span class="fr-block-label">지금 카페에 있는 회원 — 눌러서 바로 친구 요청</span>
+              <div id="friends-here" class="fr-rows"></div>
+            </div>
+          </div>
+
+          <div class="fr-block fr-push-block">
+            <span class="fr-block-label">잠금화면 · 상태 표시줄 알림</span>
+            <p id="friends-push-status" class="fr-push-status">이 기기의 알림 상태를 확인하는 중…</p>
+            <div id="friends-ios-guide" class="fr-ios-guide hidden">
+              <strong>📱 아이폰은 ‘공유 → 홈 화면에 추가’로 연 서재 앱에서만 잠금화면 알림이 와요</strong>
+              <ol>
+                <li><b>Safari</b>로 이 페이지를 연 뒤 아래 <b>공유</b> 버튼(□↑)을 누릅니다.</li>
+                <li><b>홈 화면에 추가</b>를 선택합니다.</li>
+                <li>홈 화면의 <b>서재 카페</b> 아이콘으로 열어, 여기서 <b>이 기기에서 알림 받기</b>를 누릅니다.</li>
+              </ol>
+              <small>iOS 16.4 이상 Safari에서 지원돼요. 홈 화면 앱은 저장 공간이 따로라 처음 한 번 로그인이 필요할 수 있어요.</small>
+            </div>
+            <div class="fr-push-actions">
+              <button type="button" id="friends-push-enable" class="fr-btn fr-btn-primary">🔔 이 기기에서 알림 받기</button>
+              <button type="button" id="friends-push-test" class="fr-btn hidden">테스트 알림 보내기</button>
+            </div>
+            <p id="friends-push-msg" class="fr-msg" role="status"></p>
+            <label class="fr-sound-toggle"><input id="friends-sound-toggle" type="checkbox" checked /> <span>앱 안에서 친구 알림이 오면 부드러운 알림음 재생</span></label>
+            <p class="fr-push-note">앱을 닫아 두거나 화면이 잠겨 있을 때는 <b>잠금화면·알림센터</b>로, 카페가 화면에 떠 있을 때는 상단 배너로 알려 드려요. 서로 수락한 친구에게만, 같은 상태는 4분에 한 번만 알림이 가요.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 친구 입장·착석 토스트 배너 (화면 상단) -->
+  <div id="friends-toast-layer" aria-live="polite"></div>
 
   <!-- ========================================================================
        Firebase 프로젝트 설정 (observercafe · Spark 무료 플랜)
@@ -7374,6 +7572,8 @@
       }
       // 8) 책상별 인원이 바뀌면 필담 접근 가능 여부와 빈 책상 정리를 맞춥니다.
       try { syncSharedDeskPresence(); } catch (err) {}
+      // 9) 친구 입장·착석 알림 (실시간 좌석표에서 바로 감지)
+      try { friendsOnSeatsResolved(); } catch (err) {}
     }
 
     // 같은 자리를 두 사람이 동시에 골랐을 때, 진 쪽을 빈자리로 옮깁니다.
@@ -23568,6 +23768,1010 @@ ${navList}
       probeWrite() { return farmProbeWrite(); }
     };
     /* FARM-MODULE-END */
+
+    /* ========================================================================
+       16. 친구 · 입장 알림 · 웹 푸시 (2026-12-27)
+       ------------------------------------------------------------------------
+       - 상단 👥 친구 버튼 → 친구 패널(코드·이메일로 추가, 수락, 목록·위치, 알림 ON/OFF, 삭제)
+       - 카페회원(이메일 계정)끼리만. 게스트가 누르면 카페회원 등록/로그인으로 안내합니다.
+       - 접속·착석 상태는 Cloudflare Worker(seojae-spell /push/presence)로 보내고,
+         Worker 가 수락된 친구의 구독으로 잠금화면 웹 푸시(RFC 8291 aes128gcm · VAPID)를 보냅니다.
+       - 카페가 화면에 떠 있을 때는 좌석표(Firestore 실시간)를 바로 보고 상단 배너 + 알림음을
+         띄웁니다. (Worker 폴링·서비스워커 메시지는 보조 — 같은 상태는 한 번만 알립니다)
+       - PWA: manifest.webmanifest · sw.js · icons/* — 아이폰은 홈 화면에 추가한 앱에서만 푸시.
+       ======================================================================== */
+    const FRIENDS_WORKER_BASE = 'https://seojae-spell.observerkim503.workers.dev';
+    const FRIEND_CHIME_KEY = 'seojae.friends.chime';
+    const friendsPush = {
+      apiMe: null,
+      friends: [],
+      incoming: [],
+      outgoing: [],
+      subCount: 0,
+      configured: false,
+      loaded: false,
+      loadedUid: '',
+      baselineUid: '',
+      panelOpen: false,
+      lastKnownMember: false,
+      tokenCache: '',
+      presenceSig: '',
+      presenceAt: 0,
+      presenceBusy: false,
+      pollBusy: false,
+      lastListAt: 0,
+      lastNotified: new Map(),   // uid -> 마지막으로 알린 상태 서명(seat:F:N / lobby / studio / offline)
+      reg: null,
+      sub: null,
+      soundOn: true,
+      audioCtx: null,
+      addBusy: false,
+      pushBusy: false,
+      testResult: null,
+      confirmRemove: null       // { uid, until }
+    };
+
+    function friendsIsMember() {
+      try { return Boolean(fbUser && fbUser.isAnonymous !== true && fbUser.email); } catch (err) { return false; }
+    }
+    function friendsMyUid() { return (fbUser && fbUser.uid) || ''; }
+    function friendsWorkerUrl(path) { return FRIENDS_WORKER_BASE + path; }
+
+    async function friendsIdToken(force) {
+      if (!fbUser || typeof fbUser.getIdToken !== 'function') return '';
+      try {
+        const t = await fbUser.getIdToken(Boolean(force));
+        if (t) friendsPush.tokenCache = t;
+        return t || '';
+      } catch (err) { return friendsPush.tokenCache || ''; }
+    }
+    async function friendsApi(method, path, body, opts) {
+      const o = opts || {};
+      let token = o.token || await friendsIdToken(false);
+      if (!token) throw Object.assign(new Error('no_token'), { code: 'no_token' });
+      const send = (tk) => fetch(friendsWorkerUrl(path), {
+        method,
+        headers: Object.assign({ 'Content-Type': 'application/json' }, tk ? { Authorization: 'Bearer ' + tk } : {}),
+        body: (body === undefined || body === null) ? undefined : JSON.stringify(body),
+        cache: 'no-store'
+      });
+      let res = await send(token);
+      if (res.status === 401 && !o.noRetry) {
+        const fresh = await friendsIdToken(true);
+        if (fresh && fresh !== token) res = await send(fresh);
+      }
+      let data = {};
+      try { data = await res.json(); } catch (err) { data = {}; }
+      if (!res.ok || data.ok === false) {
+        throw Object.assign(new Error(data.error || ('http_' + res.status)), { code: data.error || ('http_' + res.status), status: res.status });
+      }
+      return data;
+    }
+    function friendsApiErrorText(err) {
+      const code = String((err && err.code) || '');
+      const map = {
+        'not_found': '그 이메일·친구 코드의 카페회원을 찾을 수 없어요. 한 번이라도 로그인해서 서재에 들어온 회원만 찾을 수 있어요.',
+        'self': '자기 자신에게는 친구 요청을 보낼 수 없어요.',
+        'already_friends': '이미 친구예요.',
+        'already_requested': '이미 친구 요청을 보냈어요. 상대가 수락하길 기다려 주세요.',
+        'not_pending': '이미 처리된 요청이에요. 목록을 새로 고칠게요.',
+        'not_friends': '친구가 아니에요. 목록을 새로 고칠게요.',
+        'member_only': '카페회원(이메일 계정)만 친구 기능을 쓸 수 있어요.',
+        'too_many_friends': '친구가 너무 많아요.',
+        'no_subscription': '이 기기는 아직 알림을 받지 않아요. 먼저 알림을 켜 주세요.',
+        'no_token': '로그인 정보를 확인하는 중이에요. 잠시 뒤 다시 시도해 주세요.'
+      };
+      return map[code] || '잠시 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.';
+    }
+
+    /* ---------- 접속·착석 상태 (Worker 로 보고 → 친구에게 푸시) ---------- */
+    function friendsPresenceSnapshot() {
+      if (!friendsIsMember()) return null;
+      const nick = String((state.profile && state.profile.nickname) || '카페회원').slice(0, 24);
+      const room = cafeLobbyRoom();
+      const mySeat = room ? getMySeatNumberInRoom(room) : null;
+      if (mySeat) {
+        const seatNum = Number(mySeat);
+        const floor = cafeFloorOfSeat(seatNum);
+        return { state: 'seated', floor, seat: seatNum, nick, sig: `seat:${floor}:${seatNum}` };
+      }
+      if (state.viewMode === 'cafe') return { state: 'lobby', nick, sig: 'lobby' };
+      return { state: 'studio', nick, sig: 'studio' };
+    }
+    async function friendsPresencePost(snap, opts) {
+      const o = opts || {};
+      if (!snap) return;
+      if (friendsPush.presenceBusy && !o.force) return;
+      friendsPush.presenceBusy = true;
+      try {
+        await friendsApi('POST', '/push/presence', { state: snap.state, floor: snap.floor || 0, seat: snap.seat || 0, nick: snap.nick });
+        friendsPush.presenceSig = snap.sig;
+        friendsPush.presenceAt = Date.now();
+      } catch (err) {
+        if (err && (err.code === 'member_only' || err.code === 'no_token')) return;
+      } finally { friendsPush.presenceBusy = false; }
+    }
+    function friendsPresenceTick(force) {
+      if (!friendsIsMember() || !serverReady) return;
+      const snap = friendsPresenceSnapshot();
+      if (!snap) return;
+      const now = Date.now();
+      const changed = snap.sig !== friendsPush.presenceSig;
+      // 바뀌면 즉시, 그대로면 70초에 한 번(Worker 쓰기 간격 60초·온라인 판정 140초보다 넉넉하게)
+      if (changed || force || now - friendsPush.presenceAt > 70000) friendsPresencePost(snap, { force: changed || Boolean(force) });
+    }
+    function friendsPresenceOffline() {
+      if (!friendsIsMember() || !friendsPush.presenceSig) return;
+      const token = friendsPush.tokenCache;
+      friendsPush.presenceSig = '';
+      if (!token) return;
+      try {
+        fetch(friendsWorkerUrl('/push/presence'), {
+          method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ state: 'offline' })
+        }).catch(() => {});
+      } catch (err) {}
+    }
+
+    /* ---------- 친구 목록 새로 고침 · 변화 감지 ---------- */
+    function friendsFriendSig(f) {
+      if (!f || !f.online) return 'offline';
+      if (f.state === 'seated') return `seat:${Number(f.floor) || 1}:${Number(f.seat) || 0}`;
+      return String(f.state || 'lobby');
+    }
+    function friendsSeatTitle(nick, floor, zoneName, seat) {
+      return `☕ ${nick}님이 ${floor}층 ${zoneName} ${seat}번 자리에 앉았어요`;
+    }
+    function friendsSeatSub(f) {
+      return `${Number(f.floor) || 1}층 ${f.zoneName || ''} · ${Number(f.seat) || 0}번 자리`;
+    }
+
+    async function friendsRefreshList(opts) {
+      const o = opts || {};
+      if (!friendsIsMember() || !serverReady) return false;
+      if (friendsPush.pollBusy) return false;
+      friendsPush.pollBusy = true;
+      friendsPush.lastListAt = Date.now();
+      try {
+        const data = await friendsApi('GET', '/push/friends');
+        const me = data.me || null;
+        const uid = (me && me.uid) || friendsMyUid();
+        const firstForUid = friendsPush.baselineUid !== uid;
+        friendsPush.apiMe = me;
+        friendsPush.friends = Array.isArray(data.friends) ? data.friends : [];
+        friendsPush.incoming = Array.isArray(data.incoming) ? data.incoming : [];
+        friendsPush.outgoing = Array.isArray(data.outgoing) ? data.outgoing : [];
+        friendsPush.subCount = (data.push && Number(data.push.subscriptions)) || 0;
+        friendsPush.configured = Boolean(data.push && data.push.configured);
+        if (firstForUid) {
+          friendsPush.baselineUid = uid;
+          friendsPush.lastNotified = new Map();
+          const roomNow = cafeLobbyRoom();
+          const seatNow = new Map();
+          if (roomNow && Array.isArray(roomNow.seats)) roomNow.seats.forEach(st => {
+            if (st.occupant && st.occupant.uid && !st.occupant.isUser) seatNow.set(String(st.occupant.uid), Number(st.seatNumber));
+          });
+          friendsPush.friends.forEach(f => {
+            friendsPush.lastNotified.set(f.uid, friendsFriendSig(f));
+            const n = seatNow.get(f.uid);
+            if (n) friendsPush.lastNotified.set(f.uid, `seat:${cafeFloorOfSeat(n)}:${n}`);
+          });
+        } else if (!o.silent) {
+          friendsPush.friends.forEach(f => { friendsDetectFromList(f); });
+        }
+        friendsPush.loaded = true;
+        friendsPush.loadedUid = uid;
+        friendsUpdateHeaderBadge();
+        if (friendsPush.panelOpen) friendsRenderPanel();
+        return true;
+      } catch (err) {
+        return false;
+      } finally { friendsPush.pollBusy = false; }
+    }
+
+    // /push/friends 응답으로 입장·착석 변화를 감지 (좌석표에서 이미 알린 것은 같은 서명이라 건너뜀)
+    function friendsDetectFromList(f) {
+      if (!f || !f.uid) return;
+      const prev = friendsPush.lastNotified.get(f.uid);
+      const sig = friendsFriendSig(f);
+      if (!f.online) {
+        if (prev && prev !== 'offline') friendsPush.lastNotified.set(f.uid, 'offline');
+        return;
+      }
+      if (sig === prev) return;
+      if (f.state === 'lobby' || f.state === 'studio') {
+        friendsPush.lastNotified.set(f.uid, sig);
+        if (prev && prev !== 'offline') return;   // 자리에서 일어나 대기/작업실로 간 것은 ‘입장’ 알림이 아니에요
+        if (f.notify === false) return;
+        friendsNotifyEvent({
+          uid: f.uid, nick: f.nick || '친구', state: f.state, sig,
+          rawTitle: `☕ ${f.nick || '친구'}님이 카페에 들어왔어요`,
+          rawSub: f.state === 'studio' ? '지금 서재에 접속했어요. 카페 라운지에서 만나요.' : '지금 카페 라운지에 입장했어요.'
+        });
+      } else if (f.state === 'seated') {
+        friendsPush.lastNotified.set(f.uid, sig);
+        if (f.notify === false) return;
+        friendsNotifyEvent({
+          uid: f.uid, nick: f.nick || '친구', state: 'seated', floor: Number(f.floor) || 1, seat: Number(f.seat) || 0,
+          zoneId: f.zoneId || '', zoneName: f.zoneName || (getCafeSeatType(Number(f.seat) || 1).name), sig,
+          rawTitle: friendsSeatTitle(f.nick || '친구', Number(f.floor) || 1, f.zoneName || (getCafeSeatType(Number(f.seat) || 1).name), Number(f.seat) || 0),
+          rawSub: friendsSeatSub(f) + ' · 눌러서 보기 →'
+        });
+      }
+    }
+
+    // 좌석표(Firestore 실시간)가 갱신될 때마다 호출됩니다. (cafeLobbyResolveSeats 끝)
+    function friendsOnSeatsResolved() {
+      if (!friendsPush.friends || !friendsPush.friends.length) return;
+      const room = cafeLobbyRoom();
+      if (!room || !Array.isArray(room.seats)) return;
+      const seatByUid = new Map();
+      room.seats.forEach(st => {
+        const occ = st.occupant;
+        if (occ && occ.uid && !occ.isUser) seatByUid.set(String(occ.uid), Number(st.seatNumber));
+      });
+      friendsPush.friends.forEach(f => {
+        if (!f || !f.uid) return;
+        const seatNum = seatByUid.get(String(f.uid));
+        if (!seatNum) return;
+        const floor = cafeFloorOfSeat(seatNum);
+        const sig = `seat:${floor}:${seatNum}`;
+        if (friendsPush.lastNotified.get(f.uid) === sig) return;
+        friendsPush.lastNotified.set(f.uid, sig);
+        if (f.notify === false) return;
+        const type = getCafeSeatType(seatNum);
+        const nick = f.nick || '친구';
+        friendsNotifyEvent({
+          uid: f.uid, nick, state: 'seated', floor, seat: seatNum, zoneId: type.id, zoneName: type.name, sig,
+          rawTitle: friendsSeatTitle(nick, floor, type.name, seatNum),
+          rawSub: `${floor}층 ${type.name} · ${seatNum}번 자리 · 눌러서 보기 →`
+        });
+      });
+    }
+
+    function friendsNotifyEvent(ev) {
+      if (!ev || !ev.uid) return;
+      friendsShowBanner(ev);
+      friendsPlayChime();
+    }
+
+    /* ---------- 상단 토스트 배너 + 부드러운 알림음 ---------- */
+    function friendsShowBanner(ev) {
+      const layer = document.getElementById('friends-toast-layer');
+      if (!layer) return;
+      const uidKey = String(ev.uid || 'test');
+      const old = layer.querySelector(`.fr-toast[data-fr-uid="${(window.CSS && CSS.escape) ? CSS.escape(uidKey) : uidKey.replace(/"/g, '')}"]`);
+      if (old) old.remove();
+      while (layer.children.length >= 3) layer.removeChild(layer.firstElementChild);
+      const rawTitle = String(ev.rawTitle || '☕ observerCAFE');
+      const rawSub = String(ev.rawSub || '');
+      const ico = ev.state === 'seated' ? '🪑' : (ev.state === 'notice' ? '🔔' : '☕');
+      const btn = document.createElement('div');
+      btn.className = 'fr-toast';
+      btn.setAttribute('role', 'status');
+      btn.dataset.frUid = uidKey;
+      btn.dataset.frState = String(ev.state || '');
+      btn.dataset.frFloor = String(Number(ev.floor) || 0);
+      btn.dataset.frSeat = String(Number(ev.seat) || 0);
+      btn.dataset.frZone = String(ev.zoneId || '');
+      btn.dataset.frNick = String(ev.nick || '');
+      btn.innerHTML = `<span class="fr-toast-ico" aria-hidden="true">${ico}</span>`
+        + `<span class="fr-toast-copy"><span class="fr-toast-title">${escapeHtml(rawTitle)}</span><span class="fr-toast-sub">${escapeHtml(rawSub)}</span></span>`
+        + `<button type="button" class="fr-toast-x" data-fr-dismiss aria-label="알림 닫기">✕</button>`;
+      layer.appendChild(btn);
+      const leave = () => {
+        if (!btn.isConnected) return;
+        btn.classList.add('is-leaving');
+        setTimeout(() => { try { btn.remove(); } catch (err) {} }, 280);
+      };
+      btn._frLeave = leave;
+      setTimeout(leave, 7200);
+    }
+    function friendsDismissToast(node) {
+      if (node && node._frLeave) node._frLeave();
+      else if (node) node.remove();
+    }
+
+    function friendsLoadSoundPref() {
+      try { const v = localStorage.getItem(FRIEND_CHIME_KEY); if (v === '0') friendsPush.soundOn = false; } catch (err) {}
+      const cb = document.getElementById('friends-sound-toggle');
+      if (cb) cb.checked = friendsPush.soundOn;
+    }
+    function friendsSaveSoundPref(on) {
+      friendsPush.soundOn = Boolean(on);
+      try { localStorage.setItem(FRIEND_CHIME_KEY, friendsPush.soundOn ? '1' : '0'); } catch (err) {}
+    }
+    function friendsAudioEnsure() {
+      if (friendsPush.audioCtx) return friendsPush.audioCtx;
+      try {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        friendsPush.audioCtx = new C();
+      } catch (err) { return null; }
+      return friendsPush.audioCtx;
+    }
+    function friendsUnlockAudio() {
+      const ctx = friendsAudioEnsure();
+      if (ctx && ctx.state === 'suspended') { try { ctx.resume().catch(() => {}); } catch (err) {} }
+    }
+    function friendsPlayChime() {
+      if (!friendsPush.soundOn) return;
+      const ctx = friendsAudioEnsure();
+      if (!ctx) return;
+      const play = () => {
+        try {
+          const base = ctx.currentTime + 0.03;
+          const notes = [[659.25, 0], [783.99, 0.14], [1046.5, 0.28]];   // E5 → G5 → C6: 맑고 부드러운 세 음
+          notes.forEach(pair => {
+            const freq = pair[0], dt = pair[1];
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const t = base + dt;
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(0.05, t + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t); osc.stop(t + 0.5);
+          });
+        } catch (err) {}
+      };
+      if (ctx.state === 'suspended') { try { ctx.resume().then(play).catch(() => {}); } catch (err) {} }
+      else play();
+    }
+
+    /* ---------- 친구 자리로 이동(포커스) ---------- */
+    function friendsFocusSeat(floor, seat, zoneId, opts) {
+      const seatNum = Number(seat) || 0;
+      if (state.viewMode !== 'cafe') applyViewMode('cafe', true);
+      const floorNum = seatNum ? cafeFloorOfSeat(seatNum) : ((Number(floor) === 2) ? 2 : 1);
+      setCafeFloor(floorNum, { persist: false });
+      if (seatNum && window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+        const type = getCafeSeatType(seatNum);
+        mobileCafeSelectedZoneId = type.id;
+        try { renderCafeLounge(); } catch (err) {}
+      }
+      if (friendsPush.panelOpen) friendsClosePanel();
+      if (!seatNum) {
+        const spaces = document.getElementById('cafe-spaces-section');
+        if (spaces && spaces.scrollIntoView) setTimeout(() => { try { spaces.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} }, 140);
+        return;
+      }
+      let tries = 0;
+      const tryFocus = () => {
+        tries++;
+        const cards = Array.from(document.querySelectorAll(`.fp-seat-btn[data-seat-num="${seatNum}"]`));
+        const card = cards.find(c => c.getClientRects().length && c.getBoundingClientRect().width > 8) || null;
+        if (!card) {
+          if (tries < 14) { setTimeout(tryFocus, 130); return; }
+          const spaces = document.getElementById('cafe-spaces-section');
+          if (spaces && spaces.scrollIntoView) { try { spaces.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} }
+          return;
+        }
+        try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { try { card.scrollIntoView(); } catch (e) {} }
+        cards.forEach(c => c.classList.remove('fr-seat-flash'));
+        void card.offsetWidth;
+        cards.forEach(c => c.classList.add('fr-seat-flash'));
+        // 좌석표가 잠시 뒤 다시 그려져도 강조가 사라지지 않게 3.6초 동안 유지합니다.
+        const until = Date.now() + 3600;
+        const keep = setInterval(() => {
+          if (Date.now() > until) {
+            clearInterval(keep);
+            document.querySelectorAll('.fp-seat-btn.fr-seat-flash').forEach(c => { try { c.classList.remove('fr-seat-flash'); } catch (err) {} });
+            return;
+          }
+          document.querySelectorAll(`.fp-seat-btn[data-seat-num="${seatNum}"]`).forEach(c => {
+            if (c.getClientRects().length && !c.classList.contains('fr-seat-flash')) c.classList.add('fr-seat-flash');
+          });
+        }, 300);
+        try { showEmojiBubbleOnSeat(seatNum, '👋', { duration: 3400 }); } catch (err) {}
+      };
+      setTimeout(tryFocus, 90);
+    }
+
+    /* ---------- 서비스 워커 메시지 · 알림 클릭으로 들어온 자리 이동 ---------- */
+    function friendsHandleSwPush(p) {
+      if (!p || typeof p !== 'object') return;
+      if (p.test) {
+        friendsShowBanner({ uid: 'test', state: 'notice', rawTitle: p.title || '🔔 테스트 알림', rawSub: p.body || '' });
+        friendsPlayChime();
+        return;
+      }
+      const uid = String(p.fromUid || '');
+      if (!uid) return;
+      const sig = String(p.sig || '');
+      if (sig && friendsPush.lastNotified.get(uid) === sig) return;   // 좌석표·폴링에서 이미 띄웠으면 중복 생략
+      if (sig) friendsPush.lastNotified.set(uid, sig);
+      const f = friendsPush.friends.find(x => x.uid === uid);
+      const nick = String(p.nick || (f && f.nick) || '친구');
+      if (f && f.notify === false) return;
+      let rawTitle, rawSub;
+      if (p.state === 'seated') {
+        const floor = Number(p.floor) || 1;
+        const seat = Number(p.seat) || 0;
+        const zoneName = String(p.zoneName || getCafeSeatType(seat || 1).name);
+        rawTitle = friendsSeatTitle(nick, floor, zoneName, seat);
+        rawSub = `${floor}층 ${zoneName} · ${seat}번 자리 · 눌러서 보기 →`;
+      } else {
+        rawTitle = `☕ ${nick}님이 카페에 들어왔어요`;
+        rawSub = '지금 카페 라운지에 입장했어요.';
+      }
+      friendsShowBanner({ uid, nick, state: p.state || 'lobby', floor: p.floor, seat: p.seat, zoneId: p.zoneId, sig, rawTitle, rawSub });
+      friendsPlayChime();
+    }
+    function friendsApplyDeepTarget(t) {
+      const seat = Number(t && t.seat) || 0;
+      const st = String((t && t.state) || '');
+      const nick = String((t && t.nick) || '');
+      if (seat) {
+        friendsFocusSeat(t.floor, seat, t.zoneId, {});
+        try { showToast(`${nick ? nick + '님이 계신 ' : ''}${seat}번 자리로 이동했어요.`); } catch (err) {}
+        return;
+      }
+      if (state.viewMode !== 'cafe') { try { applyViewMode('cafe', true); } catch (err) {} }
+      try { showToast(`${nick ? nick + '님이 ' : ''}${st === 'studio' ? '서재에 접속했어요' : '카페 라운지에 입장했어요'} ☕`); } catch (err) {}
+    }
+    function friendsParseDeepLink() {
+      try {
+        const q = new URLSearchParams(location.search || '');
+        if (!q.has('seat') && !q.has('zone')) return;
+        const seat = Number(q.get('seat')) || 0;
+        const floor = Number(q.get('floor')) || 0;
+        const zone = String(q.get('zone') || '');
+        const st = (zone === 'lobby' || zone === 'studio') ? zone : (seat ? 'seated' : '');
+        if (!seat && !st) return;
+        try { history.replaceState(null, '', location.pathname + location.hash); } catch (err) {}
+        setTimeout(() => { try { friendsApplyDeepTarget({ floor, seat, zoneId: zone, state: st, nick: '' }); } catch (err) {} }, 1600);
+      } catch (err) {}
+    }
+
+    /* ---------- 친구 패널 ---------- */
+    function friendsHereList() {
+      const room = cafeLobbyRoom();
+      if (!room || !Array.isArray(room.seats)) return [];
+      const guestByUid = new Map();
+      (cafeLobbySeatDocs || []).forEach(entry => {
+        const d = entry.data || {};
+        const uid = String(d.uid || entry.id || '');
+        if (uid) guestByUid.set(uid, d.guest === true);
+      });
+      const out = [];
+      room.seats.forEach(st => {
+        const occ = st.occupant;
+        if (!occ || occ.isUser || !occ.isLiveTab || !occ.uid) return;
+        const uid = String(occ.uid);
+        if (uid === friendsMyUid()) return;
+        if (guestByUid.get(uid) === true) return;   // 비로그인 게스트는 친구 대상이 아니에요
+        const seatNum = Number(st.seatNumber);
+        const floor = cafeFloorOfSeat(seatNum);
+        const type = getCafeSeatType(seatNum);
+        out.push({ uid, nick: String(occ.nickname || '카페회원').slice(0, 24), floor, seat: seatNum, label: `${floor}층 ${type.name} · ${seatNum}번 자리` });
+      });
+      return out;
+    }
+    function friendsRenderPanel() {
+      if (!friendsPush.panelOpen) return;
+      const guestBox = document.getElementById('friends-guest');
+      const bodyBox = document.getElementById('friends-body');
+      const member = friendsIsMember();
+      if (guestBox) guestBox.classList.toggle('hidden', member);
+      if (bodyBox) bodyBox.classList.toggle('hidden', !member);
+      if (!member) return;
+      const me = friendsPush.apiMe || {};
+      const codeEl = document.getElementById('friends-my-code');
+      if (codeEl) codeEl.textContent = me.code || '·······';
+
+      // 받은 요청
+      const inc = friendsPush.incoming || [];
+      const incBlock = document.getElementById('friends-incoming-block');
+      if (incBlock) incBlock.classList.toggle('hidden', !inc.length);
+      const incEl = document.getElementById('friends-incoming');
+      if (incEl) incEl.innerHTML = inc.map(r => `
+        <div class="fr-row">
+          <span class="fr-ava" aria-hidden="true">👤</span>
+          <span class="fr-copy"><b>${escapeHtml(r.nick || '카페회원')}</b><small>친구 코드 ${escapeHtml(r.code || '—')}</small></span>
+          <span class="fr-row-actions">
+            <button type="button" class="fr-btn fr-btn-primary fr-btn-sm" data-fr-action="accept" data-uid="${escapeHtml(r.uid)}">수락</button>
+            <button type="button" class="fr-btn fr-btn-sm" data-fr-action="decline" data-uid="${escapeHtml(r.uid)}">거절</button>
+          </span>
+        </div>`).join('');
+
+      // 보낸 요청
+      const out = friendsPush.outgoing || [];
+      const outBlock = document.getElementById('friends-outgoing-block');
+      if (outBlock) outBlock.classList.toggle('hidden', !out.length);
+      const outEl = document.getElementById('friends-outgoing');
+      if (outEl) outEl.innerHTML = out.map(r => `
+        <div class="fr-row">
+          <span class="fr-ava" aria-hidden="true">⏳</span>
+          <span class="fr-copy"><b>${escapeHtml(r.nick || '카페회원')}</b><small>수락을 기다리는 중 · 코드 ${escapeHtml(r.code || '—')}</small></span>
+          <span class="fr-row-actions">
+            <button type="button" class="fr-btn fr-btn-sm" data-fr-action="cancel" data-uid="${escapeHtml(r.uid)}">요청 취소</button>
+          </span>
+        </div>`).join('');
+
+      // 내 친구
+      const friends = friendsPush.friends || [];
+      const onlineN = friends.filter(f => f.online).length;
+      const countEl = document.getElementById('friends-count');
+      if (countEl) countEl.textContent = friends.length ? `${friends.length}명 · 지금 ${onlineN}명 접속 중` : '';
+      const listEl = document.getElementById('friends-list');
+      if (listEl) {
+        if (!friends.length) {
+          listEl.innerHTML = '<p class="fr-empty">아직 친구가 없어요. 위에서 친구 코드나 이메일로 요청을 보내거나, 지금 카페에 있는 회원에게 바로 요청해 보세요.</p>';
+        } else {
+          listEl.innerHTML = friends.map(f => {
+            const online = Boolean(f.online);
+            const seated = online && f.state === 'seated';
+            const ico = seated ? '🪑' : (online ? '☕' : '💤');
+            const status = online ? String(f.statusText || '입장 중') : '오프라인';
+            const confirming = friendsPush.confirmRemove && friendsPush.confirmRemove.uid === f.uid && friendsPush.confirmRemove.until > Date.now();
+            return `
+            <div class="fr-row fr-friend-row ${online ? 'is-online' : 'is-offline'}" data-fr-uid="${escapeHtml(f.uid)}">
+              <span class="fr-ava fr-ava-state ${online ? 'is-on' : ''}" aria-hidden="true">${ico}</span>
+              <span class="fr-copy">
+                <b>${escapeHtml(f.nick || '친구')}</b>
+                <small class="${online ? 'fr-status-online' : ''}">${escapeHtml(status)}</small>
+              </span>
+              <span class="fr-row-actions">
+                ${seated ? `<button type="button" class="fr-btn fr-btn-sm fr-btn-view" data-fr-action="view" data-uid="${escapeHtml(f.uid)}">자리 보기</button>` : ''}
+                <button type="button" class="fr-toggle ${f.notify !== false ? 'is-on' : ''}" data-fr-action="notify" data-uid="${escapeHtml(f.uid)}" aria-pressed="${f.notify !== false ? 'true' : 'false'}" title="이 친구의 입장·착석 알림">${f.notify !== false ? '🔔 알림' : '🔕 끔'}</button>
+                <button type="button" class="fr-btn fr-btn-sm fr-btn-danger" data-fr-action="remove" data-uid="${escapeHtml(f.uid)}">${confirming ? '정말 삭제?' : '삭제'}</button>
+              </span>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      // 지금 카페에 있는 회원 (같은 카페에 앉아 있으면 바로 친구 요청)
+      const here = friendsHereList();
+      const hereBlock = document.getElementById('friends-here-block');
+      if (hereBlock) hereBlock.classList.toggle('hidden', !here.length);
+      const hereEl = document.getElementById('friends-here');
+      if (hereEl) {
+        const friendSet = new Set(friends.map(f => f.uid));
+        const outSet = new Set((friendsPush.outgoing || []).map(r => r.uid));
+        const inSet = new Set((friendsPush.incoming || []).map(r => r.uid));
+        hereEl.innerHTML = here.map(h => {
+          let action = `<button type="button" class="fr-btn fr-btn-sm fr-btn-primary" data-fr-action="request-uid" data-uid="${escapeHtml(h.uid)}" data-nick="${escapeHtml(h.nick)}">친구 요청</button>`;
+          if (friendSet.has(h.uid)) action = '<span class="fr-tag">친구</span>';
+          else if (outSet.has(h.uid)) action = '<span class="fr-tag">요청 보냄</span>';
+          else if (inSet.has(h.uid)) action = `<button type="button" class="fr-btn fr-btn-sm fr-btn-primary" data-fr-action="accept" data-uid="${escapeHtml(h.uid)}">수락하기</button>`;
+          return `
+          <div class="fr-row">
+            <span class="fr-ava" aria-hidden="true">${friendSet.has(h.uid) ? '🤝' : '🪑'}</span>
+            <span class="fr-copy"><b>${escapeHtml(h.nick)}</b><small>${escapeHtml(h.label)}</small></span>
+            <span class="fr-row-actions">${action}</span>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function friendsUpdateHeaderBadge() {
+      const badge = document.getElementById('friends-badge');
+      const btn = document.getElementById('btn-friends');
+      const n = (friendsPush.incoming || []).length;
+      if (badge) {
+        badge.textContent = n > 99 ? '99+' : String(n);
+        badge.classList.toggle('hidden', !(n > 0));
+      }
+      if (btn) {
+        const on = (friendsPush.friends || []).filter(f => f.online).length;
+        const total = (friendsPush.friends || []).length;
+        const tip = n > 0 ? `친구 요청 ${n}건 · 친구 ${on}/${total}명 접속 중` : (total ? `친구 ${on}/${total}명 접속 중` : '친구 · 입장 알림 · 잠금화면 웹 푸시');
+        btn.title = tip;
+        btn.setAttribute('aria-label', '친구 — ' + tip);
+      }
+    }
+
+    function friendsOpenPanel() {
+      friendsPush.panelOpen = true;
+      const modal = document.getElementById('modal-friends');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+      friendsPush.testResult = null;
+      friendsRenderPanel();
+      try { friendsPushRefreshState(); } catch (err) {}
+      if (friendsIsMember()) {
+        friendsEnsureSw().then(() => friendsPushRefreshState()).catch(() => {});
+        friendsRefreshList({ silent: false }).then(() => { try { friendsPushRefreshState(); } catch (err) {} }).catch(() => {});
+      }
+    }
+    function friendsClosePanel() {
+      friendsPush.panelOpen = false;
+      const modal = document.getElementById('modal-friends');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+    function friendsRequireMember() {
+      friendsClosePanel();
+      try { openAccountModal(); } catch (err) {}
+      try { showToast('카페회원으로 로그인하면 친구 기능을 쓸 수 있어요.'); } catch (err) {}
+    }
+
+    function friendsSetAddMsg(text, ok) {
+      const msg = document.getElementById('friends-add-msg');
+      if (!msg) return;
+      msg.textContent = text || '';
+      msg.classList.toggle('is-ok', Boolean(text && ok));
+      msg.classList.toggle('is-err', Boolean(text && !ok));
+    }
+    async function friendsAddFromInput() {
+      if (friendsPush.addBusy) return;
+      if (!friendsIsMember()) { friendsRequireMember(); return; }
+      const input = document.getElementById('friends-add-input');
+      const q = String((input && input.value) || '').trim();
+      if (!q) { friendsSetAddMsg('이메일이나 친구 코드를 입력해 주세요.', false); if (input) input.focus(); return; }
+      if (q.indexOf('@') !== -1 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q)) { friendsSetAddMsg('이메일 형식이 올바르지 않아요.', false); return; }
+      friendsPush.addBusy = true;
+      const btn = document.getElementById('friends-add-btn');
+      if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+      friendsSetAddMsg('', false);
+      try {
+        const r = await friendsApi('POST', '/push/friends/request', q.indexOf('@') !== -1 ? { email: q } : { code: q });
+        if (input) input.value = '';
+        const tn = (r.target && r.target.nick) || '친구';
+        if (r.autoAccepted) friendsSetAddMsg(`🎉 ${tn}님과 바로 친구가 됐어요!`, true);
+        else friendsSetAddMsg(`친구 요청을 보냈어요. ${tn}님이 수락하면 친구가 돼요.`, true);
+        await friendsRefreshList({ silent: true });
+      } catch (err) {
+        friendsSetAddMsg(friendsApiErrorText(err), false);
+      } finally {
+        friendsPush.addBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = '요청'; }
+      }
+    }
+    async function friendsRequestUid(uid, nick) {
+      if (!uid) return;
+      try {
+        const r = await friendsApi('POST', '/push/friends/request', { uid });
+        if (r.autoAccepted) showToast(`🎉 ${nick || (r.target && r.target.nick) || '친구'}님과 바로 친구가 됐어요!`);
+        else showToast(`${nick || (r.target && r.target.nick) || '친구'}님에게 친구 요청을 보냈어요.`);
+        await friendsRefreshList({ silent: true });
+      } catch (err) { showToast(friendsApiErrorText(err)); }
+    }
+
+    async function friendsPanelAction(action, uid, nick) {
+      if (!uid && action !== 'copy-code') return;
+      try {
+        if (action === 'accept') {
+          await friendsApi('POST', '/push/friends/accept', { uid });
+          const f = (friendsPush.incoming || []).find(x => x.uid === uid);
+          showToast(`🤝 ${(f && f.nick) || nick || '친구'}님과 친구가 됐어요! 이제 서로 입장·착석 알림을 받아요.`);
+          await friendsRefreshList({ silent: true });
+        } else if (action === 'decline') {
+          await friendsApi('POST', '/push/friends/decline', { uid });
+          showToast('친구 요청을 거절했어요.');
+          await friendsRefreshList({ silent: true });
+        } else if (action === 'cancel') {
+          await friendsApi('POST', '/push/friends/cancel', { uid });
+          showToast('보낸 친구 요청을 취소했어요.');
+          await friendsRefreshList({ silent: true });
+        } else if (action === 'notify') {
+          const f = (friendsPush.friends || []).find(x => x.uid === uid);
+          if (!f) return;
+          const next = !(f.notify !== false);
+          await friendsApi('POST', '/push/friends/notify', { uid, on: next });
+          f.notify = next;
+          showToast(next ? `${f.nick || '친구'}님 알림을 켰어요.` : `${f.nick || '친구'}님 알림을 껐어요.`);
+          friendsRenderPanel();
+        } else if (action === 'remove') {
+          const f = (friendsPush.friends || []).find(x => x.uid === uid);
+          const c = friendsPush.confirmRemove;
+          if (!c || c.uid !== uid || c.until <= Date.now()) {
+            friendsPush.confirmRemove = { uid, until: Date.now() + 4000 };
+            friendsRenderPanel();
+            setTimeout(() => { if (friendsPush.confirmRemove && friendsPush.confirmRemove.uid === uid) { friendsPush.confirmRemove = null; if (friendsPush.panelOpen) friendsRenderPanel(); } }, 4100);
+            return;
+          }
+          friendsPush.confirmRemove = null;
+          await friendsApi('POST', '/push/friends/remove', { uid });
+          friendsPush.lastNotified.delete(uid);
+          showToast(`${(f && f.nick) || '친구'}님을 친구 목록에서 삭제했어요.`);
+          await friendsRefreshList({ silent: true });
+        } else if (action === 'view') {
+          const f = (friendsPush.friends || []).find(x => x.uid === uid);
+          if (f && f.online && f.state === 'seated') friendsFocusSeat(f.floor, f.seat, f.zoneId, { nick: f.nick });
+        } else if (action === 'request-uid') {
+          await friendsRequestUid(uid, nick);
+        } else if (action === 'copy-code') {
+          const code = String((friendsPush.apiMe && friendsPush.apiMe.code) || '');
+          if (!code) return;
+          let copied = false;
+          try { await navigator.clipboard.writeText(code); copied = true; } catch (err) { copied = false; }
+          if (!copied) {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.select(); copied = document.execCommand('copy'); ta.remove();
+            } catch (err) { copied = false; }
+          }
+          const btn = document.getElementById('friends-code-copy');
+          if (btn) { btn.textContent = copied ? '복사됨!' : '직접 복사해 주세요'; setTimeout(() => { btn.textContent = '복사'; }, 1600); }
+          if (copied) showToast('친구 코드를 복사했어요. 친구에게 보내 주세요.');
+        }
+      } catch (err) {
+        showToast(friendsApiErrorText(err));
+        try { await friendsRefreshList({ silent: true }); } catch (e) {}
+      }
+    }
+
+    /* ---------- 웹 푸시 구독 (PWA · VAPID) ---------- */
+    function friendsIsIOS() {
+      const ua = navigator.userAgent || '';
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints) > 1);
+    }
+    function friendsIsStandalone() {
+      try { return window.navigator.standalone === true || Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch (err) { return false; }
+    }
+    function friendsPushSupported() {
+      return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+    }
+    function friendsUrlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = atob(base64);
+      const out = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+    async function friendsEnsureSw() {
+      if (!('serviceWorker' in navigator)) return null;
+      if (friendsPush.reg) return friendsPush.reg;
+      const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      friendsPush.reg = reg;
+      return reg;
+    }
+    function friendsSetPushMsg(text, ok) {
+      friendsPush.testResult = text ? { text, ok: Boolean(ok) } : null;
+      const msg = document.getElementById('friends-push-msg');
+      if (!msg) return;
+      msg.textContent = text || '';
+      msg.classList.toggle('is-ok', Boolean(text && ok));
+      msg.classList.toggle('is-err', Boolean(text && !ok));
+    }
+    async function friendsPushRefreshState() {
+      const statusEl = document.getElementById('friends-push-status');
+      if (!statusEl) return;
+      const enableBtn = document.getElementById('friends-push-enable');
+      const testBtn = document.getElementById('friends-push-test');
+      const iosGuide = document.getElementById('friends-ios-guide');
+      const isIOS = friendsIsIOS(), standalone = friendsIsStandalone(), supported = friendsPushSupported();
+      const showIosGuide = isIOS && !standalone;
+      if (iosGuide) iosGuide.classList.toggle('hidden', !showIosGuide);
+      let sub = null;
+      if (supported) {
+        try {
+          let reg = friendsPush.reg;
+          if (!reg && navigator.serviceWorker.getRegistration) reg = await navigator.serviceWorker.getRegistration('./');
+          if (reg) { friendsPush.reg = reg; sub = await reg.pushManager.getSubscription(); }
+        } catch (err) { sub = null; }
+      }
+      friendsPush.sub = sub || null;
+      let text = '', showEnable = true, label = '🔔 이 기기에서 알림 받기';
+      if (showIosGuide) {
+        text = '아이폰은 아래 안내대로 홈 화면에 추가한 ‘서재 카페’ 앱에서 알림을 켤 수 있어요.';
+        showEnable = false;
+      } else if (!supported) {
+        text = '이 브라우저는 잠금화면 웹 푸시를 지원하지 않아요. (Chrome·Edge·Safari 최신 버전, 아이폰은 홈 화면에 추가한 앱에서)';
+        showEnable = false;
+      } else if (Notification.permission === 'denied') {
+        text = '이 기기의 알림 권한이 꺼져 있어요. 브라우저(아이폰은 설정 → 알림 → 서재 카페)에서 알림을 허용해 주세요.';
+        showEnable = false;
+      } else if (sub) {
+        text = '✅ 이 기기는 알림을 받을 수 있어요. 카페를 닫아 두거나 잠금화면이어도 친구 소식이 도착해요.';
+        label = '🔕 이 기기 알림 끄기';
+      } else {
+        text = Notification.permission === 'granted'
+          ? '알림 권한은 허용됐어요. 아래 버튼을 누르면 이 기기를 등록해요.'
+          : '아직 이 기기는 알림을 받지 않아요. 아래 버튼을 눌러 잠금화면 알림을 켜 보세요.';
+      }
+      statusEl.textContent = text;
+      if (enableBtn) { enableBtn.classList.toggle('hidden', !showEnable); enableBtn.textContent = label; enableBtn.disabled = friendsPush.pushBusy; }
+      if (testBtn) testBtn.classList.toggle('hidden', !(sub && supported));
+                                      if (friendsPush.testResult) {
+        const msg = document.getElementById('friends-push-msg');
+        if (msg) { msg.textContent = friendsPush.testResult.text; msg.classList.toggle('is-ok', friendsPush.testResult.ok); msg.classList.toggle('is-err', !friendsPush.testResult.ok); }
+      }
+    }
+    async function friendsTogglePushEnable() {
+      if (friendsPush.pushBusy) return;
+      if (!friendsIsMember()) { friendsRequireMember(); return; }
+      friendsPush.pushBusy = true;
+      friendsSetPushMsg('', false);
+      try {
+        if (friendsPush.sub) {
+          const endpoint = friendsPush.sub.endpoint;
+          try { await friendsApi('POST', '/push/unsubscribe', { endpoint }); } catch (err) {}
+          try { await friendsPush.sub.unsubscribe(); } catch (err) {}
+          friendsPush.sub = null;
+          friendsSetPushMsg('이 기기의 잠금화면 알림을 껐어요.', true);
+        } else {
+          if (!friendsPushSupported()) { await friendsPushRefreshState(); return; }
+          const perm = await Notification.requestPermission();
+          if (perm !== 'granted') {
+            friendsSetPushMsg('알림 권한이 허용되지 않아요. 주소창 옆 사이트 설정(또는 아이폰 설정)에서 알림을 허용해 주세요.', false);
+            await friendsPushRefreshState();
+            return;
+          }
+          const reg = await friendsEnsureSw();
+          await navigator.serviceWorker.ready;
+          const vapidRes = await fetch(friendsWorkerUrl('/push/vapid-public-key'), { cache: 'no-store' }).then(r => r.json());
+          if (!vapidRes || !vapidRes.key) { friendsSetPushMsg('알림 서버 설정이 아직 준비되지 않았어요. 잠시 뒤 다시 시도해 주세요.', false); return; }
+          const appKey = friendsUrlBase64ToUint8Array(vapidRes.key);
+          let sub = await reg.pushManager.getSubscription();
+          if (sub) {
+            let same = true;
+            try {
+              const cur = sub.options && sub.options.applicationServerKey;
+              if (cur) { const a = new Uint8Array(cur); same = a.length === appKey.length && a.every((v, i) => v === appKey[i]); }
+            } catch (err) { same = true; }
+            if (!same) { try { await sub.unsubscribe(); } catch (err) {} sub = null; }
+          }
+          if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+          const j = sub.toJSON();
+          await friendsApi('POST', '/push/subscribe', { subscription: { endpoint: j.endpoint, keys: j.keys || {} }, ua: String(navigator.userAgent || '').slice(0, 180) });
+          friendsPush.sub = sub;
+          friendsSetPushMsg('🔔 이 기기에서 잠금화면·상태 표시줄 알림을 받을 준비가 됐어요. ‘테스트 알림 보내기’로 확인해 보세요.', true);
+        }
+      } catch (err) {
+        const code = String((err && err.code) || '');
+        if (code === 'member_only') friendsSetPushMsg('카페회원만 알림을 받을 수 있어요.', false);
+        else friendsSetPushMsg('알림 설정 중 문제가 생겼어요. ' + (code || (err && err.message) || '잠시 뒤 다시 시도해 주세요.'), false);
+      } finally {
+        friendsPush.pushBusy = false;
+        try { await friendsPushRefreshState(); } catch (err) {}
+        friendsRefreshList({ silent: true }).catch(() => {});
+      }
+    }
+    async function friendsTestPush() {
+      if (!friendsPush.sub) return;
+      friendsSetPushMsg('테스트 알림을 보내는 중…', true);
+      try {
+        const r = await friendsApi('POST', '/push/test', {});
+        const okN = (r.results || []).filter(x => x && x.ok).length;
+        if (okN > 0) friendsSetPushMsg('🔔 테스트 알림을 보냈어요! 잠금화면·알림센터·상태 표시줄에서 확인해 보세요. (앱이 화면에 떠 있으면 상단 배너로 보여요)', true);
+        else friendsSetPushMsg('알림을 보내지 못했어요. 기기 구독이 만료됐을 수 있어요. 알림을 껐다가 다시 켜 보세요.', false);
+      } catch (err) { friendsSetPushMsg(friendsApiErrorText(err), false); }
+    }
+
+    /* ---------- 회원 상태 변화 · 주기 확인 ---------- */
+    function friendsOnMemberEnter() {
+      friendsPush.loaded = false;
+      friendsPush.baselineUid = '';
+      friendsPush.presenceSig = '';
+      friendsPush.presenceAt = 0;
+      friendsPush.lastNotified = new Map();
+      friendsPush.friends = []; friendsPush.incoming = []; friendsPush.outgoing = []; friendsPush.apiMe = null;
+      friendsPush.testResult = null;
+      friendsEnsureSw().then(() => friendsPushRefreshState()).catch(() => {});
+      friendsRefreshList({ silent: true });
+      setTimeout(() => { try { friendsPresenceTick(true); } catch (err) {} }, 900);
+      friendsUpdateHeaderBadge();
+      if (friendsPush.panelOpen) friendsRenderPanel();
+    }
+    function friendsOnMemberLeave() {
+      const token = friendsPush.tokenCache;
+      const sub = friendsPush.sub;
+      if (sub) {
+        try {
+          fetch(friendsWorkerUrl('/push/unsubscribe'), {
+            method: 'POST', keepalive: true,
+            headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+            body: JSON.stringify({ endpoint: sub.endpoint })
+          }).catch(() => {});
+        } catch (err) {}
+        try { sub.unsubscribe().catch(() => {}); } catch (err) {}
+      }
+      friendsPush.sub = null;
+      friendsPush.tokenCache = '';
+      friendsPush.loaded = false;
+      friendsPush.baselineUid = '';
+      friendsPush.apiMe = null;
+      friendsPush.friends = []; friendsPush.incoming = []; friendsPush.outgoing = [];
+      friendsPush.presenceSig = ''; friendsPush.presenceAt = 0;
+      friendsPush.lastNotified = new Map();
+      friendsPush.testResult = null;
+      friendsUpdateHeaderBadge();
+      if (friendsPush.panelOpen) friendsRenderPanel();
+      friendsPushRefreshState().catch(() => {});
+    }
+    function friendsTick() {
+      const member = friendsIsMember();
+      if (member !== friendsPush.lastKnownMember) {
+        const was = friendsPush.lastKnownMember;
+        friendsPush.lastKnownMember = member;
+        if (member) friendsOnMemberEnter();
+        else if (was) friendsOnMemberLeave();
+      }
+      if (member) friendsPresenceTick(false);
+    }
+
+    function friendsInit() {
+      friendsLoadSoundPref();
+      const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+      on('btn-friends', 'click', friendsOpenPanel);
+      on('friends-close', 'click', friendsClosePanel);
+      on('friends-guest-login', 'click', friendsRequireMember);
+      on('friends-code-copy', 'click', () => friendsPanelAction('copy-code', ''));
+      on('friends-add-btn', 'click', friendsAddFromInput);
+      on('friends-add-input', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); friendsAddFromInput(); } });
+      on('friends-push-enable', 'click', friendsTogglePushEnable);
+      on('friends-push-test', 'click', friendsTestPush);
+      on('friends-sound-toggle', 'change', (e) => {
+        friendsSaveSoundPref(Boolean(e.target && e.target.checked));
+        if (friendsPush.soundOn) friendsPlayChime();
+      });
+      const modal = document.getElementById('modal-friends');
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) { friendsClosePanel(); return; }
+          const btn = e.target.closest && e.target.closest('[data-fr-action]');
+          if (!btn) return;
+          e.preventDefault();
+          friendsPanelAction(btn.dataset.frAction, btn.dataset.uid || '', btn.dataset.nick || '');
+        });
+      }
+      const layer = document.getElementById('friends-toast-layer');
+      if (layer) {
+        layer.addEventListener('click', (e) => {
+          const toast = e.target.closest && e.target.closest('.fr-toast');
+          if (!toast) return;
+          if (e.target.closest('[data-fr-dismiss]')) { friendsDismissToast(toast); return; }
+          const st = toast.dataset.frState || '';
+          const floor = Number(toast.dataset.frFloor) || 0;
+          const seat = Number(toast.dataset.frSeat) || 0;
+          const zone = toast.dataset.frZone || '';
+          const nick = toast.dataset.frNick || '';
+          friendsDismissToast(toast);
+          if (st === 'notice') return;
+          if (st === 'seated' && seat) { try { friendsFocusSeat(floor, seat, zone, { nick }); } catch (err) {} }
+          else if (state.viewMode !== 'cafe') { try { applyViewMode('cafe', true); } catch (err) {} }
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && friendsPush.panelOpen) friendsClosePanel();
+      });
+      ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, friendsUnlockAudio, { passive: true }));
+      if ('serviceWorker' in navigator) {
+        try {
+          navigator.serviceWorker.addEventListener('message', (event) => {
+            const msg = event.data || {};
+            if (msg.type === 'observercafe-friend-push') { try { friendsHandleSwPush(msg.payload || {}); } catch (err) {} }
+            else if (msg.type === 'observercafe-open-seat') { try { friendsApplyDeepTarget(msg); } catch (err) {} }
+          });
+        } catch (err) {}
+      }
+      window.addEventListener('pagehide', () => { try { friendsPresenceOffline(); } catch (err) {} });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') setTimeout(() => { try { friendsPresenceTick(true); } catch (err) {} }, 500);
+      });
+      window.addEventListener('online', () => { setTimeout(() => { try { friendsPresenceTick(true); } catch (err) {} }, 900); });
+      setInterval(() => {
+        try { friendsTick(); } catch (err) {}
+        if (document.visibilityState !== 'visible') return;
+        if (!friendsIsMember() || !serverReady) return;
+        const now = Date.now();
+        if ((friendsPush.panelOpen || friendsPush.friends.length > 0) && now - friendsPush.lastListAt > 9000) {
+          friendsRefreshList({ silent: false }).catch(() => {});
+        }
+      }, 1000);
+      setTimeout(() => { try { friendsParseDeepLink(); } catch (err) {} }, 1600);
+    }
+    try { friendsInit(); } catch (err) { console.warn('친구 기능 초기화 실패:', err); }
+
+    window.__seojaeFriends = {
+      get state() { return { member: friendsIsMember(), loaded: friendsPush.loaded, panelOpen: friendsPush.panelOpen, me: friendsPush.apiMe, friends: friendsPush.friends, incoming: friendsPush.incoming, outgoing: friendsPush.outgoing, subCount: friendsPush.subCount, configured: friendsPush.configured, hasLocalSub: Boolean(friendsPush.sub), presenceSig: friendsPush.presenceSig, soundOn: friendsPush.soundOn, lastNotified: Object.fromEntries(friendsPush.lastNotified) }; },
+      open() { friendsOpenPanel(); },
+      close() { friendsClosePanel(); },
+      refresh() { return friendsRefreshList({ silent: false }); },
+      focusSeat(floor, seat, zoneId) { friendsFocusSeat(floor, seat, zoneId || ''); },
+      simulatePush(payload) { friendsHandleSwPush(payload || {}); },
+      chime() { friendsPlayChime(); },
+      presenceNow() { return friendsPresenceSnapshot(); },
+      pushState() { return friendsPushRefreshState(); },
+      idToken() { return friendsIdToken(false); }
+    };
 
     bootApp().catch(err => {
       console.warn('부트스트랩 실패:', err);
