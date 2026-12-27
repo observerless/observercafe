@@ -3828,6 +3828,13 @@
         <!-- 우측: 카페 라운지 전환 버튼 + 저장소 + 그리기 + 감성 효과 -->
         <div class="flex items-center gap-1 sm:gap-1.5">
           <!-- 계정: 게스트 모드 / 이메일 계정으로 다른 기기와 원고 이어쓰기 -->
+          <!-- 미래 우체국 — 미래의 나에게 편지 보내기 -->
+          <button id="btn-postbox" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="미래 우체국 — 미래의 나에게 편지 보내기" aria-haspopup="dialog" aria-controls="modal-postbox" aria-label="미래 우체국">
+            <span aria-hidden="true">📮</span>
+            <span class="hidden sm:inline whitespace-nowrap">우체국</span>
+            <span id="postbox-badge" class="pb-badge hidden">0</span>
+          </button>
+
           <!-- 친구 · 입장 알림 · 잠금화면 웹 푸시 -->
           <button id="btn-friends" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="친구 · 입장 알림 · 잠금화면 웹 푸시" aria-haspopup="dialog" aria-controls="modal-friends" aria-label="친구">
             <span aria-hidden="true">👥</span>
@@ -4168,6 +4175,7 @@
             <div class="mobile-room-grid" id="mobile-room-grid"></div>
             <button type="button" id="mobile-library-open" class="mobile-library-open" data-library-open aria-label="『觀察者』 서고 열기 — 라운지 02 책장에서 발행한 잡지 28권과 신문 23호를 꺼내 봅니다"><span class="mlo-icon" aria-hidden="true">📖</span><span class="mlo-copy"><b>書架 · 『觀察者』 서고</b><small>라운지 02 책장 — 잡지 28권 · 신문 23호</small></span><span class="mlo-arrow">열기 →</span></button>
             <button type="button" id="mobile-pc-open" class="mobile-pc-open" data-pc-open aria-label="공용 PC 열기 — 3D와 map 앱을 실행합니다"><span class="mpc-icon" aria-hidden="true">🖥️</span><span class="mpc-copy"><b>공용 PC</b><small>라운지 1·2층 우측 자리 — 3D · map</small></span><span class="mpc-arrow">열기 →</span></button>
+            <button type="button" id="mobile-postbox-open" class="mobile-pc-open mobile-postbox-open" data-postbox-open aria-label="미래 우체국 열기 — 미래의 나에게 편지를 보내요"><span class="mpc-icon" aria-hidden="true">📮</span><span class="mpc-copy"><b>미래 우체국</b><small>미래의 나에게 편지 — 약속한 날 내 이메일로 도착</small></span><span class="mpc-arrow">열기 →</span></button>
           </div>
           <div id="mobile-room-detail" class="mobile-room-detail hidden" aria-label="선택한 공간의 사람들">
             <div class="mobile-room-detail-head">
@@ -4216,6 +4224,7 @@
                 <div class="fp-zone-head"><span class="fp-zone-title">06</span></div>
                 <div id="fp-triple-seats" class="fp-three-clusters fp-zone-furniture"></div>
               </article>
+              <button type="button" class="fp-postbox" id="fp-postbox" data-postbox-open title="미래 우체국 — 미래의 나에게 편지 보내기" aria-label="미래 우체국 열기 — 미래의 나에게 편지를 보내요"><span class="fp-postbox-tag" aria-hidden="true">📮 <b>미래 우체국</b></span></button>
               <i class="px-prop s-plantTL"></i><i class="px-prop s-plantTR"></i><i class="px-prop s-clock"></i><i class="px-prop s-plantL"></i><i class="px-prop s-barrelL"></i><i class="px-prop s-lampR"></i><i class="px-prop s-plantR"></i><i class="px-prop s-barrelR"></i>
               <div class="fp-cat-layer" aria-hidden="true">
                 <div class="fp-cat" id="fp-cat-1" data-cat="1"><i class="fp-cat-sprite"></i><span class="fp-cat-bubble"></span></div>
@@ -5430,6 +5439,208 @@
             <p id="friends-push-msg" class="fr-msg" role="status"></p>
             <label class="fr-sound-toggle"><input id="friends-sound-toggle" type="checkbox" checked /> <span>앱 안에서 친구 알림이 오면 부드러운 알림음 재생</span></label>
             <p class="fr-push-note">앱을 닫아 두거나 화면이 잠겨 있을 때는 <b>잠금화면·알림센터</b>로, 카페가 화면에 떠 있을 때는 상단 배너로 알려 드려요. 서로 수락한 친구에게만, 같은 상태는 4분에 한 번만 알림이 가요.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style id="postbox-style">
+    /* ===================== 미래 우체국 (2026-12-27) ===================== */
+    #btn-postbox { position: relative; }
+    .pb-badge { position: absolute; top: -6px; right: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #B8392F; color: #fff; font: 800 9.5px/17px 'Inter', system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px var(--bg-surface-solid); pointer-events: none; }
+    .pb-badge.hidden { display: none; }
+
+    /* 1층 라운지 평면도 위 도트 우체통 — 좌석(1~6번)·책장·공용 PC·고양이를 가리지 않는 빈 바닥(1층 01 아래) */
+    .fp-postbox { position: absolute; left: 212px; top: 178px; z-index: 1; display: block; width: 42px; height: 66px; padding: 0; margin: 0; border: 0; border-radius: 0; background: url(images/postbox.png) center / 100% 100% no-repeat; image-rendering: pixelated; cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; transition: transform .16s ease, filter .16s ease; }
+    .fp-postbox:hover, .fp-postbox:focus-visible { outline: none; transform: translateY(-2px); filter: drop-shadow(0 0 5px rgba(255,206,110,.95)) brightness(1.07); }
+    .fp-postbox:active { transform: translateY(1px); }
+    .fp-postbox .fp-postbox-tag { position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; padding: 1px 6px; background: #fff6e4; color: var(--px-ink); border: 2px solid var(--px-ink); box-shadow: 2px 2px 0 rgba(58,42,34,.28); font: 800 9px/1.25 'Noto Sans KR', sans-serif; letter-spacing: -.02em; pointer-events: none; }
+    .fp-postbox .fp-postbox-tag b { color: #a4432c; font-weight: 900; }
+    .fp-postbox:hover .fp-postbox-tag, .fp-postbox:focus-visible .fp-postbox-tag { background: #ffe9b8; }
+
+    /* 모바일 라운지 바로가기 (mobile-pc-open 스타일 재사용) */
+    .mobile-postbox-open .mpc-icon { background: #f6d9d3; }
+    .mobile-postbox-open .mpc-arrow { background: #b8392f; }
+
+    /* 미래 우체국 모달 */
+    #modal-postbox { z-index: 2660; }
+    .pb-card { width: min(560px, calc(100vw - 20px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; overflow: hidden; background: #fffaf0; color: #3d2413; border: 2px solid #b98c56; border-radius: 22px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.5); }
+    .pb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px 9px; background: linear-gradient(180deg, #b8392f, #9c2d25); color: #fff6e4; }
+    .pb-kicker { font: 800 8.5px 'Inter', sans-serif; letter-spacing: .2em; opacity: .85; }
+    .pb-title { margin: 2px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: #fff6e4; }
+    .pb-head .acct-close { color: #fff6e4; background: rgba(255,246,228,.16); }
+    .pb-head .acct-close:hover { background: rgba(255,246,228,.3); }
+    .pb-tabs { display: flex; gap: 6px; padding: 7px 14px 0; background: #f7ebd2; border-bottom: 1.5px solid #d9c196; }
+    .pb-tabs.hidden { display: none; }
+    .pb-tab { position: relative; border: 1.5px solid #d8bf95; border-bottom: 0; background: #f1e2c2; color: #7a5a3a; border-radius: 12px 12px 0 0; padding: 6px 13px 5px; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .pb-tab.is-active { background: #fffaf0; color: #3d2413; border-color: #b98c56; box-shadow: inset 0 3px 0 #b8392f; }
+    .pb-tab-count { display: inline-block; margin-left: 4px; min-width: 16px; padding: 0 4px; border-radius: 999px; background: #b8392f; color: #fff6e4; font: 800 9.5px/16px 'Inter', sans-serif; text-align: center; }
+    .pb-tab-count.hidden { display: none; }
+    .pb-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; background: #fffaf0; }
+    .pb-scroll.hidden, .pb-block.hidden, .pb-pane.hidden, .pb-member.hidden { display: none; }
+
+    .pb-guest { align-items: center; text-align: center; padding: 22px 16px 20px; gap: 8px; border: 1.5px dashed #c9a26a; border-radius: 16px; background: #fff6e4; display: flex; flex-direction: column; }
+    .pb-guest.hidden { display: none !important; }
+    .pb-guest-ico { width: 54px; height: 54px; border-radius: 50%; background: #f6d9d3; display: flex; align-items: center; justify-content: center; font-size: 27px; }
+    .pb-guest strong { font-size: 14.5px; font-weight: 800; color: #3d2413; }
+    .pb-guest p { margin: 0; font-size: 11.5px; line-height: 1.65; color: #7a5a3a; word-break: keep-all; }
+
+    .pb-banner { border-radius: 11px; padding: 6px 10px; font-size: 11px; line-height: 1.5; word-break: keep-all; border: 1.5px solid #c9a26a; background: #f7ebd2; color: #6b4a2c; }
+    .pb-banner b { font-weight: 800; }
+    .pb-banner.is-ok { border-color: #7aa96b; background: #edf5e4; color: #2f5a2a; }
+    .pb-banner.is-warn { border-color: #d69a4a; background: #fdf0d6; color: #7a4a14; }
+
+    .pb-pane { display: flex; flex-direction: column; gap: 8px; }
+    .pb-pane.hidden { display: none; }
+    .pb-field { display: flex; flex-direction: column; gap: 4px; }
+    .pb-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 10.5px; font-weight: 800; color: #7a5a3a; letter-spacing: .02em; }
+    .pb-label em { font-style: normal; font-weight: 700; color: #a1876a; font-size: 10.5px; }
+    .pb-label em.is-over { color: #b8392f; }
+    .pb-to { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 11px; border: 1.5px solid #d8bf95; border-radius: 10px; background: #f7ebd2; flex-wrap: wrap; }
+    .pb-to b { font-size: 13px; font-weight: 800; color: #3d2413; word-break: break-all; }
+    .pb-to small { font-size: 10.5px; font-weight: 700; color: #7a5a3a; white-space: nowrap; }
+    .pb-input, #postbox-title-input, #postbox-deliver-at {
+      width: 100%; box-sizing: border-box; border: 1.5px solid #d8bf95; border-radius: 10px; background: #fffdf6; color: #3d2413; padding: 7px 10px; font-size: 13px; font-weight: 600; outline: none; font-family: inherit;
+    }
+    #postbox-title-input:focus, #postbox-body-input:focus, #postbox-deliver-at:focus { border-color: #b8392f; }
+    #postbox-title-input::placeholder, #postbox-body-input::placeholder { color: #b7a488; font-weight: 500; }
+    #postbox-body-input {
+      width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; border: 1.5px solid #d8bf95; border-radius: 10px; color: #3d2413; padding: 3px 11px; font-size: 13px; line-height: 26px; outline: none; font-family: inherit; font-weight: 500;
+      background-color: #fffdf6;
+      background-image: repeating-linear-gradient(180deg, transparent 0 25px, #efe3c8 25px 26px);
+      background-attachment: local;
+    }
+    .pb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pb-chip { border: 1.5px solid #d8bf95; background: #fffdf6; color: #6b4a2c; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: background .12s ease, border-color .12s ease, color .12s ease; -webkit-tap-highlight-color: transparent; }
+    .pb-chip:hover { background: #fff3d6; }
+    .pb-chip.is-active { border-color: #b8392f; background: #b8392f; color: #fff6e4; }
+    .pb-datetime-row { display: flex; flex-direction: column; gap: 3px; margin-top: 1px; }
+    .pb-hint { font-size: 9.5px; color: #a1876a; line-height: 1.4; }
+    .pb-arrive { border: 1.5px dashed #c9a26a; border-radius: 10px; padding: 5px 10px; background: #f7ebd2; color: #6b4a2c; font-size: 12px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+    .pb-arrive b { color: #3d2413; font-weight: 800; }
+    .pb-arrive .pb-dday { display: inline-block; padding: 0 6px; border-radius: 999px; background: #b8392f; color: #fff6e4; font: 800 11px/18px 'Inter', sans-serif; }
+    .pb-arrive.is-err { border-color: #d9657a; background: #fbe9e4; color: #a4332a; }
+
+    .pb-seal { display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; border: 1.5px solid #d8bf95; border-radius: 10px; background: #fffdf6; cursor: pointer; }
+    .pb-seal input { accent-color: #b8392f; width: 16px; height: 16px; margin-top: 2px; flex: 0 0 auto; }
+    .pb-seal span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .pb-seal b { font-size: 12.5px; font-weight: 800; color: #3d2413; }
+    .pb-seal small { font-size: 10.5px; color: #8a6a4a; line-height: 1.45; word-break: keep-all; }
+
+    .pb-btn { border: 1.5px solid #b98c56; background: #fffdf6; color: #4a2b16; border-radius: 11px; padding: 9px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: transform .12s ease, background .15s ease; -webkit-tap-highlight-color: transparent; }
+    .pb-btn:active { transform: scale(.98); }
+    .pb-btn:disabled { opacity: .55; cursor: progress; }
+    .pb-btn-primary { border-color: #6b3f22; background: #6b3f22; color: #fff6e4; }
+    .pb-btn-send { border: 2px solid #7d221b; background: linear-gradient(180deg, #c8402f, #a02e24); color: #fff6e4; font-size: 13.5px; padding: 9px 14px; border-radius: 12px; box-shadow: 0 3px 0 #5b3b36; letter-spacing: .01em; }
+    .pb-btn-send:active { transform: translateY(2px); box-shadow: 0 1px 0 #5b3b36; }
+    .pb-btn-sm { padding: 5px 10px; border-radius: 9px; font-size: 10.5px; }
+    .pb-btn-danger { border-color: #b8392f; background: #b8392f; color: #fff6e4; }
+    .pb-msg { margin: 0; font-size: 11.5px; line-height: 1.6; color: #7a5a3a; word-break: keep-all; font-weight: 700; }
+    .pb-msg:empty { display: none; }
+    .pb-msg.is-ok { color: #2f5a2a; }
+    .pb-msg.is-err { color: #b8392f; }
+
+    /* 보낸 편지함 */
+    .pb-sent-intro { margin: 0; font-size: 11px; line-height: 1.6; color: #8a6a4a; word-break: keep-all; }
+    .pb-list { display: flex; flex-direction: column; gap: 8px; }
+    .pb-empty { margin: 0; padding: 18px 12px; text-align: center; font-size: 12px; line-height: 1.7; color: #8a6a4a; border: 1.5px dashed #d8bf95; border-radius: 14px; word-break: keep-all; }
+    .pb-letter { border: 1.5px solid #d8bf95; border-radius: 14px; background: #fffdf6; overflow: hidden; }
+    .pb-letter.is-open { border-color: #b98c56; }
+    .pb-letter-head { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 12px 9px; cursor: pointer; color: inherit; font-family: inherit; }
+    .pb-letter-head:hover { background: #fdf5e3; }
+    .pb-status { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #f7ebd2; color: #7a5a3a; }
+    .pb-status.is-pending { background: #fdf0d6; color: #8a5a14; }
+    .pb-status.is-sent { background: #edf5e4; color: #2f5a2a; }
+    .pb-status.is-cancelled { background: #eee7dc; color: #8a7a66; }
+    .pb-status.is-failed { background: #fbe9e4; color: #a4332a; }
+    .pb-letter-title { font-size: 13.5px; font-weight: 800; color: #3d2413; word-break: break-word; }
+    .pb-letter-meta { font-size: 10.5px; color: #8a6a4a; line-height: 1.45; word-break: keep-all; }
+    .pb-letter-more { padding: 0 12px 10px; }
+    .pb-letter-paper { border: 1.5px solid #e2cfa8; border-radius: 10px; background: #fff8e8; padding: 10px 12px; background-image: repeating-linear-gradient(180deg, transparent 0 27px, #f1e6cc 27px 28px); background-attachment: local; }
+    .pb-letter-body { font-size: 13px; line-height: 28px; color: #3d2413; white-space: pre-wrap; word-break: break-word; }
+    .pb-letter-sent { display: block; margin-top: 8px; font-size: 10.5px; color: #8a6a4a; }
+    .pb-letter-locked { border: 1.5px dashed #c9a26a; border-radius: 10px; background: #f7ebd2; padding: 11px 12px; font-size: 12px; line-height: 1.65; color: #6b4a2c; font-weight: 700; word-break: keep-all; }
+    .pb-letter-loading { font-size: 11.5px; color: #8a6a4a; padding: 4px 2px; }
+    .pb-letter-actions { display: flex; justify-content: flex-end; padding: 0 12px 10px; }
+
+    @media (max-width: 640px) {
+      .pb-card { width: calc(100vw - 12px); max-height: calc(100dvh - 18px); border-radius: 18px; }
+      .pb-head { padding: 9px 13px 8px; }
+      .pb-title { font-size: 17px; }
+      .pb-tabs { padding: 6px 10px 0; }
+      .pb-tab { padding: 6px 11px 5px; font-size: 12px; }
+      .pb-scroll { padding: 9px 10px 11px; gap: 8px; }
+      #postbox-body-input { min-height: 108px; }
+      .pb-to { flex-direction: column; align-items: flex-start; gap: 2px; }
+    }
+  </style>
+
+  <!-- 미래 우체국 모달 (2026-12-27) -->
+  <div id="modal-postbox" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] items-center justify-center hidden">
+    <div class="pb-card" role="dialog" aria-modal="true" aria-labelledby="postbox-title">
+      <div class="pb-head">
+        <div>
+          <div class="pb-kicker">SEOJAE POST OFFICE · TO THE FUTURE</div>
+          <h3 id="postbox-title" class="pb-title">📮 미래 우체국</h3>
+        </div>
+        <button id="postbox-close" type="button" class="acct-close" aria-label="미래 우체국 창 닫기">✕</button>
+      </div>
+      <div class="pb-tabs" id="postbox-tabs" role="tablist" aria-label="미래 우체국">
+        <button type="button" class="pb-tab is-active" data-pb-tab="write" role="tab" aria-selected="true">✍️ 편지 쓰기</button>
+        <button type="button" class="pb-tab" data-pb-tab="sent" role="tab" aria-selected="false">📬 보낸 편지함 <span id="postbox-count" class="pb-tab-count hidden">0</span></button>
+      </div>
+      <div class="pb-scroll" id="postbox-scroll">
+        <div id="postbox-guest" class="pb-guest hidden">
+          <div class="pb-guest-ico" aria-hidden="true">📮</div>
+          <strong>카페회원만 미래의 나에게 편지를 보낼 수 있어요</strong>
+          <p>이메일 계정으로 카페회원 등록(로그인)하면 도착할 날짜를 골라 미래의 나에게 편지를 보내고, 약속한 날 내 이메일로 받아 볼 수 있어요.</p>
+          <button type="button" id="postbox-guest-login" class="pb-btn pb-btn-primary">☕ 카페회원 등록 / 로그인</button>
+        </div>
+
+        <div id="postbox-member" class="pb-member hidden">
+          <div id="postbox-status-banner" class="pb-banner" role="status">우체국 연결 상태를 확인하는 중…</div>
+
+          <div id="postbox-write" class="pb-pane">
+            <div class="pb-field">
+              <span class="pb-label">받는 사람</span>
+              <div class="pb-to"><b id="postbox-to-email">······</b><small>내 메일함으로 도착해요</small></div>
+            </div>
+            <label class="pb-field">
+              <span class="pb-label">제목</span>
+              <input id="postbox-title-input" type="text" maxlength="80" autocomplete="off" placeholder="미래의 나에게 보내는 편지" aria-label="편지 제목" />
+            </label>
+            <label class="pb-field">
+              <span class="pb-label">편지 내용 <em id="postbox-body-count">0 / 3000</em></span>
+              <textarea id="postbox-body-input" rows="6" maxlength="3000" autocomplete="off" placeholder="미래의 나에게 전하고 싶은 말을 천천히 적어 보세요…" aria-label="편지 내용"></textarea>
+            </label>
+            <div class="pb-field">
+              <span class="pb-label">도착 예정</span>
+              <div id="postbox-chips" class="pb-chips" role="group" aria-label="빠른 기간 선택">
+                <button type="button" class="pb-chip" data-pb-chip="1d">하루 뒤</button>
+                <button type="button" class="pb-chip" data-pb-chip="3d">3일 뒤</button>
+                <button type="button" class="pb-chip" data-pb-chip="7d">1주일 뒤</button>
+                <button type="button" class="pb-chip" data-pb-chip="30d">한 달 뒤</button>
+                <button type="button" class="pb-chip" data-pb-chip="100d">100일 뒤</button>
+                <button type="button" class="pb-chip" data-pb-chip="365d">1년 뒤</button>
+              </div>
+              <div class="pb-datetime-row">
+                <input id="postbox-deliver-at" type="datetime-local" step="60" aria-label="도착 예정 날짜·시간 (한국 시간)" />
+                <span class="pb-hint">직접 고르기 · 한국 시간(KST) 기준, 지금부터 10분 뒤 ~ 5년 안</span>
+              </div>
+              <div id="postbox-arrive-preview" class="pb-arrive">도착 예정 시간을 골라 주세요.</div>
+            </div>
+            <label class="pb-seal" for="postbox-sealed">
+              <input id="postbox-sealed" type="checkbox" checked />
+              <span><b>도착 전까지 내용 봉인하기</b><small>도착하기 전에는 보낸 편지함에서도 본문이 가려져요</small></span>
+            </label>
+            <button type="button" id="postbox-send" class="pb-btn pb-btn-send">📮 미래로 보내기</button>
+            <p id="postbox-send-msg" class="pb-msg" role="status"></p>
+          </div>
+
+          <div id="postbox-sent" class="pb-pane hidden">
+            <p class="pb-sent-intro">내가 미래의 나에게 보낸 편지예요. 봉인하지 않은 편지와 도착한 편지는 눌러서 펼쳐 읽을 수 있어요.</p>
+            <div id="postbox-list" class="pb-list"></div>
           </div>
         </div>
       </div>
@@ -24759,6 +24970,547 @@ ${navList}
       setTimeout(() => { try { friendsParseDeepLink(); } catch (err) {} }, 1600);
     }
     try { friendsInit(); } catch (err) { console.warn('친구 기능 초기화 실패:', err); }
+
+    /* ========================================================================
+       17. 미래 우체국 (2026-12-27)
+       ------------------------------------------------------------------------
+       - 1층 라운지 도트 우체통(images/postbox.png) · 상단 📮 우체국 버튼(PC·모바일)
+       - 카페회원(이메일 계정)만: 미래의 나에게 편지를 예약 → 약속한 날 내 이메일로 도착
+       - 서버: Cloudflare Worker(seojae-spell) /mail/* — 받는 주소는 토큰의 가입 이메일로 고정
+       - 발송 키(RESEND_API_KEY·MAIL_FROM)가 연결돼 있으면 실제 발송, 아니면 예약·보관만
+         (/mail/health 로 받아 온 상태를 그대로 정직하게 안내)
+       ======================================================================== */
+    const POSTBOX_MAX_BODY = 3000;
+    const POSTBOX_MAX_TITLE = 80;
+    const POSTBOX_MIN_LEAD_MS = 10 * 60 * 1000;
+    const POSTBOX_MAX_LEAD_MS = 5 * 365 * 86400 * 1000;
+    const POSTBOX_CHIPS = [
+      { key: '1d', days: 1 },
+      { key: '3d', days: 3 },
+      { key: '7d', days: 7 },
+      { key: '30d', days: 30 },
+      { key: '100d', days: 100 },
+      { key: '365d', days: 365 }
+    ];
+    const postboxState = {
+      open: false, tab: 'write', lastMember: false,
+      health: null, healthAt: 0,
+      items: [], listAt: 0, listBusy: false, listLoaded: false,
+      sending: false, deliverAt: 0, chip: '', sealed: true,
+      expanded: {}, details: {}, detailBusy: {},
+      confirmCancel: null, cancelBusy: false, confirmTimer: null,
+      sendMsg: null, lastReceipt: '',
+      healthTimer: null, listTimer: null
+    };
+    function postboxIsMember() {
+      try { return Boolean(fbUser && fbUser.isAnonymous !== true && fbUser.email); } catch (err) { return false; }
+    }
+    function postboxMyEmail() {
+      try { return String((fbUser && fbUser.email) || ''); } catch (err) { return ''; }
+    }
+    function postboxEsc(v) {
+      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    /* KST(한국 시간) 벽시계 기준 — 기기 시간대와 상관없이 한국 시간으로 통일 */
+    function postboxKst(ms) {
+      const d = new Date(Number(ms) + 9 * 3600 * 1000);
+      return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), wd: '일월화수목금토'[d.getUTCDay()], h: d.getUTCHours(), mi: d.getUTCMinutes() };
+    }
+    function postboxDateLabel(ms) {
+      if (!Number.isFinite(Number(ms))) return '';
+      const p = postboxKst(ms);
+      const h12 = p.h % 12 === 0 ? 12 : p.h % 12;
+      return `${p.y}년 ${p.m}월 ${p.d}일 (${p.wd}) ${p.h < 12 ? '오전' : '오후'} ${h12}:${String(p.mi).padStart(2, '0')}`;
+    }
+    function postboxInputValue(ms) {
+      const p = postboxKst(ms);
+      return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}T${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}`;
+    }
+    function postboxParseInput(v) {
+      const s = String(v || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) return NaN;
+      // datetime-local 값은 한국 시간(KST, +09:00)으로 해석
+      return Date.parse(s.length === 16 ? s + ':00+09:00' : s + '+09:00');
+    }
+    function postboxDDay(ms, now) {
+      const rem = Number(ms) - (now || Date.now());
+      if (!(rem > 0)) return 'D-DAY';
+      return 'D-' + Math.ceil(rem / 86400000);
+    }
+
+    /* ---------- Worker /mail/* 호출 ---------- */
+    async function postboxApi(method, path, body, opts) {
+      const o = opts || {};
+      const headers = { 'Content-Type': 'application/json' };
+      let token = '';
+      if (!o.noAuth) {
+        token = await friendsIdToken(false);
+        if (token) headers.Authorization = 'Bearer ' + token;
+      }
+      const send = (tk) => fetch(FRIENDS_WORKER_BASE + path, {
+        method,
+        headers: Object.assign({ 'Content-Type': 'application/json' }, tk ? { Authorization: 'Bearer ' + tk } : {}),
+        body: (body === undefined || body === null) ? undefined : JSON.stringify(body),
+        cache: 'no-store'
+      });
+      let res = await send(token);
+      if (res.status === 401 && !o.noAuth && !o.noRetry) {
+        const fresh = await friendsIdToken(true);
+        if (fresh && fresh !== token) { token = fresh; res = await send(token); }
+      }
+      let data = {};
+      try { data = await res.json(); } catch (err) { data = {}; }
+      if (!res.ok || data.ok === false) {
+        const code = data.error || ('http_' + res.status);
+        const e = new Error(code);
+        e.code = code; e.status = res.status; e.serverMessage = data.message || '';
+        throw e;
+      }
+      return data;
+    }
+    function postboxErrorText(err) {
+      const code = String((err && err.code) || '');
+      const map = {
+        'bad_token': '로그인 정보를 다시 확인해 주세요. 잠시 뒤 다시 시도해 주세요.',
+        'missing_token': '로그인 정보를 확인하는 중이에요. 잠시 뒤 다시 시도해 주세요.',
+        'no_token': '로그인 정보를 확인하는 중이에요. 잠시 뒤 다시 시도해 주세요.',
+        'member_only': '카페회원(이메일 계정)만 미래 우체국을 쓸 수 있어요.',
+        'body_required': '편지 내용을 적어 주세요.',
+        'body_too_long': '편지 내용은 3,000자까지 쓸 수 있어요.',
+        'bad_deliver_at': '도착 예정 날짜·시간을 다시 골라 주세요.',
+        'deliver_too_soon': '도착 예정 시각은 지금부터 10분 뒤 이후로 정해 주세요.',
+        'deliver_too_far': '도착 예정 시각은 지금부터 5년 안으로 정해 주세요.',
+        'too_many_pending': '배송 대기 중인 편지는 30통까지 보관할 수 있어요.',
+        'daily_limit': '하루에 보낼 수 있는 편지는 10통이에요. 내일 다시 보내 주세요.',
+        'not_found': '편지를 찾을 수 없어요. 목록을 새로 고쳐 볼게요.',
+        'not_cancellable': '이미 발송됐거나 취소된 편지는 취소할 수 없어요.',
+        'too_large': '편지 내용이 너무 길어요.',
+        'kv_not_bound': '우체국 서버가 아직 준비되지 않았어요. 잠시 뒤 다시 시도해 주세요.'
+      };
+      if (map[code]) return map[code];
+      if (err && err.serverMessage) return err.serverMessage;
+      return '잠시 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.';
+    }
+
+    /* ---------- 화면 그리기 ---------- */
+    function postboxRenderBanner() {
+      const el = document.getElementById('postbox-status-banner');
+      if (!el) return;
+      const h = postboxState.health;
+      if (!h) { el.className = 'pb-banner'; el.textContent = '우체국 연결 상태를 확인하는 중…'; return; }
+      if (h.emailConfigured) {
+        el.className = 'pb-banner is-ok';
+        el.innerHTML = '✅ <b>실제 메일 발송 준비됨</b> — 약속한 날짜·시간이 되면 내 이메일로 편지가 실제 발송돼요.';
+      } else {
+        el.className = 'pb-banner is-warn';
+        el.innerHTML = '📭 <b>지금은 예약·보관만 돼요</b> — 메일 발송 키가 아직 연결되지 않아 편지가 실제로 발송되지는 않아요. 키가 연결되면 약속한 날짜에 자동으로 발송돼요.';
+      }
+    }
+    function postboxSetSendMsg(text, ok) {
+      postboxState.sendMsg = text ? { text, ok: Boolean(ok) } : null;
+      const el = document.getElementById('postbox-send-msg');
+      if (!el) return;
+      el.textContent = text || '';
+      el.classList.toggle('is-ok', Boolean(text && ok));
+      el.classList.toggle('is-err', Boolean(text && !ok));
+    }
+    function postboxUpdateBodyCount() {
+      const ta = document.getElementById('postbox-body-input');
+      const el = document.getElementById('postbox-body-count');
+      if (!ta || !el) return;
+      const n = Array.from(String(ta.value || '')).length;
+      el.textContent = `${n} / ${POSTBOX_MAX_BODY}`;
+      el.classList.toggle('is-over', n > POSTBOX_MAX_BODY);
+    }
+    function postboxUpdateArrive() {
+      const inp = document.getElementById('postbox-deliver-at');
+      const prev = document.getElementById('postbox-arrive-preview');
+      const ms = postboxState.deliverAt;
+      if (inp && Number.isFinite(ms)) {
+        const v = postboxInputValue(ms);
+        if (inp.value !== v) inp.value = v;
+      }
+      document.querySelectorAll('#postbox-chips [data-pb-chip]').forEach((b) => {
+        const on = b.dataset.pbChip === postboxState.chip;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (!prev) return;
+      const now = Date.now();
+      if (!Number.isFinite(ms)) {
+        prev.className = 'pb-arrive is-err';
+        prev.textContent = '도착 예정 날짜·시간을 골라 주세요.';
+        return;
+      }
+      if (ms < now + POSTBOX_MIN_LEAD_MS) {
+        prev.className = 'pb-arrive is-err';
+        prev.textContent = `도착 예정 ${postboxDateLabel(ms)} · 지금부터 10분 뒤 이후로 정해 주세요.`;
+        return;
+      }
+      if (ms > now + POSTBOX_MAX_LEAD_MS) {
+        prev.className = 'pb-arrive is-err';
+        prev.textContent = `도착 예정 ${postboxDateLabel(ms)} · 5년 안으로 정해 주세요.`;
+        return;
+      }
+      prev.className = 'pb-arrive';
+      prev.innerHTML = `📮 <b>${postboxEsc(postboxDateLabel(ms))}</b> · <span class="pb-dday">${postboxEsc(postboxDDay(ms, now))}</span> 도착 예정`;
+    }
+    function postboxApplyChip(key, silent) {
+      const c = POSTBOX_CHIPS.find((x) => x.key === key);
+      if (!c) return;
+      const now = Date.now();
+      const ms = Math.floor((now + c.days * 86400000) / 60000) * 60000;
+      postboxState.deliverAt = ms;
+      postboxState.chip = key;
+      postboxUpdateArrive();
+      if (!silent) postboxSetSendMsg('', false);
+    }
+    function postboxStatusChip(l, now) {
+      if (l.status === 'sent') {
+        return { cls: 'is-sent', text: '✉️ 발송 완료' + (l.sentAt ? ' · ' + postboxDateLabel(l.sentAt) : '') };
+      }
+      if (l.status === 'cancelled') return { cls: 'is-cancelled', text: '취소됨' };
+      if (l.status === 'failed') return { cls: 'is-failed', text: '⚠️ 발송 실패' };
+      const dday = postboxDDay(l.deliverAt, now);
+      return { cls: 'is-pending', text: `⏳ 배송 대기 · ${dday}` };
+    }
+    function postboxUpdateHeaderBadge() {
+      const badge = document.getElementById('postbox-badge');
+      if (badge) {
+        const pending = (postboxState.items || []).filter((x) => x && x.status === 'pending').length;
+        badge.textContent = String(pending);
+        badge.classList.toggle('hidden', !(postboxIsMember() && pending > 0));
+      }
+    }
+    function postboxRenderList() {
+      const box = document.getElementById('postbox-list');
+      if (!box) return;
+      const items = postboxState.items || [];
+      const cnt = document.getElementById('postbox-count');
+      if (cnt) {
+        const pending = items.filter((x) => x && x.status === 'pending').length;
+        cnt.textContent = String(pending || items.length);
+        cnt.classList.toggle('hidden', !items.length);
+      }
+      if (!items.length) {
+        box.innerHTML = '<p class="pb-empty">아직 보낸 편지가 없어요.<br />첫 편지를 미래의 나에게 보내 보세요.</p>';
+        return;
+      }
+      const now = Date.now();
+      box.innerHTML = items.map((l) => {
+        const st = postboxStatusChip(l, now);
+        const id = postboxEsc(l.id);
+        const open = Boolean(postboxState.expanded[l.id]);
+        const d = postboxState.details[l.id];
+        let more = '';
+        if (open) {
+          let inner = '';
+          if (d) {
+            inner = `<div class="pb-letter-paper"><div class="pb-letter-body">${postboxEsc(d.body || '')}</div>`
+              + (d.status === 'sent' ? `<small class="pb-letter-sent">✉️ ${postboxEsc(d.toEmail || '')} 으로 발송됨</small>` : '')
+              + (d.status === 'failed' ? `<small class="pb-letter-sent">⚠️ ${postboxEsc(d.lastError || '발송하지 못했어요')}</small>` : '')
+              + '</div>';
+          } else if (l.locked) {
+            inner = `<div class="pb-letter-locked">🔒 편지가 봉인되어 있어요.<br />${postboxEsc(postboxDateLabel(l.deliverAt))}에 도착하면 열 수 있어요.</div>`;
+          } else {
+            inner = '<div class="pb-letter-loading">편지를 꺼내는 중…</div>';
+          }
+          more = `<div class="pb-letter-more">${inner}</div>`;
+        }
+        const canCancel = l.status === 'pending';
+        const confirming = Boolean(postboxState.confirmCancel && postboxState.confirmCancel.id === l.id && postboxState.confirmCancel.until > now);
+        const actions = canCancel
+          ? `<div class="pb-letter-actions"><button type="button" class="pb-btn pb-btn-sm ${confirming ? 'pb-btn-danger' : ''}" data-pb-cancel="${id}"${postboxState.cancelBusy ? ' disabled' : ''}>${confirming ? '정말 취소?' : '취소'}</button></div>`
+          : '';
+        return `<article class="pb-letter ${st.cls}${open ? ' is-open' : ''}" data-pb-letter="${id}">
+          <button type="button" class="pb-letter-head" data-pb-toggle="${id}" aria-expanded="${open ? 'true' : 'false'}">
+            <span class="pb-status ${st.cls}">${postboxEsc(st.text)}</span>
+            <b class="pb-letter-title">${postboxEsc(l.title || '미래의 나에게 보내는 편지')}</b>
+            <small class="pb-letter-meta">도착 예정 ${postboxEsc(postboxDateLabel(l.deliverAt))} · 접수 번호 ${postboxEsc(l.receiptNo || l.id)}</small>
+          </button>
+          ${more}
+          ${actions}
+        </article>`;
+      }).join('');
+    }
+    function postboxRenderAll() {
+      const member = postboxIsMember();
+      const guestEl = document.getElementById('postbox-guest');
+      const memberEl = document.getElementById('postbox-member');
+      const tabs = document.getElementById('postbox-tabs');
+      if (guestEl) guestEl.classList.toggle('hidden', member);
+      if (memberEl) memberEl.classList.toggle('hidden', !member);
+      if (tabs) tabs.classList.toggle('hidden', !member);
+      const tab = postboxState.tab === 'sent' ? 'sent' : 'write';
+      document.querySelectorAll('#modal-postbox [data-pb-tab]').forEach((b) => {
+        const on = b.dataset.pbTab === tab;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      const writeEl = document.getElementById('postbox-write');
+      const sentEl = document.getElementById('postbox-sent');
+      if (writeEl) writeEl.classList.toggle('hidden', tab !== 'write');
+      if (sentEl) sentEl.classList.toggle('hidden', tab !== 'sent');
+      if (member) {
+        const toEl = document.getElementById('postbox-to-email');
+        if (toEl) toEl.textContent = postboxMyEmail() || '······';
+        postboxRenderBanner();
+        postboxUpdateBodyCount();
+        postboxUpdateArrive();
+        postboxRenderList();
+      }
+      postboxUpdateHeaderBadge();
+      if (postboxState.sendMsg) postboxSetSendMsg(postboxState.sendMsg.text, postboxState.sendMsg.ok);
+    }
+
+    /* ---------- 데이터 새로 고침 ---------- */
+    async function postboxRefreshHealth() {
+      try {
+        const h = await postboxApi('GET', '/mail/health', undefined, { noAuth: true, noRetry: true });
+        if (h && h.ok) { postboxState.health = h; postboxState.healthAt = Date.now(); }
+      } catch (err) { /* 이전 상태를 그대로 두고 조용히 넘어감 */ }
+      if (postboxState.open) postboxRenderBanner();
+    }
+    async function postboxRefreshList() {
+      if (!postboxIsMember()) {
+        postboxState.items = []; postboxState.listLoaded = false;
+        postboxUpdateHeaderBadge();
+        if (postboxState.open) postboxRenderAll();
+        return false;
+      }
+      if (postboxState.listBusy) return false;
+      postboxState.listBusy = true;
+      try {
+        const data = await postboxApi('GET', '/mail/letters');
+        postboxState.items = Array.isArray(data.items) ? data.items : [];
+        postboxState.listAt = Date.now();
+        postboxState.listLoaded = true;
+        const toEl = document.getElementById('postbox-to-email');
+        if (toEl) toEl.textContent = data.toEmail || postboxMyEmail();
+        postboxUpdateHeaderBadge();
+        if (postboxState.open) postboxRenderAll();
+        return true;
+      } catch (err) {
+        return false;
+      } finally { postboxState.listBusy = false; }
+    }
+
+    /* ---------- 동작 ---------- */
+    function postboxOpen(tab) {
+      postboxState.open = true;
+      if (tab) postboxState.tab = tab === 'sent' ? 'sent' : 'write';
+      const modal = document.getElementById('modal-postbox');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+      postboxState.lastMember = postboxIsMember();
+      if (!Number.isFinite(postboxState.deliverAt) || postboxState.deliverAt < Date.now() + POSTBOX_MIN_LEAD_MS) {
+        postboxApplyChip(postboxState.chip || '1d', true);
+      }
+      postboxRenderAll();
+      postboxRefreshHealth();
+      if (postboxIsMember()) postboxRefreshList();
+    }
+    function postboxClose() {
+      postboxState.open = false;
+      const modal = document.getElementById('modal-postbox');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+    function postboxRequireMember() {
+      postboxClose();
+      try { openAccountModal(); } catch (err) {}
+      try { showToast('카페회원으로 로그인하면 미래 우체국을 쓸 수 있어요.'); } catch (err) {}
+    }
+    async function postboxSend() {
+      if (postboxState.sending) return;
+      if (!postboxIsMember()) { postboxRequireMember(); return; }
+      const titleEl = document.getElementById('postbox-title-input');
+      const bodyEl = document.getElementById('postbox-body-input');
+      const body = String((bodyEl && bodyEl.value) || '');
+      const trimmed = body.trim();
+      const bodyChars = Array.from(trimmed).length;
+      if (bodyChars < 1) { postboxSetSendMsg('편지 내용을 적어 주세요.', false); try { bodyEl.focus(); } catch (err) {} return; }
+      if (bodyChars > POSTBOX_MAX_BODY) { postboxSetSendMsg('편지 내용은 3,000자까지 쓸 수 있어요.', false); return; }
+      const deliverAt = Number(postboxState.deliverAt);
+      const now = Date.now();
+      if (!Number.isFinite(deliverAt)) { postboxSetSendMsg('도착 예정 날짜·시간을 다시 골라 주세요.', false); return; }
+      if (deliverAt < now + POSTBOX_MIN_LEAD_MS) { postboxSetSendMsg('도착 예정 시각은 지금부터 10분 뒤 이후로 정해 주세요.', false); return; }
+      if (deliverAt > now + POSTBOX_MAX_LEAD_MS) { postboxSetSendMsg('도착 예정 시각은 지금부터 5년 안으로 정해 주세요.', false); return; }
+      const title = String((titleEl && titleEl.value) || '').trim().slice(0, POSTBOX_MAX_TITLE);
+
+      postboxState.sending = true;
+      const btn = document.getElementById('postbox-send');
+      if (btn) { btn.disabled = true; btn.textContent = '📮 보내는 중…'; }
+      postboxSetSendMsg('', false);
+      try {
+        const data = await postboxApi('POST', '/mail/letters', {
+          title,
+          body: trimmed,
+          deliverAt: new Date(deliverAt).toISOString(),
+          sealed: Boolean(postboxState.sealed)
+        });
+        const receipt = data.receiptNo || (data.letter && data.letter.id) || '';
+        postboxState.lastReceipt = receipt;
+        postboxSetSendMsg(`📮 우체국에 편지를 맡겼어요! 우편 접수 번호 ${receipt} · ${data.message || ''}`, true);
+        try { showToast(`📮 미래 우체국 접수 완료 · ${receipt}`); } catch (err) {}
+        if (titleEl) titleEl.value = '';
+        if (bodyEl) bodyEl.value = '';
+        postboxState.sealed = true;
+        const sealEl = document.getElementById('postbox-sealed');
+        if (sealEl) sealEl.checked = true;
+        postboxState.chip = '';
+        postboxApplyChip('1d', true);
+        postboxUpdateBodyCount();
+        await postboxRefreshList();
+        postboxRefreshHealth();
+      } catch (err) {
+        postboxSetSendMsg(postboxErrorText(err), false);
+        if (err && err.status === 403) { postboxState.lastMember = false; postboxRenderAll(); }
+      } finally {
+        postboxState.sending = false;
+        if (btn) { btn.disabled = false; btn.textContent = '📮 미래로 보내기'; }
+      }
+    }
+    async function postboxToggleLetter(id) {
+      if (!id) return;
+      if (postboxState.expanded[id]) { delete postboxState.expanded[id]; postboxRenderList(); return; }
+      postboxState.expanded[id] = true;
+      const meta = (postboxState.items || []).find((x) => x.id === id);
+      if (meta && meta.locked && !postboxState.details[id]) { postboxRenderList(); return; }
+      if (!postboxState.details[id]) {
+        postboxState.detailBusy[id] = true;
+        postboxRenderList();
+        try {
+          const data = await postboxApi('GET', '/mail/letters/' + encodeURIComponent(id));
+          postboxState.details[id] = data.letter || null;
+        } catch (err) {
+          delete postboxState.expanded[id];
+          postboxState.detailBusy[id] = false;
+          try { showToast(postboxErrorText(err)); } catch (e) {}
+          postboxRefreshList();
+          return;
+        }
+        postboxState.detailBusy[id] = false;
+      }
+      postboxRenderList();
+    }
+    async function postboxCancelLetter(id) {
+      if (!id || postboxState.cancelBusy) return;
+      const now = Date.now();
+      const c = postboxState.confirmCancel;
+      if (!c || c.id !== id || c.until <= now) {
+        postboxState.confirmCancel = { id, until: now + 5000 };
+        postboxRenderList();
+        clearTimeout(postboxState.confirmTimer);
+        postboxState.confirmTimer = setTimeout(() => {
+          if (postboxState.confirmCancel && postboxState.confirmCancel.id === id) {
+            postboxState.confirmCancel = null;
+            if (postboxState.open) postboxRenderList();
+          }
+        }, 5100);
+        return;
+      }
+      postboxState.confirmCancel = null;
+      postboxState.cancelBusy = true;
+      postboxRenderList();
+      try {
+        await postboxApi('POST', '/mail/letters/' + encodeURIComponent(id) + '/cancel', {});
+        delete postboxState.expanded[id];
+        delete postboxState.details[id];
+        try { showToast('예약을 취소했어요. 이 편지는 발송되지 않아요.'); } catch (err) {}
+        await postboxRefreshList();
+      } catch (err) {
+        try { showToast(postboxErrorText(err)); } catch (e) {}
+        await postboxRefreshList();
+      } finally {
+        postboxState.cancelBusy = false;
+        if (postboxState.open) postboxRenderList();
+      }
+    }
+
+    function postboxInit() {
+      const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+      on('btn-postbox', 'click', () => postboxOpen());
+      on('postbox-close', 'click', postboxClose);
+      on('postbox-guest-login', 'click', postboxRequireMember);
+      on('postbox-send', 'click', postboxSend);
+      on('postbox-body-input', 'input', postboxUpdateBodyCount);
+      on('postbox-title-input', 'input', () => postboxSetSendMsg('', false));
+      on('postbox-deliver-at', 'change', (e) => {
+        postboxState.chip = '';
+        postboxState.deliverAt = postboxParseInput(e && e.target ? e.target.value : '');
+        postboxUpdateArrive();
+      });
+      on('postbox-sealed', 'change', (e) => { postboxState.sealed = Boolean(e && e.target && e.target.checked); });
+      const modal = document.getElementById('modal-postbox');
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) { postboxClose(); return; }
+          const t = e.target;
+          if (!t || !t.closest) return;
+          const tabBtn = t.closest('[data-pb-tab]');
+          if (tabBtn) {
+            postboxState.tab = tabBtn.dataset.pbTab === 'sent' ? 'sent' : 'write';
+            postboxRenderAll();
+            if (postboxState.tab === 'sent') postboxRefreshList();
+            return;
+          }
+          const chip = t.closest('[data-pb-chip]');
+          if (chip) { postboxApplyChip(chip.dataset.pbChip); return; }
+          const toggle = t.closest('[data-pb-toggle]');
+          if (toggle) { postboxToggleLetter(toggle.dataset.pbToggle); return; }
+          const cancel = t.closest('[data-pb-cancel]');
+          if (cancel) { postboxCancelLetter(cancel.dataset.pbCancel); return; }
+        });
+      }
+      // 1층 라운지 우체통 · 모바일 바로가기 — 좌석 클릭과 겹치지 않게 캡처 단계에서 처리
+      document.addEventListener('click', (e) => {
+        const trigger = e.target && e.target.closest ? e.target.closest('[data-postbox-open]') : null;
+        if (!trigger) return;
+        e.preventDefault();
+        e.stopPropagation();
+        postboxOpen();
+      }, true);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && postboxState.open) postboxClose();
+      });
+      // 열려 있는 동안 1초마다: 로그인 상태 변화 반영 + 상태·목록 가볍게 갱신
+      setInterval(() => {
+        if (!postboxState.open) return;
+        const member = postboxIsMember();
+        if (member !== postboxState.lastMember) {
+          postboxState.lastMember = member;
+          postboxState.items = []; postboxState.expanded = {}; postboxState.details = {};
+          postboxState.confirmCancel = null; postboxSetSendMsg('', false);
+          postboxRenderAll();
+          if (member) { postboxRefreshHealth(); postboxRefreshList(); }
+          else postboxUpdateHeaderBadge();
+          return;
+        }
+        if (!member) return;
+        const now = Date.now();
+        if (now - postboxState.healthAt > 30000) postboxRefreshHealth();
+        if (now - postboxState.listAt > 15000) postboxRefreshList();
+      }, 1000);
+      // 로그인/로그아웃 직후 헤더 배지 갱신
+      setInterval(() => { if (!postboxState.open) postboxUpdateHeaderBadge(); }, 4000);
+      postboxUpdateBodyCount();
+      postboxUpdateArrive();
+      postboxUpdateHeaderBadge();
+    }
+    try { postboxInit(); } catch (err) { console.warn('미래 우체국 초기화 실패:', err); }
+
+    window.__seojaePostbox = {
+      get state() { return { open: postboxState.open, tab: postboxState.tab, member: postboxIsMember(), deliverAt: postboxState.deliverAt, chip: postboxState.chip, sealed: postboxState.sealed, health: postboxState.health, items: postboxState.items, listLoaded: postboxState.listLoaded, sending: postboxState.sending, lastReceipt: postboxState.lastReceipt }; },
+      open(tab) { postboxOpen(tab); },
+      close() { postboxClose(); },
+      refresh() { return postboxRefreshList(); },
+      refreshHealth() { return postboxRefreshHealth(); },
+      api(method, path, body) { return postboxApi(method, path, body); },
+      send() { return postboxSend(); },
+      cancel(id) { return postboxCancelLetter(id); },
+      setDeliverAt(ms, chip) { postboxState.deliverAt = Number(ms); postboxState.chip = chip || ''; postboxUpdateArrive(); },
+      applyChip(key) { postboxApplyChip(key); },
+      toggle(id) { return postboxToggleLetter(id); }
+    };
 
     window.__seojaeFriends = {
       get state() { return { member: friendsIsMember(), loaded: friendsPush.loaded, panelOpen: friendsPush.panelOpen, me: friendsPush.apiMe, friends: friendsPush.friends, incoming: friendsPush.incoming, outgoing: friendsPush.outgoing, subCount: friendsPush.subCount, configured: friendsPush.configured, hasLocalSub: Boolean(friendsPush.sub), presenceSig: friendsPush.presenceSig, soundOn: friendsPush.soundOn, lastNotified: Object.fromEntries(friendsPush.lastNotified) }; },

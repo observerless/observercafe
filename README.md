@@ -124,3 +124,16 @@ tools/         ← 이미지 생성 스크립트 (선택, 올려도 되고 안 �
   - **중복·스팸 방지**: 같은 친구·같은 상태/좌석은 4분(240초) 쿨다운, 상태가 그대로면 다시 보내지 않고, 앱이 화면에 떠 있으면 서비스 워커가 시스템 알림 대신 앱 안 배너로 넘깁니다.
   - 엔드포인트: `GET /push/health`, `GET /push/vapid-public-key`, `GET /push/me`, `POST /push/register`, `GET /push/friends`, `POST /push/presence`, `POST /push/subscribe`, `POST /push/unsubscribe`, `POST /push/test`, `POST /push/friends/{request|accept|decline|cancel|remove|notify}`.
 - 회원이 로그아웃하면 기기 구독을 서버에서 떼고 브라우저 구독도 해제합니다.
+
+## 📮 미래 우체국 — 미래의 나에게 보내는 편지 (2026-12-27)
+- 카페 라운지 **1층 01 구역(창가 바) 아래 빈 바닥**에 빨간 도트 우체통(`images/postbox.png`, 14×22 → 화면 42×66, `python tools/make_postbox_sprite.py`)이 놓여 있고, 상단 헤더의 **📮 우체국** 버튼(PC·모바일 공용)과 모바일 공간 목록 아래 **「📮 미래 우체국」** 버튼으로도 열립니다. 우체통·버튼을 누르면 「미래 우체국」 모달이 열립니다.
+- **카페회원(이메일 계정) 전용**입니다. 게스트가 열면 “카페회원만 미래의 나에게 편지를 보낼 수 있어요” 안내 카드와 **☕ 카페회원 등록 / 로그인** 버튼이 보이고 기존 계정 모달로 이어집니다.
+- **편지 쓰기**: 받는 사람은 내 가입 이메일로 고정(임의 주소 입력 불가 · 서버가 토큰의 이메일만 사용), 제목(기본 `미래의 나에게 보내는 편지`, 최대 80자), 본문(편지지 줄노트 textarea, 최대 3,000자 · 글자 수 표시). 도착 예정은 빠른 선택 칩(`하루 뒤`·`3일 뒤`·`1주일 뒤`·`한 달 뒤`·`100일 뒤`·`1년 뒤`) 또는 `datetime-local` 직접 선택(한국 시간 기준, 지금부터 10분 뒤 ~ 5년 안)이며 `2026년 12월 28일 (월) 오후 9:00 · D-1`처럼 미리 보여 줍니다. `도착 전까지 내용 봉인하기`(기본 ON). 발송하면 **우편 접수 번호**(`L261228-7KQ2M9`)가 표시됩니다.
+- **보낸 편지함**: `⏳ 배송 대기 · D-n` / `✉️ 발송 완료` / `취소됨` / `⚠️ 발송 실패`. 봉인한 대기 편지는 눌러도 “도착 예정일에 열려요” 안내만 보이고 본문은 서버가 내려주지 않습니다. 봉인하지 않은 대기 편지와 발송 완료·취소된 편지는 펼쳐 읽을 수 있습니다. 대기 편지는 **취소 → 정말 취소?** 2단계 확인으로 예약 취소합니다.
+- **솔직한 발송 상태**: `/mail/health` 의 `emailConfigured` 에 따라 모달 위 안내 띠가 달라집니다. 지금은 발송 키가 연결돼 있지 않아 **예약·보관만** 되는 상태라고 표시되고, `RESEND_API_KEY` + `MAIL_FROM` 을 Worker에 연결하면 코드 재배포 없이 다음 Cron부터 약속한 날짜에 실제 발송됩니다. (거짓으로 “발송 완료”라고 표시하지 않습니다)
+- **서버(Cloudflare Worker `seojae-spell`)**: 기존 맞춤법(`POST /`)·TURN(`GET /turn`)·푸시(`/push/*`) 위에 `/mail/*` 라우트를 추가했습니다. 모든 `/mail/*` 은 Firebase ID Token(RS256) 검증 필수, 익명 게스트는 `403 member_only`. 받는 이메일은 토큰의 `email` 로 고정합니다.
+  - 저장은 Workers KV `PUSH_KV` 의 새 접두사만 사용: `oc:letter:{uid}:{id}`(편지 원본) · `oc:letters:{uid}`(내 목록 메타) · `oc:mailq:{deliverAtMs}:{uid}:{id}`(발송 대기 큐, 시간순) · `oc:mailcd:{uid}:{YYYYMMDD}`(하루 생성 수). (Firestore 보안 규칙은 그대로)
+  - 상한: 대기 편지 30통, 하루(KST) 10통, 본문 3,000자, 제목 80자, 최소 10분 뒤 ~ 최대 5년 뒤. 발송 실패는 5분→10분→… 백오프로 최대 6회 시도.
+  - 엔드포인트: `GET /mail/health`(인증 불필요) · `POST /mail/letters` · `GET /mail/letters` · `GET /mail/letters/:id` · `POST /mail/letters/:id/cancel` · `POST /mail/letters/:id/preview`(이메일 HTML·텍스트 드라이런).
+  - **Cron Trigger** `*/5 * * * *` 의 `scheduled()` 가 만기(`deliverAt <= now`)된 pending 편지를 찾아 Resend HTTP API(`https://api.resend.com/emails`)로 발송합니다. Worker Secret `RESEND_API_KEY` + 일반 바인딩/시크릿 `MAIL_FROM`(예: `observerCAFE 우체국 <post@내도메인>`)이 필요하며, 둘 다 있어야 실제 발송됩니다.
+  - 이메일 템플릿: 따뜻한 크림색 편지지(인라인 CSS), `보낸 날 → 도착한 날`, 제목, 줄바꿈 보존 본문, `https://observerless.github.io/observercafe/` 링크.

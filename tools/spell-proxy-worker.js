@@ -30,6 +30,20 @@
  *    - Worker Secret: `VAPID_PRIVATE_KEY` (P-256 비밀키 d, base64url)
  *      plain binding: `VAPID_PUBLIC_KEY` (비압축 공개점 65바이트, base64url), `VAPID_SUBJECT`,
  *                     `FIREBASE_PROJECT_ID` (기본 observercafe), `PUSH_KV`
+ *
+ * 4) 미래 우체국 (2026-12-27 추가): /mail/*
+ *    - 카페회원(이메일 계정)이 미래의 자기 이메일로 편지를 예약 → 약속한 날짜·시간에 발송
+ *    - Firebase ID Token 검증 필수(익명 게스트 거부), 받는 주소는 토큰의 가입 이메일로 고정
+ *      GET  /mail/health              (인증 불필요) 발송 키 연결 여부 · 대기 편지 수
+ *      POST /mail/letters             편지 예약 (제목·본문·deliverAt·sealed)
+ *      GET  /mail/letters             내 편지 목록 (봉인된 대기 편지는 본문 미반환)
+ *      GET  /mail/letters/:id         단건 조회 (봉인 중이면 본문 미반환)
+ *      POST /mail/letters/:id/cancel  대기 편지 취소
+ *      POST /mail/letters/:id/preview 실제 발송 없이 이메일 HTML·텍스트 미리보기
+ *    - 저장: PUSH_KV `oc:letter:{uid}:{id}` · `oc:letters:{uid}` · `oc:mailq:{ms}:{uid}:{id}` · `oc:mailcd:{uid}:{ymd}`
+ *    - 발송: Resend HTTP API. Worker Secret `RESEND_API_KEY` + `MAIL_FROM` 이 있으면
+ *      Cron Trigger(5분마다 · * /5 * * * *) scheduled() 가 만기된 pending 편지를 보냅니다.
+ *      키가 없으면 예약·보관만(pending · awaitingProvider) 하고, 키 연결 후 자동 발송됩니다.
  */
 
 const UPSTREAM = 'https://nara-speller.co.kr/old_speller/results';
@@ -912,7 +926,551 @@ async function handlePush(request, env, cors, url) {
   }
 }
 
+/* ==========================================================================
+   미래 우체국 (/mail/*) — 2026-12-27 추가
+   --------------------------------------------------------------------------
+   카페회원(이메일 계정)만 쓸 수 있고, 미래의 자기 자신에게 편지를 예약해 두면
+   약속한 날짜·시간에 **본인 가입 이메일**로 편지가 도착합니다.
+
+   - 받는 이메일은 요청 본문이 아니라 Firebase ID Token 의 `email` 로 고정합니다.
+     (다른 사람 주소로 보내는 스팸·오남용 불가)
+   - 저장소: Workers KV `PUSH_KV` (기존 푸시·친구와 같은 네임스페이스, 새 접두사만 사용)
+       oc:letter:{uid}:{id}     편지 원본 {id, uid, toEmail, title, body, createdAt, deliverAt, sealed, status, ...}
+       oc:letters:{uid}         내 편지 목록 메타 {items:[...]}  (본문 제외 — 목록 응답에서 봉인 편지 본문은 서버가 지워 보냄)
+       oc:mailq:{deliverAtMs}:{uid}:{id}   발송 대기 큐 포인터 (deliverAtMs 13자리 0채움 → KV 목록이 시간순)
+       oc:mailcd:{uid}:{YYYYMMDD}          하루 생성 수 카운터 (KST 날짜, TTL 2일)
+   - 상태(status): 'pending' → 'sent' | 'cancelled' | 'failed'
+       pending + sealed === true  이면 도착 전까지 본문을 응답에 담지 않습니다.
+   - 실제 발송: Resend HTTP API (https://api.resend.com/emails)
+       Worker Secret `RESEND_API_KEY` + 환경변수/바인딩 `MAIL_FROM` (예: "observerCAFE 우체국 <noreply@도메인>")
+       두 값이 있으면 Cron(scheduled) 이 만기된 pending 편지를 즉시 순차 발송합니다.
+       키가 아직 없으면 편지는 예약·보관만 되고(pending · awaitingProvider) 키가 연결된 뒤
+       다음 Cron 부터 밀린 편지가 오래된 순서대로 자동 발송됩니다.
+   - Cron Trigger: 5분마다 (* /5 * * * *)  (scheduled() → processMailQueue())
+   ========================================================================== */
+const MAIL_SERVICE = 'observercafe-mail-v1';
+const MAIL_RESEND_API = 'https://api.resend.com/emails';
+const MAIL_SITE_URL = 'https://observerless.github.io/observercafe/';
+const MAIL_DEFAULT_TITLE = '미래의 나에게 보내는 편지';
+const MAIL_MIN_LEAD_MS = 10 * 60 * 1000;               // 최소 지금 + 10분
+const MAIL_MAX_LEAD_MS = 5 * 365 * 86400 * 1000;        // 최대 5년 뒤
+const MAIL_MAX_TITLE_CHARS = 80;
+const MAIL_MAX_BODY_CHARS = 3000;
+const MAIL_MAX_PENDING_PER_USER = 30;                  // 대기(pending) 편지 상한
+const MAIL_MAX_DAILY_PER_USER = 10;                    // 하루(KST) 생성 상한
+const MAIL_MAX_ATTEMPTS = 6;                           // 재시도 포함 발송 시도 상한
+const MAIL_RATE_TTL_SEC = 2 * 86400;
+const MAIL_QUEUE_PREFIX = 'oc:mailq:';
+const MAIL_ID_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function mailHttpJson(cors, body, status = 200, extra = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, 'Content-Type': 'application/json;charset=UTF-8', 'Cache-Control': 'no-store', ...extra }
+  });
+}
+
+function mailIdRandom(len) {
+  const bytes = new Uint8Array(len || 6);
+  crypto.getRandomValues(bytes);
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += MAIL_ID_ALPHABET[bytes[i] % MAIL_ID_ALPHABET.length];
+  return s;
+}
+
+function kstDateOf(ms) {
+  const d = new Date(Number(ms) + 9 * 3600 * 1000);
+  return {
+    y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(),
+    wd: '일월화수목금토'[d.getUTCDay()], h: d.getUTCHours(), mi: d.getUTCMinutes()
+  };
+}
+function kstYmd(ms) {
+  const p = kstDateOf(ms);
+  return `${p.y}${String(p.m).padStart(2, '0')}${String(p.d).padStart(2, '0')}`;
+}
+function kstDateLabel(ms) {
+  const p = kstDateOf(ms);
+  const h12 = p.h % 12 === 0 ? 12 : p.h % 12;
+  return `${p.y}년 ${p.m}월 ${p.d}일 (${p.wd}) ${p.h < 12 ? '오전' : '오후'} ${h12}:${String(p.mi).padStart(2, '0')}`;
+}
+
+function mailLetterKey(uid, id) { return `oc:letter:${uid}:${id}`; }
+function mailIndexKey(uid) { return `oc:letters:${uid}`; }
+function mailQueueKey(deliverAtMs, uid, id) {
+  return `${MAIL_QUEUE_PREFIX}${String(Math.max(0, Math.floor(Number(deliverAtMs) || 0))).padStart(13, '0')}:${uid}:${id}`;
+}
+function mailParseQueueKey(name) {
+  const rest = String(name || '').slice(MAIL_QUEUE_PREFIX.length);
+  const a = rest.indexOf(':');
+  if (a <= 0) return null;
+  const b = rest.indexOf(':', a + 1);
+  if (b <= a) return null;
+  const ms = Number(rest.slice(0, a));
+  const uid = rest.slice(a + 1, b);
+  const id = rest.slice(b + 1);
+  if (!Number.isFinite(ms) || !uid || !id) return null;
+  return { ms, uid, id };
+}
+
+function mailCleanTitle(v) {
+  const t = String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').replace(/[ \t]+/g, ' ').replace(/\r/g, '').trim();
+  const chars = Array.from(t);
+  return chars.length ? chars.slice(0, MAIL_MAX_TITLE_CHARS).join('') : MAIL_DEFAULT_TITLE;
+}
+function mailCleanBody(v) {
+  const t = String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim();
+  const chars = Array.from(t);
+  return { text: chars.join(''), length: chars.length, over: chars.length > MAIL_MAX_BODY_CHARS };
+}
+function mailPublicMeta(l) {
+  return {
+    id: l.id, receiptNo: l.id, title: l.title,
+    createdAt: l.createdAt, deliverAt: l.deliverAt,
+    sealed: Boolean(l.sealed), status: l.status,
+    sentAt: l.sentAt || null, cancelledAt: l.cancelledAt || null,
+    awaitingProvider: Boolean(l.awaitingProvider && l.status === 'pending'),
+    bodyLength: l.bodyLength || 0
+  };
+}
+/* 봉인된 대기 편지는 본문을 절대 내보내지 않습니다. */
+function mailCanReadBody(l) { return !(l && l.sealed && l.status === 'pending'); }
+function mailPublicLetter(l) {
+  const out = mailPublicMeta(l);
+  out.toEmail = l.toEmail || '';
+  out.locked = !mailCanReadBody(l);
+  out.body = mailCanReadBody(l) ? l.body : null;
+  out.sentTo = l.sentTo || null;
+  out.lastError = l.status === 'failed' ? (l.lastError || '') : undefined;
+  return out;
+}
+
+async function mailGetIndex(env, uid) {
+  const doc = await kvGetJson(env.PUSH_KV, mailIndexKey(uid));
+  const items = (doc && Array.isArray(doc.items)) ? doc.items.filter(x => x && x.id) : [];
+  return items;
+}
+async function mailPutIndex(env, uid, items) {
+  const sorted = items.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  await kvPutJson(env.PUSH_KV, mailIndexKey(uid), { items: sorted, updatedAt: Date.now() });
+  return sorted;
+}
+async function mailIndexUpsert(env, uid, letter) {
+  const items = await mailGetIndex(env, uid);
+  const meta = mailPublicMeta(letter);
+  const i = items.findIndex(x => x.id === meta.id);
+  if (i >= 0) items[i] = meta; else items.unshift(meta);
+  return mailPutIndex(env, uid, items);
+}
+
+async function mailDailyCount(env, uid, now) {
+  const key = `oc:mailcd:${uid}:${kstYmd(now)}`;
+  const raw = await env.PUSH_KV.get(key);
+  const n = Number(raw) || 0;
+  return { key, n };
+}
+
+/* ---------- 이메일 템플릿 (따뜻한 크림색 편지지 · 인라인 CSS 만 사용) ---------- */
+function mailEscapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function renderLetterEmail(letter) {
+  const title = String(letter.title || MAIL_DEFAULT_TITLE);
+  const body = String(letter.body || '');
+  const sentLabel = kstDateLabel(letter.createdAt);
+  const arriveLabel = kstDateLabel(letter.deliverAt);
+  const subject = `📮 [observerCAFE 미래 우체국] ${title}`;
+  const bodyHtml = mailEscapeHtml(body).replace(/\n/g, '<br />');
+  const html = [
+    '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8" />',
+    '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>' + mailEscapeHtml(title) + '</title></head>',
+    '<body style="margin:0;padding:0;background:#f3e7cf;">',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3e7cf;padding:28px 12px;">',
+    '<tr><td align="center">',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fffaf0;border:2px solid #b98c56;border-radius:14px;overflow:hidden;font-family:\'Apple SD Gothic Neo\',\'Malgun Gothic\',\'Noto Sans KR\',Arial,sans-serif;">',
+    // 머리 띠 — 빨간 우체통 색
+    '<tr><td style="background:#b8392f;padding:16px 24px;color:#fff6e4;">',
+    '<div style="font-size:11px;letter-spacing:3px;font-weight:700;opacity:.85;">SEOJAE POST OFFICE · TO THE FUTURE</div>',
+    '<div style="font-size:22px;font-weight:800;margin-top:4px;letter-spacing:-.5px;">📮 미래 우체국</div>',
+    '</td></tr>',
+    // 날짜 줄
+    '<tr><td style="padding:18px 24px 0 24px;">',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7ebd2;border:1px dashed #c9a26a;border-radius:10px;">',
+    '<tr><td style="padding:10px 14px;font-size:12px;color:#7a5a3a;line-height:1.7;">',
+    '<b style="color:#4a2b16;">보낸 날</b> &nbsp;' + mailEscapeHtml(sentLabel) + '<br />',
+    '<b style="color:#4a2b16;">도착한 날</b> &nbsp;' + mailEscapeHtml(arriveLabel),
+    '</td></tr></table>',
+    '</td></tr>',
+    // 제목
+    '<tr><td style="padding:22px 24px 0 24px;">',
+    '<div style="font-size:11px;font-weight:800;letter-spacing:2px;color:#b8392f;">LETTER FROM THE PAST</div>',
+    '<h1 style="margin:6px 0 0;font-size:22px;line-height:1.4;color:#3d2413;font-weight:800;letter-spacing:-.3px;">' + mailEscapeHtml(title) + '</h1>',
+    '<div style="height:1px;background:#e2cfa8;margin:16px 0 0;"></div>',
+    '</td></tr>',
+    // 본문 (줄바꿈 보존)
+    '<tr><td style="padding:18px 24px 26px 24px;">',
+    '<div style="font-size:15.5px;line-height:1.9;color:#3d2413;word-break:break-word;">' + bodyHtml + '</div>',
+    '</td></tr>',
+    // 꼬리말
+    '<tr><td style="background:#f7ebd2;border-top:1px solid #e2cfa8;padding:16px 24px;font-size:11.5px;color:#8a6a4a;line-height:1.7;">',
+    '이 편지는 observerCAFE 미래 우체국의 <b>‘미래의 나에게 보내는 편지’</b>예요.<br />',
+    '약속한 날에 조용히 도착했어요. 편안한 마음으로 천천히 읽어 보세요.<br />',
+    '<a href="' + MAIL_SITE_URL + '" style="color:#b8392f;font-weight:700;text-decoration:none;">☕ observerCAFE 서재 카페로 가기 →</a>',
+    '</td></tr>',
+    '</table>',
+    '<div style="max-width:600px;margin:14px auto 0;font-size:10.5px;color:#a1876a;text-align:center;line-height:1.6;">observerCAFE · SEOJAE LOUNGE — 이 메일은 미래 우체국에서 보낸 예약 편지예요.</div>',
+    '</td></tr></table></body></html>'
+  ].join('');
+  const text = [
+    '📮 observerCAFE · 미래 우체국',
+    '',
+    title,
+    '',
+    body,
+    '',
+    '-----------------------------',
+    '보낸 날: ' + sentLabel,
+    '도착한 날: ' + arriveLabel,
+    '',
+    '이 편지는 observerCAFE 미래 우체국의 ‘미래의 나에게 보내는 편지’예요.',
+    MAIL_SITE_URL
+  ].join('\n');
+  return { subject, html, text };
+}
+
+/* ---------- 실제 발송 (Resend HTTP API) ---------- */
+function mailProviderState(env) {
+  const apiKey = String((env && env.RESEND_API_KEY) || '').trim();
+  const from = String((env && env.MAIL_FROM) || '').trim();
+  return { configured: Boolean(apiKey && from), apiKey, from };
+}
+async function mailSendViaResend(env, letter) {
+  const p = mailProviderState(env);
+  if (!p.configured) return { ok: false, retryable: true, error: 'provider_not_configured' };
+  const rendered = renderLetterEmail(letter);
+  const payload = {
+    from: p.from,
+    to: [letter.toEmail],
+    subject: rendered.subject,
+    html: rendered.html,
+    text: rendered.text
+  };
+  let res;
+  try {
+    res = await fetch(MAIL_RESEND_API, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${p.apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    return { ok: false, retryable: true, error: 'fetch_failed' };
+  }
+  let data = {};
+  try { data = await res.json(); } catch (err) { data = {}; }
+  if (res.ok && data && data.id) return { ok: true, id: String(data.id), provider: 'resend' };
+  const msg = (data && (data.message || data.error || data.name)) ? String(data.message || data.error || data.name).slice(0, 180) : '';
+  // 429(요청 과다) · 5xx 는 다시 시도, 그 밖의 4xx(발신 주소 미인증 등)는 설정 문제로 실패 처리
+  const retryable = res.status === 429 || res.status >= 500;
+  return { ok: false, retryable, error: `resend_${res.status}${msg ? ':' + msg : ''}` };
+}
+
+/* ---------- 만기 편지 발송 큐 처리 (Cron · 수동 드라이런 공용) ---------- */
+async function processMailQueue(env, opts) {
+  const o = opts || {};
+  const kv = env && env.PUSH_KV;
+  if (!kv) return { ok: false, error: 'kv_not_bound' };
+  const now = Number.isFinite(o.now) ? Number(o.now) : Date.now();
+  const maxItems = Math.max(1, Math.min(Number(o.limit) || 25, 100));
+  const dryRun = Boolean(o.dryRun);
+  const provider = mailProviderState(env);
+  const out = { ok: true, dryRun, emailConfigured: provider.configured, now, scanned: 0, due: 0, sent: 0, awaitingProvider: 0, failed: 0, retried: 0, results: [] };
+  let cursor;
+  let stop = false;
+  const dueKeys = [];
+  for (let page = 0; page < 5 && !stop; page++) {
+    const listing = await kv.list(cursor ? { prefix: MAIL_QUEUE_PREFIX, limit: 1000, cursor } : { prefix: MAIL_QUEUE_PREFIX, limit: 1000 });
+    const keys = Array.isArray(listing && listing.keys) ? listing.keys : [];
+    out.scanned += keys.length;
+    for (const k of keys) {
+      const parsed = mailParseQueueKey(k && k.name);
+      if (!parsed) continue;
+      if (parsed.ms > now) { stop = true; break; }   // KV 목록은 키 이름(시간) 순 — 더 뒤는 만기가 아님
+      dueKeys.push({ name: k.name, ...parsed });
+      if (dueKeys.length >= maxItems) { stop = true; break; }
+    }
+    if (stop || (listing && listing.list_complete) || !(listing && listing.cursor)) break;
+    cursor = listing.cursor;
+  }
+  out.due = dueKeys.length;
+  for (const q of dueKeys) {
+    const lkey = mailLetterKey(q.uid, q.id);
+    const letter = await kvGetJson(kv, lkey);
+    if (!letter || letter.status !== 'pending') {
+      if (!dryRun) await kv.delete(q.name);
+      out.results.push({ id: q.id, action: 'skip_missing_or_done' });
+      continue;
+    }
+    if (dryRun) {
+      const rendered = renderLetterEmail(letter);
+      out.results.push({ id: q.id, action: 'would_send', to: letter.toEmail, subject: rendered.subject, htmlLength: rendered.html.length, textLength: rendered.text.length, providerConfigured: provider.configured });
+      continue;
+    }
+    if (!provider.configured) {
+      out.awaitingProvider++;
+      if (!letter.awaitingProvider) {
+        letter.awaitingProvider = true;
+        letter.lastProviderCheckAt = now;
+        await kvPutJson(kv, lkey, letter);
+        await mailIndexUpsert(env, letter.uid, letter);
+      }
+      out.results.push({ id: q.id, action: 'awaiting_provider' });
+      continue;
+    }
+    const r = await mailSendViaResend(env, letter);
+    letter.attempts = (Number(letter.attempts) || 0) + 1;
+    letter.lastAttemptAt = now;
+    letter.awaitingProvider = false;
+    if (r.ok) {
+      letter.status = 'sent';
+      letter.sentAt = now;
+      letter.sentTo = letter.toEmail;
+      letter.provider = r.provider || 'resend';
+      letter.providerId = r.id || '';
+      letter.lastError = '';
+      await kvPutJson(kv, lkey, letter);
+      await mailIndexUpsert(env, letter.uid, letter);
+      await kv.delete(q.name);
+      out.sent++;
+      out.results.push({ id: q.id, action: 'sent', providerId: r.id || '' });
+    } else if (r.retryable && letter.attempts < MAIL_MAX_ATTEMPTS) {
+      // 잠시 뒤 다시: 큐 포인터를 백오프 시각으로 옮겨 둡니다 (편지의 deliverAt 은 그대로)
+      const delayMs = Math.min(60 * 60 * 1000, 5 * 60 * 1000 * Math.pow(2, letter.attempts - 1));
+      const nextAt = now + delayMs;
+      letter.nextAttemptAt = nextAt;
+      letter.lastError = r.error || 'send_failed';
+      await kvPutJson(kv, lkey, letter);
+      await kv.delete(q.name);
+      await kv.put(mailQueueKey(nextAt, letter.uid, letter.id), '1');
+      out.retried++;
+      out.results.push({ id: q.id, action: 'retry_later', error: letter.lastError, attempts: letter.attempts });
+    } else {
+      letter.status = 'failed';
+      letter.lastError = r.error || 'send_failed';
+      await kvPutJson(kv, lkey, letter);
+      await mailIndexUpsert(env, letter.uid, letter);
+      await kv.delete(q.name);
+      out.failed++;
+      out.results.push({ id: q.id, action: 'failed', error: letter.lastError, attempts: letter.attempts });
+    }
+  }
+  return out;
+}
+
+async function mailQueueStatus(env) {
+  const kv = env.PUSH_KV;
+  let total = 0, due = 0, awaiting = 0;
+  const now = Date.now();
+  let cursor;
+  for (let page = 0; page < 5; page++) {
+    let l;
+    try { l = await kv.list(cursor ? { prefix: MAIL_QUEUE_PREFIX, limit: 1000, cursor } : { prefix: MAIL_QUEUE_PREFIX, limit: 1000 }); }
+    catch (err) { break; }
+    const keys = (l && Array.isArray(l.keys)) ? l.keys : [];
+    total += keys.length;
+    for (const k of keys) {
+      const p = mailParseQueueKey(k && k.name);
+      if (!p) continue;
+      if (p.ms <= now) due++;
+    }
+    if ((l && l.list_complete) || !(l && l.cursor)) break;
+    cursor = l.cursor;
+  }
+  return { total, due, awaiting };
+}
+
+/* ---------- 라우터 (/mail/*) ---------- */
+async function handleMail(request, env, cors, url) {
+  const path = url.pathname.replace(/\/+$/, '');
+  if (!env || !env.PUSH_KV) return mailHttpJson(cors, { ok: false, error: 'kv_not_bound' }, 503);
+
+  try {
+    if (path === '/mail/health' && request.method === 'GET') {
+      const provider = mailProviderState(env);
+      const q = await mailQueueStatus(env);
+      return mailHttpJson(cors, {
+        ok: true,
+        service: MAIL_SERVICE,
+        time: Date.now(),
+        kv: true,
+        mailProvider: provider.configured ? 'resend' : 'none',
+        emailConfigured: provider.configured,
+        fromConfigured: Boolean(provider.from),
+        keyConfigured: Boolean(provider.apiKey),
+        pendingCount: q.total,
+        dueCount: q.due,
+        cron: '*/5 * * * *',
+        note: provider.configured
+          ? '약속한 날짜·시간이 되면 Cron 이 본인 이메일로 실제 발송합니다.'
+          : '메일 발송 키(RESEND_API_KEY·MAIL_FROM)가 아직 연결되지 않아 편지는 예약·보관만 되고, 키가 연결되면 약속한 날 자동 발송됩니다.'
+      });
+    }
+    if (request.method !== 'POST' && request.method !== 'GET') return mailHttpJson(cors, { ok: false, error: 'method_not_allowed' }, 405);
+
+    // --- 여기부터는 로그인한 카페회원(Firebase ID Token)만 ---
+    const authHeader = request.headers.get('Authorization') || '';
+    const idToken = /^Bearer\s+/i.test(authHeader) ? authHeader.replace(/^Bearer\s+/i, '').trim() : '';
+    let auth;
+    try { auth = await verifyFirebaseIdToken(idToken, env); }
+    catch (err) {
+      const status = (err && err.status) || 401;
+      return mailHttpJson(cors, { ok: false, error: (err && err.code) || 'unauthorized' }, status);
+    }
+    if (auth.anonymous) return mailHttpJson(cors, { ok: false, error: 'member_only', message: '카페회원(이메일 계정)만 미래 우체국을 쓸 수 있어요.' }, 403);
+    const myEmail = String(auth.email || '').trim();
+    if (!myEmail || myEmail.indexOf('@') < 1) return mailHttpJson(cors, { ok: false, error: 'member_only', message: '카페회원(이메일 계정)만 미래 우체국을 쓸 수 있어요.' }, 403);
+
+    let body = {};
+    if (request.method === 'POST') {
+      const raw = await request.text();
+      if (raw.length > 24000) return mailHttpJson(cors, { ok: false, error: 'too_large' }, 413);
+      if (raw) { try { body = JSON.parse(raw); } catch (err) { return mailHttpJson(cors, { ok: false, error: 'bad_json' }, 400); } }
+      if (!body || typeof body !== 'object') body = {};
+    }
+
+    // GET /mail/letters — 내 편지 목록
+    if (path === '/mail/letters' && request.method === 'GET') {
+      const items = await mailGetIndex(env, auth.uid);
+      const now = Date.now();
+      const out = [];
+      for (const meta of items.slice(0, 200)) {
+        if (!meta.sealed || meta.status !== 'pending') {
+          const letter = await kvGetJson(env.PUSH_KV, mailLetterKey(auth.uid, meta.id));
+          if (letter) { out.push(mailPublicLetter(letter)); continue; }
+        }
+        out.push({ ...meta, toEmail: myEmail, locked: Boolean(meta.sealed && meta.status === 'pending'), body: null, due: meta.status === 'pending' && Number(meta.deliverAt) <= now });
+      }
+      const provider = mailProviderState(env);
+      return mailHttpJson(cors, {
+        ok: true, toEmail: myEmail, emailConfigured: provider.configured,
+        items: out, count: out.length, time: now
+      });
+    }
+
+    // POST /mail/letters — 새 편지 예약
+    if (path === '/mail/letters' && request.method === 'POST') {
+      const now = Date.now();
+      const title = mailCleanTitle(body.title);
+      const b = mailCleanBody(body.body);
+      if (b.over) return mailHttpJson(cors, { ok: false, error: 'body_too_long', message: `본문은 ${MAIL_MAX_BODY_CHARS}자까지 쓸 수 있어요.` }, 400);
+      if (b.length < 1) return mailHttpJson(cors, { ok: false, error: 'body_required', message: '편지 내용을 적어 주세요.' }, 400);
+      const deliverAt = Date.parse(String(body.deliverAt || ''));
+      if (!Number.isFinite(deliverAt)) return mailHttpJson(cors, { ok: false, error: 'bad_deliver_at', message: '도착 예정 날짜·시간을 확인해 주세요.' }, 400);
+      if (deliverAt < now + MAIL_MIN_LEAD_MS - 30000) return mailHttpJson(cors, { ok: false, error: 'deliver_too_soon', message: '도착 예정 시각은 지금부터 10분 뒤 이후로 정해 주세요.' }, 400);
+      if (deliverAt > now + MAIL_MAX_LEAD_MS) return mailHttpJson(cors, { ok: false, error: 'deliver_too_far', message: '도착 예정 시각은 지금부터 5년 안으로 정해 주세요.' }, 400);
+      const sealed = body.sealed !== false;
+      // 받는 이메일은 본문의 값을 절대 쓰지 않고 토큰의 가입 이메일로 고정합니다.
+      const toEmail = myEmail;
+
+      const items = await mailGetIndex(env, auth.uid);
+      const pendingCount = items.filter(x => x && x.status === 'pending').length;
+      if (pendingCount >= MAIL_MAX_PENDING_PER_USER) {
+        return mailHttpJson(cors, { ok: false, error: 'too_many_pending', message: `배송 대기 중인 편지는 ${MAIL_MAX_PENDING_PER_USER}통까지 보관할 수 있어요.` }, 409);
+      }
+      const dc = await mailDailyCount(env, auth.uid, now);
+      if (dc.n >= MAIL_MAX_DAILY_PER_USER) {
+        return mailHttpJson(cors, { ok: false, error: 'daily_limit', message: `하루에 보낼 수 있는 편지는 ${MAIL_MAX_DAILY_PER_USER}통이에요. 내일 다시 보내 주세요.` }, 429);
+      }
+
+      let id = '';
+      for (let i = 0; i < 5; i++) {
+        const cand = `L${kstYmd(now).slice(2)}-${mailIdRandom(6)}`;
+        const exists = await env.PUSH_KV.get(mailLetterKey(auth.uid, cand));
+        if (!exists && !items.some(x => x.id === cand)) { id = cand; break; }
+      }
+      if (!id) return mailHttpJson(cors, { ok: false, error: 'id_failed' }, 500);
+
+      const provider = mailProviderState(env);
+      const letter = {
+        id, uid: auth.uid, toEmail,
+        title, body: b.text, bodyLength: b.length,
+        createdAt: now, deliverAt, sealed,
+        status: 'pending',
+        awaitingProvider: !provider.configured,
+        attempts: 0, lastError: ''
+      };
+      await kvPutJson(env.PUSH_KV, mailLetterKey(auth.uid, id), letter);
+      await kvPutJson(env.PUSH_KV, mailQueueKey(deliverAt, auth.uid, id), '1');
+      await mailIndexUpsert(env, auth.uid, letter);
+      await env.PUSH_KV.put(dc.key, String(dc.n + 1), { expirationTtl: MAIL_RATE_TTL_SEC });
+
+      return mailHttpJson(cors, {
+        ok: true,
+        letter: mailPublicLetter(letter),
+        receiptNo: id,
+        emailConfigured: provider.configured,
+        message: provider.configured
+          ? '우체국에 편지를 맡겼어요. 약속한 날짜에 내 이메일로 도착해요.'
+          : '우체국에 편지를 맡겼어요. 지금은 예약·보관 상태이고, 메일 발송 키가 연결되면 약속한 날짜에 자동으로 발송돼요.'
+      }, 201);
+    }
+
+    // /mail/letters/:id  (+ /cancel, /preview)
+    const m = path.match(/^\/mail\/letters\/([A-Za-z0-9_-]{3,64})(?:\/(cancel|preview))?$/);
+    if (m) {
+      const id = m[1];
+      const action = m[2] || '';
+      const lkey = mailLetterKey(auth.uid, id);
+      const letter = await kvGetJson(env.PUSH_KV, lkey);
+      if (!letter || letter.uid !== auth.uid) return mailHttpJson(cors, { ok: false, error: 'not_found', message: '편지를 찾을 수 없어요.' }, 404);
+
+      // GET /mail/letters/:id — 단건 조회 (봉인 중이면 본문 미반환)
+      if (!action && request.method === 'GET') {
+        return mailHttpJson(cors, { ok: true, letter: mailPublicLetter(letter), emailConfigured: mailProviderState(env).configured });
+      }
+      // POST /mail/letters/:id/cancel — 대기 편지 취소
+      if (action === 'cancel' && request.method === 'POST') {
+        if (letter.status !== 'pending') {
+          return mailHttpJson(cors, { ok: false, error: 'not_cancellable', message: letter.status === 'sent' ? '이미 발송된 편지는 취소할 수 없어요.' : '이미 취소된 편지예요.' }, 409);
+        }
+        letter.status = 'cancelled';
+        letter.cancelledAt = Date.now();
+        letter.awaitingProvider = false;
+        await kvPutJson(env.PUSH_KV, lkey, letter);
+        try { await env.PUSH_KV.delete(mailQueueKey(letter.deliverAt, auth.uid, id)); } catch (err) {}
+        await mailIndexUpsert(env, auth.uid, letter);
+        return mailHttpJson(cors, { ok: true, cancelled: true, letter: mailPublicLetter(letter), message: '예약을 취소했어요. 이 편지는 발송되지 않아요.' });
+      }
+      // POST /mail/letters/:id/preview — 실제 발송 없이 이메일 HTML·텍스트 렌더링 미리보기
+      if (action === 'preview' && request.method === 'POST') {
+        const rendered = renderLetterEmail(letter);
+        return mailHttpJson(cors, {
+          ok: true, dryRun: true, id: letter.id, toEmail: letter.toEmail,
+          subject: rendered.subject, html: rendered.html, text: rendered.text,
+          htmlLength: rendered.html.length, textLength: rendered.text.length,
+          emailConfigured: mailProviderState(env).configured
+        });
+      }
+      return mailHttpJson(cors, { ok: false, error: 'not_found' }, 404);
+    }
+
+    return mailHttpJson(cors, { ok: false, error: 'not_found' }, 404);
+  } catch (err) {
+    if (err && err.status) return mailHttpJson(cors, { ok: false, error: err.code || 'error' }, err.status);
+    return mailHttpJson(cors, { ok: false, error: 'server_error' }, 500);
+  }
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    try {
+      const r = await processMailQueue(env, { limit: 25 });
+      console.log('mail cron:', JSON.stringify(r));
+    } catch (err) {
+      console.log('mail cron failed:', err && err.message ? err.message : String(err));
+    }
+  },
   async fetch(request, env) {
     const cors = corsFor(request);
     const url = new URL(request.url);
@@ -926,6 +1484,10 @@ export default {
 
     if (url.pathname === '/push' || url.pathname.startsWith('/push/')) {
       return handlePush(request, env, cors, url);
+    }
+
+    if (url.pathname === '/mail' || url.pathname.startsWith('/mail/')) {
+      return handleMail(request, env, cors, url);
     }
 
     if (request.method !== 'POST') {
