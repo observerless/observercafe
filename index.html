@@ -1738,6 +1738,8 @@
     #mobile-room-people .msr-ava { flex:0 0 34px; width:34px; height:68px; display:flex; align-items:center; justify-content:center; }
     #mobile-room-people .msr-ava img:not(.px-photo-seat-body):not(.px-photo-seat-face):not(.px-photo-round-face) { display:block; width:100% !important; height:100% !important; margin:0 !important; object-fit:contain; image-rendering:pixelated; }
     #mobile-room-people .msr-ava img:not(.px-ava):not(.px-photo-seat-body):not(.px-photo-seat-face):not(.px-photo-round-face) { border:2px solid var(--px-ink); border-radius:0 !important; object-fit:cover; }
+    /* 스타듀 캐릭터 프로필은 얼굴+상반신(정사각)이라 좌석 목록의 둥근 칸도 44px 정사각으로 맞춥니다. */
+    #mobile-room-people .msr-ava:has(> img.px-custom-bust) { flex: 0 0 44px; width: 44px; height: 44px; }
     #mobile-room-people .msr-ava .px-photo-round-face { border-radius:50% !important; }
     #mobile-room-people .msr-ava > div { width:100%; height:100%; margin:0 !important; border-radius:0 !important; }
     #mobile-room-people .msr-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:800 14px/1.2 'Noto Sans KR',sans-serif; }
@@ -2195,6 +2197,17 @@
       #cafe-chat-panel.chat-dock .desk-chat-head { cursor: default; touch-action: auto; }
       .chat-grip, #cafe-chat-dock-toggle { display: none !important; }
       #cafe-chat-panel.chat-dock .desk-chat-messages { max-height: 34vh; }
+      #btn-studio-chat { display: none !important; }
+    }
+
+    /* ---------- 집필 스튜디오(PC)에서도 같은 테이블 채팅 도킹 ---------- */
+    #cafe-chat-panel.chat-studio-hidden { display: none !important; }
+    #canvas-scroller { transition: padding-left .18s ease, padding-right .18s ease; }
+    #btn-studio-chat.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    @media (min-width: 768px) {
+      /* 스튜디오에서 채팅이 좌/우에 도킹하면 그만큼 용지 자리를 비워 본문·제목을 가리지 않게 합니다. */
+      body.studio-chat-open.studio-chat-side-right #canvas-scroller { padding-right: var(--studio-chat-reserve, 360px) !important; }
+      body.studio-chat-open.studio-chat-side-left #canvas-scroller { padding-left: var(--studio-chat-reserve, 360px) !important; }
     }
 
     /* ---------- 닉네임 팝업 ---------- */
@@ -3855,6 +3868,11 @@
           </button>
 
           <div id="studio-right-group" class="flex items-center gap-1 sm:gap-1.5">
+            <button id="btn-studio-chat" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-medium border" style="border-color: var(--border-subtle);" data-tip="같은 테이블 채팅 열기 / 접기" aria-label="같은 테이블 채팅" aria-pressed="true">
+              <span aria-hidden="true">💬</span>
+              <span class="whitespace-nowrap">채팅</span>
+            </button>
+
             <button id="btn-storage-menu" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="저장소 설정 (PC 서버 / 모바일 기기)">
               <span id="storage-badge-icon">☁️</span>
               <span id="storage-badge-text" class="hidden sm:inline">서버 저장</span>
@@ -7777,7 +7795,7 @@
       // 7) 화면은 바뀐 자리만 그 자리에서 갱신합니다. (전체 DOM을 갈아엎지 않음)
       if (changedSeats.size) {
         if (state.viewMode === 'cafe') cafeLobbyApplySeatDom(changedSeats);
-        else { try { cafeLobbyUpdateOccupancy(); renderCafeMiniPreview(); } catch (err) {} }
+        else { try { cafeLobbyUpdateOccupancy(); renderCafeMiniPreview(); refreshDeskChatPanels(); } catch (err) {} }
       } else {
         try { cafeLobbyUpdateOccupancy(); } catch (err) {}
       }
@@ -8746,6 +8764,7 @@
       renderCafeMiniPreview(true);
       cafeVoiceUpdateHud();
       try { cafeCatsSync(); } catch (err) {}
+      try { refreshDeskChatPanels(); } catch (err) {}
       if (save) persistState(true);
     }
 
@@ -10560,6 +10579,37 @@ function avatarFacePngDataUrl(cfg) {
   return url;
 }
 
+// 프로필 아바타용: 얼굴+상반신(머리 0~11행 + 어깨·상의 12~18행)만 잘라 정사각 20×20으로 보여 줍니다.
+// (전신 16×32을 작은 원/사각 안에 욱여넣지 않게 — 하의·다리·신발은 나오지 않음)
+const _avBustCache = new Map();
+function avatarBustPngDataUrl(cfg) {
+  const c = cafeSanitizeAvatarConfig(cfg);
+  if (!c) return '';
+  const key = JSON.stringify(c) + '|bust';
+  if (_avBustCache.has(key)) return _avBustCache.get(key);
+  const grid = avatarComposeGrid(c, { dir: 'front', pose: 'stand', step: 0 });
+  const x0 = 0, y0 = 0, w = 16, h = 19;   // rows 0..18 — 상의 밑단(18행)까지, 하의 허리(19행)부터는 제외
+  const CW = 20, CH = 20, OX = 2, OY = 1; // 좌우 2px 여백, 위 1px 머리 여유(모자·긴 머리 잘림 방지)
+  const canvas = document.createElement('canvas');
+  canvas.width = CW; canvas.height = CH;
+  const ctx = canvas.getContext('2d');
+  let url = '';
+  if (ctx) {
+    ctx.imageSmoothingEnabled = false;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const col = grid[y0 + y] && grid[y0 + y][x0 + x];
+      if (col) { ctx.fillStyle = col; ctx.fillRect(OX + x, OY + y, 1, 1); }
+    }
+    try { url = canvas.toDataURL('image/png'); } catch (e) { url = ''; }
+  }
+  if (_avBustCache.size > 420) {
+    let n = 0;
+    for (const k of _avBustCache.keys()) { _avBustCache.delete(k); if (++n >= 60) break; }
+  }
+  _avBustCache.set(key, url);
+  return url;
+}
+
 /* ==========================================================================
    스타듀밸리 비율 헤어 50종 — 앞/뒤/옆 · 묶은머리 · 흘러내리는 머리
    (avatarComposeGrid 안에서 AV_W=16, AV_H=32 격자, CTX 를 받아 그립니다)
@@ -11790,10 +11840,14 @@ const AV_HAIR_BEHIND = {};
 
     function renderCustomAvatarHtml(person, cfg, sizeClass, back = false, opts = {}) {
       const o = opts || {};
-      const src = avatarPngDataUrl(cfg, { dir: o.dir || (back ? 'back' : 'front'), pose: o.pose || 'stand' });
+      const bust = o.bust === true;
+      const src = bust
+        ? avatarBustPngDataUrl(cfg)
+        : avatarPngDataUrl(cfg, { dir: o.dir || (back ? 'back' : 'front'), pose: o.pose || 'stand' });
       const name = escapeHtml((person && person.nickname) || '캐릭터');
-      const sitCls = (o.pose === 'sit') ? ' px-custom-sit' : '';
-      return `<img src="${src}" alt="${name}" class="${sizeClass} px-ava px-custom-ava${sitCls} shrink-0" style="image-rendering:pixelated;object-fit:contain;border-radius:0;" draggable="false" />`;
+      const sitCls = (!bust && o.pose === 'sit') ? ' px-custom-sit' : '';
+      const bustCls = bust ? ' px-custom-bust' : '';
+      return `<img src="${src}" alt="${name}" class="${sizeClass} px-ava px-custom-ava${sitCls}${bustCls} shrink-0" style="image-rendering:pixelated;object-fit:contain;border-radius:0;" draggable="false" />`;
     }
 
     /* ===== 로그인 계정 캐릭터(스타듀밸리 꾸미기 / 프로필 사진 / 기본 도트) 동기화 =====
@@ -11969,7 +12023,7 @@ const AV_HAIR_BEHIND = {};
       // 마지막으로 고른 캐릭터 종류(avatarMode)가 최우선 — 예전 사진이 꾸미기 캐릭터를 가리지 않습니다.
       const kind = cafeAvatarKindOf(person);
       const cfg = kind === 'custom' ? cafeSanitizeAvatarConfig(person && person.avatarConfig) : null;
-      if (cfg) return renderCustomAvatarHtml(person, cfg, sizeClass, Boolean(opts && opts.back));
+      if (cfg) return renderCustomAvatarHtml(person, cfg, sizeClass, Boolean(opts && opts.back), { bust: true });
       if (kind === 'photo' && person && person.photoDataUrl) {
         return `<img src="${person.photoDataUrl}" alt="${escapeHtml(person.nickname)}" class="${sizeClass} rounded-full object-cover border border-black/15 shrink-0" />`;
       }
@@ -12004,7 +12058,11 @@ const AV_HAIR_BEHIND = {};
     function seatAvatarHtml(person, sizeClass = 'w-7 h-7 text-sm', mode = 'seat', back = false) {
       const kind = cafeAvatarKindOf(person);
       const cfg = kind === 'custom' ? cafeSanitizeAvatarConfig(person && person.avatarConfig) : null;
-      if (cfg) return renderCustomAvatarHtml(person, cfg, sizeClass, back, { pose: 'sit', dir: back ? 'back' : 'front' });
+      // 좌석표(PC 평면도, mode='seat')는 의자에 걸터앉은 전신 1:2 스프라이트 그대로 두고,
+      // 모바일 자리 목록의 동그란 프로필 칸(mode='round')은 얼굴+상반신 버스트로 보여 줍니다.
+      if (cfg) return mode === 'round'
+        ? renderCustomAvatarHtml(person, cfg, sizeClass, false, { bust: true })
+        : renderCustomAvatarHtml(person, cfg, sizeClass, back, { pose: 'sit', dir: back ? 'back' : 'front' });
       if (mode === 'round') return (kind === 'photo' && renderRoundPhotoAvatarHtml(person)) || renderAvatarHtml(person, sizeClass);
       return (kind === 'photo' && renderSeatedAvatarHtml(person, back)) || renderAvatarHtml(person, sizeClass);
     }
@@ -13628,7 +13686,7 @@ const AV_HAIR_BEHIND = {};
       if (customBox) {
         const cur = cafeSanitizeAvatarConfig(draftProfile.avatarConfig);
         customBox.innerHTML = cur
-          ? renderCustomAvatarHtml(draftProfile, cur, 'w-full h-full', false)
+          ? renderCustomAvatarHtml(draftProfile, cur, 'w-full h-full', false, { bust: true })
           : `<span style="font-size:24px;opacity:.45;">🎨</span>`;
         customBox.style.borderColor = cur ? 'var(--accent)' : 'var(--border-strong)';
       }
@@ -17655,7 +17713,7 @@ const AV_HAIR_BEHIND = {};
        - 접기·좌우 선택은 localStorage(seojae.chatDock)에 기억. 휴대폰(≤767px)은 화면 흐름 안에서 접기만
        ========================================================================== */
     const CAFE_CHAT_DOCK_KEY = 'seojae.chatDock';
-    const cafeChatDock = { side: 'right', minimized: false, floating: null, manual: false, autoKey: '' };
+    const cafeChatDock = { side: 'right', minimized: false, floating: null, manual: false, autoKey: '', studioOpen: true };
     let cafeChatDockReady = false;
     let cafeChatDragState = null;
 
@@ -17683,6 +17741,7 @@ const AV_HAIR_BEHIND = {};
           cafeChatDock.minimized = saved.minimized === true;
           cafeChatDock.manual = saved.manual === true;
           cafeChatDock.autoKey = String(saved.autoKey || '');
+          cafeChatDock.studioOpen = saved.studioOpen !== false;
         } else if (cafeChatIsPhone()) {
           cafeChatDock.minimized = true;
         }
@@ -17692,7 +17751,8 @@ const AV_HAIR_BEHIND = {};
       try {
         localStorage.setItem(CAFE_CHAT_DOCK_KEY, JSON.stringify({
           side: cafeChatDock.side, minimized: cafeChatDock.minimized,
-          manual: cafeChatDock.manual, autoKey: cafeChatDock.autoKey
+          manual: cafeChatDock.manual, autoKey: cafeChatDock.autoKey,
+          studioOpen: cafeChatDock.studioOpen !== false
         }));
       } catch (err) {}
     }
@@ -17707,6 +17767,45 @@ const AV_HAIR_BEHIND = {};
         if (sr.width > 40 && (pos !== 'fixed' || sidebar.classList.contains('mobile-open'))) return Math.round(sr.right) + 8;
       } catch (err) {}
       return margin;
+    }
+
+    // 채팅 판을 뷰와 무관하게 쓸 수 있도록 DOM 위치를 맞춥니다.
+    //  - PC/태블릿(≥768px): body 바로 아래에 두어 라운지·집필 스튜디오 어느 쪽에서도 같은 고정 패널로 뜨게 함
+    //  - 휴대폰(≤767px): 라운지 안 흐름(좌석 바로 아래 order:3)으로 되돌림
+    function cafeChatEnsureMount() {
+      const panel = document.getElementById('cafe-chat-panel');
+      if (!panel) return;
+      if (cafeChatIsPhone()) {
+        const wrap = document.querySelector('#cafe-lounge-view > .max-w-7xl');
+        if (wrap && panel.parentElement !== wrap) wrap.appendChild(panel);
+      } else if (panel.parentElement !== document.body) {
+        document.body.appendChild(panel);
+      }
+    }
+
+    function cafeChatUpdateStudioButton() {
+      const btn = document.getElementById('btn-studio-chat');
+      if (!btn) return;
+      const inStudio = state.viewMode !== 'cafe';
+      const visible = inStudio && !cafeChatIsPhone() && cafeChatDock.studioOpen !== false;
+      btn.classList.toggle('is-active', visible);
+      btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+      const tip = !visible ? '같은 테이블 채팅 열기' : (cafeChatDock.minimized ? '같은 테이블 채팅 펼치기' : '같은 테이블 채팅 접기');
+      btn.title = tip; btn.setAttribute('aria-label', tip); btn.dataset.tip = tip;
+    }
+
+    function cafeChatToggleStudio() {
+      if (cafeChatIsPhone()) return;
+      if (cafeChatDock.studioOpen === false) {
+        cafeChatDock.studioOpen = true;
+        cafeChatDock.minimized = false;
+      } else if (cafeChatDock.minimized) {
+        cafeChatDock.minimized = false;
+      } else {
+        cafeChatDock.studioOpen = false;
+      }
+      cafeChatSaveDockState();
+      cafeChatApplyLayout();
     }
 
     function cafeChatApplyLayout() {
@@ -17728,6 +17827,12 @@ const AV_HAIR_BEHIND = {};
         sideBtn.title = cafeChatDock.side === 'left' ? '오른쪽에 도킹' : '왼쪽에 도킹';
         sideBtn.setAttribute('aria-label', sideBtn.title);
       }
+      const inStudio = state.viewMode !== 'cafe';
+      const hiddenHere = inStudio && (phone || cafeChatDock.studioOpen === false);
+      // 집필 스튜디오에서는 글을 가리지 않도록 항상 좌/우 사이드에 도킹해 두고(용지 영역도 비움),
+      // 라운지에서만 자유롭게 떠 있는 위치를 그대로 씁니다.
+      const floatingHere = Boolean(cafeChatDock.floating) && !inStudio;
+      panel.classList.toggle('chat-studio-hidden', hiddenHere);
       if (phone) {
         panel.classList.remove('chat-floating');
         panel.style.removeProperty('--chat-x');
@@ -17735,6 +17840,8 @@ const AV_HAIR_BEHIND = {};
         panel.style.removeProperty('--chat-w');
         panel.style.removeProperty('max-height');
         panel.dataset.mode = 'inline';
+        document.body.classList.remove('studio-chat-open', 'studio-chat-side-left', 'studio-chat-side-right');
+        cafeChatUpdateStudioButton();
         return;
       }
       const vw = window.innerWidth;
@@ -17755,19 +17862,38 @@ const AV_HAIR_BEHIND = {};
       // 왼쪽 도킹은 화면 맨 끝이 아니라 '서가 사이드바 오른쪽'에서 시작한다. (사이드바가 레이아웃을 차지할 때만)
       const leftEdge = cafeChatLeftEdge();
       let x, y;
-      if (cafeChatDock.floating) {
+      if (floatingHere) {
         x = cafeChatClamp(cafeChatDock.floating.x, 8, Math.max(8, vw - w - 8));
         y = cafeChatClamp(cafeChatDock.floating.y, 8, Math.max(8, vh - 120));
       } else {
         x = cafeChatDock.side === 'left' ? leftEdge : (vw - w - margin);
         y = baseTop;
       }
-      panel.classList.toggle('chat-floating', Boolean(cafeChatDock.floating));
+      panel.classList.toggle('chat-floating', floatingHere);
       panel.style.setProperty('--chat-w', w + 'px');
       panel.style.setProperty('--chat-x', Math.round(x) + 'px');
       panel.style.setProperty('--chat-y', Math.round(y) + 'px');
       panel.style.maxHeight = Math.max(220, Math.round(vh - y - margin)) + 'px';
-      panel.dataset.mode = cafeChatDock.floating ? 'float' : ('dock-' + cafeChatDock.side);
+      panel.dataset.mode = floatingHere ? 'float' : ('dock-' + cafeChatDock.side);
+
+      // 집필 스튜디오에서 채팅이 좌/우 가장자리에 도킹해 있으면 그 폭만큼 용지 영역을 비워
+      // 본문·제목·서식 도구를 가리지 않고 나란히 쓰게 합니다. (떠 있는 상태면 비우지 않음)
+      const studioDock = inStudio && !hiddenHere && !floatingHere;
+      document.body.classList.toggle('studio-chat-open', studioDock);
+      document.body.classList.toggle('studio-chat-side-left', studioDock && cafeChatDock.side === 'left');
+      document.body.classList.toggle('studio-chat-side-right', studioDock && cafeChatDock.side === 'right');
+      if (studioDock) {
+        const scroller = document.getElementById('canvas-scroller');
+        const sr = scroller ? scroller.getBoundingClientRect() : null;
+        let reserve = w + 28;
+        if (sr && sr.width > 0) {
+          reserve = cafeChatDock.side === 'left'
+            ? Math.max(0, Math.round((x + w) - sr.left + 16))
+            : Math.max(0, Math.round(sr.right - x + 16));
+        }
+        document.body.style.setProperty('--studio-chat-reserve', reserve + 'px');
+      }
+      cafeChatUpdateStudioButton();
     }
 
     // 앉은 자리가 바뀌면 반대쪽으로 자동 도킹. (같은 쪽 안에서 자리만 옮기면 사용자가 옮긴 위치를 존중)
@@ -17808,6 +17934,13 @@ const AV_HAIR_BEHIND = {};
       cafeChatDockReady = true;
       cafeChatLoadDockState();
 
+      cafeChatEnsureMount();
+
+      const studioChatBtn = document.getElementById('btn-studio-chat');
+      if (studioChatBtn) studioChatBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cafeChatToggleStudio();
+      });
       const sideBtn = document.getElementById('cafe-chat-dock-toggle');
       if (sideBtn) sideBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -17871,8 +18004,14 @@ const AV_HAIR_BEHIND = {};
         // 화면 가장자리에 가까이 놓으면 그쪽에 딱 붙이고, 아니면 떠 있는 위치를 기억한다.
         if (rect.left <= cafeChatLeftEdge() + 16) cafeChatSetDockSide('left', true);
         else if ((vw - rect.right) <= 28) cafeChatSetDockSide('right', true);
-        else {
+        else if (state.viewMode === 'cafe') {
           cafeChatDock.floating = { x: Math.round(rect.left), y: Math.round(rect.top) };
+          cafeChatDock.manual = true;
+          cafeChatSaveDockState();
+          cafeChatApplyLayout();
+        } else {
+          // 집필 스튜디오에서는 가운데에 둔 채로 두지 않고 원래 사이드 도킹으로 되돌립니다.
+          cafeChatDock.floating = null;
           cafeChatDock.manual = true;
           cafeChatSaveDockState();
           cafeChatApplyLayout();
@@ -17883,7 +18022,7 @@ const AV_HAIR_BEHIND = {};
       head.addEventListener('pointerup', endDrag);
       head.addEventListener('pointercancel', endDrag);
 
-      window.addEventListener('resize', () => { try { cafeChatApplyLayout(); } catch (err) {} });
+      window.addEventListener('resize', () => { try { cafeChatEnsureMount(); cafeChatApplyLayout(); } catch (err) {} });
       const loungeScroll = document.getElementById('cafe-lounge-view');
       let chatScrollRaf = 0;
       if (loungeScroll) loungeScroll.addEventListener('scroll', () => {
@@ -17910,7 +18049,9 @@ const AV_HAIR_BEHIND = {};
       seatSide: cafeChatSeatSide,
       autoSide: cafeChatAutoSide,
       setSide: (s) => cafeChatSetDockSide(s, true),
-      toggleMin: (v) => cafeChatToggleMinimized(v)
+      toggleMin: (v) => cafeChatToggleMinimized(v),
+      toggleStudio: () => cafeChatToggleStudio(),
+      get studioVisible() { const p = document.getElementById('cafe-chat-panel'); return Boolean(p && !p.classList.contains('chat-studio-hidden') && !cafeChatIsPhone()); }
     };
 
     /* ==========================================================================
