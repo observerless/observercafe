@@ -3893,17 +3893,17 @@
 }
 #b1-served-cup.is-on { opacity: 1; left: 46.25%; }
 
-/* 바리스타 모카 말풍선 — 모카 바로 왼쪽 옆(오른쪽 꼬리가 모카를 가리킴) */
+/* 바리스타 모카 말풍선 — 모카 머리 바로 위, 아래 꼬리가 모카 머리를 향함 (2줄까지 차면 시간차로 이어 말해요) */
 .b1-bubble {
-  position: absolute; right: 58.5%; bottom: 44%; max-width: 37%; z-index: 6;
-  padding: 5px 9px; border: 2px solid #3a2418; border-radius: 8px 8px 3px 8px;
+  position: absolute; left: 49.4%; bottom: 36cqw; max-width: 38%; z-index: 6;
+  padding: 5px 9px; border: 2px solid #3a2418; border-radius: 10px;
   background: #fff8e8; color: #3a2418; font-size: 10.5px; font-weight: 700; line-height: 1.45;
   box-shadow: 2px 2px 0 rgba(20, 10, 5, .35);
-  opacity: 0; transform: translate(-6px, 0); transition: opacity .22s ease, transform .22s ease;
-  pointer-events: none; width: max-content; text-align: left; word-break: keep-all;
+  opacity: 0; transform: translate(-50%, 0); transition: opacity .22s ease;
+  pointer-events: none; width: max-content; text-align: left; word-break: keep-all; overflow-wrap: anywhere;
 }
-.b1-bubble.is-on { opacity: 1; transform: translate(0, 0); }
-.b1-bubble::after { content: ''; position: absolute; right: -7px; bottom: 14px; width: 12px; height: 12px; background: #fff8e8; border-right: 2px solid #3a2418; border-top: 2px solid #3a2418; transform: rotate(45deg); }
+.b1-bubble.is-on { opacity: 1; transform: translate(-50%, 0); }
+.b1-bubble::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 11px; height: 11px; background: #fff8e8; border-right: 2px solid #3a2418; border-bottom: 2px solid #3a2418; transform: translateX(-50%) rotate(45deg); }
 .b1-bubble b { color: #a8562e; font-weight: 800; }
 .b1-bubble.is-typing { opacity: .78; }
 .b1-bubble .b1-dots i { font-style: normal; display: inline-block; animation: b1DotPulse .9s ease-in-out infinite; }
@@ -4051,10 +4051,34 @@
   background: #fff6e2; border-left: 2px solid #b98c56; border-top: 2px solid #b98c56;
   border-top-left-radius: 4px;
 }
-.b1-choice-dock { display: flex; flex-direction: column; }
+.b1-choice-dock { display: flex; flex-direction: column; gap: 6px; }
 .b1-choice-dock.is-empty { display: none; }
 .b1-choice-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .b1-choice-chips .b1-chip-btn { padding: 5px 11px; font-size: 11.5px; line-height: 1.3; text-align: center; }
+/* 주문 선택(온도 아이스/핫 · 먹고 가기/가져가기) — 무대 아래 띠 안의 큼직한 버튼 */
+.b1-choose { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.b1-choose[hidden] { display: none !important; }
+.b1-choose-q { font-size: 11.5px; font-weight: 800; color: #6d472b; line-height: 1.3; text-align: center; }
+.b1-choose-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+.b1-choose-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 1 1 0; min-width: 96px; max-width: 190px;
+  padding: 9px 12px; border-radius: 12px; border: 2px solid #b98c56; background: #fffbf2; color: #4a2b16;
+  font: 800 13px 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; line-height: 1.2; cursor: pointer;
+  box-shadow: 0 2px 0 #b98c56; transition: transform .08s ease, background .12s ease, border-color .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.b1-choose-btn span { font-size: 15px; line-height: 1; }
+.b1-choose-btn:hover { background: #fff1d6; border-color: #a8562e; }
+.b1-choose-btn:active { transform: translateY(2px); box-shadow: 0 0 0 #b98c56; }
+.b1-choose-btn.is-ice { background: #e8f5fb; border-color: #5b9bb8; box-shadow: 0 2px 0 #5b9bb8; color: #1f4f66; }
+.b1-choose-btn.is-ice:hover { background: #d6eef8; }
+.b1-choose-btn.is-hot { background: #ffe9c9; border-color: #c07a3a; box-shadow: 0 2px 0 #c07a3a; color: #7a3f14; }
+.b1-choose-btn.is-hot:hover { background: #ffe0b0; }
+.b1-choose-btn.is-dine { background: #fff1d6; border-color: #b98c56; }
+.b1-choose-btn.is-take { background: #e8f5fb; border-color: #5b9bb8; box-shadow: 0 2px 0 #5b9bb8; color: #1f4f66; }
+.b1-choose-btn.is-take:hover { background: #d6eef8; }
+.b1-choose-btn.is-ghost { flex: 0 1 auto; min-width: 0; padding: 8px 11px; font-size: 11.5px; font-weight: 800; background: transparent; border-color: #c9a26a; border-style: dashed; box-shadow: none; color: #8a6a48; }
+.b1-choose-btn.is-ghost:hover { background: #fff3dd; }
 .b1-dock .b1-input-row { align-items: center; }
 .b1-dock .b1-input-row input { padding: 6px 10px; font-size: 12px; }
 
@@ -4064,7 +4088,7 @@
   left: 55cqw; bottom: 11.6cqw; max-width: 42cqw; width: max-content;
   padding: 5px 9px; border: 2px solid #7c3b1d; border-radius: 10px 10px 3px 10px;
   background: #a8562e; color: #fff7ea; font-size: 11.5px; font-weight: 700; line-height: 1.35;
-  box-shadow: 2px 2px 0 rgba(20, 10, 5, .35); display: none; word-break: keep-all;
+  box-shadow: 2px 2px 0 rgba(20, 10, 5, .35); display: none; word-break: keep-all; overflow-wrap: anywhere;
   font-family: 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
 }
 .b1-user-bubble b { color: #ffe3b0; font-weight: 800; }
@@ -4076,6 +4100,34 @@
 .b1-user-bubble.is-on { display: block; }
 .b1-user-bubble.is-left { left: auto; }
 .b1-user-bubble.is-left::before { left: auto; right: -7px; border-left: 0; border-bottom: 0; border-right: 2px solid #7c3b1d; border-top: 2px solid #7c3b1d; }
+
+/* ---------- 1·2층 라운지: 내 좌석 캐릭터 손에 든 테이크아웃 컵(핫/아이스) · 프로필 카드의 들고 있음 칩 ---------- */
+.fp-seat-btn .fp-seat-avatar img.fp-takeout-cup:not(.px-ava):not(.px-photo-seat-body):not(.px-photo-seat-face) {
+  position: absolute !important; right: -12px !important; bottom: 8px !important; width: 18px !important; height: 18px !important;
+  max-width: none !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; object-fit: contain !important;
+  z-index: 4; image-rendering: pixelated; pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgba(40, 24, 16, .38));
+}
+.fp-seat-btn.ava-custom .fp-seat-avatar img.fp-takeout-cup:not(.px-ava):not(.px-photo-seat-body):not(.px-photo-seat-face) { right: -11px !important; bottom: 17px !important; width: 19px !important; height: 19px !important; }
+.fp-seat-btn.ava-photo .fp-seat-avatar img.fp-takeout-cup:not(.px-ava):not(.px-photo-seat-body):not(.px-photo-seat-face) { right: -12px !important; bottom: 12px !important; width: 19px !important; height: 19px !important; }
+#mobile-room-people .msr-ava { position: relative; overflow: visible; }
+#mobile-room-people .msr-ava img.msr-takeout-cup:not(.px-ava):not(.px-photo-seat-body):not(.px-photo-seat-face):not(.px-photo-round-face) {
+  position: absolute !important; right: -10px !important; bottom: 9px !important; width: 18px !important; height: 18px !important;
+  max-width: none !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; object-fit: contain !important;
+  z-index: 4; image-rendering: pixelated; pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgba(40, 24, 16, .38));
+}
+.cafe-held-cup {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px 1px 7px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; color: #1f4f66; background: #e8f5fb; border: 1.5px solid #5b9bb8;
+}
+.cafe-held-cup[data-temp="hot"] { color: #7a3f14; background: #ffe9c9; border-color: #c07a3a; }
+.cafe-held-cup.hidden { display: none !important; }
+.cafe-held-cup button {
+  padding: 1px 6px; border-radius: 999px; border: 1.5px solid #b98c56; background: #fffaf0; color: #7a4a22;
+  font: 800 10px 'Gowun Dodum', 'Noto Sans KR', sans-serif; cursor: pointer; white-space: nowrap;
+}
+.cafe-held-cup button:hover { background: #fff1d6; }
 
 /* ---------- 빈 바 스툴에 앉기 핫스펏 (주문 없이도 앉아 있기) ---------- */
 .b1-seat-spots { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
@@ -4137,6 +4189,9 @@
   .b1-board .b1-menu-group + .b1-menu-group { margin-top: 0; padding-top: 0; border-top: 0; }
   .b1-board .b1-board-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .b1-board-item { padding: 5px 5px; font-size: 10.5px; gap: 2px; }
+  /* 좁은 메뉴판에서 '주문 중' 배지가 붙어도 메뉴 이름이 '밀...'처럼 잘리지 않게 배지만 압축 */
+  .b1-board-item.is-ordering { padding: 5px 3px; gap: 1px; }
+  .b1-board-item.is-ordering::after { font-size: 7px; padding: 1px 3px; letter-spacing: -.02em; }
   .b1-board-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 620px) {
@@ -4163,8 +4218,9 @@
   .b1-drink-note { font-size: 9px; white-space: normal; overflow: visible; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .b1-drink-go { padding: 2px 6px; font-size: 9px; margin-left: auto; }
   .b1-drink.is-rec::after { font-size: 7.5px; padding: 1px 4px; right: 4px; }
-  .b1-bubble { font-size: 10px; padding: 4px 7px; max-width: 40%; bottom: 44%; line-height: 1.42; }
-  .b1-bubble::after { right: -5px; bottom: 10px; width: 10px; height: 10px; }
+  .b1-bubble { font-size: 10px; padding: 4px 7px; max-width: 41%; left: 44.3%; bottom: 38cqw; line-height: 1.42; border-radius: 9px; }
+  /* 모바일은 말풍선 몸통을 살짝 왼쪽(칠판 빈 오른쪽·시계 왼쪽을 피해)에 두고, 꼬리만 모카 머리 중심(+2.6cqw)을 향하게 */
+  .b1-bubble::after { bottom: -6px; width: 9px; height: 9px; left: calc(50% + 2.6cqw); }
   #b1-barista { left: 37.25%; width: 20.5%; height: 26%; }
   #b1-user { width: 6cqw; height: 12cqw; }
   .b1-user-bob.is-default { height: 60%; margin-bottom: 13%; }
@@ -4754,6 +4810,7 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <span id="my-display-nickname" class="text-sm font-bold truncate">작가님</span>
                 <span id="my-seat-badge" class="text-[11px] px-2 py-0.5 rounded-full font-medium" style="background:var(--accent-soft);color:var(--accent);">좌석 선택 중</span>
+                <span id="cafe-held-cup" class="cafe-held-cup hidden"><span id="cafe-held-cup-ico" aria-hidden="true">🔥</span><span id="cafe-held-cup-label"></span><button type="button" id="cafe-held-cup-drop" title="손에 든 테이크아웃 컵을 내려놓기">내려놓기</button></span>
                 <button id="btn-cafe-seat-leave" type="button" class="cafe-seat-leave hidden" title="좌석을 비우고 대기 모드로 전환">대기 모드</button>
               </div>
               <div class="my-status-line mt-0.5">
@@ -5123,15 +5180,15 @@
                     <div class="b1-cat-zzz" aria-hidden="true">z <i>z</i></div>
                     <button type="button" id="b1-sound-btn" class="b1-sound-btn" aria-pressed="false" title="카페 효과음 켜기/끄기">🔇 소리</button>
                   </div>
-                  <!-- 말 걸기 띠: 앉은 캐릭터 바로 밑(무대 바깥) — 선택지 + 한 줄 입력 -->
+                  <!-- 말 걸기 띠: 앉은 캐릭터 바로 밑(무대 바깥) — 정해진 선택지·주문 선택 버튼만 (자유 입력 없음) -->
                   <div class="b1-dock" id="b1-dock">
                     <div class="b1-choice-dock is-empty" id="b1-choice-dock" aria-label="바리스타에게 할 말 고르기">
+                      <div class="b1-choose" id="b1-choose" hidden role="group" aria-label="주문 선택">
+                        <span class="b1-choose-q" id="b1-choose-q"></span>
+                        <div class="b1-choose-btns" id="b1-choose-btns"></div>
+                      </div>
                       <div class="b1-choice-chips" id="b1-chips"></div>
                     </div>
-                    <form class="b1-input-row" id="b1-form" autocomplete="off">
-                      <input type="text" id="b1-input" maxlength="90" placeholder="바리스타 모카에게 한마디…" aria-label="바리스타에게 할 말" />
-                      <button type="submit" id="b1-send" class="b1-btn primary">보내기</button>
-                    </form>
                   </div>
                   <div class="b1-statusbar" id="b1-statusbar" data-phase="idle" role="status" aria-live="polite">
                     <span class="b1-status-ico" id="b1-status-ico" aria-hidden="true">☕</span>
@@ -5144,6 +5201,9 @@
                       <span class="b1-sip-dots" id="b1-sip-dots" hidden aria-label="한 모금 진행"><b></b><b></b><b></b></span>
                       <button type="button" id="b1-sip-btn" class="b1-btn primary" hidden>한 모금 마시기</button>
                       <button type="button" id="b1-again-btn" class="b1-btn" hidden>다른 음료 주문</button>
+                      <button type="button" id="b1-go1f-btn" class="b1-btn" hidden>1층으로 가기</button>
+                      <button type="button" id="b1-go2f-btn" class="b1-btn" hidden>2층으로 가기</button>
+                      <button type="button" id="b1-dropcup-btn" class="b1-mini-btn" hidden>컵 내려놓기</button>
                       <button type="button" id="b1-skip-btn" class="b1-mini-btn" hidden>건너뛰기 ›</button>
                       <button type="button" id="b1-leave-btn" class="b1-mini-btn" title="음료를 주문하지 않아도 앉아 있을 수 있어요">자리 비우기</button>
                     </div>
@@ -13118,7 +13178,7 @@ const AV_HAIR_BEHIND = {};
         const isMine = Boolean(occ.isUser);
         return `${head}<button type="button" class="fp-seat-btn mobile-seat-row is-taken ${isMine ? 'is-mine' : ''}" data-seat-num="${seat.seatNumber}" aria-label="${seat.seatNumber}번 ${escapeHtml(occ.nickname || '손님')}">
           <span class="msr-no">${seat.seatNumber}</span>
-          <span class="msr-ava">${seatAvatarHtml(occ, 'w-full h-full text-base', 'round', Number(seat.seatNumber) <= 6)}</span>
+          <span class="msr-ava">${seatAvatarHtml(occ, 'w-full h-full text-base', 'round', Number(seat.seatNumber) <= 6)}${isMine ? b1HeldCupImgHtml('msr-takeout-cup') : ''}</span>
           <span class="msr-name">${escapeHtml(occ.nickname || '손님')}</span>${isMine ? '<em class="msr-me">나</em>' : ''}
         </button>`;
       }).join('');
@@ -13514,7 +13574,8 @@ const AV_HAIR_BEHIND = {};
       const name = occ ? escapeHtml(occ.nickname || '손님') : `${seat.seatNumber}번`;
       const title = occ ? `${seat.seatNumber}번 · ${type.name} · ${occ.nickname || '손님'}` : `${seat.seatNumber}번 · ${type.name} · 빈 자리, 클릭해서 앉기`;
       const avaKindCls = seatAvatarKindClass(occ);
-      return `<button type="button" class="fp-seat-btn ${occ ? 'is-taken' : ''} ${isMine ? 'is-mine' : ''}${avaKindCls ? ' ' + avaKindCls : ''}" data-seat-num="${seat.seatNumber}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}"><span class="fp-seat-avatar">${avatar}</span><span class="fp-seat-name${occ ? '' : ' is-seat-no'}">${name}</span></button>`;
+      const myCup = isMine ? b1HeldCupImgHtml('fp-takeout-cup') : '';
+      return `<button type="button" class="fp-seat-btn ${occ ? 'is-taken' : ''} ${isMine ? 'is-mine' : ''}${avaKindCls ? ' ' + avaKindCls : ''}" data-seat-num="${seat.seatNumber}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}"><span class="fp-seat-avatar">${avatar}${myCup}</span><span class="fp-seat-name${occ ? '' : ' is-seat-no'}">${name}</span></button>`;
     }
 
     function renderCafeLounge() {
@@ -13542,6 +13603,20 @@ const AV_HAIR_BEHIND = {};
       document.getElementById('quick-status-input').value = state.profile.status || '';
       const mySeatNum = getMySeatNumberInRoom(roomData);
       document.getElementById('my-seat-badge').textContent = mySeatNum ? `${mySeatNum}번 좌석 착석 중` : (state.cafe.waitingMode ? '대기 모드' : '좌석 선택 중');
+      // 손에 든 테이크아웃 컵 칩(프로필 카드) — B1에서 '가져가기'로 받은 컵이 있으면 표시
+      try {
+        const hcWrap = document.getElementById('cafe-held-cup');
+        const heldCup = (window.__seojaeB1 && window.__seojaeB1.heldCup) ? window.__seojaeB1.heldCup() : null;
+        if (hcWrap) {
+          hcWrap.classList.toggle('hidden', !heldCup);
+          if (heldCup) {
+            hcWrap.dataset.temp = heldCup.temp;
+            const ic = document.getElementById('cafe-held-cup-ico'), lb = document.getElementById('cafe-held-cup-label');
+            if (ic) ic.textContent = heldCup.temp === 'ice' ? '🧊' : '🔥';
+            if (lb) lb.textContent = `${heldCup.label} 들고 있음`;
+          }
+        }
+      } catch (err) {}
       const seatLeaveButton = document.getElementById('btn-cafe-seat-leave');
       if (seatLeaveButton) seatLeaveButton.classList.toggle('hidden', !mySeatNum);
       const voiceToggleButton = document.getElementById('btn-cafe-voice-toggle');
@@ -25338,7 +25413,11 @@ ${navList}
           '둘째 모금 — 쓴맛 뒤로 은은한 단맛이 남아요.',
           '마지막 모금 — 머리가 맑아지는 기분이에요.'
         ],
-        after: '다 드셨네요. 아메리카노는 천천히 마실수록 참 고소하죠.'
+        after: '다 드셨네요. 아메리카노는 천천히 마실수록 참 고소하죠.',
+        lineIce: '아이스 아메리카노요. 차갑게 시원하게 내려 드릴게요.',
+        serveIce: '차가운 얼음 위로 진한 크레마가 번져요. 시원할 때 한 모금 하세요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 고소한 향이 산뜻해요.', '둘째 모금 — 쓴맛 뒤로 은은한 단맛이 시원하게 남아요.', '마지막 모금 — 머리가 상쾌하게 맑아지는 기분이에요.'],
+        afterIce: '다 드셨네요. 아이스 아메리카노는 얼음이 녹기 전에 천천히 즐겨 보세요.'
       },
       {
         id: 'handdrip', cat: 'coffee', name: '핸드드립', en: 'HAND DRIP',
@@ -25355,7 +25434,11 @@ ${navList}
           '둘째 모금 — 식을수록 단맛이 더 또렷해져요.',
           '마지막 모금 — 여운이 길게 남네요, 좋은 원두예요.'
         ],
-        after: '다 드셨네요. 오늘 원두가 제법 예쁘게 나왔어요.'
+        after: '다 드셨네요. 오늘 원두가 제법 예쁘게 나왔어요.',
+        lineIce: '아이스 핸드드립이요? 좋은 원두로 천천히 내려 얼음으로 식혀 드릴게요.',
+        serveIce: '주황빛이 맑게 흩어지며 향이 시원하게 올라와요. 향을 먼저 맡아 보세요.',
+        sipsIce: ['첫 모금 — 과일 같은 산미가 차갑게 톡 터져요.', '둘째 모금 — 얼음이 녹을수록 단맛이 더 또렷해져요.', '마지막 모금 — 시원한 여운이 길게 남네요, 좋은 원두예요.'],
+        afterIce: '다 드셨네요. 아이스 핸드드립도 원두 결이 참 예쁘게 나왔어요.'
       },
       {
         id: 'latte', cat: 'coffee', name: '카페라떼', en: 'CAFE LATTE',
@@ -25372,7 +25455,11 @@ ${navList}
           '둘째 모금 — 에스프레소의 고소함이 올라와요.',
           '마지막 모금 — 다 마시고 입가에 우유 수염 그렸어요.'
         ],
-        after: '다 드셨네요. 하트 무늬는 마음으로 그린 거예요.'
+        after: '다 드셨네요. 하트 무늬는 마음으로 그린 거예요.',
+        lineIce: '아이스 카페라떼요. 차갑게 식힌 우유에 에스프레소를 부어 드릴게요.',
+        serveIce: '차가운 우유 위로 에스프레소가 천천히 번져요. 시원하고 부드러워요.',
+        sipsIce: ['첫 모금 — 차가운 우유의 단맛이 입안을 감싸요.', '둘째 모금 — 에스프레소의 고소함이 시원하게 올라와요.', '마지막 모금 — 시원해서 입가에 우유 수염은 안 생겼네요.'],
+        afterIce: '다 드셨네요. 아이스 라떼는 첫 모금이 제일 예뻐요.'
       },
       {
         id: 'special', cat: 'coffee', name: '스페셜 원두', en: 'SPECIAL BEAN',
@@ -25389,7 +25476,11 @@ ${navList}
           '둘째 모금 — 베리 같은 산미가 톡 터져요.',
           '마지막 모금 — 긴 여운과 함께 단맛이 남아요.'
         ],
-        after: '다 드셨네요. 스페셜 원두는 오늘의 기분을 담아 내려 드려요.'
+        after: '다 드셨네요. 스페셜 원두는 오늘의 기분을 담아 내려 드려요.',
+        lineIce: '아이스 스페셜 원두요? 오늘 막 들어온 시즌 싱글오리진을 차갑게 내려 드릴게요.',
+        serveIce: '향이 차갑게 식으니 꽃향과 산미가 더 또렷하게 올라왔어요.',
+        sipsIce: ['첫 모금 — 꽃향이 차갑게 코끝으로 와닿아요.', '둘째 모금 — 베리 같은 산미가 시원하게 톡 터져요.', '마지막 모금 — 시원한 여운과 함께 단맛이 남아요.'],
+        afterIce: '다 드셨네요. 아이스 스페셜 원두는 오늘의 기분을 담아 내려 드려요.'
       },
       {
         id: 'earlgrey', cat: 'tea', name: '얼그레이', en: 'EARL GREY',
@@ -25406,7 +25497,11 @@ ${navList}
           '둘째 모금 — 홍차의 깔끔한 떫음이 좋아요.',
           '마지막 모금 — 마음이 차분히 가라앉아요.'
         ],
-        after: '다 드셨네요. 얼그레이는 향을 음미하는 차입니다.'
+        after: '다 드셨네요. 얼그레이는 향을 음미하는 차입니다.',
+        lineIce: '아이스 얼그레이요. 베르가못 향이 참 좋은 차예요.',
+        serveIce: '시원하게 우려낸 베르가못 향이 벌써 퍼지네요.',
+        sipsIce: ['첫 모금 — 베르가못 향이 시원하게 코로 스며들어요.', '둘째 모금 — 홍차의 깔끔한 떫음이 산뜻해요.', '마지막 모금 — 마음이 차분히 가라앉아요.'],
+        afterIce: '다 드셨네요. 아이스 얼그레이는 향을 음미하는 차입니다.'
       },
       {
         id: 'chamomile', cat: 'tea', name: '캐모마일', en: 'CHAMOMILE',
@@ -25423,7 +25518,11 @@ ${navList}
           '둘째 모금 — 어깨에 힘이 슬슬 풀려요.',
           '마지막 모금 — 잠이 솔솔 올 것 같아요.'
         ],
-        after: '다 드셨네요. 오늘 밤은 푹 잘 수 있겠어요.'
+        after: '다 드셨네요. 오늘 밤은 푹 잘 수 있겠어요.',
+        lineIce: '아이스 캐모마일이요. 차갑게 우려도 꽃향이 은은하게 퍼져요.',
+        serveIce: '노란 꽃향기가 시원하게 퍼져요. 한숨 고르기 좋아요.',
+        sipsIce: ['첫 모금 — 달큰한 사과 같은 향이 산뜻하게 나요.', '둘째 모금 — 어깨에 힘이 슬슬 풀려요.', '마지막 모금 — 시원하게 마음이 잔잔해져요.'],
+        afterIce: '다 드셨네요. 아이스 캐모마일은 오늘 같은 날에 참 좋아요.'
       },
       {
         id: 'yuzu', cat: 'tea', name: '유자차', en: 'YUZU TEA',
@@ -25440,7 +25539,11 @@ ${navList}
           '둘째 모금 — 목이 따뜻하게 풀려요.',
           '마지막 모금 — 단 게 당충전이 딱 됐어요.'
         ],
-        after: '다 드셨네요. 유자청은 직접 담근 거라 더 달아요.'
+        after: '다 드셨네요. 유자청은 직접 담근 거라 더 달아요.',
+        lineIce: '아이스 유자차요. 유자청을 듬뿍 넣어 시원하게 드릴게요.',
+        serveIce: '노란 유자 조각이 얼음 속에서 반짝여요. 상큼한 맛이 나요.',
+        sipsIce: ['첫 모금 — 달콤 상큼한 유자 향이 확 퍼져요.', '둘째 모금 — 목이 시원하게 풀려요.', '마지막 모금 — 상큼하게 당충전이 딱 됐어요.'],
+        afterIce: '다 드셨네요. 아이스 유자차는 유자청을 직접 담근 거라 더 달아요.'
       },
       {
         id: 'milan', cat: 'tea', name: '밀란향', en: 'MILAN XIANG',
@@ -25457,19 +25560,26 @@ ${navList}
           '둘째 모금 — 난초 같은 꽃향이 코끝에 부드럽게 번져요.',
           '마지막 모금 — 목에 긴 단향과 여운이 남아요.'
         ],
-        after: '다 드셨네요. 밀란향은 향을 천천히 음미할수록 더 달아져요.'
+        after: '다 드셨네요. 밀란향은 향을 천천히 음미할수록 더 달아져요.',
+        lineIce: '밀란향이요? 봉황단총 우롱차 계열로, 꿀과 난초 향이 은은하게 올라오는 차예요. 차갑게 우려도 향이 곱게 살아나서 아이스로도 참 잘 어울려요.',
+        serveIce: '얼음 잔에 붓자마자 꿀과 난초 향이 은은하게 퍼져요. 시원하게 향부터 맡아 보세요.',
+        sipsIce: ['첫 모금 — 꿀처럼 달큰한 향이 시원하게 올라와요.', '둘째 모금 — 난초 같은 꽃향이 코끝에 부드럽게 번져요.', '마지막 모금 — 시원한 목에 긴 단향과 여운이 남아요.'],
+        afterIce: '다 드셨네요. 아이스 밀란향은 향을 천천히 음미할수록 더 달아져요.'
       }
     ];
     const B1_DRINK_MAP = {};
     B1_DRINKS.forEach(d => { B1_DRINK_MAP[d.id] = d; });
     const B1_CAT_LABEL = { coffee: '커피', tea: '차' };
+    const B1_CUP_TTL = 4 * 3600 * 1000;   // 테이크아웃 컵 유지 시간(4시간)
+    // 온도별 이름 — '아이스 밀란향' / '따뜻한 아메리카노'
+    function b1TempLabel(name, temp) { return (temp === 'ice' ? '아이스 ' : '따뜻한 ') + name; }
 
     function b1TodayKey() {
       // 한국 시간(KST) 기준 YYYY-MM-DD — 기기 타임존과 무관
       return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
     }
     function b1StoreDefault() {
-      return { v: 1, visits: 0, cups: 0, todayDate: '', todayVisits: 0, todayCups: 0, stamps: {}, lastDrink: '', sound: false, seat: 'mid' };
+      return { v: 1, visits: 0, cups: 0, todayDate: '', todayVisits: 0, todayCups: 0, stamps: {}, lastDrink: '', sound: false, seat: 'mid', takeoutCup: null };
     }
     function b1StoreLoad() {
       const st = b1StoreDefault();
@@ -25491,6 +25601,15 @@ ${navList}
               st.stamps[d.id] = { count: Math.floor(Number(s.count) || 0), firstAt: Number(s.firstAt) || 0, lastAt: Number(s.lastAt) || 0 };
             }
           });
+        }
+        // 손에 든 테이크아웃 컵 — 4시간 안의 것만 유지 (새로고침·층 이동 뒤에도 들고 있음)
+        const tc = raw.takeoutCup;
+        if (tc && typeof tc === 'object' && B1_DRINK_MAP[tc.drinkId] && (tc.temp === 'ice' || tc.temp === 'hot')) {
+          const ts = Number(tc.ts) || 0;
+          if (ts && Date.now() - ts < B1_CUP_TTL) {
+            const d = B1_DRINK_MAP[tc.drinkId];
+            st.takeoutCup = { drinkId: d.id, label: b1TempLabel(d.name, tc.temp), cat: d.cat, temp: tc.temp, ts: ts };
+          }
         }
       } catch (err) {}
       return st;
@@ -25516,7 +25635,14 @@ ${navList}
       inited: false, active: false, raf: 0, lastT: 0, startT: 0,
       store: b1StoreDefault(),
       seat: 'mid',            // left | mid | right | off(자리 비우기 — 주문 없이도 앉아 있을 수 있는 자리)
-      phase: 'idle',          // idle | brewing | served | done
+      phase: 'idle',          // idle | pick-temp | pick-place | brewing | served | done
+      pending: null,          // 주문 선택 중: { drinkId, temp, takeout }
+      temp: 'hot',            // 현재 주문 온도 ice | hot
+      takeout: false,         // 현재 주문 가져가기 여부
+      cupSteam: 0,
+      chooseOpen: false,
+      loungeCupDirty: false,
+      cupCache: {},
       drinkId: '', brewStep: 0, brewStart: 0, brewTotal: 0, brewDone: false,
       sips: 0, sipBusy: false, sipAnimUntil: 0,
       messages: [], chips: [], rot: {},
@@ -25605,6 +25731,10 @@ ${navList}
       b1GHline(g, 22, 7, 10, 'rgba(58,36,24,.35)');
     }
     function b1DrinkGrid(id, state) {
+      const tempMode = state && state.temp === 'ice' ? 'ice' : 'hot';
+      const takeoutMode = !!(state && state.takeout);
+      const sips0 = state && state.sips ? Math.min(3, Math.max(0, Number(state.sips) || 0)) : 0;
+      if (tempMode === 'ice' || takeoutMode) return b1DrinkGridTemp(id, sips0, tempMode, takeoutMode);
       const g = b1GridNew(24, 24);
       const P = (x, y, c) => b1GPut(g, x, y, c);
       const R = (x, y, w, h, c) => b1GRect(g, x, y, w, h, c);
@@ -25729,14 +25859,76 @@ ${navList}
       if (!canvas) return;
       b1GRender(b1DrinkGrid(id, state || {}), canvas);
     }
+    /* ---------- B1 음료 온도·포장별 잔 그래픽 (24×24): 매장 아이스(투명 유리잔+얼음) · 테이크아웃 핫(크라프트 종이컵) · 테이크아웃 아이스(투명 컵+빨대) ---------- */
+    const B1_DRINK_COLORS = {
+      americano: ['#4a2a1a', '#6b3f26', '#2f1a10'],
+      handdrip:  ['#b9662e', '#e09a5a', '#8c4a20'],
+      latte:     ['#c48b58', '#f3dcb8', '#a4683c'],
+      special:   ['#6b3a20', '#b9773f', '#42220f'],
+      earlgrey:  ['#a85a22', '#d98a4a', '#7a3f18'],
+      chamomile: ['#e8c96a', '#f6e3a8', '#c9a445'],
+      yuzu:      ['#f0b33c', '#f8cf6a', '#d9822a'],
+      milan:     ['#e8b33c', '#f8d570', '#b97a1c']
+    };
+    function b1DrinkGridTemp(id, sips, temp, takeout) {
+      const g = b1GridNew(24, 24);
+      const P = (x, y, c) => b1GPut(g, x, y, c);
+      const R = (x, y, w, h, c) => b1GRect(g, x, y, w, h, c);
+      const H = (y, x, w, c) => b1GHline(g, y, x, w, c);
+      const V = (x, y, h, c) => b1GVline(g, x, y, h, c);
+      const pal = B1_DRINK_COLORS[id] || B1_DRINK_COLORS.americano;
+      const LIQ = pal[0], LHI = pal[1], LD = pal[2];
+      if (!takeout && temp === 'ice') {
+        // ---- 매장 아이스: 투명 키 큰 유리잔 + 얼음 조각 + 시원한 물방울 (김 없음!) ----
+        R(5, 21, 14, 2, '#ece1cb'); H(21, 5, 14, '#fbf3e2'); H(22, 5, 14, '#c9b48f');
+        V(6, 5, 16, '#8fb9be'); V(17, 5, 16, '#8fb9be'); H(5, 6, 12, '#eef9fb'); H(20, 6, 12, '#8fb9be');
+        V(7, 6, 14, '#eef9fb');
+        const ltop = 6 + sips * 4;
+        if (ltop <= 19) { R(8, ltop, 9, 21 - ltop, LIQ); H(ltop, 8, 9, LHI); V(16, ltop, 21 - ltop, LD); }
+        // 얼음 조각
+        R(8, 6, 3, 3, '#eaf8fc'); P(8, 6, '#ffffff'); P(10, 8, '#cfeef5');
+        R(12, 7, 3, 3, '#cfeef5'); P(12, 7, '#eaf8fc'); P(14, 9, '#b6e2ec');
+        if (sips >= 1) { R(9, 10, 3, 2, '#eaf8fc'); P(9, 10, '#ffffff'); }
+        if (sips < 3) { P(11, 9, '#cfeef5'); P(14, 11, '#cfeef5'); }
+        // 시원한 물방울 반짝
+        P(3, 11, '#eaf8fc'); P(20, 14, '#eaf8fc'); P(4, 16, '#cfeef5'); P(21, 8, '#cfeef5');
+        b1GOutline(g, '#3a2418');
+      } else if (takeout && temp === 'hot') {
+        // ---- 테이크아웃 핫: 크라프트 종이컵 + 흰 뚜껑 + 슬리브 + 뚜껑 위 김 ----
+        const CUP = '#d8b37c', CUPD = '#b58c54', CUPH = '#eccb96';
+        R(8, 2, 8, 2, '#f6f1e6'); H(2, 8, 8, '#ffffff'); H(4, 8, 8, '#cfc3aa'); P(14, 2, '#8a7a62');
+        R(6, 5, 12, 3, '#f6f1e6'); H(5, 6, 12, '#ffffff'); H(7, 6, 12, '#cfc3aa'); V(17, 5, 3, '#d8ccb4');
+        R(6, 8, 12, 14, CUP); V(6, 8, 13, CUPH); V(17, 9, 12, CUPD); H(8, 6, 12, '#e3c28d'); R(7, 21, 10, 1, CUPD);
+        R(6, 11, 12, 7, '#a8642e'); H(11, 6, 12, '#c47f45'); H(17, 6, 12, '#7a4820');
+        H(13, 6, 12, '#c9584a'); H(14, 6, 12, '#f1e4c8'); H(15, 6, 12, '#c9584a');
+        V(6, 11, 7, '#8a4d20'); V(17, 11, 7, '#8a4d20');
+        b1GOutline(g, '#3a2418');
+        if (sips < 3) b1IconSteamAdd(g, [[10, 0, 1], [14, 0, 1]]);
+      } else {
+        // ---- 테이크아웃 아이스: 투명 컵 + 흰 뚜껑 + 얼음 + 빨대 (김 없음!) ----
+        b1GLine(g, 14, 0, 12, 5, '#d9655a'); b1GLine(g, 15, 0, 13, 5, '#f08a80'); P(14, 0, '#f08a80');
+        R(8, 2, 8, 2, '#f2f6f7'); H(2, 8, 8, '#ffffff'); H(4, 8, 8, '#bcd0d6');
+        R(6, 5, 12, 2, '#f2f6f7'); H(5, 6, 12, '#ffffff'); H(6, 6, 12, '#bcd0d6');
+        V(6, 7, 14, '#a9ced6'); V(17, 7, 14, '#a9ced6'); H(20, 7, 10, '#a9ced6'); V(7, 7, 13, '#e8f6f9');
+        const ltop = 7 + sips * 4;
+        if (ltop <= 19) { R(8, ltop, 9, 21 - ltop, LIQ); H(ltop, 8, 9, LHI); }
+        R(8, 7, 3, 3, '#eaf8fc'); P(8, 7, '#ffffff');
+        R(12, 8, 3, 3, '#cfeef5'); P(12, 8, '#eaf8fc');
+        if (sips >= 1) { R(9, 12, 3, 2, '#eaf8fc'); }
+        R(7, 21, 10, 1, '#a9ced6');
+        b1GOutline(g, '#3a2418');
+      }
+      return g;
+    }
 
     /* ---------- B1 바리스타 '모카' (40px 높이, 1:2 스타듀 비율 버스트) ---------- */
     const B1_BAR = {
       ink: '#2f1c12',
-      // 모카 — 따뜻한 크림·라떼빛 치즈 태비 고양이 털
-      fur: '#f2c98a', furHi: '#ffe7bb', furSh: '#d29a58',
-      stripe: '#b9712f', stripeD: '#8f5222', muzzle: '#fce7bd',
-      earIn: '#f2a892', earInD: '#d97f6b', nose: '#e07a72', noseD: '#a94f4b', whisker: '#fff6e0',
+      // 모카 — 2026-12-29 순둥이 재작성: 따뜻한 크림·밀크티빛 고양이 털
+      fur: '#f6d5a2', furHi: '#fff0d2', furSh: '#e3b883',
+      stripe: '#dba86e', stripeD: '#c89158', muzzle: '#fff4de',
+      earIn: '#f7bfb0', earInD: '#e79d8c', nose: '#ee9d94', noseD: '#c97a72', whisker: '#fff8ea',
+      mouth: '#8a5a4a', blush: '#f7b9a7', eye: '#2e1c14', eyeHi: '#ffffff',
       shirt: '#f2e3c5', shirtSh: '#d3bd96',
       apron: '#5b7148', apronSh: '#405433', apronHi: '#7d9664',
       tie: '#f1e4c8', tieSh: '#c8b38c',
@@ -25749,28 +25941,39 @@ ${navList}
       water: '#bfe3f1', waterHi: '#f2fbff',
       tea: '#6f8a5a', teaD: '#4b643d', cream: '#fff3dc'
     };
+    // 눈 모양 (6×4): K = 짙은 브라운 눈동자, H = 흰 하이라이트(2×2 반짝임)
+    // open/gentle/focus = 크고 동그란 순둥이 눈, blink = 부드러운 감은 눈, happy = 웃는 아치 눈
     const B1_BAR_EYES = {
-      open:   ['kAAAk', 'AypAA', 'AApAA', 'kAAAk'],
-      gentle: ['kAAAk', 'AypAA', 'AApAA', 'kAAAk'],
-      focus:  ['kAAAk', 'AypAA', 'AApAA', 'kAAAk'],
-      blink:  ['.....', '.....', 'kkkkk', '.....'],
-      happy:  ['.....', '.kkk.', 'k...k', '.....']
+      open:   ['.KKKK.', 'KHHKKK', 'KHHKKK', '.KKKK.'],
+      gentle: ['.KKKK.', 'KHHKKK', 'KHHKKK', '.KKKK.'],
+      focus:  ['.KKKK.', 'KHHKKK', 'KHHKKK', '.KKKK.'],
+      blink:  ['......', '......', '......', '......'],
+      happy:  ['......', '......', '......', '......']
     };
     function b1BaristaEyeStamp(g, style) {
-      // 고양이 눈 — 크고 둥근 호박빛 눈 + 세로 동공 슬릿 + 반짝임 (5×4, 좌우 대칭)
-      const cmap = { k: '#2b1710', A: '#f5a62e', y: '#ffe07a', p: '#170b07' };
-      const rowsL = B1_BAR_EYES[style] || B1_BAR_EYES.open;
-      const rowsR = rowsL.map(r => r.split('').reverse().join(''));
-      const stamp = (rows, x0) => {
-        for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) {
-          const ch = rows[j][i];
+      // 좌우 대칭 6×4 눈 — 왼쪽 눈 x19..24, 오른쪽 눈 x32..37 (가로 중심 x=28)
+      const cmap = { K: B1_BAR.eye, H: B1_BAR.eyeHi };
+      const stamp = (rows, x0, mirror) => {
+        for (let j = 0; j < rows.length; j++) for (let i = 0; i < 6; i++) {
+          const ch = rows[j][mirror ? 5 - i : i];
           if (ch !== '.' && cmap[ch]) b1GPut(g, x0 + i, 8 + j, cmap[ch]);
         }
       };
-      stamp(rowsL, 21); stamp(rowsR, 31);
+      if (style === 'blink') {
+        // 감은 눈 — 살짝 내려앉은 부드러운 곡선
+        [[20, 11], [21, 11], [22, 11], [23, 11], [19, 10], [24, 10]].forEach(p => { b1GPut(g, p[0], p[1], cmap.K); b1GPut(g, 56 - p[0], p[1], cmap.K); });
+        return;
+      }
+      if (style === 'happy') {
+        // 웃는 눈 — 위로 둥글게 굽은 아치 (⌒)
+        [[20, 9], [21, 9], [22, 9], [23, 9], [19, 10], [24, 10]].forEach(p => { b1GPut(g, p[0], p[1], cmap.K); b1GPut(g, 56 - p[0], p[1], cmap.K); });
+        return;
+      }
+      const rowsL = B1_BAR_EYES[style] || B1_BAR_EYES.open;
+      stamp(rowsL, 19, false); stamp(rowsL, 32, true);
     }
     function b1BaristaHeadGrid(opt) {
-      // 모카 — 사람 얼굴이 아닌 진짜 고양이 바리스타의 머리 (56×20 격자)
+      // 모카 — 동글동글 순한 고양이 바리스타 머리 (56×20 격자, 가로 중심 x=28 · 좌우 대칭 x → 56-x)
       const B = B1_BAR;
       const hg = b1GridNew(56, 20);
       const P = (x, y, c) => b1GPut(hg, x, y, c);
@@ -25778,43 +25981,40 @@ ${navList}
       const H = (y, x, w, c) => b1GHline(hg, y, x, w, c);
       const V = (x, y, h, c) => b1GVline(hg, x, y, h, c);
       const FUR = B.fur, FHI = B.furHi, FSH = B.furSh, ST = B.stripe, STD = B.stripeD, MUZ = B.muzzle;
-      // ---- 고양이 귀 (뾰족한 삼각형 두 개, 안쪽은 분홍) ----
-      R(20, 0, 3, 1, FUR);
-      [[1, 19, 23], [2, 18, 24], [3, 17, 25], [4, 17, 25]].forEach(e => {
-        const y = e[0], a = e[1], b = e[2];
-        R(a, y, b - a + 1, 1, FUR); R(56 - b, y, b - a + 1, 1, FUR);
+      // ---- 아담하고 둥그스름한 고양이 귀 (안쪽 연분홍) ----
+      [[1, 19, 21], [2, 18, 22], [3, 17, 23], [4, 17, 24], [5, 17, 25]].forEach(e => {
+        R(e[1], e[0], e[2] - e[1] + 1, 1, FUR); R(56 - e[2], e[0], e[2] - e[1] + 1, 1, FUR);
       });
-      R(21, 1, 1, 1, B.earIn);
-      [[2, 20, 22], [3, 19, 22], [4, 19, 22]].forEach(e => {
+      [[2, 20, 20], [3, 19, 21], [4, 19, 23]].forEach(e => {
         R(e[1], e[0], e[2] - e[1] + 1, 1, B.earIn); R(56 - e[2], e[0], e[2] - e[1] + 1, 1, B.earIn);
       });
-      [[21, 3], [22, 4], [20, 4]].forEach(p => { P(p[0], p[1], B.earInD); P(56 - p[0], p[1], B.earInD); });
-      // ---- 얼굴 윤곽 (둥근 고양이 볼 + 살짝 복실한 볼털) ----
-      [[5, 17, 39], [6, 16, 40], [7, 16, 40], [8, 16, 40], [9, 16, 40], [10, 15, 41], [11, 15, 41], [12, 15, 41],
-       [13, 16, 40], [14, 17, 39], [15, 20, 36], [16, 23, 33], [17, 25, 31]].forEach(r => R(r[1], r[0], r[2] - r[1] + 1, 1, FUR));
-      P(14, 10, FUR); P(13, 11, FUR); P(14, 12, FUR); P(15, 14, FUR); P(17, 15, FUR);
-      P(42, 10, FUR); P(43, 11, FUR); P(42, 12, FUR); P(41, 14, FUR); P(39, 15, FUR);
-      // ---- 털 음영 · 하이라이트 ----
-      H(13, 17, 3, FSH); H(13, 36, 3, FSH); H(14, 18, 3, FSH); H(14, 35, 3, FSH);
-      H(5, 21, 10, FHI); H(6, 19, 4, FHI); H(7, 17, 3, FHI); H(6, 35, 3, FSH); H(7, 38, 2, FSH);
-      // ---- 이마 줄무늬 (M자 태비 무늬) + 관자놀이 짧은 줄무늬 ----
-      V(26, 5, 2, ST); V(30, 5, 2, ST); V(28, 5, 3, STD); P(25, 6, ST); P(31, 6, ST);
-      H(7, 17, 2, ST); H(9, 16, 2, ST); H(7, 38, 2, ST); H(9, 39, 2, ST);
-      // ---- 주둥이(머즐) — 밝은 크림빛 둥근 주둥이 + 수염 패드 ----
-      b1GCircle(hg, 28, 14.4, 5.0, MUZ);
-      R(21, 13, 3, 2, MUZ); R(33, 13, 3, 2, MUZ);
-      // ---- 역삼각형 고양이 코 ----
-      R(27, 12, 3, 1, B.nose); P(26, 12, B.nose); P(30, 12, B.nose); P(28, 13, B.noseD);
-      // ---- ω 입 ----
-      V(28, 13, 2, B.noseD);
-      P(25, 14, B.noseD); P(31, 14, B.noseD);
-      P(26, 15, B.ink); P(27, 15, B.noseD); P(29, 15, B.noseD); P(30, 15, B.ink);
-      // ---- 큰 고양이 눈 (호박빛 홍채 · 세로 동공) ----
+      [[19, 4], [20, 4]].forEach(p => { P(p[0], p[1], B.earInD); P(56 - p[0], p[1], B.earInD); });
+      P(17, 4, FSH); P(56 - 17, 4, FSH);
+      // ---- 찐빵처럼 동그란 얼굴 윤곽 (각진 볼털·튀어나온 수염 없음) ----
+      [[5, 17, 39], [6, 15, 41], [7, 14, 42], [8, 13, 43], [9, 13, 43], [10, 13, 43],
+       [11, 12, 44], [12, 12, 44], [13, 13, 43], [14, 14, 42], [15, 16, 40],
+       [16, 19, 37], [17, 23, 33]].forEach(r => R(r[1], r[0], r[2] - r[1] + 1, 1, FUR));
+      // ---- 털 결 · 하이라이트 (부드럽게) ----
+      H(5, 21, 5, FHI); H(6, 17, 4, FHI); H(7, 15, 2, FHI);
+      H(6, 36, 4, FSH); H(7, 40, 2, FSH);
+      H(14, 15, 2, FSH); H(14, 39, 2, FSH); H(15, 16, 2, FSH); H(15, 38, 2, FSH);
+      H(16, 20, 3, FSH); H(16, 33, 3, FSH); H(17, 24, 3, FSH); H(17, 29, 3, FSH);
+      // ---- 옅은 이마 줄무늬 + 관자놀이 짧은 줄무늬 ----
+      V(25, 5, 2, ST); V(31, 5, 2, ST); V(28, 5, 3, STD); P(24, 6, ST); P(32, 6, ST);
+      H(8, 14, 2, ST); H(8, 40, 2, ST); H(10, 13, 2, ST); H(10, 41, 2, ST);
+      // ---- 밝은 크림빛 둥근 주둥이 ----
+      b1GCircle(hg, 28, 14.4, 4.3, MUZ);
+      // ---- 볼 연분홍 블러시 ----
+      R(15, 13, 3, 2, B.blush); R(38, 13, 3, 2, B.blush); P(15, 13, FUR); P(40, 13, FUR);
+      // ---- 짧고 얇은 수염 (양쪽 2줄, 연한 크림색) ----
+      H(13, 12, 3, B.whisker); H(13, 41, 3, B.whisker);
+      H(15, 13, 2, B.whisker); H(15, 41, 2, B.whisker);
+      // ---- 크고 동그란 짙은 브라운 눈 + 흰 반짝임 ----
       b1BaristaEyeStamp(hg, (opt && opt.eye) || 'open');
-      // ---- 양옆 수염 (양볼 바깥으로 뻗은 크림빛 수염 3줄) ----
-      [[10, 11, 5], [11, 13, 5], [13, 15, 4]].forEach(w => {
-        H(w[1], w[0], w[2], B.whisker); H(w[1], 56 - (w[0] + w[2] - 1), w[2], B.whisker);
-      });
+      // ---- 작고 부드러운 연분홍 역삼각형 코 ----
+      P(27, 12, '#f5b4ab'); P(28, 12, B.nose); P(29, 12, B.nose); P(28, 13, B.noseD);
+      // ---- 작은 부드러운 미소 입 (◡) ----
+      [[26, 14], [27, 14], [29, 14], [30, 14], [27, 15], [28, 15], [29, 15]].forEach(p => P(p[0], p[1], B.mouth));
       return hg;
     }
     function b1BaristaGrid(pose, opt) {
@@ -26409,9 +26609,10 @@ ${navList}
       if (pose === 'steam') b1SpawnSteamParticle('pitcher', 12, dt, B1_BAR_X + 46, 82, 3);
       if (pose === 'stir') b1SpawnSteamParticle('stircup', 7, dt, B1_BAR_X + 8, 100, 3);
       if (pose === 'pour') b1SpawnSteamParticle('pourcup', 7, dt, B1_BAR_X + 5, 98, 2.5);
-      if (b1c.phase === 'served' && b1c.sips < 3) {
+      if (b1c.phase === 'served' && b1c.sips < 3 && b1c.temp !== 'ice') {
         const cx = 160, cy = 96 - b1c.sips * 1.2;
         b1SpawnSteamParticle('cup', 5.5, dt, cx, cy, 5);
+        b1c.cupSteam = (b1c.cupSteam || 0) + 1;   // 컵에서 김이 올라오는지(핫 전용) 검증용
       }
       // 갱신 · 그리기
       const arr = b1c.steam;
@@ -26517,11 +26718,12 @@ ${navList}
       b1SyncBoardStamps();
     }
     function b1SyncMenuState() {
+      const choosing = b1c.phase === 'pick-temp' || b1c.phase === 'pick-place';
       document.querySelectorAll('.b1-board-item').forEach(btn => {
         const id = btn.dataset.b1Drink;
         const busy = b1c.phase === 'brewing';
         btn.classList.toggle('is-busy', busy);
-        btn.classList.toggle('is-ordering', id === b1c.drinkId && (b1c.phase === 'brewing' || b1c.phase === 'served' || b1c.phase === 'done'));
+        btn.classList.toggle('is-ordering', id === b1c.drinkId && (choosing || b1c.phase === 'brewing' || b1c.phase === 'served' || b1c.phase === 'done'));
         btn.classList.toggle('is-rec', id === b1c.recommended && b1c.phase === 'idle');
         btn.disabled = busy;
       });
@@ -26799,10 +27001,10 @@ ${navList}
       try {
         const hg = b1BaristaHeadGrid({ eye: 'open' });
         b1GOutline(hg, B1_BAR.ink);
-        // 새 고양이 얼굴(귀 ~ 수염)을 그대로 잘라 쓴 작은 아바타 — x18..38, y1..17
-        const g = b1GridNew(21, 17);
-        for (let y = 0; y < 17; y++) for (let x = 0; x < 21; x++) {
-          const c = hg.d[y + 1] && hg.d[y + 1][x + 18];
+        // 새 고양이 얼굴(둥근 귀 ~ 동그란 볼, 외곽선 포함)을 그대로 잘라 쓴 작은 아바타 — x12..44, y0..19 (33×20)
+        const g = b1GridNew(33, 20);
+        for (let y = 0; y < 20; y++) for (let x = 0; x < 33; x++) {
+          const c = hg.d[y] && hg.d[y][x + 12];
           if (c) g.d[y][x] = c;
         }
         const cv = document.createElement('canvas');
@@ -26811,67 +27013,138 @@ ${navList}
       } catch (err) { b1c.portraitUrl = ''; }
       return b1c.portraitUrl;
     }
-    /* ---------- 모카 말풍선: 긴 대사는 문장/구절 단위로 나눠 시간차로 하나씩 (진짜 말하는 것처럼) ---------- */
-    function b1BubbleMaxLen() {
+    /* ---------- 모카 말풍선(머리 위 2줄): 실제 줄바꿈을 재어 2줄에 다 들어오면 한 말풍선, 긴 대사만 2줄 분량씩 나눠 시간차로 ---------- */
+    function b1BubbleLayout() {
+      const narrow = (typeof window.matchMedia === 'function') && window.matchMedia('(max-width: 620px)').matches;
+      const pct = narrow ? 0.41 : 0.38;
       const stage = b1El('b1-stage');
-      const narrow = Boolean(stage && stage.getBoundingClientRect().width < 540);
-      return narrow ? 26 : 34;
+      // 컨테이너 쿼리(cqw) 기준은 스테이지의 테두리를 뺀 안쪽 폭 — clientWidth가 같은 값입니다
+      let sw = stage ? stage.clientWidth : 0;
+      if (!(sw > 0)) sw = narrow ? 318 : 574;
+      const maxW = sw * pct;
+      const b = b1El('b1-bubble');
+      let padL = narrow ? 7 : 9, padR = padL, bd = 2, fs = narrow ? 10 : 10.5;
+      let family = "'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif";
+      if (b) {
+        try {
+          const cs = getComputedStyle(b);
+          const pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight), bl = parseFloat(cs.borderLeftWidth), br = parseFloat(cs.borderRightWidth);
+          if (isFinite(pl)) padL = pl; if (isFinite(pr)) padR = pr;
+          if (isFinite(bl)) bd = bl; if (isFinite(br) && br > bd) bd = br;
+          if (parseFloat(cs.fontSize)) fs = parseFloat(cs.fontSize);
+          if (cs.fontFamily) family = cs.fontFamily;
+        } catch (err) {}
+      }
+      // 글자 폭의 소수점 반올림 여유로 1px를 빼 두어 실제 렌더가 2줄을 넘지 않게 합니다
+      return { innerW: Math.max(48, maxW - padL - padR - bd * 2 - 1), fs: fs, family: family, narrow: narrow, maxW: maxW };
+    }
+    let b1BubbleMeasureCtx = null;
+    function b1BubbleTextW(txt, fs, family, bold) {
+      try {
+        if (!b1BubbleMeasureCtx) b1BubbleMeasureCtx = document.createElement('canvas').getContext('2d');
+        b1BubbleMeasureCtx.font = `${bold ? 800 : 700} ${fs}px ${family}`;
+        return b1BubbleMeasureCtx.measureText(txt).width;
+      } catch (err) { return String(txt).length * fs * 0.95; }
+    }
+    // 말풍선 CSS(word-break: keep-all, 공백 줄바꿈, overflow-wrap: anywhere)와 같은 방식의 줄바꿈 시뮬레이션
+    // → { lines: [...], ends: [각 줄이 끝나는 글자 위치(뒤는 빼고)] } — 첫 줄은 '모카 · ' 접두어 폭을 뺀 폭에서 시작
+    function b1BubbleWrapInfo(text, lay) {
+      const s = String(text || '');
+      if (!s) return { lines: [''], ends: [0] };
+      const spaceW = b1BubbleTextW(' ', lay.fs, lay.family, false);
+      const prefixW = b1BubbleTextW(B1_BARISTA_NAME, lay.fs, lay.family, true) + b1BubbleTextW(' · ', lay.fs, lay.family, false);
+      const toks = [];
+      let i = 0;
+      while (i < s.length) {
+        let j = i; while (j < s.length && s[j] !== ' ') j++;
+        if (j > i) toks.push({ s: s.slice(i, j), a: i, b: j });
+        i = j + 1;
+      }
+      const ends = [];
+      let limit = Math.max(24, lay.innerW - prefixW);
+      let cur = null;
+      const flush = () => { if (cur) { ends.push(cur.b); cur = null; } };
+      toks.forEach(tok => {
+        const w = b1BubbleTextW(tok.s, lay.fs, lay.family, false);
+        if (cur) {
+          if (cur.w + spaceW + w <= limit + 0.5) { cur.b = tok.b; cur.w += spaceW + w; return; }
+          flush(); limit = lay.innerW;
+        }
+        if (w <= limit + 0.5) { cur = { a: tok.a, b: tok.b, w: w }; return; }
+        let k = 0;
+        while (k < tok.s.length) {
+          let e = k, ww = 0;
+          while (e < tok.s.length) {
+            const nw = b1BubbleTextW(tok.s.slice(k, e + 1), lay.fs, lay.family, false);
+            if (e > k && nw > limit + 0.5) break;
+            ww = nw; e++;
+          }
+          cur = { a: tok.a + k, b: tok.a + e, w: ww };
+          k = e;
+          if (k < tok.s.length) { flush(); limit = lay.innerW; }
+        }
+      });
+      flush();
+      const lines = [];
+      let prev = 0;
+      ends.forEach(e => {
+        let st = prev; while (st < e && s[st] === ' ') st++;
+        lines.push(s.slice(st, e));
+        prev = e;
+      });
+      return { lines: lines.length ? lines : [''], ends: ends.length ? ends : [0] };
+    }
+    function b1BubbleFits(text, lay, maxLines) {
+      return b1BubbleWrapInfo(text, lay).ends.length <= (maxLines || 2);
+    }
+    function b1BubbleMaxLen() {
+      // 호환용 — 이제 글자 수가 아니라 실제 2줄 줄바꿈 기준으로 나눕니다
+      const lay = b1BubbleLayout();
+      return Math.max(8, Math.floor(lay.innerW / (lay.fs * 0.98)) * 2);
     }
     function b1BubbleSplit(text) {
       const clean = String(text || '').replace(/\s+/g, ' ').trim();
       if (!clean) return [];
-      const max = b1BubbleMaxLen();
-      // 1) 문장 부호(. ! ? …) 뒤에서 나누기
-      const sents = [];
-      let cur = '';
-      for (let i = 0; i < clean.length; i++) {
-        const ch = clean[i];
-        cur += ch;
-        if (/[.!?…]/.test(ch)) {
-          while (i + 1 < clean.length && /[.!?…"'”’\]]/.test(clean[i + 1])) { cur += clean[++i]; }
-          if (cur.trim()) sents.push(cur.trim());
-          cur = '';
+      const lay = b1BubbleLayout();
+      // 1) 2줄 안에 다 들어오면 한 말풍선에 그대로
+      if (b1BubbleFits(clean, lay, 2)) return [clean];
+      const chunks = [];
+      let rest = clean;
+      let guard = 0;
+      while (rest && guard++ < 30) {
+        if (b1BubbleFits(rest, lay, 2)) { chunks.push(rest); break; }
+        // 2) 2줄에 꽉 차는 지점(두 번째 줄 끝 = 단어 경계)까지가 한 말풍선에 들어가는 최대 폭
+        const info = b1BubbleWrapInfo(rest, lay);
+        const maxCut = info.ends[1];
+        // 3) 자연스러운 경계 고르기: 문장 끝(. ! ? …) > 쉼표·가운뎃점·줄표 > 두 번째 줄 끝(단어 경계)
+        let cut = -1;
+        const minSent = Math.max(6, Math.floor(maxCut * 0.42));
+        for (let i = maxCut - 1; i >= minSent - 1; i--) {
+          if (/[.!?…]/.test(rest[i])) {
+            let e = i + 1;
+            while (e < rest.length && /["'”’)\]]/.test(rest[e])) e++;
+            if (e <= maxCut && (e >= rest.length || rest[e] === ' ')) { cut = e; break; }
+          }
         }
+        if (cut < 0) {
+          const minClause = Math.max(4, Math.floor(maxCut * 0.55));
+          for (let i = maxCut - 1; i >= minClause - 1; i--) {
+            if (/[,·—–]/.test(rest[i]) && (i + 1 >= rest.length || rest[i + 1] === ' ')) { cut = i + 1; break; }
+          }
+        }
+        if (cut < 0 || cut > maxCut) cut = maxCut;
+        if (cut >= rest.length) { chunks.push(rest); break; }
+        const head = rest.slice(0, cut).trim();
+        if (!head) { chunks.push(rest); break; }
+        chunks.push(head);
+        rest = rest.slice(cut).trim();
       }
-      if (cur.trim()) sents.push(cur.trim());
-      // 2) 너무 긴 문장은 쉼표 → 공백 순으로 자연스럽게 나누기
-      const pieces = [];
-      sents.forEach(sn => {
-        if (sn.length <= max) { pieces.push(sn); return; }
-        let rest = sn;
-        while (rest.length > max) {
-          if (rest.length <= max + 4) { pieces.push(rest); rest = ''; break; }   // 몇 글자 넘쳐도 한 문장은 그대로 (말풍선은 줄바꿈으로 감쌈)
-          let cut = -1;
-          // 1) 쉼표·가운뎃점·줄표 뒤에서 나누기
-          for (let i = Math.min(rest.length - 1, max + 6); i >= 7; i--) {
-            if (/[,·—–]/.test(rest[i])) { cut = i + 1; break; }
-          }
-          // 2) 공백에서 나누기 — 남는 조각이 너무 짧으면 반으로 고르게
-          if (cut < 0) {
-            const want = (rest.length <= max * 1.75) ? Math.ceil(rest.length / 2) : max;
-            for (let i = Math.min(rest.length - 1, want); i >= Math.max(4, Math.floor(want * 0.5)); i--) {
-              if (rest[i] === ' ') { cut = i + 1; break; }
-            }
-          }
-          if (cut < 0) cut = max;
-          pieces.push(rest.slice(0, cut).trim());
-          rest = rest.slice(cut).trim();
-        }
-        if (rest) pieces.push(rest);
-      });
-      // 3) 아주 짧은 조각은 앞뒤 조각과 합치기 (말풍선이 너무 잘게 쪼개지지 않게)
-      const out = [];
-      pieces.forEach(p => {
-        if (!p) return;
-        if (out.length && (p.length < 12 || out[out.length - 1].length < 8) && (out[out.length - 1].length + 1 + p.length) <= max) {
-          out[out.length - 1] = out[out.length - 1] + ' ' + p;
-        } else out.push(p);
-      });
-      return out;
+      if (rest && !chunks.length) chunks.push(rest);
+      return chunks.filter(Boolean);
     }
     function b1BubbleDur(txt) {
-      // 말풍선 하나가 머무는 시간 (약 1.4~1.8초)
-      return Math.max(1400, Math.min(1800, 1000 + String(txt || '').length * 22));
+      // 말풍선 하나(2줄 분량)가 머무는 시간 — 글자 수에 따라 약 1.3~2.6초
+      return Math.max(1300, Math.min(2600, 850 + String(txt || '').length * 26));
     }
     function b1BubbleWrite(txt) {
       const b = b1El('b1-bubble'); if (!b) return;
@@ -26965,9 +27238,123 @@ ${navList}
       b1c.chips = Array.isArray(chips) ? chips.slice(0, 4) : [];
       const wrap = b1El('b1-chips'); if (!wrap) return;
       wrap.innerHTML = b1c.chips.map((c, i) => `<button type="button" class="b1-chip-btn${c.cta ? ' is-cta' : ''}" data-chip-idx="${i}">${escapeHtml(c.label)}</button>`).join('');
-      const dock = b1El('b1-choice-dock');
-      if (dock) dock.classList.toggle('is-empty', b1c.chips.length === 0);
+      b1SyncDock();
       if (wrap.scrollTop) wrap.scrollTop = 0;
+    }
+    function b1SyncDock() {
+      const dock = b1El('b1-choice-dock');
+      if (dock) dock.classList.toggle('is-empty', b1c.chips.length === 0 && !b1c.chooseOpen);
+    }
+    /* ---------- 주문 선택 UI (무대 아래 띠): 메뉴 → 온도(아이스/핫) → 먹고 가기/가져가기 ---------- */
+    function b1ShowChoose(step) {
+      const box = b1El('b1-choose'), q = b1El('b1-choose-q'), btns = b1El('b1-choose-btns');
+      if (!box || !q || !btns) return;
+      const p = b1c.pending; const d = p && B1_DRINK_MAP[p.drinkId];
+      if (!d) { b1HideChoose(); return; }
+      let qtxt = '', list = [];
+      if (step === 'temp') {
+        qtxt = `${d.name} — 어떻게 드릴까요?`;
+        list = [
+          { v: 'ice', cls: 'is-ice', ico: '🧊', label: '아이스' },
+          { v: 'hot', cls: 'is-hot', ico: '🔥', label: '핫' },
+          { v: 'cancel', cls: 'is-ghost', ico: '', label: '✕ 다른 메뉴' }
+        ];
+      } else {
+        qtxt = `${b1TempLabel(d.name, p.temp)} — 여기서 드실까요, 가져가실까요?`;
+        list = [
+          { v: 'dinein', cls: 'is-dine', ico: '🪑', label: '먹고 가기' },
+          { v: 'takeout', cls: 'is-take', ico: '🥤', label: '가져가기' },
+          { v: 'backtemp', cls: 'is-ghost', ico: '', label: '← 온도 다시' }
+        ];
+      }
+      q.textContent = qtxt;
+      btns.innerHTML = list.map(b => `<button type="button" class="b1-choose-btn ${b.cls}" data-b1-pick="${b.v}">${b.ico ? `<span aria-hidden="true">${b.ico}</span>` : ''}${escapeHtml(b.label)}</button>`).join('');
+      box.hidden = false;
+      b1c.chooseOpen = true;
+      b1SyncDock();
+    }
+    function b1HideChoose() {
+      const box = b1El('b1-choose');
+      if (box) box.hidden = true;
+      b1c.chooseOpen = false;
+      b1SyncDock();
+    }
+    function b1AskTempLine(d) {
+      if (d.id === 'milan') return '밀란향이요! 따뜻하게 드릴까요, 시원하게 드릴까요?';
+      if (d.cat === 'tea') return `${d.name}요! 따뜻하게 드릴까요, 시원하게 드릴까요?`;
+      return `${d.name}요! 시원한 아이스로 드릴까요, 따뜻한 핫으로 드릴까요?`;
+    }
+    function b1AskPlaceLine(d, temp) {
+      const t = temp === 'ice' ? '시원하게' : '따뜻하게';
+      return `${t} 준비할게요. 여기서 드시고 가실 건가요, 가져가실 건가요?`;
+    }
+    function b1AskTemp(drinkId, userText) {
+      if (!b1EnsureInit()) return false;
+      const d = B1_DRINK_MAP[drinkId]; if (!d) return false;
+      if (b1c.phase === 'brewing') return false;
+      b1CancelBubbles(true);
+      b1c.sipNote = '';
+      b1c.pending = { drinkId: d.id, temp: '', takeout: false };
+      b1c.drinkId = d.id; b1c.phase = 'pick-temp'; b1c.sips = 0; b1c.sipBusy = false;
+      const cup = b1El('b1-served-cup'); if (cup) cup.classList.remove('is-on');
+      if (userText) { b1PushMsg('user', userText); b1ShowUserBubble(userText); }
+      b1SetChips([]);
+      b1ShowChoose('temp');
+      b1SyncMenuState(); b1UpdateStatusUI();
+      const speak = () => { b1PushMsg('barista', b1AskTempLine(d)); };
+      clearTimeout(b1c.typingTimer);
+      if (userText) b1c.typingTimer = setTimeout(speak, 420); else speak();
+      return true;
+    }
+    function b1PickTemp(temp) {
+      const p = b1c.pending; if (!p || b1c.phase !== 'pick-temp') return false;
+      if (temp !== 'ice' && temp !== 'hot') return false;
+      const d = B1_DRINK_MAP[p.drinkId]; if (!d) return false;
+      p.temp = temp; b1c.temp = temp;
+      b1c.phase = 'pick-place';
+      b1CancelBubbles(true);
+      const userText = temp === 'ice' ? '아이스로 주세요!' : '핫으로 주세요!';
+      b1PushMsg('user', userText); b1ShowUserBubble(userText);
+      b1ShowChoose('place');
+      b1SyncMenuState(); b1UpdateStatusUI();
+      clearTimeout(b1c.typingTimer);
+      b1c.typingTimer = setTimeout(() => { b1PushMsg('barista', b1AskPlaceLine(d, temp)); }, 420);
+      return true;
+    }
+    function b1PickPlace(kind) {
+      const p = b1c.pending; if (!p || b1c.phase !== 'pick-place') return false;
+      if (kind !== 'dinein' && kind !== 'takeout') return false;
+      const userText = kind === 'takeout' ? '가져갈게요!' : '여기서 마실게요!';
+      clearTimeout(b1c.typingTimer);
+      b1PushMsg('user', userText); b1ShowUserBubble(userText);
+      b1HideChoose();
+      return b1Order(p.drinkId, { temp: p.temp, takeout: kind === 'takeout', fromPick: true });
+    }
+    function b1BackToTemp() {
+      const p = b1c.pending; if (!p || b1c.phase !== 'pick-place') return false;
+      p.temp = ''; b1c.phase = 'pick-temp';
+      b1CancelBubbles(true);
+      b1ShowChoose('temp');
+      b1SyncMenuState(); b1UpdateStatusUI();
+      b1PushMsg('barista', `그럼 다시 골라 주세요. ${b1AskTempLine(B1_DRINK_MAP[p.drinkId])}`);
+      return true;
+    }
+    function b1CancelPick() {
+      if (b1c.phase !== 'pick-temp' && b1c.phase !== 'pick-place') return false;
+      b1c.pending = null; b1c.phase = 'idle'; b1c.drinkId = ''; b1c.sips = 0; b1c.sipNote = '';
+      b1HideChoose();
+      b1SyncMenuState(); b1UpdateStatusUI();
+      b1SetChips(b1DefaultChips());
+      b1PushMsg('barista', b1Rot('pickcancel', ['천천히 다시 골라 주세요. 메뉴판을 보고 싶은 걸 눌러 주세요.', '괜찮아요. 다른 메뉴도 천천히 둘러보세요.']));
+      return true;
+    }
+    function b1PickChoose(v) {
+      v = String(v || '');
+      if (v === 'ice' || v === 'hot') return b1PickTemp(v);
+      if (v === 'dinein' || v === 'takeout') return b1PickPlace(v);
+      if (v === 'backtemp') return b1BackToTemp();
+      if (v === 'cancel') return b1CancelPick();
+      return false;
     }
     /* ---------- B1 자리(바 스툴) — 주문 없이도 앉아 있기 ---------- */
     const B1_SEATS = {
@@ -27028,8 +27415,8 @@ ${navList}
       const c = b1c.chips[Number(i)]; if (!c || b1c.typing) return;
       if (c.order) {
         if (b1c.phase === 'brewing') return;
-        b1PushMsg('user', c.label);
-        b1Order(c.order);
+        if (b1c.phase === 'pick-temp' || b1c.phase === 'pick-place') return;
+        b1AskTemp(c.order, c.label);
         return;
       }
       if (c.say) b1SendUserText(c.say);
@@ -27037,8 +27424,6 @@ ${navList}
     function b1SendUserText(raw) {
       const text = String(raw || '').replace(/\s+/g, ' ').trim();
       if (!text) return false;
-      const input = b1El('b1-input');
-      if (input && input.value.trim() === text) input.value = '';
       clearTimeout(b1c.typingTimer);
       b1CancelBubbles(true);       // 이전에 말하던 말풍선 큐·타이머는 깔끔하게 취소
       b1PushMsg('user', text);
@@ -27099,17 +27484,52 @@ ${navList}
 
     /* ---------- B1 주문 → 브루잉 → 제공 → 한 모금 ---------- */
     function b1BrewTimeline(d) { return d.brew.reduce((a, s) => a + s.ms, 0); }
-    function b1Order(drinkId) {
+    function b1OrderLine(d, temp, takeout) {
+      let line = (temp === 'ice') ? (d.lineIce || d.line) : d.line;
+      if (takeout) line = `가져가시는 거죠? 테이크아웃 컵에 담아 드릴게요. ${line}`;
+      return line;
+    }
+    function b1BrewStepSay(d, step, idx) {
+      const base = step.say;
+      const last = idx >= d.brew.length - 1;
+      if (b1c.temp !== 'ice') {
+        if (b1c.takeout && last) return '테이크아웃 컵에 담아 뚜껑을 닫아요…';
+        return base;
+      }
+      if (step.pose === 'grind') return base;
+      if (step.pose === 'leaf') return '찻잎을 통에 담고 찬물을 부을 준비를 해요…';
+      if (step.pose === 'steam') return '차가운 우유를 부드럽게 섞어요…';
+      if (step.pose === 'stir') return '시원한 물을 붓고 얼음을 넣어 살살 저어요…';
+      if (step.pose === 'pour') return d.cat === 'tea' ? '차가운 물을 부어 천천히 우려요…' : '얼음 위에 천천히 부어요…';
+      if (step.pose === 'serve') return b1c.takeout ? '아이스 테이크아웃 컵에 담고 뚜껑을 닫아요…' : '시원한 유리잔에 담아 드릴게요…';
+      return base;
+    }
+    function b1Order(drinkId, opts) {
       if (!b1EnsureInit()) return false;
       const d = B1_DRINK_MAP[drinkId]; if (!d) return false;
       if (b1c.phase === 'brewing') return false;
+      const o = opts || {};
+      const temp = o.temp === 'ice' ? 'ice' : 'hot';
+      const takeout = Boolean(o.takeout);
+      clearTimeout(b1c.typingTimer);
+      b1HideChoose();
+      b1c.pending = null;
       b1CancelBubbles(true);       // 주문을 시작하면 이전 말풍선 큐는 취소
       b1c.sipNote = '';
-      b1c.drinkId = d.id; b1c.phase = 'brewing'; b1c.brewStep = 0; b1c.sips = 0; b1c.sipBusy = false;
+      b1c.drinkId = d.id; b1c.temp = temp; b1c.takeout = takeout;
+      b1c.phase = 'brewing'; b1c.brewStep = 0; b1c.sips = 0; b1c.sipBusy = false;
+      // 새 음료 주문을 시작하면 이전에 들고 있던 테이크아웃 컵은 비워집니다 (새 잔으로 교체)
+      if (b1c.store.takeoutCup) { b1c.store.takeoutCup = null; b1StoreSave(); b1c.loungeCupDirty = true; }
       b1c.brewStart = performance.now(); b1c.brewTotal = b1BrewTimeline(d);
       b1c.pose = d.brew[0].pose; b1c.poseUntil = 0;
       const cup = b1El('b1-served-cup'); if (cup) cup.classList.remove('is-on');
-      b1PushMsg('barista', d.line);
+      const line = b1OrderLine(d, temp, takeout);
+      if (o.fromPick) {
+        // 방금 고른 내 말풍선을 잠깐 보여 준 뒤 모카가 말을 시작합니다
+        b1c.typingTimer = setTimeout(() => { if (b1c.phase === 'brewing' || b1c.phase === 'served' || b1c.phase === 'done') b1PushMsg('barista', line); }, 380);
+      } else {
+        b1PushMsg('barista', line);
+      }
       b1SetChips([
         { label: '기다리는 동안 잡담할게요', say: '기다리는 동안 얘기해요' },
         { label: '오늘 추천은 뭐예요?', say: '추천해 주세요!' }
@@ -27142,6 +27562,9 @@ ${navList}
     }
     function b1ServeCurrent() {
       const d = B1_DRINK_MAP[b1c.drinkId]; if (!d) return;
+      const temp = b1c.temp === 'ice' ? 'ice' : 'hot';
+      const takeout = !!b1c.takeout;
+      const label = b1TempLabel(d.name, temp);
       b1c.phase = 'served'; b1c.sips = 0; b1c.sipBusy = false; b1c.sipNote = '';
       b1c.pose = 'serve'; b1c.poseUntil = performance.now() + 620;
       const st = b1c.store;
@@ -27149,8 +27572,10 @@ ${navList}
       const before = (st.stamps[d.id] && st.stamps[d.id].count) || 0;
       st.stamps[d.id] = { count: before + 1, firstAt: before ? (st.stamps[d.id].firstAt || Date.now()) : Date.now(), lastAt: Date.now() };
       st.cups += 1; st.todayCups += 1; st.lastDrink = d.id;
+      if (takeout) st.takeoutCup = { drinkId: d.id, label: label, cat: d.cat, temp: temp, ts: Date.now() };
       b1StoreSave();
-      let line = d.serve;
+      let line = (temp === 'ice') ? (d.serveIce || d.serve) : d.serve;
+      if (takeout) line += ' 테이크아웃 컵에 담아 뚜껑까지 닫아 드렸어요. 1층이나 2층에서 천천히 드세요.';
       if (!before) {
         const cnt = b1StampedCount(st);
         line += cnt >= B1_DRINKS.length ? ` 새 도장이에요! 드디어 ${B1_DRINKS.length}종을 다 모으셨어요 🏆` : ` 새 도장이에요 — ${cnt}/${B1_DRINKS.length}종을 모으셨어요.`;
@@ -27159,39 +27584,49 @@ ${navList}
       b1PushMsg('barista', line);
       const cup = b1El('b1-served-cup');
       if (cup) {
-        b1DrawDrinkIcon(cup, d.id, { sips: 0 });
+        b1DrawDrinkIcon(cup, d.id, { sips: 0, temp: temp, takeout: takeout });
         cup.classList.remove('is-on');
         requestAnimationFrame(() => { try { cup.classList.add('is-on'); } catch (err) {} });
       }
       b1PlaySound('clink');
       setTimeout(() => { try { b1PlaySound('chime'); } catch (err) {} }, 140);
       b1RenderStamps();
+      if (takeout) {
+        // 가져가기 — 포장 완료! 상태 바에 '테이크아웃 컵 챙겼어요' + 1·2층 이동 버튼
+        // (라운지 렌더링은 무거우므로 1·2층으로 나갈 때 한 번만 갱신합니다)
+        b1c.phase = 'done';
+        b1c.loungeCupDirty = true;
+        b1SetChips(b1DefaultChips());
+      } else {
+        b1SetChips([
+          { label: '잘 마실게요', say: '잘 마실게요', cta: true },
+          { label: '이거 어디서 났어요?', say: '이거 어디서 났어요?' },
+          { label: '다음엔 뭘 마셔볼까요?', say: '다음엔 뭘 마셔볼까요?' }
+        ]);
+      }
       b1SyncMenuState();
       b1UpdateStatusUI();
-      b1SetChips([
-        { label: '잘 마실게요', say: '잘 마실게요', cta: true },
-        { label: '이거 어디서 났어요?', say: '이거 어디서 났어요?' },
-        { label: '다음엔 뭘 마셔볼까요?', say: '다음엔 뭘 마셔볼까요?' }
-      ]);
     }
     function b1Sip() {
       if (b1c.phase !== 'served' || b1c.sipBusy || b1c.sips >= 3) return false;
       const d = B1_DRINK_MAP[b1c.drinkId]; if (!d) return false;
+      const temp = b1c.temp === 'ice' ? 'ice' : 'hot';
+      const sips = (temp === 'ice' && d.sipsIce && d.sipsIce.length === 3) ? d.sipsIce : d.sips;
       b1c.sipBusy = true;
       b1c.sips = Math.min(3, b1c.sips + 1);
       b1c.sipAnimUntil = performance.now() + 650;
       const up = document.querySelector('#b1-user .b1-user-bob, #b1-user .b1-user-photo');
       if (up) { up.classList.remove('is-sipping'); void up.offsetWidth; up.classList.add('is-sipping'); }
-      const cup = b1El('b1-served-cup'); if (cup) b1DrawDrinkIcon(cup, d.id, { sips: b1c.sips });
+      const cup = b1El('b1-served-cup'); if (cup) b1DrawDrinkIcon(cup, d.id, { sips: b1c.sips, temp: temp, takeout: false });
       b1PlaySound('sip');
-      b1PushMsg('taste', d.sips[b1c.sips - 1]);
-      b1c.sipNote = d.sips[b1c.sips - 1];
+      b1PushMsg('taste', sips[b1c.sips - 1]);
+      b1c.sipNote = sips[b1c.sips - 1];
       if (b1c.sips >= 3) {
         b1c.phase = 'done';
         b1c.pose = 'nod'; b1c.poseUntil = performance.now() + 1200;
         setTimeout(() => {
           b1c.sipBusy = false;
-          b1PushMsg('barista', d.after);
+          b1PushMsg('barista', (temp === 'ice' && d.afterIce) ? d.afterIce : d.after);
           const st = b1c.store;
           if (b1StampedCount(st) >= B1_DRINKS.length) b1PushMsg('barista', '여덟 종 컬렉션 완성이에요. 이제 우리 가게의 자랑스러운 명예 손님이세요 🏆');
           b1SetChips(b1DefaultChips());
@@ -27206,6 +27641,9 @@ ${navList}
     function b1ResetOrder(backToMenu) {
       if (b1c.phase === 'brewing') return false;
       b1c.phase = 'idle'; b1c.drinkId = ''; b1c.sips = 0; b1c.sipBusy = false; b1c.sipNote = ''; b1c.pose = 'idle'; b1c.brewStep = 0;
+      b1c.temp = 'hot'; b1c.takeout = false; b1c.pending = null;
+      clearTimeout(b1c.typingTimer);
+      b1HideChoose();
       const cup = b1El('b1-served-cup'); if (cup) cup.classList.remove('is-on');
       b1c.recommended = b1c.recommended || '';
       b1SyncMenuState(); b1UpdateStatusUI();
@@ -27216,6 +27654,52 @@ ${navList}
       }
       return true;
     }
+    /* ---------- 손에 든 테이크아웃 컵 (1·2층까지 유지, 4시간) ---------- */
+    function b1HeldCup() {
+      const c = b1c.store && b1c.store.takeoutCup;
+      if (!c) return null;
+      if (!B1_DRINK_MAP[c.drinkId] || (c.temp !== 'ice' && c.temp !== 'hot') || !c.ts || (Date.now() - c.ts) >= B1_CUP_TTL) {
+        b1c.store.takeoutCup = null;
+        b1StoreSave();
+        return null;
+      }
+      return c;
+    }
+    function b1TakeoutCupDataUrl(cup) {
+      if (!cup) return '';
+      const key = cup.temp === 'ice' ? 'ice' : 'hot';
+      if (b1c.cupCache[key]) return b1c.cupCache[key];
+      try {
+        const cv = document.createElement('canvas');
+        b1GRender(b1DrinkGrid(cup.drinkId || 'americano', { sips: 0, temp: cup.temp, takeout: true }), cv);
+        b1c.cupCache[key] = cv.toDataURL('image/png');
+      } catch (err) { b1c.cupCache[key] = ''; }
+      return b1c.cupCache[key];
+    }
+    function b1HeldCupImgHtml(cls) {
+      const cup = b1HeldCup(); if (!cup) return '';
+      const src = b1TakeoutCupDataUrl(cup); if (!src) return '';
+      return `<img class="${cls || 'fp-takeout-cup'}" src="${src}" alt="" aria-hidden="true" draggable="false" data-cup-temp="${cup.temp}" data-cup-drink="${cup.drinkId}" />`;
+    }
+    function b1RefreshHeldCupUI() {
+      try { if (typeof renderCafeLounge === 'function' && state.viewMode === 'cafe') renderCafeLounge(); } catch (err) {}
+      try { b1UpdateStatusUI(); } catch (err) {}
+      b1c.loungeCupDirty = false;
+    }
+    function b1DropTakeoutCup() {
+      const had = b1HeldCup();
+      if (!had) return false;
+      b1c.store.takeoutCup = null;
+      b1StoreSave();
+      if (b1c.takeout && (b1c.phase === 'done' || b1c.phase === 'served')) {
+        b1c.takeout = false; b1c.phase = 'idle'; b1c.drinkId = ''; b1c.sips = 0; b1c.sipNote = ''; b1c.pose = 'idle';
+        const cup = b1El('b1-served-cup'); if (cup) cup.classList.remove('is-on');
+        b1SyncMenuState();
+      }
+      // renderCafeLounge가 좌석(PC·모바일)과 프로필 칩을 한 번에 다시 그립니다
+      b1RefreshHeldCupUI();
+      return true;
+    }
     function b1UpdateStatusUI() {
       const bar = b1El('b1-statusbar'); if (!bar) return;
       const d = B1_DRINK_MAP[b1c.drinkId];
@@ -27224,36 +27708,54 @@ ${navList}
       const ico = b1El('b1-status-ico'), title = b1El('b1-status-title'), sub = b1El('b1-status-sub');
       const prog = b1El('b1-progress'), skip = b1El('b1-skip-btn'), sipBtn = b1El('b1-sip-btn');
       const again = b1El('b1-again-btn'), dots = b1El('b1-sip-dots'), leaveBtn = b1El('b1-leave-btn');
+      const go1 = b1El('b1-go1f-btn'), go2 = b1El('b1-go2f-btn'), drop = b1El('b1-dropcup-btn');
+      const held = b1HeldCup();
       if (leaveBtn) {
         leaveBtn.hidden = false;
         leaveBtn.textContent = b1c.seat === 'off' ? '🪑 가운데 자리에 앉기' : '자리 비우기';
         leaveBtn.setAttribute('aria-pressed', b1c.seat === 'off' ? 'true' : 'false');
       }
-      if (ico) ico.textContent = d ? (d.cat === 'tea' ? '🍵' : '☕') : '☕';
-      if (phase === 'brewing' && d) {
-        const step = d.brew[Math.min(b1c.brewStep, d.brew.length - 1)];
-        if (title) title.textContent = `${d.name} 내리는 중… (${Math.min(b1c.brewStep + 1, d.brew.length)}/${d.brew.length})`;
-        if (sub) sub.textContent = step.say;
+      const temp = b1c.temp === 'ice' ? 'ice' : 'hot';
+      const label = d ? b1TempLabel(d.name, temp) : '';
+      if (ico) ico.textContent = d ? (temp === 'ice' ? '🧊' : (d.cat === 'tea' ? '🍵' : '☕')) : '☕';
+      // 기본 상태 — 아래 분기에서 필요한 버튼만 켭니다
+      if (prog) prog.hidden = true;
+      if (skip) skip.hidden = true;
+      if (sipBtn) sipBtn.hidden = true;
+      if (again) again.hidden = true;
+      if (dots) dots.hidden = true;
+      if (go1) go1.hidden = true;
+      if (go2) go2.hidden = true;
+      if (drop) drop.hidden = !held;
+      if (phase === 'pick-temp' && d) {
+        if (title) title.textContent = `${d.name} 주문 · 1단계 온도 고르기`;
+        if (sub) sub.textContent = '무대 아래에서 🧊 아이스 / 🔥 핫을 골라 주세요.';
+      } else if (phase === 'pick-place' && d) {
+        if (title) title.textContent = `${label} 주문 · 2단계 드실 곳 고르기`;
+        if (sub) sub.textContent = '🪑 먹고 가기 / 🥤 가져가기를 골라 주세요. 가져가시면 테이크아웃 컵에 담아 드려요.';
+      } else if (phase === 'brewing' && d) {
+        const si = Math.min(b1c.brewStep, d.brew.length - 1);
+        const step = d.brew[si];
+        if (title) title.textContent = `${label} ${temp === 'ice' ? '만드는' : '내리는'} 중… (${Math.min(b1c.brewStep + 1, d.brew.length)}/${d.brew.length})`;
+        if (sub) sub.textContent = b1BrewStepSay(d, step, si);
         if (prog) prog.hidden = false;
         if (skip) skip.hidden = false;
-        if (sipBtn) sipBtn.hidden = true;
-        if (again) again.hidden = true;
-        if (dots) dots.hidden = true;
       } else if (phase === 'served' && d) {
-        if (title) title.textContent = `${d.name} 나왔어요!`;
-        if (sub) sub.textContent = b1c.sipNote || (b1c.sips === 0 ? '향을 먼저 맡아 보고, 천천히 한 모금 해 보세요. (0/3)' : `한 모금씩 천천히 즐겨 보세요. (${b1c.sips}/3)`);
-        if (prog) prog.hidden = true;
-        if (skip) skip.hidden = true;
+        if (title) title.textContent = `${label} 나왔어요!`;
+        if (sub) sub.textContent = b1c.sipNote || (b1c.sips === 0 ? (temp === 'ice' ? '시원한 향을 먼저 맡아 보고, 천천히 한 모금 해 보세요. (0/3)' : '향을 먼저 맡아 보고, 천천히 한 모금 해 보세요. (0/3)') : `한 모금씩 천천히 즐겨 보세요. (${b1c.sips}/3)`);
         if (sipBtn) { sipBtn.hidden = false; sipBtn.disabled = b1c.sipBusy || b1c.sips >= 3; sipBtn.textContent = b1c.sips === 0 ? '한 모금 마시기' : '한 모금 더 마시기'; }
         if (again) { again.hidden = false; again.textContent = '다른 음료 주문'; }
         if (dots) { dots.hidden = false; Array.from(dots.children).forEach((el, i) => el.classList.toggle('is-on', i < b1c.sips)); }
+      } else if (phase === 'done' && d && b1c.takeout) {
+        if (title) title.textContent = `${label} 테이크아웃 준비 완료!`;
+        if (sub) sub.textContent = '테이크아웃 컵 챙겼어요! 1층이나 2층으로 가져가서 천천히 드세요. (4시간 안에 마시는 걸 추천해요)';
+        if (go1) go1.hidden = false;
+        if (go2) go2.hidden = false;
+        if (again) { again.hidden = false; again.textContent = '다른 음료 주문'; }
       } else if (phase === 'done' && d) {
-        if (title) title.textContent = `${d.name} 한 잔 완료!`;
+        if (title) title.textContent = `${label} 한 잔 완료!`;
         const st = b1c.store; const n = (st.stamps[d.id] && st.stamps[d.id].count) || 0;
-        if (sub) sub.textContent = n > 1 ? `${d.name} ${n}번째 잔이에요. 다른 음료도 주문해 보세요.` : '도장을 받았어요! 다른 음료도 주문해 보세요.';
-        if (prog) prog.hidden = true;
-        if (skip) skip.hidden = true;
-        if (sipBtn) sipBtn.hidden = true;
+        if (sub) sub.textContent = n > 1 ? `${label} ${n}번째 잔이에요. 다른 음료도 주문해 보세요.` : '도장을 받았어요! 다른 음료도 주문해 보세요.';
         if (again) { again.hidden = false; again.textContent = '다른 음료 주문'; }
         if (dots) { dots.hidden = false; Array.from(dots.children).forEach((el, i) => el.classList.toggle('is-on', i < 3)); }
       } else {
@@ -27264,11 +27766,6 @@ ${navList}
           if (title) title.textContent = '오늘의 한 잔을 골라 보세요';
           if (sub) sub.textContent = `음료 주문은 선택이에요 — 앉아서 스몰 톡만 나눠도 좋아요. 메뉴에서 주문하면 바리스타 ${B1_BARISTA_NAME}가 직접 내려 드려요.`;
         }
-        if (prog) prog.hidden = true;
-        if (skip) skip.hidden = true;
-        if (sipBtn) sipBtn.hidden = true;
-        if (again) again.hidden = true;
-        if (dots) dots.hidden = true;
       }
     }
 
@@ -27319,7 +27816,15 @@ ${navList}
     }
     function b1OnFloorChange(floor) {
       if (floor === 0) b1Activate();
-      else b1Deactivate();
+      else {
+        b1Deactivate();
+        // 1·2층으로 나갈 때: 방금 받은 컵(또는 만료된 컵)을 한 번만 다시 그려 넣습니다
+        try {
+          const before = b1c.store.takeoutCup;
+          const now = b1HeldCup();
+          if (b1c.loungeCupDirty || (before && !now)) b1RefreshHeldCupUI();
+        } catch (err) {}
+      }
     }
 
     /* ---------- B1 초기화 · 이벤트 ---------- */
@@ -27367,15 +27872,14 @@ ${navList}
         if (!btn || btn.disabled) return;
         const id = btn.dataset.b1Drink;
         if (b1c.phase === 'brewing') return;
-        if (b1c.phase === 'served' || b1c.phase === 'done') {
-          // 다른 음료를 바로 주문하면 새 잔으로 바뀝니다.
-          b1PushMsg('user', `${B1_DRINK_MAP[id].name} 한 잔 주세요!`);
-          b1c.phase = 'idle';
-          b1Order(id);
-          return;
-        }
-        b1PushMsg('user', `${B1_DRINK_MAP[id].name} 한 잔 주세요!`);
-        b1Order(id);
+        if (!B1_DRINK_MAP[id]) return;
+        // 메뉴를 누르면 먼저 온도(아이스/핫) → 먹고 가기/가져가기를 묻습니다
+        b1AskTemp(id, `${B1_DRINK_MAP[id].name} 한 잔 주세요!`);
+      });
+      const choose = b1El('b1-choose-btns');
+      if (choose) choose.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-b1-pick]');
+        if (btn) b1PickChoose(btn.dataset.b1Pick);
       });
       const chips = b1El('b1-chips');
       if (chips) chips.addEventListener('click', (e) => {
@@ -27383,15 +27887,12 @@ ${navList}
         if (!btn) return;
         b1ClickChip(Number(btn.dataset.chipIdx));
       });
-      const form = b1El('b1-form');
-      if (form) form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const input = b1El('b1-input');
-        const text = input ? input.value : '';
-        if (text && text.trim()) { b1SendUserText(text); if (input) input.value = ''; }
-      });
       const sipBtn = b1El('b1-sip-btn'); if (sipBtn) sipBtn.addEventListener('click', () => b1Sip());
       const again = b1El('b1-again-btn'); if (again) again.addEventListener('click', () => b1ResetOrder(true));
+      const go1 = b1El('b1-go1f-btn'); if (go1) go1.addEventListener('click', () => setCafeFloor(1));
+      const go2 = b1El('b1-go2f-btn'); if (go2) go2.addEventListener('click', () => setCafeFloor(2));
+      const dropBtn = b1El('b1-dropcup-btn'); if (dropBtn) dropBtn.addEventListener('click', () => b1DropTakeoutCup());
+      const hcDrop = b1El('cafe-held-cup-drop'); if (hcDrop) hcDrop.addEventListener('click', () => b1DropTakeoutCup());
       const skip = b1El('b1-skip-btn'); if (skip) skip.addEventListener('click', () => b1SkipBrew());
       const snd = b1El('b1-sound-btn'); if (snd) snd.addEventListener('click', () => b1ToggleSound());
       const spots = b1El('b1-seat-spots');
@@ -27422,16 +27923,26 @@ ${navList}
       get state() {
         return {
           inited: b1c.inited, active: b1c.active, phase: b1c.phase, drink: b1c.drinkId, brewStep: b1c.brewStep,
+          temp: b1c.temp, takeout: b1c.takeout, pending: b1c.pending ? JSON.parse(JSON.stringify(b1c.pending)) : null, chooseOpen: b1c.chooseOpen,
+          heldCup: b1HeldCup(),
           sips: b1c.sips, sipBusy: b1c.sipBusy, pose: b1c.pose, recommended: b1c.recommended, typing: b1c.typing,
           soundOn: b1c.soundOn, seat: b1c.seat, messages: b1c.messages.map(m => ({ role: m.role, text: m.text })), chips: b1c.chips.map(c => c.label),
           bubbleText: (b1El('b1-bubble') && b1El('b1-bubble').dataset.text) || '', bubbleActive: b1c.bubbleActive, bubbleTyping: b1c.bubbleTyping,
-          bubbleQueue: (b1c.bubbleQueue || []).slice(), sipNote: b1c.sipNote
+          bubbleQueue: (b1c.bubbleQueue || []).slice(), sipNote: b1c.sipNote, steamCount: b1c.steam ? b1c.steam.length : 0, cupSteam: b1c.cupSteam || 0
         };
       },
       get store() { return JSON.parse(JSON.stringify(b1c.store)); },
       drinks: B1_DRINKS.map(d => ({ id: d.id, cat: d.cat, name: d.name, note: d.note })),
       open() { setCafeFloor(0); return activeCafeFloor(); },
-      order(id) { return b1Order(id); },
+      order(id, opts) { return b1Order(id, opts || {}); },
+      askTemp(id, userText) { return b1AskTemp(id, userText || `${(B1_DRINK_MAP[id] || {}).name || ''} 한 잔 주세요!`); },
+      pickChoose(v) { return b1PickChoose(v); },
+      pickTemp(t) { return b1PickTemp(t); },
+      pickPlace(k) { return b1PickPlace(k); },
+      cancelPick() { return b1CancelPick(); },
+      heldCup() { return b1HeldCup(); },
+      heldCupImgHtml(cls) { return b1HeldCupImgHtml(cls); },
+      dropCup() { return b1DropTakeoutCup(); },
       skip() { return b1SkipBrew(); },
       sip() { return b1Sip(); },
       reset() { return b1ResetOrder(false); },
@@ -27441,7 +27952,8 @@ ${navList}
       setRecommended(id) { if (B1_DRINK_MAP[id]) { b1c.recommended = id; b1SyncMenuState(); } return b1c.recommended; },
       resetStore() { try { localStorage.removeItem(B1_STORE_KEY); } catch (err) {} b1c.store = b1StoreDefault(); b1RollToday(b1c.store); b1c.sessionGreeted = false; b1RenderStamps(); b1UpdateStatusUI(); return b1c.store; },
       tickOnce() { try { b1BrewTick(performance.now()); } catch (err) {} return b1c.phase; },
-      splitBubble(text) { return b1BubbleSplit(text); }
+      splitBubble(text) { return b1BubbleSplit(text); },
+      bubbleInfo(text) { const lay = b1BubbleLayout(); return { lay: { innerW: lay.innerW, fs: lay.fs, narrow: lay.narrow }, chunks: b1BubbleSplit(text).map(c => ({ text: c, lines: b1BubbleWrapInfo(c, lay).lines })) }; }
     };
 
     /* B1-MODULE-END */
