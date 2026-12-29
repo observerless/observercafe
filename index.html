@@ -20,14 +20,14 @@
   <meta property="og:title" content="서재 · observerCAFE — 20석 힐링 카페 '더 루스트'" />
   <meta property="og:description" content="지하 1층에는 20석 힐링 카페와 바리스타 고양이 '모카'가 있어요. 푹신한 소파, 푸릇한 식물, 타닥타닥 난로 곁에서 한 잔과 아주 작은 비밀이 기다립니다." />
   <meta property="og:url" content="https://observerless.github.io/observercafe/" />
-  <meta property="og:image" content="https://observerless.github.io/observercafe/images/og-preview-v2.png" />
+  <meta property="og:image" content="https://observerless.github.io/observercafe/images/og-preview-v3.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="서재 · observerCAFE — 지하 1층 힐링 카페의 바리스타 모카와 아늑한 라운지" />
+  <meta property="og:image:alt" content="서재 · observerCAFE — 지하 1층 힐링 카페 더 루스트의 아늑한 라운지와 바리스타 모카" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="서재 · observerCAFE — 20석 힐링 카페 '더 루스트'" />
   <meta name="twitter:description" content="지하 1층에는 20석 힐링 카페와 바리스타 고양이 '모카'가 있어요. 푸릇한 식물, 타닥타닥 난로, 그리고 아주 작은 비밀." />
-  <meta name="twitter:image" content="https://observerless.github.io/observercafe/images/og-preview-v2.png" />
+  <meta name="twitter:image" content="https://observerless.github.io/observercafe/images/og-preview-v3.png" />
 
   <!-- Tailwind CSS: 미리 만들어 둔 정적 CSS를 문서 끝(head 마지막)에 넣어 두었습니다. (CDN JIT 제거 → 첫 화면이 바로 뜸) -->
 
@@ -4566,6 +4566,116 @@
   .b1-layout > .b1-board { grid-column: 1; grid-row: 1; }
 }
 
+/* ==========================================================================
+   B1 3차 개편 (2026-12-29) — ① 밤 바 (19:00–04:00 칵테일·와인)  ② 난로 옆 추천 책장 17권
+   ========================================================================== */
+
+/* ---------- ① 낮 카페 ↔ 밤 바 전환 ---------- */
+.b1-bar-badge { transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.b1-bar-badge.is-night { background: #2e2548; border-color: #a98ad0; color: #ffe6b8; box-shadow: 0 2px 0 rgba(10, 6, 24, .45), inset 0 0 0 1px rgba(255, 220, 150, .16); }
+.b1-wrap[data-bar-mode="night"] {
+  border-color: #3a2a52;
+  background:
+    radial-gradient(900px 260px at 50% -80px, rgba(255, 170, 96, .20), rgba(255, 170, 96, 0) 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .12) 0 2px, rgba(0, 0, 0, 0) 2px 46px),
+    linear-gradient(180deg, #3d2622 0%, #1f1420 100%);
+}
+.b1-wrap[data-bar-mode="night"] .b1-kicker { color: #d8bcff; }
+.b1-wrap[data-bar-mode="night"] .b1-title strong { color: #ffe9c4; text-shadow: 0 1px 0 rgba(20, 10, 20, .6); }
+.b1-wrap[data-bar-mode="night"] .b1-title .b1-sub { color: #d9c3b0; }
+.b1-wrap[data-bar-mode="night"] .b1-menu-card .b1-board-frame {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 214, 150, .08), rgba(255, 214, 150, 0) 60%),
+    linear-gradient(180deg, #2a2738 0%, #1d1b2c 100%);
+  border-color: #4d3a2c;
+}
+.b1-wrap[data-bar-mode="night"] .b1-board-item { border-color: rgba(255, 226, 170, .20); }
+.b1-wrap[data-bar-mode="night"] .b1-board-item:hover:not(.is-busy) { background: rgba(255, 196, 120, .18); border-color: #e2b777; }
+.b1-wrap[data-bar-mode="night"] .b1-board-item.is-ordering { background: #7a4a8e; border-color: #f0c88a; }
+.b1-wrap[data-bar-mode="night"] .b1-board-item.is-ordering::after { background: #ffe1b8; color: #5c2b5c; }
+.b1-wrap[data-bar-mode="night"] .b1-lounge-bar,
+.b1-wrap[data-bar-mode="night"] .b1-statusbar,
+.b1-wrap[data-bar-mode="night"] .b1-dock { border-color: #8a6aa0; }
+.b1-wrap[data-bar-mode="night"] .b1-lounge-cta { background: #4f3a7a; border-color: #2e2048; box-shadow: 0 2px 0 #2e2048; color: #fff3e0; }
+.b1-wrap[data-bar-mode="night"] .b1-lounge-cta:hover { background: #5b458a; }
+.b1-bar-stamps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.b1-bar-stamps .b1-stamp b { font-size: 8.5px; }
+.b1-bar-stamp-card { border-color: #b48ac9; background: #f6ecf4; box-shadow: inset 0 0 0 2px #fdf6fb, 0 2px 0 rgba(40, 20, 50, .22); }
+.b1-bar-stamp-card .b1-card-head b { color: #4a2b5a; }
+.b1-bar-stamp-card .b1-stamp { border-color: #c9a6d6; background: #f7edf2; }
+.b1-bar-stamp-card .b1-stamp.is-on { border-color: #8a5aa8; background: #f1e2f4; box-shadow: inset 0 0 0 1.5px #e2c8ee; color: #4a2b5a; }
+.b1-bar-stamp-card .b1-stamp.is-on i { color: #7a4a9a; }
+.b1-choose-btn.is-bar-hot { background: #f3e6f4; border-color: #a97ac0; box-shadow: 0 2px 0 #a97ac0; color: #4a2b5a; }
+.b1-choose-btn.is-bar-hot:hover { background: #ecd9f0; }
+@media (max-width: 620px) {
+  .b1-bar-badge { font-size: 9px; padding: 3px 7px; }
+  .b1-bar-stamps .b1-stamp b { font-size: 8px; }
+}
+
+/* ---------- ② 난로 옆 벽면 추천 책장 — 라운지 스테이지 위 클릭 영역 ---------- */
+.b1-bookshelf-hit {
+  position: absolute; z-index: 4; left: 59.4%; top: 21.6%; width: 16.2%; height: 29.6%;
+  padding: 0; margin: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.b1-bookshelf-hit::before { content: ''; position: absolute; inset: -4%; border-radius: 12px; border: 2px dashed rgba(255, 226, 163, 0); transition: border-color .16s ease, background .16s ease; }
+.b1-bookshelf-hit:hover::before, .b1-bookshelf-hit:focus-visible::before { border-color: rgba(255, 226, 163, .88); background: rgba(255, 226, 163, .10); }
+.b1-bookshelf-hit:focus-visible { outline: none; }
+.b1-bookshelf-tag {
+  position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); white-space: nowrap;
+  padding: 2px 8px; border-radius: 999px; border: 1.5px solid #3a2418; background: #fff3da; color: #4a2b16;
+  font: 800 10px 'Gowun Dodum', 'Noto Sans KR', sans-serif; box-shadow: 1.5px 1.5px 0 rgba(20, 10, 5, .35); pointer-events: none;
+  transition: background .14s ease, transform .14s ease;
+}
+.b1-bookshelf-tag b { color: #a4432c; font-weight: 900; }
+.b1-bookshelf-hit:hover .b1-bookshelf-tag, .b1-bookshelf-hit:focus-visible .b1-bookshelf-tag { background: #ffe0a3; transform: translateX(-50%) translateY(-1px); }
+
+/* 추천 책장 팝업 모달 (따뜻한 크림·우드 톤) */
+.b1-shelf-box {
+  width: min(880px, 100%); max-height: calc(100vh - 44px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; border-radius: 18px;
+  border: 2px solid #b98c56; background: linear-gradient(180deg, #fff8e8 0%, #f1dfc0 100%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .34), inset 0 0 0 2px #fffbf1;
+  font-family: 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; color: #3a2418;
+}
+.b1-shelf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 2px 2px 0 4px; }
+.b1-shelf-head-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.b1-shelf-kicker { font: 800 8.5px 'Inter', 'Noto Sans KR', sans-serif; letter-spacing: .18em; color: #a67627; }
+.b1-shelf-head b { font-size: 16px; font-weight: 800; color: #4a2b16; line-height: 1.25; }
+.b1-shelf-sub { margin: 0 2px; font-size: 11px; color: #7a5a3a; line-height: 1.5; }
+.b1-shelf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 2px; }
+.b1-shelf-book {
+  display: flex; align-items: stretch; gap: 8px; min-width: 0;
+  padding: 7px 9px 7px 7px; border-radius: 10px; border: 1.5px solid #d7b684; background: #fffbf2;
+  box-shadow: 0 2px 0 rgba(120, 80, 40, .16);
+}
+.b1-shelf-spine {
+  flex: none; width: 17px; border-radius: 4px 4px 5px 5px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, .30) 0 3px, rgba(255, 255, 255, 0) 3px),
+    linear-gradient(180deg, var(--spine, #7a4734) 0%, var(--spine-d, #4a2d1c) 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(58, 36, 24, .55), inset 0 -5px 0 rgba(0, 0, 0, .16), inset 0 4px 0 rgba(255, 236, 190, .38);
+  display: flex; align-items: center; justify-content: center;
+}
+.b1-shelf-spine span { writing-mode: vertical-rl; font: 800 8.5px 'Gowun Dodum', sans-serif; color: #fff3da; letter-spacing: .12em; text-shadow: 0 1px 0 rgba(0, 0, 0, .38); }
+.b1-shelf-copy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.b1-shelf-book-title { font-size: 12.5px; font-weight: 800; color: #3a2418; line-height: 1.3; word-break: keep-all; }
+.b1-shelf-book-author { font-size: 10px; font-weight: 700; color: #9a7440; }
+.b1-shelf-book-author:empty { display: none; }
+.b1-shelf-book-note { margin: 2px 0 0; font-size: 10.5px; font-weight: 500; color: #6b4a2c; line-height: 1.45; word-break: keep-all; }
+.b1-shelf-foot { margin: 2px 2px 0; font-size: 10px; font-weight: 700; color: #8a6a48; text-align: right; }
+@media (max-width: 767px) {
+  .b1-bookshelf-hit { left: 57.5%; top: 20%; width: 20%; height: 32.5%; }
+  .b1-bookshelf-tag { font-size: 8.5px; padding: 1px 6px; }
+}
+@media (max-width: 700px) {
+  .b1-shelf-box { padding: 10px; gap: 7px; max-height: calc(100vh - 28px); }
+  .b1-shelf-grid { grid-template-columns: 1fr; gap: 6px; }
+  .b1-shelf-head b { font-size: 14px; }
+  .b1-shelf-book-title { font-size: 12px; }
+  .b1-shelf-book-note { font-size: 10px; }
+}
+
   </style>
   <style id="kakao-ext-style">
 /* 카카오톡 인앱 브라우저에서만 표시하는 외부 브라우저 안내 배너 */
@@ -5461,12 +5571,13 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
             <div class="b1-wrap b1-mode-lounge" id="b1-wrap">
               <div class="b1-top">
                 <div class="b1-title">
-                  <span class="b1-kicker">B1 · THE ROOST · HEALING LOUNGE CAFE</span>
-                  <strong>☕ 지하 1층 · 힐링 카페 '더 루스트'</strong>
-                  <span class="b1-sub">20석 쉼터 — 푹신한 소파와 푸릇한 식물, 타닥타닥 난로 곁에서 바리스타 '모카'와 천천히 한 잔.</span>
+                  <span class="b1-kicker" id="b1-kicker">B1 · THE ROOST · HEALING LOUNGE CAFE</span>
+                  <strong id="b1-title-main">☕ 지하 1층 · 힐링 카페 '더 루스트'</strong>
+                  <span class="b1-sub" id="b1-title-sub">20석 쉼터 — 푹신한 소파와 푸릇한 식물, 타닥타닥 난로 곁에서 바리스타 '모카'와 천천히 한 잔.</span>
                 </div>
                 <div class="b1-chips">
-                  <span id="b1-sky-chip" class="b1-chip b1-chip-b1" title="한국 시간과 서울 실제 날씨에 맞춰 자동으로 바뀌어요">서울 자동 · 불러오는 중…</span>
+                  <span id="b1-bar-badge" class="b1-chip b1-bar-badge" title="낮 04:00–19:00 낮 카페 · 밤 19:00–04:00 밤 바">🍸 밤 바 · 19:00–04:00</span>
+                  <span id="b1-sky-chip" class="b1-chip b1-chip-b1" title="한국 시간과 서울 실제 날씨에 맞춰 자동으로 바뀌어요">서울 자동 · 불러오는 중…</span> 
                   <span id="b1-stamp-chip" class="b1-chip">☕ 첫 방문</span>
                   <button type="button" id="b1-coupon-btn" class="b1-chip b1-coupon-btn" aria-haspopup="dialog" aria-controls="b1-coupon-modal" aria-label="방문 도장 · 마신 음료 쿠폰 열기" title="방문 도장 · 마신 음료 쿠폰 (누르면 열려요)">🎟️ 쿠폰 <b id="b1-coupon-count">0/9</b></button>
                   <button type="button" id="b1-back-lounge" class="b1-chip b1-back-lounge" title="20석 힐링 카페 라운지로 돌아가기">← 카페로 돌아가기</button>
@@ -5483,6 +5594,7 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
                     <div class="b1-lounge-seats" id="b1-lounge-seats" role="group" aria-label="20석 라운지 — 빈 자리를 누르면 앉아요"></div>
                       <button type="button" class="b1-lounge-moka-hit" id="b1-lounge-moka" aria-label="바 안쪽의 바리스타 모카에게 말 걸기 — 1:1 대면으로 대화하고 주문해요"><span class="b1-lounge-moka-tag">💬 모카와 대화</span></button>
                       <button type="button" class="b1-postbox" id="b1-postbox" data-postbox-open title="미래 우체국 — 미래의 나에게 편지 보내기" aria-label="미래 우체국 열기 — 미래의 나에게 편지를 보내요"><span class="b1-postbox-tag" aria-hidden="true">📮 <b>미래 우체국</b></span></button>
+                      <button type="button" class="b1-bookshelf-hit" id="b1-bookshelf" aria-haspopup="dialog" aria-controls="b1-bookshelf-modal" title="난로 옆 추천 책장 — 누르면 17권을 한 권씩 볼 수 있어요" aria-label="난로 옆 추천 책장 열기 — 추천 도서 17권"><span class="b1-bookshelf-tag" aria-hidden="true">📚 <b>추천 책장</b></span></button>
                       <div class="b1-lounge-legend" id="b1-lounge-legend" aria-hidden="true">바 스툴 4 · 쇼파 8 · 1인 쇼파 4 · 카페 테이블 4 = <b>20석</b> · 빈 자리를 누르면 앉아요</div>
                     </div>
                     <div class="b1-lounge-bar">
@@ -5500,7 +5612,7 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
                   <!-- ===== 1:1 대면 클로즈업 무대 ===== -->
                   <div class="b1-stage" id="b1-stage" aria-label="바리스타 모카와 1:1 대면 — 카운터 너머의 모카에게 말을 걸고 주문합니다 (09e5a98과 같은 바 카운터 구도)">
                     <canvas id="b1-canvas" width="640" height="360" aria-hidden="true"></canvas>
-                    <div class="b1-chalk" aria-hidden="true"><b>TODAY'S MENU</b><i>COFFEE · TEA</i><span>SEOJAE B1</span></div>
+                    <div class="b1-chalk" aria-hidden="true"><b id="b1-chalk-title">TODAY'S MENU</b><i id="b1-chalk-sub">COFFEE · TEA</i><span>SEOJAE B1</span></div>
                     <canvas id="b1-barista" class="b1-stage-layer" width="56" height="40" aria-hidden="true"></canvas>
                     <div id="b1-user" aria-hidden="true"></div>
                     <canvas id="b1-stool-fg" class="b1-stage-layer" width="640" height="360" aria-hidden="true"></canvas>
@@ -5587,6 +5699,28 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
                     <div class="b1-secret-replay" id="b1-secret-replay" hidden></div>
                   </div>
                   <p class="b1-coupon-tip">커피를 10잔 드시면 단골이 되어 시크릿 메뉴 <b>코피 루왁</b>이 열려요. 🗝️</p>
+                  <div class="b1-card b1-bar-stamp-card">
+                    <div class="b1-card-head"><b>🍸 밤 바 도장 · 칵테일 &amp; 와인</b><span id="b1-bar-stamp-count">0 / 8</span></div>
+                    <div class="b1-stamps b1-bar-stamps" id="b1-bar-stamps"></div>
+                    <div class="b1-stamp-foot"><span id="b1-bar-stamp-fav">⭐ 밤 바 단골 —</span></div>
+                  </div>
+                  <p class="b1-coupon-tip">🌙 밤 <b>19:00–04:00</b>엔 밤 바가 열려 칵테일 4종 · 와인 4종을 드려요. 낮 <b>04:00–19:00</b>엔 커피 4종 · 차 4종이에요.</p>
+                </div>
+              </div>
+
+              <!-- 📚 난로 옆 벽면 추천 책장 팝업 (17권) -->
+              <div id="b1-bookshelf-modal" class="b1-coupon-modal b1-shelf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="b1-shelf-title">
+                <div class="b1-shelf-box">
+                  <div class="b1-shelf-head">
+                    <div class="b1-shelf-head-copy">
+                      <span class="b1-shelf-kicker">B1 · THE ROOST · RECOMMENDED SHELF</span>
+                      <b id="b1-shelf-title">📚 난로 옆 추천 책장</b>
+                    </div>
+                    <button type="button" id="b1-bookshelf-close" class="b1-coupon-close" aria-label="추천 책장 닫기">✕</button>
+                  </div>
+                  <p class="b1-shelf-sub">타닥타닥 난로 곁, 밤에 한 권씩 꺼내 읽고 싶은 17권 — 책등을 따라 한 줄 감상이 놓여 있어요.</p>
+                  <div class="b1-shelf-grid" id="b1-shelf-grid"></div>
+                  <div class="b1-shelf-foot" id="b1-shelf-foot">총 17권 · B1 더 루스트 추천 책장</div>
                 </div>
               </div>
             </div>
@@ -25965,15 +26099,205 @@ ${navList}
         afterIce: '다 드셨네요. 아이스 코피 루왁은 차가울수록 향이 더 또렷해져요.'
       }
     ];
+    /* ---------- 2026-12-29 3차: 밤 바 (KST 19:00–04:00) 메뉴 — 칵테일 4종 · 와인 4종 ----------
+       낮 카페(04:00–19:00)에는 기존 커피 4종 + 차 4종(+ 단골 10잔 시크릿 '코피 루왁')을,
+       밤 바(19:00–04:00)에는 아래 칵테일·와인 8종을 판매합니다.
+       - 아이스/핫 질문이 어색한 술은 술에 맞는 자연스러운 선택지(opts: 얼음/스트레이트 · 차갑게/상온 · 따뜻하게/차갑게)로 묻습니다.
+       - 내부 온도/변형 슬롯(b1c.temp: 'ice' | 'hot')은 그대로 쓰고, 손님에게 보이는 이름은 labelIce / labelHot 으로 따로 둡니다. */
+    const B1_BAR_DRINKS = [
+      {
+        id: 'mojito', cat: 'cocktail', bar: true, name: '모히토', en: 'MOJITO', defaultTemp: 'ice', optFirst: 'ice',
+        note: '민트와 라임을 짓이긴 청량한 칵테일',
+        optQ: '모히토요! 얼음을 가득 채울까요, 스트레이트로 드릴까요?',
+        opts: { ice: { label: '얼음 가득', ico: '🧊', say: '얼음 가득으로 주세요!' }, hot: { label: '스트레이트', ico: '🥃', say: '스트레이트로 주세요!' } },
+        labelIce: '모히토 (얼음 가득)', labelHot: '모히토 (스트레이트)',
+        line: '모히토요. 민트와 라임을 짓이겨 스트레이트로 담아 드릴게요.',
+        lineIce: '모히토요! 민트와 라임을 짓이기고 얼음을 가득 채워 청량하게 만들어 드릴게요.',
+        serve: '민트 향이 톡 올라오죠? 라임과 탄산이 어울려 아주 산뜻해요.',
+        serveIce: '얼음 사이로 초록 민트가 반짝여요. 시원한 민트 향이 톡 올라오죠?',
+        brew: [
+          { pose: 'stir', ms: 1500, say: '민트와 라임을 살살 짓이기고 있어요…' },
+          { pose: 'pour', ms: 2200, say: '소다수를 부어 청량하게 채워요…' },
+          { pose: 'serve', ms: 1100, say: '민트 가지를 살짝 얹어 잔에 담아요…' }
+        ],
+        sips: ['첫 모금 — 민트 향이 쌉싸름하게 코끝을 스쳐요.', '둘째 모금 — 라임의 산뜻한 신맛이 톡 터져요.', '마지막 모금 — 소다의 청량함이 길게 남아요.'],
+        after: '다 드셨네요. 모히토는 민트 향이 살아 있을 때가 제일 맛있어요.',
+        sipsIce: ['첫 모금 — 시원한 민트 향이 코끝으로 퍼져요.', '둘째 모금 — 라임의 산뜻한 신맛이 청량하게 톡 터져요.', '마지막 모금 — 탄산이 톡 쏘며 하루의 열기가 가셔요.'],
+        afterIce: '다 드셨네요. 얼음이 녹기 전에 홀짝홀짝 즐기는 모히토가 제일 좋아요.'
+      },
+      {
+        id: 'highball', cat: 'cocktail', bar: true, name: '하이볼', en: 'HIGHBALL', defaultTemp: 'ice', optFirst: 'ice',
+        note: '위스키와 탄산의 깔끔한 버블',
+        optQ: '하이볼이요! 얼음을 듬뿍 넣을까요, 스트레이트로 드릴까요?',
+        opts: { ice: { label: '얼음 듬뿍', ico: '🧊', say: '얼음 듬뿍 넣어 주세요!' }, hot: { label: '스트레이트', ico: '🥃', say: '스트레이트로 주세요!' } },
+        labelIce: '하이볼 (얼음 듬뿍)', labelHot: '하이볼 (스트레이트)',
+        line: '하이볼이요. 위스키를 스트레이트로 담아 드릴게요.',
+        lineIce: '하이볼이요! 얼음을 듬뿍 넣고 위스키에 탄산을 길게 부어 드릴게요.',
+        serve: '위스키 향이 톡 퍼지죠? 깔끔하고 담백해요.',
+        serveIce: '버블이 보글보글 올라오죠? 얼음을 듬뿍 넣어 시원하고 깔끔해요.',
+        brew: [
+          { pose: 'pour', ms: 1400, say: '위스키를 잔에 먼저 부어요…' },
+          { pose: 'stir', ms: 2200, say: '탄산을 천천히 부어 올려요…' },
+          { pose: 'serve', ms: 1100, say: '레몬 껍질을 살짝 얹어 잔에 담아요…' }
+        ],
+        sips: ['첫 모금 — 위스키의 은은한 향이 깔끔하게 올라와요.', '둘째 모금 — 목 넘김이 부드럽고 여운이 담백해요.', '마지막 모금 — 깔끔한 여운이 은은하게 남아요.'],
+        after: '다 드셨네요. 하이볼은 스트레이트일수록 위스키 향이 또렷해요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 위스키 향이 깔끔해요.', '둘째 모금 — 버블이 톡 쏘며 목이 산뜻하게 풀려요.', '마지막 모금 — 시원한 여운이 은은하게 남아요.'],
+        afterIce: '다 드셨네요. 하이볼은 얼음이 녹기 전에 홀짝홀짝 마시는 게 제일 맛있어요.'
+      },
+      {
+        id: 'gintonic', cat: 'cocktail', bar: true, name: '진토닉', en: 'GIN & TONIC', defaultTemp: 'ice', optFirst: 'ice',
+        note: '향긋한 진과 토닉의 깔끔한 칵테일',
+        optQ: '진토닉이요! 얼음을 듬뿍 넣을까요, 스트레이트로 드릴까요?',
+        opts: { ice: { label: '얼음 듬뿍', ico: '🧊', say: '얼음 듬뿍 넣어 주세요!' }, hot: { label: '스트레이트', ico: '🥃', say: '스트레이트로 주세요!' } },
+        labelIce: '진토닉 (얼음 듬뿍)', labelHot: '진토닉 (스트레이트)',
+        line: '진토닉이요. 향긋한 진을 스트레이트로 담아 드릴게요.',
+        lineIce: '진토닉이요! 향긋한 진에 토닉을 붓고 얼음을 듬뿍 채워 드릴게요.',
+        serve: '주니퍼 향이 은은하게 퍼지죠? 깔끔한 맛이에요.',
+        serveIce: '보글보글한 토닉에 라임 향이 산뜻하죠? 시원하고 깔끔해요.',
+        brew: [
+          { pose: 'pour', ms: 1400, say: '진을 잔에 조심히 부어요…' },
+          { pose: 'stir', ms: 2200, say: '토닉을 천천히 붓고 살살 저어요…' },
+          { pose: 'serve', ms: 1100, say: '라임 한 조각을 띄워 잔에 담아요…' }
+        ],
+        sips: ['첫 모금 — 주니퍼의 향긋함이 진하게 퍼져요.', '둘째 모금 — 목 넘김이 깔끔하고 여운이 산뜻해요.', '마지막 모금 — 향긋한 여운이 길게 남아요.'],
+        after: '다 드셨네요. 진토닉은 진의 향을 천천히 음미하는 칵테일이에요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 주니퍼 향이 깔끔해요.', '둘째 모금 — 토닉의 버블이 톡 쏘며 목이 산뜻해져요.', '마지막 모금 — 라임 향이 깔끔하게 마무리해 줘요.'],
+        afterIce: '다 드셨네요. 얼음을 듬뿍 넣은 진토닉은 시원할 때가 제일 좋아요.'
+      },
+      {
+        id: 'martini', cat: 'cocktail', bar: true, name: '마티니', en: 'MARTINI', defaultTemp: 'hot', optFirst: 'hot',
+        note: '올리브를 곁들인 클래식 마티니',
+        optQ: '마티니요! 스트레이트로 드릴까요, 온더록스로 드릴까요?',
+        opts: { ice: { label: '온더록스', ico: '🧊', say: '온더록스로 주세요!' }, hot: { label: '스트레이트', ico: '🍸', say: '스트레이트로 주세요!' } },
+        labelIce: '마티니 (온더록스)', labelHot: '마티니 (스트레이트)',
+        line: '마티니요. 올리브를 한 알 띄워 스트레이트로 담아 드릴게요.',
+        lineIce: '마티니요! 올리브를 곁들여 온더록스로 시원하게 담아 드릴게요.',
+        serve: '잔이 반짝이죠? 올리브 향이 은은하게 감도는 클래식 마티니예요.',
+        serveIce: '얼음 위로 투명한 마티니가 반짝여요. 차갑게 즐겨 보세요.',
+        brew: [
+          { pose: 'pour', ms: 1500, say: '진과 베르무트를 조심히 섞어요…' },
+          { pose: 'stir', ms: 2200, say: '얼음을 넣고 천천히 저어요…' },
+          { pose: 'serve', ms: 1100, say: '올리브를 꽂아 잔에 담아요…' }
+        ],
+        sips: ['첫 모금 — 진의 향이 날카롭고 깔끔하게 올라와요.', '둘째 모금 — 베르무트의 은은한 단맛이 뒤따라요.', '마지막 모금 — 올리브의 짠맛이 깔끔하게 마무리해 줘요.'],
+        after: '다 드셨네요. 마티니는 차갑고 깔끔할 때가 제일 멋있죠.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 진 향이 깔끔해요.', '둘째 모금 — 얼음이 녹으며 베르무트의 단맛이 부드럽게 올라와요.', '마지막 모금 — 올리브의 짠맛이 산뜻하게 마무리해 줘요.'],
+        afterIce: '다 드셨네요. 온더록스 마티니는 얼음이 녹으며 조금씩 부드러워져요.'
+      },
+      {
+        id: 'redwine', cat: 'wine', bar: true, name: '하우스 레드', en: 'HOUSE RED', defaultTemp: 'hot', optFirst: 'hot',
+        note: '바디감 있는 하우스 레드 와인',
+        optQ: '하우스 레드요! 상온으로 드릴까요, 차갑게 드릴까요?',
+        opts: { ice: { label: '차갑게', ico: '🧊', say: '차갑게 주세요!' }, hot: { label: '상온', ico: '🍷', say: '상온으로 주세요!' } },
+        labelIce: '차가운 하우스 레드', labelHot: '상온 하우스 레드',
+        line: '하우스 레드요. 상온에 둔 한 잔을 천천히 따라 드릴게요.',
+        lineIce: '하우스 레드요! 살짝 차갑게 식힌 한 잔을 따라 드릴게요.',
+        serve: '짙은 루비빛이 잔을 채웠어요. 과일 향을 천천히 음미해 보세요.',
+        serveIce: '차갑게 식으니 산뜻한 과일 향이 더 또렷하게 올라와요.',
+        brew: [
+          { pose: 'pour', ms: 1800, say: '잔에 조심히 레드를 따라요…' },
+          { pose: 'serve', ms: 1100, say: '한 잔을 천천히 건네 드려요…' }
+        ],
+        sips: ['첫 모금 — 진한 베리 향이 입안에 부드럽게 번져요.', '둘째 모금 — 탄닌의 텁텁함 뒤로 은은한 단맛이 남아요.', '마지막 모금 — 난로 곁의 밤이 참 잘 어울리는 맛이에요.'],
+        after: '다 드셨네요. 레드는 천천히 음미할수록 향이 더 깊어져요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 베리 향이 산뜻해요.', '둘째 모금 — 탄닌이 부드러워지고 과일 맛이 또렷해요.', '마지막 모금 — 시원한 여운이 깔끔하게 남아요.'],
+        afterIce: '다 드셨네요. 차가운 레드는 산뜻함이 포인트예요.'
+      },
+      {
+        id: 'whitewine', cat: 'wine', bar: true, name: '화이트 와인', en: 'WHITE WINE', defaultTemp: 'ice', optFirst: 'ice',
+        note: '꽃향이 은은한 산뜻한 화이트 와인',
+        optQ: '화이트 와인이요! 차갑게 드릴까요, 상온으로 드릴까요?',
+        opts: { ice: { label: '차갑게', ico: '🧊', say: '차갑게 주세요!' }, hot: { label: '상온', ico: '🍷', say: '상온으로 주세요!' } },
+        labelIce: '차가운 화이트 와인', labelHot: '상온 화이트 와인',
+        line: '화이트 와인이요. 상온의 은은한 한 잔을 따라 드릴게요.',
+        lineIce: '화이트 와인이요! 차갑게 식힌 한 잔을 따라 드릴게요.',
+        serve: '연한 금빛이 잔에 반짝여요. 꽃향을 천천히 맡아 보세요.',
+        serveIce: '차가운 금빛이 잔에 반짝여요. 산뜻한 과일 향이 올라와요.',
+        brew: [
+          { pose: 'pour', ms: 1800, say: '잔에 조심히 화이트를 따라요…' },
+          { pose: 'serve', ms: 1100, say: '한 잔을 천천히 건네 드려요…' }
+        ],
+        sips: ['첫 모금 — 꽃과 복숭아 같은 향이 은은하게 퍼져요.', '둘째 모금 — 산뜻한 산미가 입안을 맑게 해 줘요.', '마지막 모금 — 깔끔한 여운이 길게 남아요.'],
+        after: '다 드셨네요. 화이트는 향이 맑을 때가 제일 예뻐요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 꽃향이 맑아요.', '둘째 모금 — 산뜻한 산미가 입안을 청량하게 해 줘요.', '마지막 모금 — 깔끔한 여운이 시원하게 남아요.'],
+        afterIce: '다 드셨네요. 차가운 화이트는 산뜻함이 포인트예요.'
+      },
+      {
+        id: 'rosewine', cat: 'wine', bar: true, name: '로제 와인', en: 'ROSÉ WINE', defaultTemp: 'ice', optFirst: 'ice',
+        note: '딸기 향이 은은한 핑크빛 로제 와인',
+        optQ: '로제 와인이요! 차갑게 드릴까요, 상온으로 드릴까요?',
+        opts: { ice: { label: '차갑게', ico: '🧊', say: '차갑게 주세요!' }, hot: { label: '상온', ico: '🍷', say: '상온으로 주세요!' } },
+        labelIce: '차가운 로제 와인', labelHot: '상온 로제 와인',
+        line: '로제 와인이요. 은은한 한 잔을 따라 드릴게요.',
+        lineIce: '로제 와인이요! 차갑게 식힌 핑크빛 한 잔을 따라 드릴게요.',
+        serve: '분홍빛이 참 예쁘죠? 딸기 같은 향이 은은하게 퍼져요.',
+        serveIce: '차가운 분홍빛이 반짝여요. 산뜻한 딸기 향이 올라와요.',
+        brew: [
+          { pose: 'pour', ms: 1800, say: '잔에 조심히 로제를 따라요…' },
+          { pose: 'serve', ms: 1100, say: '한 잔을 천천히 건네 드려요…' }
+        ],
+        sips: ['첫 모금 — 딸기와 꽃 같은 향이 부드럽게 퍼져요.', '둘째 모금 — 가벼운 산미가 산뜻하게 이어져요.', '마지막 모금 — 깔끔하고 사랑스러운 여운이 남아요.'],
+        after: '다 드셨네요. 로제는 향과 색을 함께 즐기는 와인이에요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 딸기 향이 산뜻해요.', '둘째 모금 — 가벼운 산미가 청량하게 이어져요.', '마지막 모금 — 깔끔하고 사랑스러운 여운이 남아요.'],
+        afterIce: '다 드셨네요. 차가운 로제는 첫 모금이 제일 예뻐요.'
+      },
+      {
+        id: 'vinchaud', cat: 'wine', bar: true, name: '뱅쇼', en: 'VIN CHAUD', defaultTemp: 'hot', optFirst: 'hot',
+        note: '시나몬과 오렌지를 넣어 끓인 따뜻한 뱅쇼',
+        optQ: '뱅쇼요! 따뜻하게 끓여 드릴까요, 차갑게 드릴까요?',
+        opts: { ice: { label: '차갑게', ico: '🧊', say: '차갑게 주세요!' }, hot: { label: '따뜻하게', ico: '♨️', say: '따뜻하게 주세요!' } },
+        labelIce: '차가운 뱅쇼', labelHot: '따뜻한 뱅쇼',
+        line: '뱅쇼요! 레드 와인에 시나몬과 오렌지를 넣어 뭉근하게 끓여 드릴게요.',
+        lineIce: '뱅쇼요! 시나몬과 오렌지 향을 살려 차갑게 식힌 뱅쇼를 드릴게요.',
+        serve: '김이 모락모락 올라오죠? 시나몬과 오렌지 향이 몸을 녹여 줘요.',
+        serveIce: '차갑게 식힌 뱅쇼예요. 시나몬 향이 산뜻하게 퍼져요.',
+        brew: [
+          { pose: 'stir', ms: 1800, say: '레드 와인에 시나몬과 오렌지를 넣고 끓여요…' },
+          { pose: 'pour', ms: 2000, say: '향이 퍼지도록 천천히 따라요…' },
+          { pose: 'serve', ms: 1100, say: '오렌지 한 조각을 띄워 잔에 담아요…' }
+        ],
+        sips: ['첫 모금 — 따뜻한 시나몬 향이 온몸으로 퍼져요.', '둘째 모금 — 오렌지의 달콤함이 입안을 부드럽게 감싸요.', '마지막 모금 — 손끝까지 따뜻해지는 기분이에요.'],
+        after: '다 드셨네요. 뱅쇼는 천천히 홀짝일수록 몸이 녹아요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 시나몬 향이 산뜻해요.', '둘째 모금 — 오렌지의 달콤함이 시원하게 번져요.', '마지막 모금 — 깔끔하고 향긋한 여운이 남아요.'],
+        afterIce: '다 드셨네요. 차가운 뱅쇼는 산뜻한 향이 포인트예요.'
+      }
+    ];
+    const B1_BAR_MAP = {};
+    B1_BAR_DRINKS.forEach(d => { B1_BAR_MAP[d.id] = d; });
     const B1_DRINK_MAP = {};
     B1_DRINKS.forEach(d => { B1_DRINK_MAP[d.id] = d; });
+    B1_BAR_DRINKS.forEach(d => { B1_DRINK_MAP[d.id] = d; });
     const B1_PUBLIC_DRINKS = B1_DRINKS.filter(d => !d.secret);
     const B1_LOYAL_TARGET = 10;                 // 커피류 누적 10잔 → 단골 승급 · 시크릿 '코피 루왁' 해금
     const B1_SECRET_IDS = ['s1', 's2', 's3', 's4'];
-    const B1_CAT_LABEL = { coffee: '커피', tea: '차' };
+    const B1_CAT_LABEL = { coffee: '커피', tea: '차', cocktail: '칵테일', wine: '와인' };
     const B1_CUP_TTL = 4 * 3600 * 1000;   // 테이크아웃 컵 유지 시간(4시간)
+    const B1_BAR_HOURS = { nightStart: 19, nightEnd: 4, nightLabel: '19:00–04:00', dayLabel: '04:00–19:00' };
     // 온도별 이름 — '아이스 밀란향' / '따뜻한 아메리카노'
     function b1TempLabel(name, temp) { return (temp === 'ice' ? '아이스 ' : '따뜻한 ') + name; }
+    // 밤 바 메뉴는 술에 맞는 이름을 씁니다 — '모히토 (얼음 가득)' / '상온 하우스 레드' / '따뜻한 뱅쇼'
+    function b1DrinkLabel(d, temp) {
+      if (!d) return '';
+      if (d.labelIce || d.labelHot) return (temp === 'ice' ? d.labelIce : d.labelHot) || d.name;
+      return b1TempLabel(d.name, temp);
+    }
+    /* ---------- 밤 바 시간대 (Asia/Seoul KST): 19:00 ~ 03:59 밤 바 / 04:00 ~ 18:59 낮 카페 ---------- */
+    function b1KstHourNow() { return new Date(Date.now() + 9 * 3600 * 1000).getUTCHours(); }
+    function b1BarModeNow() {
+      const ov = (typeof b1c !== 'undefined' && b1c.barOverride) ? b1c.barOverride : null;
+      if (ov === 'night' || ov === 'day') return ov;
+      const h = b1KstHourNow();
+      return (h >= B1_BAR_HOURS.nightStart || h < B1_BAR_HOURS.nightEnd) ? 'night' : 'day';
+    }
+    function b1IsNight() { return b1BarModeNow() === 'night'; }
+    function b1BarStampedIds(st) { const s = st || b1c.store; return B1_BAR_DRINKS.filter(d => s.stamps[d.id] && s.stamps[d.id].count > 0).map(d => d.id); }
+    function b1BarStampedCount(st) { return b1BarStampedIds(st).length; }
+    function b1BarFavoriteDrink(st) {
+      const s = st || b1c.store; let best = '', bestN = 0;
+      B1_BAR_DRINKS.forEach(d => { const n = (s.stamps[d.id] && s.stamps[d.id].count) || 0; if (n > bestN) { best = d.id; bestN = n; } });
+      return best;
+    }
 
     function b1TodayKey() {
       // 한국 시간(KST) 기준 YYYY-MM-DD — 기기 타임존과 무관
@@ -25997,7 +26321,7 @@ ${navList}
         st.seat = ['left', 'mid', 'right', 'off'].indexOf(raw.seat) >= 0 ? raw.seat : 'mid';
         st.loungeSeat = typeof raw.loungeSeat === 'string' ? raw.loungeSeat : '';   // 20석 라운지에서 내가 고른 자리
         if (raw.stamps && typeof raw.stamps === 'object') {
-          B1_DRINKS.forEach(d => {
+          B1_DRINKS.concat(B1_BAR_DRINKS).forEach(d => {
             const s = raw.stamps[d.id];
             if (s && (Number(s.count) || 0) > 0) {
               st.stamps[d.id] = { count: Math.floor(Number(s.count) || 0), firstAt: Number(s.firstAt) || 0, lastAt: Number(s.lastAt) || 0 };
@@ -26089,7 +26413,12 @@ ${navList}
       liveOverride: null,       // 검증용: 가짜 실시간 인원 수
       liveSig: '', liveShown: 0,
       voiceTimers: [],
-      refreshingCupUI: false, inFloorChange: false
+      refreshingCupUI: false, inFloorChange: false,
+      // 2026-12-29 3차 개편 — 밤 바(19:00–04:00) ↔ 낮 카페(04:00–19:00) + 난로 옆 추천 책장
+      barOverride: null,        // 검증용: 'night' | 'day' | null(auto = KST 시계)
+      barModeApplied: '',       // 화면에 마지막으로 적용된 모드 'night' | 'day'
+      barCheckAt: 0,            // 자동 전환 시계 체크 시각
+      nightMix: 0               // 밤 바 조명·하늘 블렌딩 0..1
     };
 
     /* ---------- B1 픽셀 격자 도우미 ---------- */
@@ -26160,6 +26489,7 @@ ${navList}
       b1GHline(g, 22, 7, 10, 'rgba(58,36,24,.35)');
     }
     function b1DrinkGrid(id, state) {
+      if (B1_BAR_MAP[id]) return b1BarDrinkGrid(id, state || {});
       const tempMode = state && state.temp === 'ice' ? 'ice' : 'hot';
       const takeoutMode = !!(state && state.takeout);
       const sips0 = state && state.sips ? Math.min(3, Math.max(0, Number(state.sips) || 0)) : 0;
@@ -26361,6 +26691,152 @@ ${navList}
         if (sips >= 1) { R(9, 12, 3, 2, '#eaf8fc'); }
         R(7, 21, 10, 1, '#a9ced6');
         b1GOutline(g, '#3a2418');
+      }
+      return g;
+    }
+
+    /* ---------- 밤 바 픽셀아트 (24×24): 칵테일 4종(모히토·하이볼·진토닉·마티니) · 와인 4종(레드·화이트·로제·뱅쇼) ----------
+       - state.temp: 'ice' = 얼음/차갑게 · 'hot' = 스트레이트/상온/따뜻하게 (메뉴별 opts 로 손님에게 보여 주는 말이 달라요)
+       - 뱅쇼는 따뜻하게('hot')일 때 김을 그립니다. sips(0~3)마다 술이 줄어듭니다. */
+    function b1BarDrinkGrid(id, state) {
+      const d = B1_BAR_MAP[id] || {};
+      const sips = Math.min(3, Math.max(0, Number(state && state.sips) || 0));
+      const tv = (state && (state.temp === 'ice' || state.temp === 'hot')) ? state.temp : (d.defaultTemp || 'ice');
+      const ice = tv === 'ice';
+      const g = b1GridNew(24, 24);
+      const P = (x, y, c) => b1GPut(g, x, y, c);
+      const R = (x, y, w, h, c) => b1GRect(g, x, y, w, h, c);
+      const H = (y, x, w, c) => b1GHline(g, y, x, w, c);
+      const V = (x, y, h, c) => b1GVline(g, x, y, h, c);
+      const C = (cx, cy, r, c) => b1GCircle(g, cx, cy, r, c);
+      const GL1 = '#e8f4f5', GL2 = '#a9c7cb', GL3 = '#ffffff', GL4 = '#8fb2b5';
+      const OUTL = '#3a2418';
+      H(22, 5, 14, 'rgba(20, 12, 8, .30)');   // 바닥 그림자
+      if (id === 'mojito' || id === 'highball' || id === 'gintonic') {
+        const pal = id === 'mojito' ? ['#bfe39a', '#e6f5c8', '#8fbf6a']
+          : id === 'highball' ? ['#d9932f', '#f4c56b', '#a8671c']
+          : ['#b9e3e8', '#eafafb', '#86bcc4'];
+        const LIQ = pal[0], LHI = pal[1], LD = pal[2];
+        if (id === 'gintonic') {
+          // 코파(벌룬) 글라스 — 둥근 잔 + 짧은 줄기 + 받침
+          const rows = [[3, 8, 15], [4, 7, 16], [5, 6, 17], [6, 5, 18], [7, 5, 18], [8, 5, 18], [9, 6, 17], [10, 6, 17], [11, 7, 16], [12, 8, 15], [13, 10, 13], [14, 11, 12]];
+          rows.forEach(r => R(r[1], r[0], r[2] - r[1] + 1, 1, GL1));
+          H(3, 8, 8, GL3);
+          rows.forEach(r => { P(r[1], r[0], GL2); P(r[2], r[0], GL2); });
+          const ltop = 5 + sips * 3;
+          for (let y = ltop; y <= 14; y++) {
+            const r = rows.find(q => q[0] === y); if (!r) continue;
+            const a = r[1] + 1, b = r[2] - 1;
+            if (b >= a) { R(a, y, b - a + 1, 1, LIQ); if (y === ltop) H(y, a, b - a + 1, LHI); V(b, y, 1, LD); }
+          }
+          for (let y = 4; y <= 12; y++) { const r = rows.find(q => q[0] === y); if (r) P(r[1] + 1, y, GL3); }
+          if (ice) {
+            R(8, 6, 3, 3, '#eaf8fc'); P(8, 6, '#ffffff'); P(10, 8, '#cfeef5');
+            R(13, 7, 3, 3, '#cfeef5'); P(13, 7, '#eaf8fc'); P(15, 9, '#b6e2ec');
+            if (sips < 2) { R(10, 10, 3, 2, '#eaf8fc'); P(10, 10, '#ffffff'); }
+          }
+          if (sips < 3) { P(10, 10, '#ffffff'); P(14, 12, '#eafafb'); P(12, 13, '#ffffff'); P(9, 11, '#eafafb'); }
+          // 라임 슬라이스 (왼쪽 림)
+          C(6, 4, 2.3, '#5f9a36'); C(6, 4, 1.5, '#d7ef9a'); P(5, 4, '#f2fbc6'); P(6, 3, '#c8e58a'); P(6, 4, '#c8e58a');
+          // 줄기 · 받침
+          V(11, 15, 3, GL1); V(12, 15, 3, GL2); R(7, 18, 10, 2, GL1); H(18, 7, 10, GL3); H(20, 7, 10, GL2);
+        } else {
+          // 하이볼 잔 (모히토 · 하이볼): x7..16 · y3..20
+          R(7, 4, 10, 17, GL1); H(3, 6, 12, GL3); H(4, 7, 10, GL1);
+          V(7, 4, 16, GL2); V(16, 4, 16, GL2); V(8, 5, 15, GL3);
+          R(7, 20, 10, 1, GL4); H(21, 8, 8, '#cfe0e3');
+          const ltop = 5 + sips * 4;
+          if (ltop <= 19) { R(8, ltop, 8, 20 - ltop, LIQ); H(ltop, 8, 8, LHI); V(15, ltop, 20 - ltop, LD); }
+          if (ice) {
+            R(8, 5, 3, 3, '#eaf8fc'); P(8, 5, '#ffffff'); P(10, 7, '#cfeef5');
+            R(12, 6, 3, 3, '#cfeef5'); P(12, 6, '#eaf8fc'); P(14, 8, '#b6e2ec');
+            if (sips < 2) { R(10, 9, 3, 2, '#eaf8fc'); P(10, 9, '#ffffff'); }
+          }
+          if (id === 'mojito') {
+            // 민트 잎 (왼쪽 어깨 + 잔 속)
+            [[4, 2, '#3f8f4a'], [5, 3, '#66b85e'], [3, 4, '#3f8f4a'], [4, 5, '#2f7a3f'], [5, 4, '#66b85e'], [4, 3, '#66b85e']].forEach(p => P(p[0], p[1], p[2]));
+            if (sips < 2) { P(11, 8, '#3f8f4a'); P(12, 9, '#2f7a3f'); P(13, 11, '#66b85e'); P(10, 13, '#3f8f4a'); }
+            // 라임 슬라이스 (오른쪽 림)
+            C(18, 4, 2.4, '#5f9a36'); C(18, 4, 1.6, '#d7ef9a'); P(17, 4, '#f2fbc6'); P(18, 3, '#c8e58a'); P(19, 4, '#c8e58a');
+            // 빨대
+            b1GLine(g, 16, 0, 14, 4, '#e5685a'); P(16, 0, '#f08a80');
+          } else {
+            // 하이볼: 레몬 껍질 + 버블
+            P(6, 3, '#f3d96a'); P(5, 4, '#f3d96a'); P(5, 5, '#e2bf4a'); P(5, 6, '#c9a23a'); P(5, 7, '#e2bf4a');
+            if (sips < 3) { P(11, 7, '#fff3d0'); P(13, 10, '#fff3d0'); P(9, 12, '#f7e0aa'); P(14, 14, '#fff3d0'); P(12, 16, '#f7e0aa'); P(10, 17, '#fff3d0'); }
+          }
+        }
+        if (ice) { P(3, 10, '#eaf8fc'); P(20, 12, '#cfeef5'); P(4, 15, '#cfeef5'); }
+        b1GOutline(g, OUTL);
+      } else if (id === 'martini') {
+        // 마티니 잔: 넓은 V자 볼 + 긴 줄기 + 받침 + 올리브 꼬치
+        const LIQ = '#e2f0f2', LHI = '#f8fdfd', LD = '#a9c4c9';
+        const rows = [[4, 4, 19], [5, 4, 19], [6, 5, 18], [7, 6, 17], [8, 7, 16], [9, 8, 15], [10, 9, 14], [11, 10, 13], [12, 11, 12]];
+        rows.forEach(r => R(r[1], r[0], r[2] - r[1] + 1, 1, GL1));
+        H(4, 4, 16, GL3);
+        rows.forEach(r => { P(r[1], r[0], GL2); P(r[2], r[0], GL2); });
+        const ltop = 6 + sips * 2;
+        for (let y = ltop; y <= 12; y++) {
+          const r = rows.find(q => q[0] === y); if (!r) continue;
+          const a = r[1] + 1, b = r[2] - 1;
+          if (b >= a) { R(a, y, b - a + 1, 1, LIQ); if (y === ltop) H(y, a, b - a + 1, LHI); V(b, y, 1, LD); }
+        }
+        P(6, 5, GL3); P(7, 6, GL3); P(8, 7, GL3);
+        if (ice) { R(10, 5, 4, 3, '#cfeef5'); P(10, 5, '#ffffff'); P(13, 7, '#9fd3e0'); P(11, 6, '#eaf8fc'); P(12, 7, '#eaf8fc'); }
+        // 올리브 꼬치
+        b1GLine(g, 13, 1, 11, 7, '#c9b48f');
+        C(11.5, 8, 1.7, '#7d9a3c'); P(11, 8, '#c9584a'); P(11, 7, '#93ad55'); P(12, 9, '#5f7a2e');
+        // 반짝이
+        P(20, 5, '#fff3c4'); P(19, 6, '#ffe08a'); P(2, 7, '#fff3c4'); P(3, 8, '#ffe08a');
+        // 줄기 · 받침
+        V(11, 13, 6, GL1); V(12, 13, 6, GL2); R(7, 19, 10, 2, GL1); H(19, 7, 10, GL3); H(21, 7, 10, GL2);
+        b1GOutline(g, OUTL);
+      } else {
+        const pal = id === 'redwine' ? ['#7a1f2e', '#a83343', '#4f111d']
+          : id === 'whitewine' ? ['#e6d07a', '#f8eda8', '#c2a23e']
+          : id === 'rosewine' ? ['#e8848f', '#f8bcc4', '#c95f6d']
+          : ['#a83a25', '#d8753e', '#6f2216'];   // vinchaud
+        const LIQ = pal[0], LHI = pal[1], LD = pal[2];
+        if (id === 'vinchaud') {
+          // 뱅쇼: 손잡이 달린 내열 유리잔(머그) + 오렌지 슬라이스 + 시나몬 + (따뜻하면) 김
+          R(6, 6, 12, 12, GL1); H(6, 5, 14, GL3); H(7, 6, 12, GL1);
+          V(6, 6, 12, GL2); V(17, 6, 12, GL2); V(7, 7, 11, GL3);
+          R(6, 18, 12, 1, GL4); H(19, 7, 10, GL1); H(20, 7, 10, GL2);
+          // 손잡이
+          V(18, 8, 8, GL2); H(8, 18, 4, GL2); H(15, 18, 4, GL2); V(21, 8, 8, GL2); P(19, 9, GL1); P(20, 10, GL1); P(20, 13, GL1); P(19, 14, GL1);
+          const ltop = 8 + sips * 2;
+          if (ltop <= 17) { R(7, ltop, 10, 18 - ltop, LIQ); H(ltop, 7, 10, LHI); V(16, ltop, 18 - ltop, LD); }
+          // 오렌지 슬라이스 (왼쪽 림) + 시나몬 스틱
+          C(6.5, 6.5, 2.6, '#e08a2a'); C(6.5, 6.5, 1.8, '#f7b655'); P(5, 7, '#ffd98a'); P(6, 6, '#f2a13c'); P(7, 7, '#f2a13c'); P(6, 8, '#f2a13c');
+          b1GLine(g, 15, 2, 17, 7, '#7a4a26'); P(15, 2, '#9a6238'); P(16, 4, '#9a6238');
+          if (ice) {
+            R(8, 9, 3, 3, '#eaf8fc'); P(8, 9, '#ffffff'); R(13, 10, 3, 3, '#cfeef5'); P(13, 10, '#eaf8fc');
+            P(3, 11, '#eaf8fc'); P(20, 16, '#cfeef5');
+          }
+        } else {
+          // 와인 글라스 (레드: 넉넉한 볼 / 화이트·로제: 슬림한 튤립)
+          const wide = id === 'redwine';
+          const rows = wide
+            ? [[5, 5, 18], [6, 5, 18], [7, 5, 18], [8, 5, 18], [9, 6, 17], [10, 6, 17], [11, 7, 16], [12, 8, 15], [13, 10, 13], [14, 10, 13]]
+            : [[5, 6, 17], [6, 6, 17], [7, 6, 17], [8, 6, 17], [9, 7, 16], [10, 7, 16], [11, 8, 15], [12, 9, 14], [13, 10, 13], [14, 10, 13]];
+          rows.forEach(r => R(r[1], r[0], r[2] - r[1] + 1, 1, GL1));
+          H(4, wide ? 5 : 6, wide ? 14 : 12, GL3);
+          rows.forEach(r => { P(r[1], r[0], GL2); P(r[2], r[0], GL2); });
+          const ltop = 7 + sips * 2;
+          for (let y = ltop; y <= 14; y++) {
+            const r = rows.find(q => q[0] === y); if (!r) continue;
+            const a = r[1] + 1, b = r[2] - 1;
+            if (b >= a) { R(a, y, b - a + 1, 1, LIQ); if (y === ltop) H(y, a, b - a + 1, LHI); V(b, y, 1, LD); }
+          }
+          for (let y = 5; y <= 11; y++) { const r = rows.find(q => q[0] === y); if (r) P(r[1] + 1, y, GL3); }
+          // 줄기 · 받침
+          V(11, 15, 4, GL1); V(12, 15, 4, GL2); R(7, 19, 10, 2, GL1); H(19, 7, 10, GL3); H(21, 7, 10, GL2);
+          // 차갑게: 이슬방울 반짝 / 상온: 은은한 반짝
+          if (ice) { P(4, 8, '#eaf8fc'); P(3, 11, '#cfeef5'); P(19, 9, '#eaf8fc'); P(20, 12, '#cfeef5'); P(5, 13, '#cfeef5'); P(2, 6, '#fff3c4'); P(21, 6, '#fff3c4'); }
+          else { P(20, 7, '#fff3c4'); P(3, 9, '#ffe08a'); }
+        }
+        if (id === 'vinchaud' && !ice && sips < 3) b1IconSteamAdd(g, [[9, 0, 3], [13, 1, 3]]);
+        b1GOutline(g, OUTL);
       }
       return g;
     }
@@ -26972,13 +27448,15 @@ ${navList}
 
     /* ---------- B1 장면 동적 드로잉 (하늘 · 램프 · 시계 · 먼지 · 김) ---------- */
     function b1SkyPalette() {
-      const tod = CAFE_SKY.tod || cafeKstTod();
+      // 밤 바(19:00–04:00)에는 낮에도(검증용 밤 바 모드 포함) 창밖 하늘이 짙은 밤 바 하늘로 바뀝니다
+      const barNight = (typeof b1IsNight === 'function') && b1IsNight();
+      const tod = barNight ? 'night' : (CAFE_SKY.tod || cafeKstTod());
       const pal = {
         dawn: { top: '#5b4a8e', bot: '#f0a27a', sun: '#ffe0ae' },
         morning: { top: '#8cc6e8', bot: '#e8f4f7', sun: '#fff2c2' },
         day: { top: '#6cb6e3', bot: '#cde9f5', sun: '#fff8d6' },
         sunset: { top: '#dd7c52', bot: '#f6c184', sun: '#ffd48a' },
-        night: { top: '#0f1934', bot: '#293b66', sun: '#f7edc8' }
+        night: barNight ? { top: '#0a1029', bot: '#1f2c58', sun: '#f7edc8' } : { top: '#0f1934', bot: '#293b66', sun: '#f7edc8' }
       }[tod] || { top: '#6cb6e3', bot: '#cde9f5', sun: '#fff8d6' };
       return { pal: pal, tod: tod };
     }
@@ -27181,6 +27659,7 @@ ${navList}
       ctx.imageSmoothingEnabled = false;
       b1DrawWindowScene(ctx, t);
       b1DrawLamps(ctx, t);
+      b1DrawBarNightGlow(ctx, t, true);
       b1DrawClockHands(ctx, now);
       // 머신 파일럿 램프 깜빡임
       const pa = 0.45 + 0.55 * Math.abs(Math.sin(t * 2.1));
@@ -27252,18 +27731,34 @@ ${navList}
     function b1RenderMenu() {
       const cats = { coffee: b1El('b1-drink-list-coffee'), tea: b1El('b1-drink-list-tea'), secret: b1El('b1-drink-list-secret') };
       if (!cats.coffee || !cats.tea) return;
+      const night = b1IsNight();
       cats.coffee.innerHTML = ''; cats.tea.innerHTML = ''; if (cats.secret) cats.secret.innerHTML = '';
-      B1_DRINKS.forEach(d => {
-        const host = cats[d.secret ? 'secret' : d.cat]; if (!host) return;
+      const list = night ? B1_BAR_DRINKS : B1_DRINKS;
+      list.forEach(d => {
+        let host;
+        if (night) host = (d.cat === 'cocktail') ? cats.coffee : cats.tea;   // 밤 바: 왼쪽 칸 칵테일 4 · 오른쪽 칸 와인 4
+        else host = cats[d.secret ? 'secret' : d.cat];
+        if (!host) return;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'b1-board-item' + (d.secret ? ' is-secret-item' : '');
+        btn.className = 'b1-board-item' + (d.secret ? ' is-secret-item' : '') + (d.bar ? ' is-bar-item' : '');
         btn.dataset.b1Drink = d.id;
         btn.setAttribute('aria-label', d.secret ? `${d.name} — 시크릿 메뉴` : `${d.name} 주문`);
-        btn.title = d.secret ? '시크릿 메뉴 — 단골 10잔을 채우면 열려요' : d.name;
+        btn.title = d.secret ? '시크릿 메뉴 — 단골 10잔을 채우면 열려요' : (d.bar ? `${d.name} — ${d.note || ''}` : d.name);
         btn.innerHTML = `<span class="b1-board-name">${escapeHtml(d.name)}</span><i class="b1-board-mark" aria-hidden="true"></i>`;
         host.appendChild(btn);
       });
+      // 낮 전용 시크릿(코피 루왁) 그룹은 밤 바에선 숨김
+      const secretGroup = document.querySelector('#b1-menu-board .b1-secret-group');
+      if (secretGroup) secretGroup.hidden = night;
+      // 메뉴판 문구를 모드에 맞게 (헤드/그룹 제목은 CSS로 숨겨져 있지만 aria·검증용으로도 갱신)
+      const bh = document.querySelector('#b1-menu-board .b1-board-head b'); if (bh) bh.textContent = night ? 'NIGHT BAR MENU' : "TODAY'S MENU";
+      const bs = document.querySelector('#b1-menu-board .b1-board-head span'); if (bs) bs.textContent = night ? 'THE ROOST · COCKTAIL & WINE' : 'THE ROOST · B1';
+      const bf = document.querySelector('#b1-menu-board .b1-board-foot'); if (bf) bf.textContent = night ? '이름을 누르면 모카가 한 잔 만들어 드려요' : '이름을 누르면 모카가 내려 드려요';
+      const groups = document.querySelectorAll('#b1-menu-board .b1-menu-group');
+      if (groups[0]) { const t = groups[0].querySelector('.b1-group-title span'), sm = groups[0].querySelector('.b1-group-title small'); if (t) t.textContent = night ? '칵테일' : '커피'; if (sm) sm.textContent = night ? 'COCKTAIL · 4' : 'COFFEE · 4'; }
+      if (groups[1]) { const t = groups[1].querySelector('.b1-group-title span'), sm = groups[1].querySelector('.b1-group-title small'); if (t) t.textContent = night ? '와인' : '차'; if (sm) sm.textContent = night ? 'WINE · 4' : 'TEA · 4'; }
+      const board = b1El('b1-menu-board'); if (board) board.setAttribute('aria-label', night ? '오늘의 나이트 바 메뉴판 — 칵테일과 와인, 이름을 누르면 주문할 수 있어요' : '오늘의 메뉴판 — 이름을 누르면 주문할 수 있어요');
       b1SyncMenuState();
       b1SyncBoardStamps();
     }
@@ -27338,11 +27833,18 @@ ${navList}
       const cc = b1El('b1-coupon-count'); if (cc) cc.textContent = `${cellOn}/${cellTotal}`;
       const cbtn = b1El('b1-coupon-btn'); if (cbtn) cbtn.setAttribute('aria-label', `방문 도장 · 마신 음료 쿠폰 열기 — 도장 ${cellOn}/${cellTotal}`);
       const vis = b1El('b1-stamp-visits'); if (vis) vis.textContent = st.visits > 1 ? `👣 ${st.visits}번째 방문` : '👣 첫 방문';
-      const cups = b1El('b1-stamp-cups'); if (cups) cups.textContent = `☕ 마신 잔 ${st.cups}잔`;
+      const cups = b1El('b1-stamp-cups'); if (cups) cups.textContent = `${b1IsNight() ? '🍸' : '☕'} 마신 잔 ${st.cups}잔`;
       const fav = b1El('b1-stamp-fav');
       if (fav) { const f = b1FavoriteDrink(st); fav.textContent = f ? `⭐ 단골 음료 ${B1_DRINK_MAP[f].name}` : '⭐ 단골 음료 —'; }
       const chip = b1El('b1-stamp-chip');
-      if (chip) chip.textContent = stamped >= b1Total ? `🏆 ${b1Total}종 완성 · ${st.visits}번째 방문` : (st.visits <= 1 ? '☕ 첫 방문' : `🎟️ 도장 ${cellOn}/${cellTotal} · ${st.visits}번째 방문`);
+      if (chip) {
+        if (b1IsNight()) {
+          const barOn = b1BarStampedCount(st);
+          chip.textContent = st.visits <= 1 ? '🍸 첫 방문' : `🍸 밤 바 도장 ${barOn}/${B1_BAR_DRINKS.length} · ${st.visits}번째 방문`;
+        } else {
+          chip.textContent = stamped >= b1Total ? `🏆 ${b1Total}종 완성 · ${st.visits}번째 방문` : (st.visits <= 1 ? '☕ 첫 방문' : `🎟️ 도장 ${cellOn}/${cellTotal} · ${st.visits}번째 방문`);
+        }
+      }
       // 단골 커피 10잔 진행률 (10잔 미만 🔒 코피 루왁 (단골 해금) → 10잔 이상 주문 가능)
       const ll = b1El('b1-loyal-label'); if (ll) ll.textContent = unlocked ? '👑 단골 달성!' : `👑 단골까지 ${coffee}/${B1_LOYAL_TARGET}잔`;
       const lm = b1El('b1-loyal-menu');
@@ -27356,7 +27858,36 @@ ${navList}
       try { b1SyncBoardStamps(); } catch (err) {}
       try { b1SyncMenuState(); } catch (err) {}
       try { b1RenderSecretReplay(); } catch (err) {}
+      try { b1RenderBarStamps(); } catch (err) {}
       try { b1UpdateLoungeInfo(); } catch (err) {}
+    }
+    /* 밤 바 도장판 — 낮 커피·차 도장 9칸과 완전히 별도(섹션 분리)라 낮 도장·단골 10잔 카운트를 건드리지 않습니다 */
+    function b1RenderBarStamps() {
+      const wrap = b1El('b1-bar-stamps'); if (!wrap) return;
+      const st = b1c.store;
+      if (!wrap.children.length) {
+        B1_BAR_DRINKS.forEach(d => {
+          const cell = document.createElement('div');
+          cell.className = 'b1-stamp is-bar'; cell.dataset.stamp = d.id;
+          cell.innerHTML = `<i></i><canvas width="24" height="24" aria-hidden="true"></canvas><b>${escapeHtml(d.name)}</b>`;
+          wrap.appendChild(cell);
+          b1DrawDrinkIcon(cell.querySelector('canvas'), d.id, { sips: 0, temp: d.defaultTemp || 'ice' });
+        });
+      }
+      const prevOn = new Set(Array.from(wrap.querySelectorAll('.b1-stamp.is-on')).map(el => el.dataset.stamp));
+      B1_BAR_DRINKS.forEach(d => {
+        const cell = wrap.querySelector(`[data-stamp="${d.id}"]`); if (!cell) return;
+        const n = (st.stamps[d.id] && st.stamps[d.id].count) || 0;
+        cell.classList.toggle('is-on', n > 0);
+        cell.classList.toggle('is-new', n > 0 && !prevOn.has(d.id));
+        const iEl = cell.querySelector('i');
+        if (iEl) iEl.textContent = n > 0 ? '✓' + (n > 1 ? '×' + n : '') : '';
+        cell.setAttribute('aria-label', `${d.name} 밤 바 도장 ${n > 0 ? '받음 ×' + n : '없음'}`);
+      });
+      const on = b1BarStampedCount(st), total = B1_BAR_DRINKS.length;
+      const sc = b1El('b1-bar-stamp-count'); if (sc) sc.textContent = `${on} / ${total}`;
+      const fav = b1El('b1-bar-stamp-fav');
+      if (fav) { const f = b1BarFavoriteDrink(st); fav.textContent = f ? `⭐ 밤 바 단골 ${B1_BAR_MAP[f].name}` : '⭐ 밤 바 단골 —'; }
     }
 
     /* ---------- B1 효과음 (아주 작은 소리 · 토글 기본 꺼짐) ---------- */
@@ -27422,6 +27953,202 @@ ${navList}
       b1StoreSave();
       b1UpdateSoundBtn();
       if (b1c.soundOn) b1PlaySound('chime');
+      try { b1AmbSync(); } catch (err) {}
+    }
+
+    /* ========================================================================
+       B1 분위기 오디오 (2026-12-29) — 100% Web Audio API 합성 (외부 파일·CDN 없음)
+       ① 난로 타닥타닥: 저역 노이즈 럼블 + 랜덤 크랙클/팝 (난로가 켜진 계절 stoveBurning 일 때만)
+       ② 은은한 재즈 BGM: 따뜻한 7th/9th 코드 진행의 부드러운 일렉트릭 피아노 루프
+       ③ '소리' 토글 ON + B1 카페에 있는 동안만 재생 · 다른 층 이동/토글 OFF → 즉시 페이드아웃·정지
+       ④ 상단 🎵 음악 팝업(state.cafe.musicPlaying) 재생 중엔 재즈가 자동 양보(뮤트), 꺼지면 재개
+       ======================================================================== */
+    const B1_JAZZ_CHORDS = [
+      [50, 53, 57, 60, 64],   // Dm9
+      [55, 59, 62, 64, 65],   // G13
+      [48, 52, 55, 59, 62],   // Cmaj9
+      [45, 48, 52, 55, 59],   // Am9
+      [53, 57, 60, 64, 67],   // Fmaj9
+      [52, 55, 59, 62],       // Em7
+      [45, 49, 52, 55, 58],   // A7(b9)
+      [50, 53, 57, 60, 64]    // Dm9
+    ];
+    const B1_JAZZ_MELODY = [0, 69, 0, 72, 0, 76, 74, 0];   // 가끔 한 음 (박자 두번째년 3박) — 0 = 쉼
+    const B1_AMB = {
+      built: false, master: null, fireGain: null, jazzGain: null,
+      fireBuf: null, noiseBuf: null, crackleTimer: 0, jazzTimer: 0, tickTimer: 0,
+      fireSched: false, jazzSched: false, want: false, fireTarget: 0, jazzTarget: 0,
+      bar: 0, fireSource: null, fireLfo: null, crackleCount: 0, jazzBars: 0, jazzNotes: 0
+    };
+    function b1AmbBuild() {
+      if (B1_AMB.built) return true;
+      const ac = b1AudioCtx(); if (!ac) return false;
+      try {
+        B1_AMB.master = ac.createGain(); B1_AMB.master.gain.value = 1; B1_AMB.master.connect(ac.destination);
+        B1_AMB.fireGain = ac.createGain(); B1_AMB.fireGain.gain.value = 0; B1_AMB.fireGain.connect(B1_AMB.master);
+        B1_AMB.jazzGain = ac.createGain(); B1_AMB.jazzGain.gain.value = 0; B1_AMB.jazzGain.connect(B1_AMB.master);
+        const sr = ac.sampleRate;
+        // 장작 럼블용 저역 노이즈 (3초 루프, 브라운 노이즈 느낌)
+        const rb = ac.createBuffer(1, Math.floor(sr * 3), sr);
+        const rd = rb.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < rd.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; rd[i] = last * 3.2; }
+        B1_AMB.fireBuf = rb;
+        // 크랙클용 짧은 화이트 노이즈 (0.25초)
+        const nb = ac.createBuffer(1, Math.floor(sr * 0.25), sr);
+        const nd = nb.getChannelData(0);
+        for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+        B1_AMB.noiseBuf = nb;
+        B1_AMB.built = true;
+        return true;
+      } catch (err) { return false; }
+    }
+    function b1AmbFireStart() {
+      if (B1_AMB.fireSched) return;
+      const ac = b1AudioCtx(); if (!ac || !B1_AMB.built) return;
+      try {
+        if (B1_AMB.fireSource) { try { B1_AMB.fireSource.stop(); } catch (err) {} B1_AMB.fireSource = null; }
+        if (B1_AMB.fireLfo) { try { B1_AMB.fireLfo.stop(); } catch (err) {} B1_AMB.fireLfo = null; }
+        const src = ac.createBufferSource(); src.buffer = B1_AMB.fireBuf; src.loop = true;
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260; lp.Q.value = 0.6;
+        const g = ac.createGain(); g.gain.value = 0.055;
+        const lfo = ac.createOscillator(); lfo.frequency.value = 0.27;
+        const lg = ac.createGain(); lg.gain.value = 0.022;
+        lfo.connect(lg); lg.connect(g.gain); lfo.start();
+        src.connect(lp); lp.connect(g); g.connect(B1_AMB.fireGain);
+        src.start();
+        B1_AMB.fireSource = src; B1_AMB.fireLfo = lfo;
+        B1_AMB.fireSched = true;
+        B1_AMB.crackleTimer = setInterval(() => { try { b1AmbCrackleTick(); } catch (err) {} }, 110);
+      } catch (err) {}
+    }
+    function b1AmbFireStop() {
+      if (B1_AMB.crackleTimer) { clearInterval(B1_AMB.crackleTimer); B1_AMB.crackleTimer = 0; }
+      if (B1_AMB.fireSource) { try { B1_AMB.fireSource.stop(); } catch (err) {} B1_AMB.fireSource = null; }
+      if (B1_AMB.fireLfo) { try { B1_AMB.fireLfo.stop(); } catch (err) {} B1_AMB.fireLfo = null; }
+      B1_AMB.fireSched = false;
+    }
+    function b1AmbCrackleTick() {
+      const ac = b1c.audio; if (!ac || ac.state !== 'running' || !B1_AMB.fireSched) return;
+      const t = ac.currentTime + 0.01;
+      // 잔잔한 잔불 크랙클 (랜덤 간격·랜덤 세기)
+      if (Math.random() < 0.5) {
+        const n = 1 + (Math.random() < 0.28 ? 1 : 0);
+        for (let i = 0; i < n; i++) b1AmbCrackle(ac, t + Math.random() * 0.09, 0.018 + Math.random() * 0.055, 0.025 + Math.random() * 0.085);
+      }
+      // 가끔 톡 튀는 장작 소리
+      if (Math.random() < 0.075) b1AmbCrackle(ac, t + Math.random() * 0.05, 0.05 + Math.random() * 0.05, 0.06 + Math.random() * 0.07, 380 + Math.random() * 260);
+    }
+    function b1AmbCrackle(ac, when, dur, vol, freq) {
+      try {
+        const src = ac.createBufferSource(); src.buffer = B1_AMB.noiseBuf; src.playbackRate.value = 0.8 + Math.random() * 0.5;
+        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq || (1100 + Math.random() * 2400); bp.Q.value = 0.9 + Math.random() * 1.4;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.linearRampToValueAtTime(vol, when + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+        src.connect(bp); bp.connect(g); g.connect(B1_AMB.fireGain);
+        src.start(when, Math.random() * 0.15, dur + 0.03);
+        B1_AMB.crackleCount++;
+      } catch (err) {}
+    }
+    function b1AmbMidiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+    function b1AmbJazzNote(ac, midi, when, dur, vol) {
+      try {
+        const f = b1AmbMidiHz(midi);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.linearRampToValueAtTime(vol, when + 0.02);
+        g.gain.exponentialRampToValueAtTime(vol * 0.32, when + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2100, when); lp.frequency.exponentialRampToValueAtTime(700, when + dur * 0.8);
+        const o1 = ac.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
+        const o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2.001;
+        const g2 = ac.createGain(); g2.gain.value = 0.16;
+        o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(B1_AMB.jazzGain);
+        o1.start(when); o2.start(when); o1.stop(when + dur + 0.05); o2.stop(when + dur + 0.05);
+        B1_AMB.jazzNotes++;
+      } catch (err) {}
+    }
+    function b1AmbJazzBar() {
+      const ac = b1c.audio; if (!ac || !B1_AMB.jazzSched) return;
+      if (ac.state !== 'running') { B1_AMB.jazzTimer = setTimeout(() => { try { b1AmbJazzBar(); } catch (err) {} }, 500); return; }
+      const chord = B1_JAZZ_CHORDS[B1_AMB.bar % B1_JAZZ_CHORDS.length];
+      const t0 = ac.currentTime + 0.08;
+      const barDur = 3.4;   // 4비트 · ~70 BPM
+      chord.forEach((m, i) => b1AmbJazzNote(ac, m, t0 + i * 0.045, 3.1, i === 0 ? 0.052 : 0.038));
+      b1AmbJazzNote(ac, chord[0] - 12, t0, 2.6, 0.055);   // 부드러운 베이스
+      const mel = B1_JAZZ_MELODY[B1_AMB.bar % B1_JAZZ_MELODY.length];
+      if (mel) b1AmbJazzNote(ac, mel, t0 + 1.7, 1.8, 0.03);
+      B1_AMB.bar++; B1_AMB.jazzBars++;
+      B1_AMB.jazzTimer = setTimeout(() => { try { b1AmbJazzBar(); } catch (err) {} }, barDur * 1000);
+    }
+    function b1AmbJazzStart() {
+      if (B1_AMB.jazzSched) return;
+      const ac = b1AudioCtx(); if (!ac || !B1_AMB.built) return;
+      B1_AMB.jazzSched = true;
+      b1AmbJazzBar();
+    }
+    function b1AmbJazzStop() {
+      if (B1_AMB.jazzTimer) { clearTimeout(B1_AMB.jazzTimer); B1_AMB.jazzTimer = 0; }
+      B1_AMB.jazzSched = false;
+    }
+    function b1AmbWant() {
+      if (!b1c.soundOn || !b1c.active) return false;
+      try { if (state.viewMode !== 'cafe' || activeCafeFloor() !== 0) return false; } catch (err) { return false; }
+      try { if (document.hidden) return false; } catch (err) {}
+      return true;
+    }
+    function b1AmbSync() {
+      const want = b1AmbWant();
+      if (!want) {
+        B1_AMB.want = false; B1_AMB.fireTarget = 0; B1_AMB.jazzTarget = 0;
+        const ac = b1c.audio;
+        if (B1_AMB.built && ac) {
+          try {
+            const now = ac.currentTime;
+            B1_AMB.fireGain.gain.cancelScheduledValues(now); B1_AMB.jazzGain.gain.cancelScheduledValues(now);
+            B1_AMB.fireGain.gain.setTargetAtTime(0, now, 0.18); B1_AMB.jazzGain.gain.setTargetAtTime(0, now, 0.18);
+          } catch (err) {}
+        }
+        setTimeout(() => { if (!b1AmbWant()) { b1AmbFireStop(); b1AmbJazzStop(); } }, 480);
+        return;
+      }
+      if (!b1AmbBuild()) return;
+      const ac = b1AudioCtx(); if (!ac) return;
+      try { if (ac.state === 'suspended') ac.resume(); } catch (err) {}
+      B1_AMB.want = true;
+      const fireOn = !!b1c.stoveBurning;
+      const jazzOn = !(state && state.cafe && state.cafe.musicPlaying);
+      const now = ac.currentTime;
+      try {
+        B1_AMB.fireGain.gain.cancelScheduledValues(now); B1_AMB.jazzGain.gain.cancelScheduledValues(now);
+        B1_AMB.fireGain.gain.setTargetAtTime(fireOn ? 1.0 : 0, now, 0.25);
+        B1_AMB.jazzGain.gain.setTargetAtTime(jazzOn ? 1.0 : 0, now, 0.3);
+      } catch (err) {}
+      B1_AMB.fireTarget = fireOn ? 1 : 0; B1_AMB.jazzTarget = jazzOn ? 1 : 0;
+      if (fireOn) b1AmbFireStart();
+      if (jazzOn) b1AmbJazzStart();
+      if (!B1_AMB.tickTimer) B1_AMB.tickTimer = setInterval(() => { try { b1AmbTick(); } catch (err) {} }, 300);
+    }
+    function b1AmbTick() {
+      if (!b1AmbWant()) { b1AmbSync(); return; }
+      const ac = b1c.audio; if (!ac) return;
+      const fireOn = !!b1c.stoveBurning;
+      const jazzOn = !(state && state.cafe && state.cafe.musicPlaying);
+      const now = ac.currentTime;
+      if (fireOn !== !!B1_AMB.fireTarget) {
+        B1_AMB.fireTarget = fireOn ? 1 : 0;
+        try { B1_AMB.fireGain.gain.setTargetAtTime(fireOn ? 1.0 : 0, now, 0.2); } catch (err) {}
+        if (fireOn) b1AmbFireStart(); else setTimeout(() => { if (!b1AmbWant() || !b1c.stoveBurning) b1AmbFireStop(); }, 520);
+      }
+      if (jazzOn !== !!B1_AMB.jazzTarget) {
+        B1_AMB.jazzTarget = jazzOn ? 1 : 0;
+        try { B1_AMB.jazzGain.gain.setTargetAtTime(jazzOn ? 1.0 : 0, now, 0.3); } catch (err) {}
+        if (jazzOn) b1AmbJazzStart(); else b1AmbJazzStop();   // 음악 팝업 재생 중엔 재즈 양보
+      }
+      if (B1_AMB.jazzTarget && !B1_AMB.jazzSched) b1AmbJazzStart();
+      if (B1_AMB.fireTarget && !B1_AMB.fireSched) b1AmbFireStart();
     }
 
     /* ---------- 추천 · 응답 엔진 ---------- */
@@ -27435,7 +28162,15 @@ ${navList}
       chamomile: '마음을 잔잔하게 해 주는 캐모마일이에요. 잠 오기 전에도 좋고요.',
       yuzu: '유자청을 듬뿍 넣은 달큰 상큼한 차예요.',
       milan: '꿀과 난초 향이 은은한 봉황단총 우롱차랍니다.',
-      luwak: '단골만 아는 시크릿 메뉴예요. 사향고양이가 골라 준 진한 카라멜 향이 일품이죠.'
+      luwak: '단골만 아는 시크릿 메뉴예요. 사향고양이가 골라 준 진한 카라멜 향이 일품이죠.',
+      mojito: '민트와 라임을 짓이긴 청량한 칵테일이에요. 밤 공기를 산뜻하게 깨워 주죠.',
+      highball: '위스키와 탄산의 깔끔한 버블 — 가볍게 한 잔하기 좋아요.',
+      gintonic: '향긋한 진과 토닉이 만나 깔끔하고 시원한 칵테일이에요.',
+      martini: '올리브 한 알을 곁들인 클래식 마티니예요. 밤의 시작으로 참 좋아요.',
+      redwine: '바디감 있는 하우스 레드예요. 난로 곁에서 천천히 기울이기 좋아요.',
+      whitewine: '꽃향이 은은한 화이트 와인이에요. 밤 공기에 산뜻하게 어울려요.',
+      rosewine: '딸기와 꽃 같은 향이 은은한 로제 와인이에요. 밤 분위기와 잘 어울려요.',
+      vinchaud: '시나몬과 오렌지를 넣어 끓인 따뜻한 뱅쇼예요. 찬 밤에 몸을 녹여 줘요.'
     };
     const B1_REC_WEATHER = {
       rain: { id: 'handdrip', why: '빗소리와 천천히 내린 핸드드립이 참 잘 어울려요.' },
@@ -27449,7 +28184,9 @@ ${navList}
     let b1RecDeck = [];
     let b1RecLast = '';
     function b1RecommendPool() {
-      // 전체 메뉴(커피 4 + 차 4, 단골 10잔 해금 시 시크릿 '코피 루왁' 포함) — 잠긴 메뉴는 추천하지 않습니다
+      // 밤 바(19:00–04:00)에는 칵테일 4종 · 와인 4종 전체(8종)에서 순환 추천
+      if (b1IsNight()) return B1_BAR_DRINKS.map(d => d.id);
+      // 낮 카페: 전체 메뉴(커피 4 + 차 4, 단골 10잔 해금 시 시크릿 '코피 루왁' 포함) — 잠긴 메뉴는 추천하지 않습니다
       return B1_DRINKS.filter(d => !d.secret || b1LuwakUnlocked(b1c.store)).map(d => d.id);
     }
     function b1RecShuffle(arr) {
@@ -27468,19 +28205,27 @@ ${navList}
         idx = b1RecDeck.findIndex(id => id !== exId && id !== b1RecLast);
         if (idx < 0) idx = 0;
       }
-      const id = b1RecDeck.splice(idx, 1)[0] || 'latte';
+      const night = b1IsNight();
+      const id = b1RecDeck.splice(idx, 1)[0] || (night ? 'redwine' : 'latte');
       b1RecLast = id;
       let why = B1_REC_WHY[id] || '오늘 잘 어울리는 한 잔이에요.';
       // 날씨·시간대에 맞는 메뉴면 그 얘기를 살짝 곁들여요
       try {
         const w = CAFE_SKY.weather, ok = CAFE_SKY.source === 'open-meteo', temp = CAFE_SKY.temp, tod = b1TimeOfDay();
         const hints = [];
-        if (ok && (w === 'rain' || w === 'storm')) hints.push(B1_REC_WEATHER[w]);
-        if (ok && w === 'snow') hints.push(B1_REC_WEATHER.snow);
-        if (temp != null && Number(temp) <= 3) hints.push(B1_REC_WEATHER.cold);
-        if (temp != null && Number(temp) >= 27) hints.push(B1_REC_WEATHER.hot);
-        if (tod === 'night' || tod === 'dawn') hints.push(B1_REC_WEATHER.night);
-        if (tod === 'morning') hints.push(B1_REC_WEATHER.morning);
+        if (night) {
+          if (ok && w === 'snow') hints.push({ id: 'vinchaud', why: '눈 오는 밤엔 향긋한 뱅쇼가 제격이에요.' });
+          if (temp != null && Number(temp) <= 5) hints.push({ id: 'vinchaud', why: '찬 밤 공기엔 따뜻한 뱅쇼가 몸을 녹여 줘요.' });
+          if (ok && (w === 'rain' || w === 'storm')) hints.push({ id: 'highball', why: '빗소리 들으며 하이볼 한 잔도 참 잘 어울려요.' });
+          hints.push({ id: 'redwine', why: '밤이 깊어질수록 하우스 레드가 은은하게 어울려요.' });
+        } else {
+          if (ok && (w === 'rain' || w === 'storm')) hints.push(B1_REC_WEATHER[w]);
+          if (ok && w === 'snow') hints.push(B1_REC_WEATHER.snow);
+          if (temp != null && Number(temp) <= 3) hints.push(B1_REC_WEATHER.cold);
+          if (temp != null && Number(temp) >= 27) hints.push(B1_REC_WEATHER.hot);
+          if (tod === 'night' || tod === 'dawn') hints.push(B1_REC_WEATHER.night);
+          if (tod === 'morning') hints.push(B1_REC_WEATHER.morning);
+        }
         const hit = hints.find(h => h && h.id === id);
         if (hit) why += ' ' + hit.why;
       } catch (err) {}
@@ -27488,6 +28233,7 @@ ${navList}
     }
     function b1Recommend() { return b1RecommendExclude(''); }
     function b1RecommendTea() {
+      if (b1IsNight()) return 'vinchaud';   // 밤 바엔 따뜻한 뱅쇼
       const tod = b1TimeOfDay(), temp = CAFE_SKY.temp;
       if (tod === 'night' || tod === 'dawn') return 'chamomile';
       if (temp != null && Number(temp) <= 5) return 'yuzu';
@@ -27504,15 +28250,27 @@ ${navList}
       { label: '이 가게 분위기 좋네요', say: '이 가게 분위기 좋네요' },
       { label: '커피 얘기해 주세요', say: '커피 얘기해 주세요' }
     ];
+    const B1_CHIP_POOL_BAR = [
+      { label: '오늘 어땠나요?', say: '오늘 어땠나요?' },
+      { label: '추천해 주세요!', say: '추천해 주세요!' },
+      { label: '오늘 밤 분위기 좋네요', say: '오늘 밤 분위기 좋네요' },
+      { label: '칵테일 얘기해 주세요', say: '칵테일 얘기해 주세요' },
+      { label: '와인 얘기해 주세요', say: '와인 얘기해 주세요' },
+      { label: '조용해서 좋아요', say: '조용해서 좋아요' },
+      { label: '바리스타님 이름은요?', say: '바리스타님 이름은요?' },
+      { label: '글 쓰다 쉬러 왔어요', say: '글 쓰다 쉬러 왔어요' },
+      { label: '오늘 날씨 어때요?', say: '오늘 날씨 어때요?' }
+    ];
     let b1ChipStart = 0;
     function b1DefaultChips(avoidLabel) {
+      const pool = b1IsNight() ? B1_CHIP_POOL_BAR : B1_CHIP_POOL;
       const out = [];
-      for (let k = 0; k < B1_CHIP_POOL.length && out.length < 3; k++) {
-        const c = B1_CHIP_POOL[(b1ChipStart + k) % B1_CHIP_POOL.length];
+      for (let k = 0; k < pool.length && out.length < 3; k++) {
+        const c = pool[(b1ChipStart + k) % pool.length];
         if (avoidLabel && c.label === avoidLabel) continue;
         out.push(c);
       }
-      b1ChipStart = (b1ChipStart + 3) % B1_CHIP_POOL.length;
+      b1ChipStart = (b1ChipStart + 3) % pool.length;
       return out;
     }
     function b1Respond(raw) {
@@ -27520,6 +28278,8 @@ ${navList}
       const tod = b1TimeOfDay();
       const w = CAFE_SKY.weather, okWx = CAFE_SKY.source === 'open-meteo';
       const temp = CAFE_SKY.temp;
+      const night = b1IsNight();
+      const nightPick = night ? '오늘 밤은' : '오늘은';
       let _recCache = null;
       const rec = () => { if (!_recCache) _recCache = b1Recommend(); return _recCache; };   // 실제로 추천이 필요할 때만 덱을 소비합니다
       const recChip = (o) => ({ label: `그걸로 주문할게요 (${B1_DRINK_MAP[o.id].name})`, order: o.id, cta: true });
@@ -27545,34 +28305,38 @@ ${navList}
       if (has(/다른 ?추천|또 ?다른|다른 ?건 ?없|다른 ?메뉴/)) {
         const alt = b1RecommendExclude(b1c.recommended || rec().id);
         b1c.recommended = alt.id;
-        return { text: `그럼 오늘은 ${B1_DRINK_MAP[alt.id].name}도 좋아요. ${alt.why}`, recommended: alt.id, chips: [recChip(alt), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+        return { text: `그럼 ${nightPick} ${B1_DRINK_MAP[alt.id].name}도 좋아요. ${alt.why}`, recommended: alt.id, chips: [recChip(alt), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
       if (has(/이거 ?어디서 ?났|어디 ?거예요|어느 ?원두|원두 ?어디|어디서 ?나와|어디서 ?나요/)) {
         const d = B1_DRINK_MAP[b1c.drinkId];
+        if (d && d.bar) {
+          if (d.cat === 'cocktail') return { text: '민트와 라임은 매일 아침 들여오고, 위스키와 진은 목 넘김이 부드러운 걸로 골랐어요.', chips: def2() };
+          return { text: '와인은 작은 와이너리에서 고른 하우스 와인이에요. 뱅쇼엔 시나몬과 오렌지를 넉넉히 넣었답니다.', chips: def2() };
+        }
         if (d && d.cat === 'tea') return { text: '찻잎은 아는 작은 찻집에서 직접 들여와요. 향이 오래 남는 것들로만 골랐어요.', chips: def2() };
         return { text: '원두는 산미 적고 고소한 하우스 블렌드예요. 작은 로스터리에서 볶아 온 지 얼마 안 된 원두입니다.', chips: def2() };
       }
       if (has(/다음엔 ?뭘|뭐 ?마셔볼까|다음 ?잔|뭐가 ?좋을까|뭐 ?마실까/)) {
         const r0 = rec();
-        return { text: `다음 잔은 ${B1_DRINK_MAP[r0.id].name} 어때요? ${r0.why}`, recommended: r0.id, chips: [recChip(r0), { label: '차가 땡겨요', say: '차가 땡겨요' }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+        return { text: `다음 잔은 ${B1_DRINK_MAP[r0.id].name} 어때요? ${r0.why}`, recommended: r0.id, chips: [recChip(r0), night ? { label: '와인 땡겨요', say: '와인 땡겨요' } : { label: '차가 땡겨요', say: '차가 땡겨요' }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
-      if (has(/오늘 ?처음|처음 ?왔어요|처음이에요|초면|첫 ?방문/)) return { text: `처음 오셨구나! 환영해요. 자주 오시면 도장도 모을 수 있어요. 여덟 종을 다 모으면 명예 손님이래요.`, chips: def2() };
-      if (has(/^아직 ?안 ?마셨|아직이요/)) return { text: '그럼 지금 첫 잔을 내려 드려요. 아침엔 아메리카노가 깔끔하고 좋아요.', chips: [{ label: '아메리카노 주문할게요', order: 'americano', cta: true }, { label: '추천해 주세요!', say: '추천해 주세요!' }] };
-      if (has(/^한 ?잔 ?마셨어요|벌써 ?마셨어요/)) return { text: '역시 커피 향은 하루에 한 번은 맡아야죠. 오늘은 두 번째 잔이어도 좋고요.', chips: def2() };
-      if (has(/^차가 ?땡|^차 ?주|따뜻한 ?차|차 ?한 ?잔|따뜻하게 ?한 ?잔/)) {
+      if (has(/오늘 ?처음|처음 ?왔어요|처음이에요|초면|첫 ?방문/)) return { text: night ? '처음 오셨구나! 환영해요. 밤 바에서 한 잔 하시면 마음이 풀릴 거예요. 여덟 잔을 다 드셔 보시면 밤 바 명예 손님이래요.' : `처음 오셨구나! 환영해요. 자주 오시면 도장도 모을 수 있어요. 여덟 종을 다 모으면 명예 손님이래요.`, chips: def2() };
+      if (has(/^아직 ?안 ?마셨|아직이요/)) return night ? { text: '그럼 지금 첫 잔을 따라 드려요. 밤엔 하이볼이 가볍고 깔끔해요.', chips: [{ label: '하이볼 주문할게요', order: 'highball', cta: true }, { label: '추천해 주세요!', say: '추천해 주세요!' }] } : { text: '그럼 지금 첫 잔을 내려 드려요. 아침엔 아메리카노가 깔끔하고 좋아요.', chips: [{ label: '아메리카노 주문할게요', order: 'americano', cta: true }, { label: '추천해 주세요!', say: '추천해 주세요!' }] };
+      if (has(/^한 ?잔 ?마셨어요|벌써 ?마셨어요/)) return { text: night ? '역시 밤엔 한 잔의 여운이 있죠. 오늘 두 번째 잔이어도 좋고요.' : '역시 커피 향은 하루에 한 번은 맡아야죠. 오늘은 두 번째 잔이어도 좋고요.', chips: def2() };
+      if (has(/^차가 ?땡|와인 ?땡|^차 ?주|따뜻한 ?차|차 ?한 ?잔|따뜻하게 ?한 ?잔/)) {
         const tid = b1RecommendTea();
         return { text: `그럼 따뜻한 ${B1_DRINK_MAP[tid].name} 어때요? 몸이 살살 녹아요.`, recommended: tid, chips: [{ label: `그걸로 주문할게요 (${B1_DRINK_MAP[tid].name})`, order: tid, cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
       if (has(/한 ?잔 ?더|리필|더 ?주문/)) {
         const r1 = rec();
         b1c.recommended = r1.id;
-        return { text: `좋아요, 한 잔 더 내려 드릴게요. 오늘은 ${B1_DRINK_MAP[r1.id].name}이 잘 어울려요. ${r1.why}`, recommended: r1.id, chips: [recChip(r1), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+        return { text: `좋아요, 한 잔 더 ${night ? '따라' : '내려'} 드릴게요. ${nightPick} ${B1_DRINK_MAP[r1.id].name}이 잘 어울려요. ${r1.why}`, recommended: r1.id, chips: [recChip(r1), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
       if (has(/^기다리는 ?동안|심심해요|얘기해요|얘기 ?해 ?요/)) return { text: '좋아요, 금방 나와요. 오늘은 어떤 하루를 보내셨어요?', chips: [{ label: '그냥 평범했어요', say: '그냥 평범했어요' }, { label: '좀 바빴어요', say: '좀 바빴어요' }, { label: '기분이 좋아요', say: '기분이 좋아요' }] };
       if (has(/^오늘 ?추천|추천해|추천 ?좀|추천 ?해/)) {
         const r2 = rec();
         b1c.recommended = r2.id;
-        return { text: `오늘은 ${B1_DRINK_MAP[r2.id].name} 어때요? ${r2.why}`, recommended: r2.id, chips: [recChip(r2), { label: '다른 추천도 있나요?', say: '다른 추천도 있나요?' }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+        return { text: `${nightPick} ${B1_DRINK_MAP[r2.id].name} 어때요? ${r2.why}`, recommended: r2.id, chips: [recChip(r2), { label: '다른 추천도 있나요?', say: '다른 추천도 있나요?' }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
       if (has(/^오늘 ?어땠|어땠어요|어떠셨어요|하루는 ?어땠/)) {
         const byTod = {
@@ -27582,32 +28346,46 @@ ${navList}
           sunset: ['해가 지는 시간엔 램프 불을 조금 더 밝혀요. 노을이 작은 창으로 슬쩍 들어오거든요.', '하루가 저무는 시간이에요. 오늘 하루도 잘 지나갔길 바라요.'],
           night: ['밤엔 카페가 더 포근해져요. 오늘 하루도 수고 많으셨어요.', '밤 손님들은 말소리가 작아서 좋아요. 오늘은 어떤 하루였어요?']
         };
+        if (b1IsNight()) {
+          return { text: b1Rot('howdayBar', ['밤엔 램프 불을 살짝 낮추고 잔을 닦기 시작해요. 바가 제일 포근한 시간이죠. 오늘 하루는 어땠어요?', '밤 손님들은 목소리가 작아서 좋아요. 잔에 얼음 부딪히는 소리만 들리네요. 오늘은 어떤 하루였어요?']), chips: [{ label: '좀 피곤했어요', say: '좀 피곤했어요' }, { label: '괜찮은 하루였어요', say: '괜찮은 하루였어요' }, { label: '추천해 주세요!', say: '추천해 주세요!' }] };
+        }
         return { text: b1Rot('howday', byTod[tod] || byTod.day), chips: [{ label: '좀 피곤했어요', say: '좀 피곤했어요' }, { label: '괜찮은 하루였어요', say: '괜찮은 하루였어요' }, { label: '추천해 주세요!', say: '추천해 주세요!' }] };
       }
-      if (has(/바리스타.*이름|이름이 ?뭐|이름은요|성함|어떻게 ?불러|어떻게 ?부르/)) return { text: '저는 모카예요. 모카 커피에서 따왔어요. 이름처럼 진하고 달콤한 한 잔 내려 드릴게요.', chips: def2() };
-      if (has(/여기 ?오래|오래 ?계셨|언제부터|몇 ?년|지하라/)) return { text: '이 지하 카페를 지키고 산 지 꽤 됐어요. 손님들 이야기를 들으며 원두 향을 맡는 게 낙이죠.', chips: def2() };
-      if (has(/분위기 ?좋|아늑|포근|조용해서 ?좋|마음에 ?들|이 ?가게/)) return { text: b1Rot('cozy', ['그죠? 지하라서 발소리도 잘 안 들려요. 마음 놓고 쉬다 가세요.', '따뜻한 램프랑 오래된 나무 카운터 덕분이에요. 오늘 불을 은은하게 켜 뒀어요.']), chips: def2() };
+      if (has(/바리스타.*이름|이름이 ?뭐|이름은요|성함|어떻게 ?불러|어떻게 ?부르/)) return { text: night ? '저는 모카예요. 낮엔 커피를, 밤엔 칵테일과 와인을 내려 드려요. 이름처럼 진하고 달콤한 한 잔 드릴게요.' : '저는 모카예요. 모카 커피에서 따왔어요. 이름처럼 진하고 달콤한 한 잔 내려 드릴게요.', chips: def2() };
+      if (has(/여기 ?오래|오래 ?계셨|언제부터|몇 ?년|지하라/)) return { text: night ? '이 지하 카페를 지키고 산 지 꽤 됐어요. 밤엔 bartender로, 낮엔 바리스타로 손님을 맞이하죠.' : '이 지하 카페를 지키고 산 지 꽤 됐어요. 손님들 이야기를 들으며 원두 향을 맡는 게 낙이죠.', chips: def2() };
+      if (has(/분위기 ?좋|아늑|포근|조용해서 ?좋|마음에 ?들|이 ?가게/)) return { text: night ? b1Rot('cozyBar', ['그죠? 밤엔 램프 불을 살짝 낮춰서 더 아늑하죠. 잔 부딪히는 소리도 참 잘 어울려요.', '호박빛 조명 아래에서 한 잔하면 하루의 무게가 살살 풀리거든요.']) : b1Rot('cozy', ['그죠? 지하라서 발소리도 잘 안 들려요. 마음 놓고 쉬다 가세요.', '따뜻한 램프랑 오래된 나무 카운터 덕분이에요. 오늘 불을 은은하게 켜 뒀어요.']), chips: def2() };
       if (has(/글 ?쓰다 ?쉬|원고 ?쓰다|글 ?써요|집필|글 ?써/)) return { text: b1Rot('writing2', ['글 쓰시는 분이시군요. 머리가 막힐 땐 향 좋은 커피 한 잔이 제일이에요.', '원고 쓰다가 지치면 여기서 한숨 돌리세요. 제가 조용히 옆에 있을게요.']), chips: [{ label: '한 잔 더 할게요', say: '한 잔 더 주문할게요' }, { label: '추천해 주세요!', say: '추천해 주세요!' }] };
-      if (has(/커피 ?얘기|원두 ?얘기|커피에 ?대해|커피 ?이야기/)) return { text: '오늘 원두는 고소한 견과류 향이 나는 하우스 블렌드예요. 차 중에선 유자차가 제일 인기예요. 유자청을 아끼지 않고 듬뿍 넣거든요.', chips: [{ label: '유자차 주문할게요', order: 'yuzu', cta: true }, { label: '핸드드립은 어때요?', say: '핸드드립은 어때요?' }] };
+      if (night && has(/칵테일 ?얘기|칵테일|와인 ?얘기|와인|뱅쇼|모히토|하이볼|진토닉|마티니/)) {
+        const dlast = B1_DRINK_MAP[b1c.drinkId];
+        if (dlast && dlast.bar) return { text: dlast.cat === 'cocktail' ? '칵테일은 베이스를 먼저 차갑게 식히고, 탄산은 마지막에 천천히 부어 올려요. 그래야 버블이 오래 살아 있거든요.' : '와인은 잔을 살짝 돌려 향을 먼저 맡아 보세요. 뱅쇼엔 시나몬과 오렌지를 넉넉히 넣어 향이 풍부하답니다.', chips: [recChip(rec()), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+        return { text: b1Rot('barTalk', ['오늘은 민트와 라임이 유난히 싱싱해요. 모히토가 잘 나오는 날이죠.', '하이볼은 탄산을 길게 부어 올리는 게 포인트예요. 잔에 버블이 보글보글 올라오면 성공이랍니다.', '뱅쇼에는 시나몬과 오렌지, 정향을 살짝 넣어요. 끓이면 지하 전체에 향이 퍼지거든요.']), chips: [recChip(rec()), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+      }
+      if (has(/커피 ?얘기|원두 ?얘기|커피에 ?대해|커피 ?이야기/)) return { text: night ? '커피는 낮 카페 04:00–19:00에 내려 드려요. 지금은 밤 바라 칵테일과 와인을 준비하고 있답니다.' : '오늘 원두는 고소한 견과류 향이 나는 하우스 블렌드예요. 차 중에선 유자차가 제일 인기예요. 유자청을 아끼지 않고 듬뿍 넣거든요.', chips: night ? [recChip(rec()), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] : [{ label: '유자차 주문할게요', order: 'yuzu', cta: true }, { label: '핸드드립은 어때요?', say: '핸드드립은 어때요?' }] };
       if (has(/^오늘 ?날씨|날씨 ?어때|날씨 ?어떄|비 ?와|비 ?오|눈 ?와|눈 ?오|추워|추운|춥|더워|더운|덥|바람|맑아|맑은|흐려|흐린|안개|천둥/)) {
         const wl = weatherLine();
-        return { text: wl + (okWx && (w === 'rain' || w === 'storm') ? ' 오늘은 핸드드립이 잘 어울려요.' : (okWx && w === 'snow' ? ' 따뜻한 유자차 어때요?' : '')), chips: okWx ? [recChip(rec()), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] : def2() };
+        const wxTip = night
+          ? (okWx && w === 'snow' ? ' 따뜻한 뱅쇼 어때요?' : (okWx && (w === 'rain' || w === 'storm') ? ' 빗소리와 하이볼이 잘 어울려요.' : ''))
+          : (okWx && (w === 'rain' || w === 'storm') ? ' 오늘은 핸드드립이 잘 어울려요.' : (okWx && w === 'snow' ? ' 따뜻한 유자차 어때요?' : ''));
+        return { text: wl + wxTip, chips: okWx ? [recChip(rec()), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] : def2() };
       }
       if (has(/핸드드립은 ?어때|핸드드립 ?어떄/)) return { text: '핸드드립요? 오늘 원두는 산미가 적고 고소해서 차분히 내리면 단맛이 참 예쁘게 올라와요.', chips: [{ label: '그걸로 주문할게요 (핸드드립)', order: 'handdrip', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
 
       // --- 감정 · 상태 ---
       if (has(/힘들|피곤|지쳐|지쳤|우울|슬퍼|슬프|스트레스|짜증|눈물|외로|번아웃|불안|걱정|고생|아파|아프|바빴|바빠/)) {
+        if (night) return { text: b1Rot('tiredBar', ['오늘 많이 지치셨나 봐요. 말 안 해도 괜찮아요. 따뜻한 뱅쇼 한 잔 옆에 두고 가만히 있을게요.', '그런 날도 있죠. 여기선 아무것도 안 해도 돼요. 잔 하나 기울이며 숨 한 번 고르세요.', '수고 많으셨어요. 잘한 일만 헤아리다 보면 오늘의 피곤도 조금 가벼워질 거예요.']), chips: [{ label: '따뜻한 뱅쇼 주세요', say: '뱅쇼 주세요' }, { label: '조금 나아진 것 같아요', say: '조금 나아진 것 같아요' }, { label: '그냥 있어도 돼요?', say: '그냥 있어도 돼요?' }] };
         return { text: b1Rot('tired', ['오늘 많이 지치셨나 봐요. 말 안 해도 괜찮아요. 따뜻한 차 한 잔 옆에 두고 가만히 있을게요.', '그런 날도 있죠. 여기선 아무것도 안 해도 돼요. 숨 한 번 고르고 천천히 드세요.', '수고 많으셨어요. 잘한 일만 헤아리다 보면 오늘의 피곤도 조금 가벼워질 거예요.']), chips: [{ label: '따뜻한 차 주세요', say: '따뜻한 차 주세요' }, { label: '조금 나아진 것 같아요', say: '조금 나아진 것 같아요' }, { label: '그냥 있어도 돼요?', say: '그냥 있어도 돼요?' }] };
       }
-      if (has(/잘 ?거|자야|졸려|잠이|밤새|잠 ?안|불면|새벽/)) return { text: '푹 자고 싶은 날엔 캐모마일이 좋아요. 카페인 없이 마음만 살살 풀어 드릴게요.', chips: [{ label: '캐모마일 주세요', order: 'chamomile', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
-      if (has(/좋아|행복|신나|기뻐|기분 ?좋|기분이 ?좋|최고|재밌|웃기|설레|기대|즐거|괜찮은 ?하루|괜찮았/)) return { text: b1Rot('happy', ['그런 날엔 달콤한 거 한 잔이 어울려요. 오늘 기분을 라테아트 위에 올려 드려야겠네요.', '기분 좋은 날엔 커피도 더 달콤하게 느껴지죠. 오늘 하루가 참 좋아 보여요.']), chips: [{ label: '라떼 주문할게요', order: 'latte', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+      if (has(/잘 ?거|자야|졸려|잠이|밤새|잠 ?안|불면|새벽/)) return night ? { text: '푹 자고 싶은 밤엔 따뜻한 뱅쇼를 조금만 마셔 보세요. 향이 마음을 살살 풀어 드릴게요.', chips: [{ label: '뱅쇼 주세요', order: 'vinchaud', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] } : { text: '푹 자고 싶은 날엔 캐모마일이 좋아요. 카페인 없이 마음만 살살 풀어 드릴게요.', chips: [{ label: '캐모마일 주세요', order: 'chamomile', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+      if (has(/좋아|행복|신나|기뻐|기분 ?좋|기분이 ?좋|최고|재밌|웃기|설레|기대|즐거|괜찮은 ?하루|괜찮았/)) return night ? { text: b1Rot('happyBar', ['그런 날엔 청량한 모히토 한 잔이 어울려요. 오늘 기분을 민트 향 위에 띄워 드려야겠네요.', '기분 좋은 밤엔 잔 부딪히는 소리도 더 경쾌하게 들리죠. 오늘 하루가 참 좋아 보여요.']), chips: [{ label: '모히토 주문할게요', order: 'mojito', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] } : { text: b1Rot('happy', ['그런 날엔 달콤한 거 한 잔이 어울려요. 오늘 기분을 라테아트 위에 올려 드려야겠네요.', '기분 좋은 날엔 커피도 더 달콤하게 느껴지죠. 오늘 하루가 참 좋아 보여요.']), chips: [{ label: '라떼 주문할게요', order: 'latte', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       if (has(/평범|그냥 ?그래|뭐 ?별거|무난/)) return { text: '평범한 날이 제일 오래 기억에 남는다고 해요. 오늘은 어떤 잔으로 그날을 표시해 볼까요?', chips: [recChip(rec()), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
 
       // --- 일 · 공부 ---
       if (has(/글|원고|집필|작업|공부|시험|과제|회사|일해|일이|야근|회의|프로젝트|마감|서재|노트북|문서|업무/)) {
         return { text: b1Rot('work', ['쓰는 일은 혼자 감당하는 것 같아도, 사실은 한 줄씩 같이 가는 거예요. 오늘 한 줄도 충분해요.', '집중이 안 될 땐 다 마실 때까지 아무것도 안 해도 돼요. 저는 조용히 원두만 갈고 있을게요.', '머리 아플 땐 창밖 한번 보고 오세요. 여기선 금방 다시 돌아올 수 있으니까요.']), chips: [{ label: '한 잔 더 할게요', say: '한 잔 더 주문할게요' }, { label: '추천해 주세요!', say: '추천해 주세요!' }, { label: '조용해서 좋아요', say: '조용해서 좋아요' }] };
       }
-      // --- 커피 · 차 ---
+      // --- 커피 · 차 (낮) / 칵테일 · 와인 (밤) ---
+      if (night && has(/커피|라떼|아메리카노|에스프레소|원두|고소|쓴맛|쓴 ?거/)) return { text: '커피는 낮 카페 04:00–19:00에 내려 드려요. 지금은 밤 바라 칵테일과 와인을 준비하고 있답니다.', chips: [recChip(rec()), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+      if (night && has(/얼그레이|캐모마일|유자|밀란|우롱|홍차|허브티|녹차|꽃차|tea/)) return { text: '차는 낮 카페에서 천천히 우려 드려요. 밤엔 따뜻한 뱅쇼 한 잔 어때요? 향이 참 곱답니다.', chips: [recChip({ id: 'vinchaud' }), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       if (has(/스페셜|싱글오리진|오늘의 ?원두|시즌 ?원두/)) return { text: '오늘의 스페셜 원두는 꽃향이 맑은 시즌 싱글오리진이에요. 산미가 예뻐서 천천히 내리면 단맛이 올라와요.', chips: [{ label: '그걸로 주문할게요 (스페셜 원두)', order: 'special', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       if (has(/밀란|우롱|꿀 ?향|난초/)) return { text: '밀란향은 봉황단총 우롱차 계열이에요. 꿀과 난초 향이 은은하게 올라오는 따뜻한 차라, 한 모금 마시면 목에 단향이 길게 남아요.', chips: [{ label: '그걸로 주문할게요 (밀란향)', order: 'milan', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       if (has(/커피|라떼|아메리카노|에스프레소|원두|고소|쓴맛|쓴 ?거/)) return { text: b1Rot('coffee', ['저희 집 원두는 고소한 견과류 향이 나요. 쓴맛보다 단맛이 먼저 올라오게 볶습니다.', '에스프레소를 내릴 땐 마음이 급하면 안 돼요. 천천히, 일정하게. 커피도 그걸 알거든요.']), chips: [{ label: '아메리카노 주문할게요', order: 'americano', cta: true }, { label: '추천해 주세요!', say: '추천해 주세요!' }] };
@@ -27619,14 +28397,14 @@ ${navList}
       if (has(/사랑|예뻐|귀여워|멋지|최고의|좋은데/)) return { text: b1Rot('love', ['에헤, 그런 말씀 들으니 슬슬 부끄럽네요. 더 맛있게 내려야겠어요.', '후후, 감사해요. 그 말씀 덕분에 오늘 하루가 따뜻해지네요.']), chips: def2() };
       if (has(/잘 ?가|바이|안녕히|갈게|이만|다음에|또 ?와|잘 ?있어/)) return { text: b1Rot('bye', ['조심히 가세요. 다음에 오실 때도 따뜻하게 준비하고 있을게요.', '네, 오늘 한 잔의 여운 오래 가져가세요. 또 뵈어요!']), chips: [] };
       if (has(/안녕|하이|반가|hello|hi|ㅎㅇ|방가/)) {
-        const hi = { dawn: '새벽에 오셨네요. 반가워요.', morning: '좋은 아침이에요! 반가워요.', day: '어서 오세요, 반가워요.', sunset: '노을 좋은 시간에 오셨네요. 반가워요.', night: '늦은 시간까지 오셨네요. 반가워요.' }[tod] || '어서 오세요, 반가워요.';
-        return { text: hi + ' 오늘은 뭘 드려요?', chips: [{ label: '추천해 주세요!', say: '추천해 주세요!' }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+        const hi = night ? '밤 바에 오신 걸 환영해요. 반가워요.' : ({ dawn: '새벽에 오셨네요. 반가워요.', morning: '좋은 아침이에요! 반가워요.', day: '어서 오세요, 반가워요.', sunset: '노을 좋은 시간에 오셨네요. 반가워요.', night: '늦은 시간까지 오셨네요. 반가워요.' }[tod] || '어서 오세요, 반가워요.');
+        return { text: hi + (night ? ' 오늘 밤은 뭘 드려요?' : ' 오늘은 뭘 드려요?'), chips: [{ label: '추천해 주세요!', say: '추천해 주세요!' }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
       if (has(/ㅋㅋ|ㅎㅎ|후후|웃겨요/)) return { text: b1Rot('laugh', ['후후, 웃으시니 저도 기분이 좋아요.', 'ㅎㅎ, 오늘 대화가 참 편안하네요.']), chips: def2() };
       if (has(/^(네|응|ㅇㅇ|맞아|그래|알겠|오케이|ok|yes|콜|좋아요)/)) return { text: b1Rot('yes', ['네, 알겠습니다. 천천히 둘러보세요.', '좋아요. 필요하시면 언제든 말 걸어 주세요.']), chips: def2() };
       if (has(/^(아니|싫어|별로|노|안 ?돼|안돼|관둬)/)) return { text: '아, 그럼 다른 걸로 골라 드릴게요. 편하게 말씀해 주세요.', chips: def2() };
-      if (has(/\?|？|인가요|나요|까요|어때요|뭔가요/)) return { text: b1Rot('quest', ['음, 그건 제가 잘 모르겠어요. 대신 맛있는 커피는 자신 있어요. 뭐가 궁금하세요?', '호기심 많은 손님이시네요. 제가 아는 선에선 답해 드릴게요.']), chips: def2() };
-      return { text: b1Rot('fallback', ['그렇군요. 오늘의 이야기 잘 들었어요. 한 잔 더 드릴까요?', '흥미로운데요. 그 이야기, 커피 향이랑 참 잘 어울려요.', '후후, 그렇군요. 여기 있을 땐 아무 생각 안 하셔도 돼요.', '그 말씀 기억해 둘게요. 잠시라도 마음이 놓였으면 좋겠어요.']), chips: def2() };
+      if (has(/\?|？|인가요|나요|까요|어때요|뭔가요/)) return { text: b1Rot('quest', night ? ['음, 그건 제가 잘 모르겠어요. 대신 맛있는 칵테일은 자신 있어요. 뭐가 궁금하세요?', '호기심 많은 손님이시네요. 제가 아는 선에선 답해 드릴게요.'] : ['음, 그건 제가 잘 모르겠어요. 대신 맛있는 커피는 자신 있어요. 뭐가 궁금하세요?', '호기심 많은 손님이시네요. 제가 아는 선에선 답해 드릴게요.']), chips: def2() };
+      return { text: b1Rot('fallback', ['그렇군요. 오늘의 이야기 잘 들었어요. 한 잔 더 드릴까요?', night ? '흥미로운데요. 그 이야기, 은은한 술 향이랑 참 잘 어울려요.' : '흥미로운데요. 그 이야기, 커피 향이랑 참 잘 어울려요.', '후후, 그렇군요. 여기 있을 땐 아무 생각 안 하셔도 돼요.', '그 말씀 기억해 둘게요. 잠시라도 마음이 놓였으면 좋겠어요.']), chips: def2() };
     }
 
     /* ---------- B1 대화 로그 · 말풍선 · 선택지 ---------- */
@@ -27896,11 +28674,29 @@ ${navList}
       if (!d) { b1HideChoose(); return; }
       let qtxt = '', list = [];
       if (step === 'temp') {
-        qtxt = `${d.name} — 어떻게 드릴까요?`;
+        if (d.bar && d.opts) {
+          // 밤 바: 술에 맞는 자연스러운 선택지 (얼음/스트레이트 · 차갑게/상온 · 따뜻하게/차갑게)
+          qtxt = d.optQ || `${d.name} — 어떻게 드릴까요?`;
+          const order = d.optFirst === 'hot' ? ['hot', 'ice'] : ['ice', 'hot'];
+          list = order.map(k => {
+            const o = d.opts[k] || {};
+            return { v: k, cls: k === 'ice' ? 'is-ice' : 'is-bar-hot', ico: o.ico || (k === 'ice' ? '🧊' : '🥃'), label: o.label || k };
+          });
+          list.push({ v: 'cancel', cls: 'is-ghost', ico: '', label: '✕ 다른 메뉴' });
+        } else {
+          qtxt = `${d.name} — 어떻게 드릴까요?`;
+          list = [
+            { v: 'ice', cls: 'is-ice', ico: '🧊', label: '아이스' },
+            { v: 'hot', cls: 'is-hot', ico: '🔥', label: '핫' },
+            { v: 'cancel', cls: 'is-ghost', ico: '', label: '✕ 다른 메뉴' }
+          ];
+        }
+      } else if (d.bar) {
+        // 밤 바는 잔에 담아 그 자리에서 마시는 한 잔 — 여기서 마시기만 묻습니다
+        qtxt = `${b1DrinkLabel(d, p.temp)} — 여기서 드실까요?`;
         list = [
-          { v: 'ice', cls: 'is-ice', ico: '🧊', label: '아이스' },
-          { v: 'hot', cls: 'is-hot', ico: '🔥', label: '핫' },
-          { v: 'cancel', cls: 'is-ghost', ico: '', label: '✕ 다른 메뉴' }
+          { v: 'dinein', cls: 'is-dine', ico: '🪑', label: '여기서 마시기' },
+          { v: 'backtemp', cls: 'is-ghost', ico: '', label: '← 다시 고르기' }
         ];
       } else {
         qtxt = `${b1TempLabel(d.name, p.temp)} — 여기서 드실까요, 가져가실까요?`;
@@ -27923,11 +28719,13 @@ ${navList}
       b1SyncDock();
     }
     function b1AskTempLine(d) {
+      if (d.bar) return d.optQ || `${d.name}요! 어떻게 드릴까요?`;
       if (d.id === 'milan') return '밀란향이요! 따뜻하게 드릴까요, 시원하게 드릴까요?';
       if (d.cat === 'tea') return `${d.name}요! 따뜻하게 드릴까요, 시원하게 드릴까요?`;
       return `${d.name}요! 시원한 아이스로 드릴까요, 따뜻한 핫으로 드릴까요?`;
     }
     function b1AskPlaceLine(d, temp) {
+      if (d.bar) return `좋아요, ${b1DrinkLabel(d, temp)} 준비할게요. 여기서 드시는 거죠?`;
       const t = temp === 'ice' ? '시원하게' : '따뜻하게';
       return `${t} 준비할게요. 여기서 드시고 가실 건가요, 가져가실 건가요?`;
     }
@@ -27956,7 +28754,7 @@ ${navList}
       p.temp = temp; b1c.temp = temp;
       b1c.phase = 'pick-place';
       b1CancelBubbles(true);
-      const userText = temp === 'ice' ? '아이스로 주세요!' : '핫으로 주세요!';
+      const userText = d.bar ? ((d.opts && d.opts[temp] && d.opts[temp].say) || `${b1DrinkLabel(d, temp)} 주세요!`) : (temp === 'ice' ? '아이스로 주세요!' : '핫으로 주세요!');
       b1PushMsg('user', userText); b1ShowUserBubble(userText);
       b1ShowChoose('place');
       b1SyncMenuState(); b1UpdateStatusUI();
@@ -28115,21 +28913,31 @@ ${navList}
       const st = b1c.store;
       const tod = b1TimeOfDay();
       const nick = b1CallName();
+      const night = b1IsNight();
       let hi;
-      if (st.visits <= 1 && st.cups === 0) hi = `어서 오세요, ${nick}! 지하 1층 힐링 카페 '더 루스트'에 처음 오셨네요. 저는 바리스타 ${B1_BARISTA_NAME}예요.`;
+      if (st.visits <= 1 && st.cups === 0) hi = `어서 오세요, ${nick}! 지하 1층 ${night ? '밤 바' : '힐링 카페'} '더 루스트'에 처음 오셨네요. 저는 바리스타 ${B1_BARISTA_NAME}예요.`;
       else if (st.todayVisits >= 2) hi = `또 오셨네요, ${nick}. 오늘 두 번째 발걸음이에요. 반가워요!`;
-      else if (st.visits >= 4 || st.cups >= 4) hi = `어서 오세요, ${nick}. 이젠 단골이시네요. 오늘도 소파 자리 비워 뒀어요.`;
-      else hi = `${b1TodGreeting(tod)}, ${nick}.`;
+      else if (st.visits >= 4 || st.cups >= 4) hi = night ? `어서 오세요, ${nick}. 이젠 단골이시네요. 오늘도 난로 곁 자리 비워 뒀어요.` : `어서 오세요, ${nick}. 이젠 단골이시네요. 오늘도 소파 자리 비워 뒀어요.`;
+      else hi = `${night ? '오늘 밤도 어서 오세요' : b1TodGreeting(tod)}, ${nick}.`;
       b1c.messages = [];
       b1ClearUserBubble();
       b1PushMsg('barista', hi);
       b1PushMsg('barista', b1WeatherLine());
-      const stamped = b1StampedCount(st);
-      if (stamped >= B1_PUBLIC_DRINKS.length) b1PushMsg('barista', '여덟 종을 다 드셔 보셨네요! 우리 가게 명예 손님이에요.');
-      else if (st.todayCups >= 1) b1PushMsg('barista', `오늘 벌써 ${st.todayCups + 1}번째 잔이 될 것 같아요.`);
-      if (st.cups === 0) b1PushMsg('barista', `메뉴는 커피 4종, 차 4종이에요. ${b1MenuWhere()} 메뉴판에서 이름을 누르면 돼요. 천천히 골라 주세요.`);
-      if (b1LuwakUnlocked(st)) b1PushMsg('barista', `그리고 단골 10잔을 채우셨으니 시크릿 메뉴 '코피 루왁'도 열렸어요. 후후.`);
-      else b1PushMsg('barista', `커피를 10잔 드시면 단골이 되어서 시크릿 메뉴를 하나 살짝 보여 드릴게요.`);
+      if (night) {
+        const barN = b1BarStampedCount(st);
+        if (barN >= B1_BAR_DRINKS.length) b1PushMsg('barista', '밤 바 여덟 잔을 다 드셔 보셨네요! 오늘 밤의 명예 손님이에요.');
+        else if (st.todayCups >= 1) b1PushMsg('barista', `오늘 벌써 ${st.todayCups + 1}번째 잔이 될 것 같아요.`);
+        if (st.cups === 0 || !barN) b1PushMsg('barista', `메뉴는 칵테일 4종, 와인 4종이에요. ${b1MenuWhere()} 메뉴판에서 이름을 누르면 돼요. 천천히 골라 주세요.`);
+        if (b1LuwakUnlocked(st)) b1PushMsg('barista', `그리고 낮 카페에서 단골 10잔을 채우셨으니 시크릿 메뉴 '코피 루왁'도 열려 있어요. 후후.`);
+        else b1PushMsg('barista', `낮 카페에서 커피를 10잔 드시면 단골이 되어서 시크릿 메뉴를 살짝 보여 드릴게요.`);
+      } else {
+        const stamped = b1StampedCount(st);
+        if (stamped >= B1_PUBLIC_DRINKS.length) b1PushMsg('barista', '여덟 종을 다 드셔 보셨네요! 우리 가게 명예 손님이에요.');
+        else if (st.todayCups >= 1) b1PushMsg('barista', `오늘 벌써 ${st.todayCups + 1}번째 잔이 될 것 같아요.`);
+        if (st.cups === 0) b1PushMsg('barista', `메뉴는 커피 4종, 차 4종이에요. ${b1MenuWhere()} 메뉴판에서 이름을 누르면 돼요. 천천히 골라 주세요.`);
+        if (b1LuwakUnlocked(st)) b1PushMsg('barista', `그리고 단골 10잔을 채우셨으니 시크릿 메뉴 '코피 루왁'도 열렸어요. 후후.`);
+        else b1PushMsg('barista', `커피를 10잔 드시면 단골이 되어서 시크릿 메뉴를 하나 살짝 보여 드릴게요.`);
+      }
       const rec = b1Recommend();
       b1c.recommended = rec.id;
       b1SyncMenuState();
@@ -28146,6 +28954,11 @@ ${navList}
     function b1BrewStepSay(d, step, idx) {
       const base = step.say;
       const last = idx >= d.brew.length - 1;
+      if (d.bar) {
+        // 밤 바 칵테일·와인은 단계별 문장을 그대로 쓰고, 따뜻한 뱅쇼는 김 표현만 살짝 얹어요
+        if (d.id === 'vinchaud' && b1c.temp !== 'ice' && last) return '김이 모락모락 올라오게 잔에 담아요…';
+        return base;
+      }
       if (b1c.temp !== 'ice') {
         if (b1c.takeout && last) return '테이크아웃 컵에 담아 뚜껑을 닫아요…';
         return base;
@@ -28164,7 +28977,7 @@ ${navList}
       if (b1c.phase === 'brewing') return false;
       const o = opts || {};
       const temp = o.temp === 'ice' ? 'ice' : 'hot';
-      const takeout = Boolean(o.takeout);
+      const takeout = Boolean(o.takeout) && !d.bar;   // 칵테일·와인은 잔에 담아 그 자리에서 (테이크아웃 없음)
       clearTimeout(b1c.typingTimer);
       b1HideChoose();
       b1c.pending = null;
@@ -28190,7 +29003,7 @@ ${navList}
       ]);
       b1SyncMenuState();
       b1UpdateStatusUI();
-      b1PlaySound(d.brew[0].pose === 'steam' ? 'steam' : (d.brew[0].pose === 'pour' ? 'pour' : 'grind'));
+      b1PlaySound(d.brew[0].pose === 'steam' ? 'steam' : ((d.brew[0].pose === 'pour' || d.brew[0].pose === 'stir') ? 'pour' : 'grind'));
       return true;
     }
     function b1BrewTick(now) {
@@ -28218,7 +29031,7 @@ ${navList}
       const d = B1_DRINK_MAP[b1c.drinkId]; if (!d) return;
       const temp = b1c.temp === 'ice' ? 'ice' : 'hot';
       const takeout = !!b1c.takeout;
-      const label = b1TempLabel(d.name, temp);
+      const label = b1DrinkLabel(d, temp);
       b1c.phase = 'served'; b1c.sips = 0; b1c.sipBusy = false; b1c.sipNote = '';
       b1c.pose = 'serve'; b1c.poseUntil = performance.now() + 620;
       const st = b1c.store;
@@ -28233,8 +29046,13 @@ ${navList}
       let line = (temp === 'ice') ? (d.serveIce || d.serve) : d.serve;
       if (takeout) line += ' 테이크아웃 컵에 담아 뚜껑까지 닫아 드렸어요. 1층이나 2층에서 천천히 드세요.';
       if (!before) {
-        const cnt = b1StampedCount(st);
-        line += cnt >= B1_PUBLIC_DRINKS.length ? ` 새 도장이에요! 드디어 ${B1_PUBLIC_DRINKS.length}종을 다 모으셨어요 🏆` : ` 새 도장이에요 — ${cnt}/${B1_PUBLIC_DRINKS.length}종을 모으셨어요.`;
+        if (d.bar) {
+          const bn = b1BarStampedCount(st), bt = B1_BAR_DRINKS.length;
+          line += bn >= bt ? ` 새 도장이에요! 드디어 밤 바 ${bt}종을 다 모으셨어요 🏆` : ` 새 도장이에요 — 밤 바 ${bn}/${bt}종을 모으셨어요.`;
+        } else {
+          const cnt = b1StampedCount(st);
+          line += cnt >= B1_PUBLIC_DRINKS.length ? ` 새 도장이에요! 드디어 ${B1_PUBLIC_DRINKS.length}종을 다 모으셨어요 🏆` : ` 새 도장이에요 — ${cnt}/${B1_PUBLIC_DRINKS.length}종을 모으셨어요.`;
+        }
       }
       if (coffeeBefore < B1_LOYAL_TARGET && coffeeAfter >= B1_LOYAL_TARGET) line += ` 👑 커피 ${B1_LOYAL_TARGET}잔을 채우셨어요! 오늘부터 단골이에요 — 시크릿 메뉴 '코피 루왁'이 열렸답니다.`;
       if (st.todayCups >= 2) line += ` 오늘 벌써 ${st.todayCups}번째 잔이네요.`;
@@ -28264,35 +29082,35 @@ ${navList}
       b1SyncMenuState();
       b1UpdateStatusUI();
     }
+    /* 2026-12-29 — 3번 클릭(3모금) 대신 '마시기' 1회 클릭으로 한 번에 다 마시고 바로 완료! */
     function b1Sip() {
-      if (b1c.phase !== 'served' || b1c.sipBusy || b1c.sips >= 3) return false;
+      if (b1c.phase !== 'served' || b1c.sipBusy) return false;
       const d = B1_DRINK_MAP[b1c.drinkId]; if (!d) return false;
       const temp = b1c.temp === 'ice' ? 'ice' : 'hot';
       const sips = (temp === 'ice' && d.sipsIce && d.sipsIce.length === 3) ? d.sipsIce : d.sips;
       b1c.sipBusy = true;
-      b1c.sips = Math.min(3, b1c.sips + 1);
+      b1c.sips = 3;                         // 한 번에 다 마시기 — 잔이 바로 비워집니다
       b1c.sipAnimUntil = performance.now() + 650;
       const up = document.querySelector('#b1-user .b1-user-bob, #b1-user .b1-user-photo');
       if (up) { up.classList.remove('is-sipping'); void up.offsetWidth; up.classList.add('is-sipping'); }
-      const cup = b1El('b1-served-cup'); if (cup) b1DrawDrinkIcon(cup, d.id, { sips: b1c.sips, temp: temp, takeout: false });
+      const cup = b1El('b1-served-cup'); if (cup) b1DrawDrinkIcon(cup, d.id, { sips: 3, temp: temp, takeout: false });
       b1PlaySound('sip');
-      b1PushMsg('taste', sips[b1c.sips - 1]);
-      b1c.sipNote = sips[b1c.sips - 1];
-      if (b1c.sips >= 3) {
-        b1c.phase = 'done';
-        b1c.pose = 'nod'; b1c.poseUntil = performance.now() + 1200;
-        setTimeout(() => {
-          b1c.sipBusy = false;
-          b1PushMsg('barista', (temp === 'ice' && d.afterIce) ? d.afterIce : d.after);
-          const st = b1c.store;
-          if (b1StampedCount(st) >= B1_PUBLIC_DRINKS.length) b1PushMsg('barista', '여덟 종 컬렉션 완성이에요. 이제 우리 가게의 자랑스러운 명예 손님이세요 🏆');
-          b1SetChips(b1DefaultChips());
-          b1SyncMenuState(); b1UpdateStatusUI();
-        }, 640);
-      } else {
-        setTimeout(() => { b1c.sipBusy = false; b1UpdateStatusUI(); }, 560);
-      }
+      // 세 모금의 맛을 한 번에 기록하고 바로 완료 상태로
+      const all = sips.join(' ');
+      b1PushMsg('taste', all);
+      b1c.sipNote = all;
+      b1c.phase = 'done';
+      b1c.pose = 'nod'; b1c.poseUntil = performance.now() + 1200;
       b1UpdateStatusUI();
+      setTimeout(() => {
+        b1c.sipBusy = false;
+        b1PushMsg('barista', (temp === 'ice' && d.afterIce) ? d.afterIce : d.after);
+        const st = b1c.store;
+        if (!d.bar && b1StampedCount(st) >= B1_PUBLIC_DRINKS.length) b1PushMsg('barista', '여덟 종 컬렉션 완성이에요. 이제 우리 가게의 자랑스러운 명예 손님이세요 🏆');
+        if (d.bar && b1BarStampedCount(st) >= B1_BAR_DRINKS.length) b1PushMsg('barista', '밤 바 여덟 잔 컬렉션 완성이에요. 오늘 밤의 명예 손님이세요 🏆');
+        b1SetChips(b1DefaultChips());
+        b1SyncMenuState(); b1UpdateStatusUI();
+      }, 640);
       return true;
     }
     function b1ResetOrder(backToMenu) {
@@ -28404,8 +29222,9 @@ ${navList}
       const go1 = b1El('b1-go1f-btn'), go2 = b1El('b1-go2f-btn'), drop = b1El('b1-dropcup-btn');
       const held = b1HeldCup();
       const temp = b1c.temp === 'ice' ? 'ice' : 'hot';
-      const label = d ? b1TempLabel(d.name, temp) : '';
-      if (ico) ico.textContent = d ? (temp === 'ice' ? '🧊' : (d.cat === 'tea' ? '🍵' : '☕')) : '☕';
+      const night = b1IsNight();
+      const label = d ? b1DrinkLabel(d, temp) : '';
+      if (ico) ico.textContent = d ? (d.bar ? (d.cat === 'cocktail' ? '🍸' : '🍷') : (temp === 'ice' ? '🧊' : (d.cat === 'tea' ? '🍵' : '☕'))) : (night ? '🍸' : '☕');
       // 기본 상태 — 아래 분기에서 필요한 버튼만 켭니다
       if (prog) prog.hidden = true;
       if (skip) skip.hidden = true;
@@ -28416,24 +29235,36 @@ ${navList}
       if (go2) go2.hidden = true;
       if (drop) drop.hidden = !held;
       if (phase === 'pick-temp' && d) {
-        if (title) title.textContent = `${d.name} 주문 · 1단계 온도 고르기`;
-        if (sub) sub.textContent = '무대 아래에서 🧊 아이스 / 🔥 핫을 골라 주세요.';
+        if (d.bar && d.opts) {
+          const oOrder = d.optFirst === 'hot' ? ['hot', 'ice'] : ['ice', 'hot'];
+          const oNames = oOrder.map(k => `${d.opts[k].ico} ${d.opts[k].label}`).join(' / ');
+          if (title) title.textContent = `${d.name} 주문 · 1단계 취향 고르기`;
+          if (sub) sub.textContent = `무대 아래에서 ${oNames} 중에서 골라 주세요.`;
+        } else {
+          if (title) title.textContent = `${d.name} 주문 · 1단계 온도 고르기`;
+          if (sub) sub.textContent = '무대 아래에서 🧊 아이스 / 🔥 핫을 골라 주세요.';
+        }
       } else if (phase === 'pick-place' && d) {
-        if (title) title.textContent = `${label} 주문 · 2단계 드실 곳 고르기`;
-        if (sub) sub.textContent = '🪑 먹고 가기 / 🥤 가져가기를 골라 주세요. 가져가시면 테이크아웃 컵에 담아 드려요.';
+        if (d.bar) {
+          if (title) title.textContent = `${label} 주문 · 2단계 즐길 곳 고르기`;
+          if (sub) sub.textContent = '🪑 여기서 마시기를 골라 주세요. 잔에 담아 드려요.';
+        } else {
+          if (title) title.textContent = `${label} 주문 · 2단계 드실 곳 고르기`;
+          if (sub) sub.textContent = '🪑 먹고 가기 / 🥤 가져가기를 골라 주세요. 가져가시면 테이크아웃 컵에 담아 드려요.';
+        }
       } else if (phase === 'brewing' && d) {
         const si = Math.min(b1c.brewStep, d.brew.length - 1);
         const step = d.brew[si];
-        if (title) title.textContent = `${label} ${temp === 'ice' ? '만드는' : '내리는'} 중… (${Math.min(b1c.brewStep + 1, d.brew.length)}/${d.brew.length})`;
+        if (title) title.textContent = `${label} ${(temp === 'ice' || d.bar) ? '만드는' : '내리는'} 중… (${Math.min(b1c.brewStep + 1, d.brew.length)}/${d.brew.length})`;
         if (sub) sub.textContent = b1BrewStepSay(d, step, si);
         if (prog) prog.hidden = false;
         if (skip) skip.hidden = false;
       } else if (phase === 'served' && d) {
         if (title) title.textContent = `${label} 나왔어요!`;
-        if (sub) sub.textContent = b1c.sipNote || (b1c.sips === 0 ? (temp === 'ice' ? '시원한 향을 먼저 맡아 보고, 천천히 한 모금 해 보세요. (0/3)' : '향을 먼저 맡아 보고, 천천히 한 모금 해 보세요. (0/3)') : `한 모금씩 천천히 즐겨 보세요. (${b1c.sips}/3)`);
-        if (sipBtn) { sipBtn.hidden = false; sipBtn.disabled = b1c.sipBusy || b1c.sips >= 3; sipBtn.textContent = b1c.sips === 0 ? '한 모금 마시기' : '한 모금 더 마시기'; }
+        if (sub) sub.textContent = (temp === 'ice' ? '시원한 향을 먼저 맡아 보고, 준비되면 한 번에 다 마셔 보세요.' : '향을 먼저 맡아 보고, 준비되면 한 번에 다 마셔 보세요.');
+        if (sipBtn) { sipBtn.hidden = false; sipBtn.disabled = b1c.sipBusy; sipBtn.textContent = '다 마시기'; }
         if (again) { again.hidden = false; again.textContent = '다른 음료 주문'; }
-        if (dots) { dots.hidden = false; Array.from(dots.children).forEach((el, i) => el.classList.toggle('is-on', i < b1c.sips)); }
+        if (dots) dots.hidden = true;   // 3모금 점 표시 없음 — 1회 클릭으로 완료
       } else if (phase === 'done' && d && b1c.takeout) {
         if (title) title.textContent = `${label} 테이크아웃 준비 완료!`;
         if (sub) sub.textContent = '테이크아웃 컵 챙겼어요! 1층이나 2층으로 가져가서 천천히 드세요. (4시간 안에 마시는 걸 추천해요)';
@@ -28445,10 +29276,12 @@ ${navList}
         const st = b1c.store; const n = (st.stamps[d.id] && st.stamps[d.id].count) || 0;
         if (sub) sub.textContent = n > 1 ? `${label} ${n}번째 잔이에요. 다른 음료도 주문해 보세요.` : '도장을 받았어요! 다른 음료도 주문해 보세요.';
         if (again) { again.hidden = false; again.textContent = '다른 음료 주문'; }
-        if (dots) { dots.hidden = false; Array.from(dots.children).forEach((el, i) => el.classList.toggle('is-on', i < 3)); }
+        if (dots) dots.hidden = true;
       } else {
-        if (title) title.textContent = '오늘의 한 잔을 골라 보세요';
-        if (sub) sub.textContent = `음료 주문은 선택이에요 — 모카와 스몰 톡만 나눠도 좋아요. 메뉴판에서 이름을 누르면 바리스타 ${B1_BARISTA_NAME}가 직접 내려 드려요.`;
+        if (title) title.textContent = night ? '오늘 밤의 한 잔을 골라 보세요' : '오늘의 한 잔을 골라 보세요';
+        if (sub) sub.textContent = night
+          ? `칵테일과 와인 주문은 선택이에요 — 모카와 밤 이야기만 나눠도 좋아요. 메뉴판에서 이름을 누르면 바리스타 ${B1_BARISTA_NAME}가 한 잔 만들어 드려요.`
+          : `음료 주문은 선택이에요 — 모카와 스몰 톡만 나눠도 좋아요. 메뉴판에서 이름을 누르면 바리스타 ${B1_BARISTA_NAME}가 직접 내려 드려요.`;
       }
     }
 
@@ -28466,6 +29299,16 @@ ${navList}
       const dt = Math.min(0.08, Math.max(0.001, (now - (b1c.lastT || now)) / 1000));
       b1c.lastT = now;
       const t = (now - b1c.startT) / 1000;
+      // 밤 바 ↔ 낮 카페 자동 전환 (KST 19:00 · 04:00 경계) — 15초마다 확인
+      if (now - (b1c.barCheckAt || 0) > 15000) {
+        b1c.barCheckAt = now;
+        try { if (b1BarModeNow() !== b1c.barModeApplied) b1ApplyBarMode(); } catch (err) {}
+      }
+      // 밤 바 무드 블렌딩 (0 = 낮, 1 = 밤)
+      const nTarget = b1IsNight() ? 1 : 0;
+      if (b1c.nightMix == null) b1c.nightMix = nTarget;
+      else if (Math.abs(b1c.nightMix - nTarget) > 0.003) b1c.nightMix += (nTarget - b1c.nightMix) * Math.min(1, dt * 3.2);
+      else b1c.nightMix = nTarget;
       if (b1c.poseUntil && now >= b1c.poseUntil) { b1c.poseUntil = 0; if (b1c.pose === 'serve' || b1c.pose === 'nod') b1c.pose = 'idle'; }
       if (now > b1c.nextBlinkAt) { b1c.blinkUntil = now + 130; b1c.nextBlinkAt = now + 2300 + Math.random() * 3200; }
       if (now - b1c.skyChipAt > 15000) { b1c.skyChipAt = now; b1UpdateSkyChip(); }
@@ -28504,10 +29347,12 @@ ${navList}
         b1Greet();
       }
       if (!b1c.raf) { b1c.lastT = performance.now(); b1c.raf = requestAnimationFrame(b1Tick); }
+      try { b1AmbSync(); } catch (err) {}   // 소리 토글 ON이면 난로 타닥타닥 + 재즈 BGM 시작
     }
     function b1Deactivate() {
       b1c.active = false;
       if (b1c.raf) { cancelAnimationFrame(b1c.raf); b1c.raf = 0; }
+      try { b1AmbSync(); } catch (err) {}   // 다른 층으로 나가면 즉시 페이드아웃·정지
     }
     function b1OnFloorChange(floor) {
       if (b1c.inFloorChange) return;
@@ -28569,6 +29414,12 @@ ${navList}
         b1UpdateLoungeInfo();
         b1UpdateLoungePeople(true);
         b1RenderSecretReplay();
+        // 3차 개편: 달력 기준 밤 바/낮 카페 + 추천 책장 17권 초기화
+        b1c.nightMix = b1IsNight() ? 1 : 0;
+        b1c.barCheckAt = performance.now();
+        b1c.barModeApplied = '';
+        b1ApplyBarMode();
+        try { b1RenderBookshelf(); } catch (err) {}
         b1BindEvents();
         b1c.inited = true;
         return true;
@@ -28638,8 +29489,15 @@ ${navList}
       const couponModal = b1El('b1-coupon-modal');
       if (couponModal) couponModal.addEventListener('click', (e) => { if (e.target === couponModal) b1CouponClose(); });
       const couponClose = b1El('b1-coupon-close'); if (couponClose) couponClose.addEventListener('click', () => b1CouponClose());
+      // 📚 난로 옆 추천 책장 — 책장 클릭으로 열고 백드롭 · ✕ · Esc 로 닫기
+      const shelfBtn = b1El('b1-bookshelf'); if (shelfBtn) shelfBtn.addEventListener('click', () => b1BookshelfOpen());
+      const shelfModal = b1El('b1-bookshelf-modal');
+      if (shelfModal) shelfModal.addEventListener('click', (e) => { if (e.target === shelfModal) b1BookshelfClose(); });
+      const shelfClose = b1El('b1-bookshelf-close'); if (shelfClose) shelfClose.addEventListener('click', () => b1BookshelfClose());
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
+        const sm = b1El('b1-bookshelf-modal');
+        if (sm && !sm.classList.contains('hidden')) { b1BookshelfClose(); return; }
         const m = b1El('b1-coupon-modal');
         if (m && !m.classList.contains('hidden')) b1CouponClose();
       });
@@ -28647,6 +29505,7 @@ ${navList}
         if (document.visibilityState === 'visible' && b1c.active && state.viewMode === 'cafe' && activeCafeFloor() === 0 && !b1c.raf) {
           b1c.lastT = performance.now(); b1c.raf = requestAnimationFrame(b1Tick);
         }
+        try { b1AmbSync(); } catch (err) {}
       });
     }
     function b1Init() {
@@ -28846,9 +29705,11 @@ ${navList}
     function b1UpdateLoungeInfo() {
       const st = b1c.store || b1StoreDefault();
       const coffee = b1CoffeeCups(st), unlocked = coffee >= B1_LOYAL_TARGET;
+      const night = b1IsNight();
       const v = b1El('b1-lounge-visits'); if (v) v.textContent = st.visits > 1 ? `👣 ${st.visits}번째 방문` : '👣 첫 방문';
-      const cu = b1El('b1-lounge-cups'); if (cu) cu.textContent = `☕ 마신 잔 ${st.cups}잔`;
-      const lo = b1El('b1-lounge-loyal'); if (lo) lo.textContent = unlocked ? '👑 단골 달성 · 🗝️ 코피 루왁 해금' : `👑 단골까지 ${coffee}/${B1_LOYAL_TARGET}잔`;
+      const cu = b1El('b1-lounge-cups'); if (cu) cu.textContent = `${night ? '🍸' : '☕'} 마신 잔 ${st.cups}잔`;
+      const lo = b1El('b1-lounge-loyal');
+      if (lo) lo.textContent = night ? `🍸 밤 바 도장 ${b1BarStampedCount(st)}/${B1_BAR_DRINKS.length}` : (unlocked ? '👑 단골 달성 · 🗝️ 코피 루왁 해금' : `👑 단골까지 ${coffee}/${B1_LOYAL_TARGET}잔`);
     }
 
     /* ---------- 라운지 픽셀아트 빌더 (320×180 논리 격자 · 2배 캔버스) ---------- */
@@ -29019,7 +29880,45 @@ ${navList}
           if (i % 8 === 0) R(vx + (side > 0 ? -2 : 2), potY + 7 + i, 2, 2, '#7aa865');
         }
       };
-      hanging(146, 20, 22); hanging(186, 17, 18); hanging(222, 23, 24);
+      hanging(146, 20, 22); hanging(184, 15, 13); hanging(222, 16, 9);
+
+      /* ===== 난로 옆 벽면 추천 책장 (x 191..241, y 41..92) — 난로 바로 오른쪽 목재 벽에 걸린 아늑한 벽 책장 =====
+         클릭 영역(#b1-bookshelf)이 이 그림 위를 덮고, 누르면 추천 책장 17권 모달이 열립니다. */
+      {
+        // 나무 프레임 · 상판
+        R(190, 40, 52, 4, '#8a5a33'); H(40, 190, 52, '#c08a54'); H(43, 190, 52, '#3a2418');
+        R(191, 43, 50, 48, '#7a4d2c'); V(191, 43, 48, '#a06a3d'); V(240, 43, 48, '#4a2d1a');
+        R(194, 44, 44, 46, '#33201a');   // 어두운 책장 내부
+        // 선반 판 4개 (y 54 · 67 · 80 · 90)
+        [54, 67, 80].forEach(sy => { R(192, sy, 48, 2, '#8a5a33'); H(sy, 193, 46, '#c08a54'); H(sy + 1, 193, 46, '#5c3a22'); });
+        R(192, 90, 48, 2, '#8a5a33'); H(90, 193, 46, '#c08a54');
+        // 다채로운 책등 — 빈티지 벽지 톤 팔레트 (테두리·금박 띠 포함)
+        const bk = ['#b5583e', '#c99a3f', '#5d7a52', '#3f5e6b', '#8e3b4a', '#d9b47c', '#6b5a7e', '#a67627', '#7a4734', '#4f6b7a', '#c97a4a', '#8a9a5b', '#9a4b6a', '#e0c58a', '#3f6b5e', '#b98052', '#6a4a7a'];
+        const shelfRow = (x0, x1, yBase, minH, maxH, seed) => {
+          let x = x0, k = seed;
+          while (x < x1 - 1) {
+            const w = 2 + ((k * 7 + seed) % 3);
+            const h = minH + ((k * 5 + seed * 3) % (maxH - minH + 1));
+            const col = bk[(k * 3 + seed) % bk.length];
+            if (x + w > x1) break;
+            R(x, yBase - h, w, h, col);
+            H(yBase - h, x, w, 'rgba(255,240,210,.55)');
+            V(x, yBase - h, h, 'rgba(255,255,255,.18)');
+            V(x + w - 1, yBase - h, h, 'rgba(20,10,5,.32)');
+            if (h >= maxH - 1) H(yBase - h + 2, x + 1, w - 2, 'rgba(255,226,170,.55)');
+            else if (h > minH) H(yBase - 4, x + 1, w - 2, 'rgba(255,236,200,.4)');
+            x += w + ((k % 4 === 0) ? 1 : 0);
+            k++;
+          }
+        };
+        shelfRow(195, 238, 54, 7, 9, 2);
+        shelfRow(195, 238, 67, 7, 10, 5);
+        shelfRow(195, 238, 80, 7, 10, 8);
+        shelfRow(195, 238, 90, 5, 7, 11);
+        // 책장 위쪽(상판 바로 위)에 살짝 얹어 둔 작은 책 한 권과 촛불
+        R(197, 36, 11, 4, '#b5583e'); H(36, 197, 11, '#d97a5e'); V(207, 36, 4, '#7a3324'); H(39, 197, 11, '#7a3324'); H(37, 198, 9, 'rgba(255,226,170,.65)');
+        R(228, 35, 5, 5, '#d9a441'); H(35, 228, 5, '#f0c66a'); H(39, 228, 5, '#8a6a2c'); R(230, 32, 1, 1, '#fff3c4'); R(230, 33, 1, 1, '#ffe08a'); R(230, 34, 1, 1, '#ffd27a');
+      }
 
       /* ===== 화롯불/난로 (x 144..190, y 60..104) ===== */
       // 굴뚝 파이프
@@ -29256,21 +30155,60 @@ ${navList}
       ctx.fillStyle = g; ctx.fillRect(cx - 48, cy - 48, 96, 96);
     }
 
-    /* 라운지 은은한 조명 빛 번짐 (펜던트 · 플로어 램프 · 벽등) */
+    /* 라운지 은은한 조명 빛 번짐 (펜던트 · 플로어 램프 · 벽등) — 밤 바에선 살짝 더 포근한 호박빛 */
     function b1DrawLoungeLamps(ctx, t) {
+      const night = (typeof b1IsNight === 'function') && b1IsNight();
       const lights = [
         { x: 52, y: 32, r: 40, a: .20, ph: 0.0 }, { x: 116, y: 29, r: 34, a: .17, ph: 1.7 },
         { x: 206, y: 34, r: 40, a: .18, ph: 3.1 }, { x: 268, y: 29, r: 36, a: .16, ph: 4.4 },
         { x: 309, y: 54, r: 40, a: .19, ph: 2.2 }, { x: 283, y: 62, r: 24, a: .16, ph: 5.0 }
       ];
       lights.forEach((l, i) => {
-        const fl = l.a + 0.035 * Math.sin(t * 4.2 + l.ph) + 0.015 * Math.sin(t * 10.3 + i);
+        const base = night ? l.a * 1.26 : l.a;
+        const fl = base + 0.035 * Math.sin(t * 4.2 + l.ph) + 0.015 * Math.sin(t * 10.3 + i);
         const g = ctx.createRadialGradient(l.x, l.y, 1, l.x, l.y, l.r);
-        g.addColorStop(0, `rgba(255, 206, 122, ${fl})`);
-        g.addColorStop(0.5, `rgba(255, 180, 96, ${fl * 0.45})`);
+        g.addColorStop(0, night ? `rgba(255, 188, 104, ${fl})` : `rgba(255, 206, 122, ${fl})`);
+        g.addColorStop(0.5, night ? `rgba(255, 150, 78, ${fl * 0.5})` : `rgba(255, 180, 96, ${fl * 0.45})`);
         g.addColorStop(1, 'rgba(255, 170, 90, 0)');
         ctx.fillStyle = g; ctx.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
       });
+    }
+
+    /* 밤 바 전용 무드 오버레이 — 짙은 남색 비네트 + 카운터·책장 주변 호박빛 웅덩이 + 잔잔한 호박빛 먼지 (nightMix 0→1 블렌딩) */
+    function b1DrawBarNightGlow(ctx, t, closeup) {
+      const m = (b1c.nightMix == null) ? ((typeof b1IsNight === 'function' && b1IsNight()) ? 1 : 0) : b1c.nightMix;
+      if (m < 0.01) return;
+      ctx.save();
+      const g1 = ctx.createLinearGradient(0, 0, 0, 180);
+      g1.addColorStop(0, `rgba(9, 12, 36, ${0.36 * m})`);
+      g1.addColorStop(0.34, `rgba(10, 13, 38, ${0.06 * m})`);
+      g1.addColorStop(0.72, `rgba(10, 13, 38, ${0.09 * m})`);
+      g1.addColorStop(1, `rgba(7, 9, 26, ${0.42 * m})`);
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, 320, 180);
+      const pulse = 0.03 * Math.sin(t * 1.7);
+      const pool = (cx, cy, r, a) => {
+        const g2 = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
+        g2.addColorStop(0, `rgba(255, 170, 86, ${(a + pulse) * m})`);
+        g2.addColorStop(0.45, `rgba(255, 144, 74, ${a * 0.42 * m})`);
+        g2.addColorStop(1, 'rgba(255, 130, 60, 0)');
+        ctx.fillStyle = g2; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      };
+      pool(closeup ? 160 : 78, closeup ? 112 : 88, closeup ? 132 : 102, 0.22);
+      if (!closeup) pool(216, 66, 38, 0.17);   // 난로 옆 추천 책장
+      // 창가 달빛 남색
+      const g3 = ctx.createRadialGradient(272, 30, 2, 272, 30, 44);
+      g3.addColorStop(0, `rgba(150, 178, 255, ${0.15 * m})`);
+      g3.addColorStop(1, 'rgba(120, 150, 255, 0)');
+      ctx.fillStyle = g3; ctx.fillRect(228, 0, 92, 76);
+      // 반짝이는 호박빛 먼지
+      for (let i = 0; i < 8; i++) {
+        const bx = (closeup ? 46 : 30) + ((i * 53 + Math.sin(t * 0.4 + i) * 16) % (closeup ? 230 : 250));
+        const by = (closeup ? 36 : 22) + ((i * 31 + Math.cos(t * 0.55 + i * 1.3) * 10) % 76);
+        const a = (0.22 + 0.26 * Math.abs(Math.sin(t * 0.9 + i * 1.7))) * m;
+        ctx.fillStyle = `rgba(255, 214, 140, ${a})`;
+        ctx.fillRect(Math.round(bx), Math.round(by), 1, 1);
+      }
+      ctx.restore();
     }
 
     /* 라운지 프레임 (매 프레임) */
@@ -29286,6 +30224,7 @@ ${navList}
         b1DrawWindowScene(ctx, t, B1_LOUNGE_GLASS);      // 창밖 하늘·비·눈·행인 (라운지 창문 유리)
         if (b1c.stoveBurning) b1DrawStoveFire(ctx, t);   // 타닥타닥 일렁이는 불꽃 + 주황빛 번짐
         b1DrawLoungeLamps(ctx, t);                       // 은은하고 따뜻한 조명 빛 번짐
+        b1DrawBarNightGlow(ctx, t, false);               // 밤 바(19:00–04:00)엔 짙은 밤 무드 오버레이
         // 모카 — 바 안쪽 멀리 (28×20 논리px)
         const eye = now < b1c.blinkUntil ? 'blink' : 'open';
         b1DrawGridScaled(ctx, b1BaristaGrid('idle', { t: t, eye: eye }), 28, 20, 57, 47);
@@ -29391,11 +30330,12 @@ ${navList}
       return cv;
     }
     function b1DrawCloseupLights(ctx, t) {
+      const nightC = (typeof b1IsNight === 'function') && b1IsNight();
       const lights = [[40, 32, 46, .20, 0], [280, 32, 46, .19, 1.4], [276, 72, 26, .14, 2.8], [160, 6, 76, .06, 4.1]];
       lights.forEach((l, i) => {
-        const fl = l[3] + 0.03 * Math.sin(t * 4.4 + l[4]) + 0.012 * Math.sin(t * 10.7 + i);
+        const fl = (nightC ? l[3] * 1.25 : l[3]) + 0.03 * Math.sin(t * 4.4 + l[4]) + 0.012 * Math.sin(t * 10.7 + i);
         const g = ctx.createRadialGradient(l[0], l[1], 1, l[0], l[1], l[2]);
-        g.addColorStop(0, `rgba(255, 208, 126, ${fl})`);
+        g.addColorStop(0, nightC ? `rgba(255, 190, 106, ${fl})` : `rgba(255, 208, 126, ${fl})`);
         g.addColorStop(.5, `rgba(255, 182, 98, ${fl * .45})`);
         g.addColorStop(1, 'rgba(255, 170, 90, 0)');
         ctx.fillStyle = g; ctx.fillRect(l[0] - l[2], l[1] - l[2], l[2] * 2, l[2] * 2);
@@ -29667,6 +30607,97 @@ ${navList}
       return true;
     }
 
+    /* ========================================================================
+       2026-12-29 3차 개편 — ① 낮 카페(04:00–19:00) ↔ 밤 바(19:00–04:00) 전환 UI
+       ======================================================================== */
+    function b1ApplyBarModeIfNeeded() { return b1ApplyBarMode(false); }
+    function b1ApplyBarMode() {
+      const mode = b1BarModeNow();
+      const changed = b1c.barModeApplied !== mode;
+      b1c.barModeApplied = mode;
+      const night = mode === 'night';
+      const floor = b1El('cafe-floor-b1'); if (floor) floor.dataset.barMode = mode;
+      const wrap = b1El('b1-wrap'); if (wrap) wrap.dataset.barMode = mode;
+      const kicker = b1El('b1-kicker'); if (kicker) kicker.textContent = night ? 'B1 · THE ROOST · NIGHT BAR' : 'B1 · THE ROOST · HEALING LOUNGE CAFE';
+      const tm = b1El('b1-title-main'); if (tm) tm.textContent = night ? "🍸 지하 1층 · 밤 바 '더 루스트'" : "☕ 지하 1층 · 힐링 카페 '더 루스트'";
+      const ts = b1El('b1-title-sub'); if (ts) ts.textContent = night ? "20석 라운지 — 은은한 호박빛 아래, 바리스타 '모카'가 칵테일과 와인을 한 잔." : "20석 쉼터 — 푹신한 소파와 푸릇한 식물, 타닥타닥 난로 곁에서 바리스타 '모카'와 천천히 한 잔.";
+      const badge = b1El('b1-bar-badge');
+      if (badge) {
+        badge.textContent = night ? '🍸 밤 바 · 19:00–04:00' : '☕ 낮 카페 · 04:00–19:00';
+        badge.classList.toggle('is-night', night);
+        badge.title = night ? '밤 바 · 19:00–04:00 — 칵테일 4종 · 와인 4종' : '낮 카페 · 04:00–19:00 — 커피 4종 · 차 4종';
+      }
+      const ctitle = b1El('b1-chalk-title'); if (ctitle) ctitle.textContent = night ? 'NIGHT BAR' : "TODAY'S MENU";
+      const csub = b1El('b1-chalk-sub'); if (csub) csub.textContent = night ? 'COCKTAIL · WINE' : 'COFFEE · TEA';
+      if (changed) {
+        // 진행 중인 주문 선택이 이전 메뉴에 속해 있으면 정리
+        if (b1c.pending) {
+          const pd = B1_DRINK_MAP[b1c.pending.drinkId];
+          if (pd && Boolean(pd.bar) !== night) {
+            b1c.pending = null;
+            if (b1c.phase === 'pick-temp' || b1c.phase === 'pick-place') { b1c.phase = 'idle'; b1c.drinkId = ''; try { b1HideChoose(); } catch (err) {} }
+          }
+        }
+        // 추천 덱은 메뉴 구성이 바뀌면 새로 섞습니다
+        b1c.recommended = ''; b1RecDeck = []; b1RecLast = '';
+        try { b1RenderMenu(); } catch (err) {}
+        try { b1RenderStamps(); } catch (err) {}
+        try { b1SyncMenuState(); } catch (err) {}
+      }
+      try { b1UpdateStatusUI(); } catch (err) {}
+      try { b1UpdateLoungeInfo(); } catch (err) {}
+      return mode;
+    }
+
+    /* ========================================================================
+       2026-12-29 3차 개편 — ② 난로 옆 벽면 추천 책장 17권 (팝업 모달)
+       ======================================================================== */
+    const B1_BOOKS = [
+      { n: 1, title: '차라투스트라는 이렇게 말했다', author: '프리드리히 니체', color: '#7a3b2e', dark: '#4a2018', note: '더 높이 오르는 것보다, 자기 자신이 되어 가는 일이 얼마나 무거운지 알려 주는 책.' },
+      { n: 2, title: '불안', author: '알랭 드 보통', color: '#3f5e6b', dark: '#22353f', note: '남들보다 못한 나를 보며 느끼는 그 미묘한 불안을 다정한 문장으로 풀어 놓았어요.' },
+      { n: 3, title: '안개', author: '미겔 데 우나모노', color: '#6b5a7e', dark: '#3d314d', note: '답이 보이지 않는 밤처럼, 읽는 내내 삶의 의미를 흐릿하게 흔들어 놓는 책.' },
+      { n: 4, title: '관객모독', author: '페터 한트케', color: '#a8562e', dark: '#6b3216', note: '무대와 관객의 경계를 일부러 무너뜨리는, 읽으면 머리가 짜릿해지는 연극.' },
+      { n: 5, title: '빵충사육준수사항', author: '김혜영', color: '#b98a2e', dark: '#7a5616', note: '귀엽고 기묘한 사육 안내서 같은 제목 뒤에, 사람을 향한 묘한 애정이 숨어 있어요.' },
+      { n: 6, title: '보트하우스', author: '욘 포세', color: '#4f6b4a', dark: '#2d4229', note: '느린 문장들이 겹겹이 쌓여, 어느새 마음 깊은 곳에 조용히 닿는 책.' },
+      { n: 7, title: '산책자', author: '로베르트 발저', color: '#8a6a48', dark: '#553d26', note: '정신없는 하루 끝에, 아무것도 아니어 보이는 산책의 문장들이 반갑게 느껴져요.' },
+      { n: 8, title: '구토', author: '장 폴 사르트르', color: '#5b4a3a', dark: '#34281d', note: '존재가 갑자기 낯설게 느껴지는 순간을, 통증처럼 생생하게 붙잡은 책.' },
+      { n: 9, title: '도둑일기', author: '장 주네', color: '#8e3b4a', dark: '#551e29', note: '아름답고 위험한 문장들 — 읽는 동안 손끝이 조금 떨리는 책.' },
+      { n: 10, title: '싯다르타', author: '헤르만 헤세', color: '#c99a3f', dark: '#8a6418', note: '누군가에게 배우는 대신 스스로 강을 건너는 법을 알려 주는, 오래 곁에 둘 이야기.' },
+      { n: 11, title: '제노사이드', author: '다카노 가즈아키', color: '#33404f', dark: '#1a232e', note: '따뜻한 난로 곁인데도 등골이 서늘해지는, 현실의 무게가 묵직하게 남는 소설.' },
+      { n: 12, title: '0시를 향하여', author: '애거서 크리스티', color: '#7a5e8a', dark: '#4a3458', note: '한밤중의 장막이 걷히듯, 시계가 0시를 가리키며 모든 조각이 맞춰지는 추리 명작.' },
+      { n: 13, title: '세 개의 잔', author: '도진기', color: '#2f6b5e', dark: '#184238', note: '한 잔, 또 한 잔 — 잔이 비워질수록 진실이 따라오는 정교한 미스터리.' },
+      { n: 14, title: '커뮤니티에 입장하셨습니다', author: '권성민', color: '#b5583e', dark: '#74301e', note: '온라인 커뮤니티의 익숙한 익명성 속에서, 우리가 서로를 얼마나 모르고 사는지 보여 줘요.' },
+      { n: 15, title: '지옥에서의 짧은 체류', author: '스티븐 L. 펙', color: '#6d7f8f', dark: '#435260', note: '위로가 필요할 때 꺼내 읽는, 인간의 균형 감각에 대한 잔잔한 통찰.' },
+      { n: 16, title: '금각사', author: '미시마 유키오', color: '#4a3a5e', dark: '#2a1e3a', note: '절대 아름답기만 한 것을 사랑할 때 생기는 파멸을, 눈부신 문장으로 그린 책.' },
+      { n: 17, title: '수확자', author: '닐 셔스터먼', color: '#9a6a2e', dark: '#5f4016', note: '죽음을 수확하게 된 소년의 이야기 — 어두운 상상력이 오히려 마음을 씻어 줘요.' }
+    ];
+    function b1RenderBookshelf() {
+      const grid = b1El('b1-shelf-grid'); if (!grid) return;
+      if (grid.children.length === B1_BOOKS.length) return;
+      grid.innerHTML = B1_BOOKS.map(b => (
+        `<article class="b1-shelf-book" data-book="${b.n}">` +
+          `<span class="b1-shelf-spine" style="--spine:${b.color};--spine-d:${b.dark};" aria-hidden="true"><span>${String(b.n).padStart(2, '0')}</span></span>` +
+          `<div class="b1-shelf-copy">` +
+            `<b class="b1-shelf-book-title">『${escapeHtml(b.title)}』</b>` +
+            `<span class="b1-shelf-book-author">${escapeHtml(b.author || '')}</span>` +
+            `<p class="b1-shelf-book-note">${escapeHtml(b.note || '')}</p>` +
+          `</div>` +
+        `</article>`
+      )).join('');
+      const foot = b1El('b1-shelf-foot'); if (foot) foot.textContent = `총 ${B1_BOOKS.length}권 · B1 더 루스트 추천 책장`;
+    }
+    function b1BookshelfOpen() {
+      const m = b1El('b1-bookshelf-modal'); if (!m) return false;
+      try { b1RenderBookshelf(); } catch (err) {}
+      m.classList.remove('hidden');
+      return true;
+    }
+    function b1BookshelfClose() {
+      const m = b1El('b1-bookshelf-modal'); if (!m) return false;
+      m.classList.add('hidden');
+      return true;
+    }
+
     /* 시크릿 메뉴 잠김 안내 */
     function b1LuwakLockedSay() {
       if (!b1EnsureInit()) return false;
@@ -29694,10 +30725,47 @@ ${navList}
           coffeeCups: b1CoffeeCups(b1c.store), luwakUnlocked: b1LuwakUnlocked(b1c.store), loyalTarget: B1_LOYAL_TARGET,
           stoveBurning: !!b1c.stoveBurning, liveCount: b1LivePeople().length, liveShown: b1c.liveShown || 0, liveCap: b1LiveCap(),
           liveTotal: b1c.liveTotal || 0, loungeSeat: b1LoungeMySeatId(),
-          voiceCount: b1c.voiceCount || 0
+          voiceCount: b1c.voiceCount || 0,
+          barMode: b1BarModeNow(), barOverride: b1c.barOverride, night: b1IsNight(), nightMix: b1c.nightMix || 0,
+          barStamps: b1BarStampedCount(b1c.store), bookshelfOpen: !!(b1El('b1-bookshelf-modal') && !b1El('b1-bookshelf-modal').classList.contains('hidden'))
         };
       },
       get store() { return JSON.parse(JSON.stringify(b1c.store)); },
+      get barMode() {
+        return {
+          mode: b1BarModeNow(), override: b1c.barOverride || null, night: b1IsNight(), applied: b1c.barModeApplied || '',
+          hours: { night: '19:00–04:00', day: '04:00–19:00' },
+          barDrinks: B1_BAR_DRINKS.map(d => ({ id: d.id, cat: d.cat, name: d.name, opts: d.opts ? { ice: d.opts.ice.label, hot: d.opts.hot.label } : null }))
+        };
+      },
+      setBarMode(mode) {
+        b1c.barOverride = (mode === 'night' || mode === 'day') ? mode : null;   // 'auto' · null → KST 시계 기준
+        if (!b1c.inited) b1EnsureInit();
+        b1c.barModeApplied = '';   // 메뉴·도장판을 반드시 다시 그리도록
+        let applied = '';
+        try { applied = b1ApplyBarMode(); } catch (err) {}
+        if (!b1c.active) { b1c.nightMix = b1IsNight() ? 1 : 0; }
+        return { override: b1c.barOverride, mode: b1BarModeNow(), night: b1IsNight(), applied: applied };
+      },
+      bookshelfOpen() { return b1BookshelfOpen(); },
+      bookshelfClose() { return b1BookshelfClose(); },
+      books() { return B1_BOOKS.map(b => ({ n: b.n, title: b.title, author: b.author, note: b.note, color: b.color })); },
+      iconDataUrl(id, state) {
+        try { const cv = document.createElement('canvas'); b1GRender(b1DrinkGrid(id, state || {}), cv); return cv.toDataURL('image/png'); }
+        catch (err) { return ''; }
+      },
+      portraitDataUrl() { try { return b1BaristaPortrait(); } catch (err) { return ''; } },
+      audioInfo() {
+        return {
+          soundOn: !!b1c.soundOn, ctxState: b1c.audio ? b1c.audio.state : 'none', built: B1_AMB.built,
+          want: B1_AMB.want, fireSched: B1_AMB.fireSched, jazzSched: B1_AMB.jazzSched,
+          fireTarget: B1_AMB.fireTarget, jazzTarget: B1_AMB.jazzTarget,
+          fireGain: B1_AMB.fireGain ? B1_AMB.fireGain.gain.value : 0,
+          jazzGain: B1_AMB.jazzGain ? B1_AMB.jazzGain.gain.value : 0,
+          crackles: B1_AMB.crackleCount, jazzBars: B1_AMB.jazzBars, jazzNotes: B1_AMB.jazzNotes,
+          stoveBurning: !!b1c.stoveBurning, musicPlaying: !!(state && state.cafe && state.cafe.musicPlaying)
+        };
+      },
       drinks: B1_DRINKS.map(d => ({ id: d.id, cat: d.cat, name: d.name, note: d.note })),
       open() { setCafeFloor(0); return activeCafeFloor(); },
       order(id, opts) { return b1Order(id, opts || {}); },
