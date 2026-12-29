@@ -26,7 +26,9 @@
  *        oc:idx:{uid}         {friends:[], incoming:[], outgoing:[]}
  *        oc:presence:{uid}    마지막 접속/착석 상태 (70초마다 갱신 · 140초 넘으면 오프라인 판정)
  *        oc:push:{uid}        웹 푸시 구독 목록 {subs:[{endpoint, keys:{p256dh, auth}}]}
- *        oc:cd:{to}:{from}:{sig}  같은 친구·같은 상태/좌석 알림 쿨다운 (TTL 240초)
+ *        oc:cd:{to}:{from}:{sig}  같은 친구·같은 상태/좌석 알림 쿨다운 (좌석 240초 · 입장 120초)
+ *        oc:dm:{a}|{b}        두 친구 사이 1:1 쪽지 (최근 80개)
+ *        oc:dmu:{uid}         받은 쪽지 안 읽은 개수 {counts:{[fromUid]: n}}
  *    - Worker Secret: `VAPID_PRIVATE_KEY` (P-256 비밀키 d, base64url)
  *      plain binding: `VAPID_PUBLIC_KEY` (비압축 공개점 65바이트, base64url), `VAPID_SUBJECT`,
  *                     `FIREBASE_PROJECT_ID` (기본 observercafe), `PUSH_KV`
@@ -113,7 +115,10 @@ const VAPID_SUBJECT_DEFAULT = 'mailto:observerkim503@gmail.com';
 
 const PRESENCE_TTL_MS = 140000;         // 이 시간 넘게 갱신이 없으면 오프라인으로 봅니다
 const PRESENCE_WRITE_REFRESH_MS = 60000; // 온라인 표시를 갱신하는 최소 쓰기 간격(KV 쓰기 절약 — 앱은 70초마다 보고)
-const PUSH_COOLDOWN_TTL_SEC = 240;      // 같은 친구·같은 상태/좌석 알림 쿨다운 4분
+const PUSH_COOLDOWN_TTL_SEC = 240;      // 같은 친구·같은 좌석 알림 쿨다운 4분
+const PUSH_ENTER_COOLDOWN_TTL_SEC = 120; // '접속(입장)' 알림 쿨다운 2분 — 앱을 껐다 켜도 너무 잦지 않게
+const DM_MAX_LEN = 300;                 // 친구 쪽지 한 통 최대 글자 수
+const DM_MAX_MESSAGES = 80;             // 두 친구 사이 보관하는 최근 쪽지 수
 const MAX_SUBS_PER_USER = 12;
 const MAX_FRIENDS_PER_USER = 200;
 const FRIEND_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -646,6 +651,7 @@ async function notifyFriendsOfPresence(env, user, rec) {
   if (!friendUids.length) return { sent: 0, targets: 0, skipped: 0 };
   let sent = 0, targets = 0, skipped = 0;
   const payload = buildPresencePushPayload(user, rec);
+  const enterState = rec.state !== 'seated';
   for (const f of friendUids) {
     try {
       const rel = await getRel(env, uid, f);
@@ -657,11 +663,11 @@ async function notifyFriendsOfPresence(env, user, rec) {
       const subs = (subDoc && Array.isArray(subDoc.subs)) ? subDoc.subs : [];
       if (!subs.length) { skipped++; continue; }
       targets++;
-      await kv.put(cdKey, '1', { expirationTtl: PUSH_COOLDOWN_TTL_SEC });
+      await kv.put(cdKey, '1', { expirationTtl: enterState ? PUSH_ENTER_COOLDOWN_TTL_SEC : PUSH_COOLDOWN_TTL_SEC });
       let expiredAny = false;
       const kept = [];
       for (const sub of subs.slice()) {
-        const r = await sendPushToSubscription(sub, payload, env);
+        const r = await sendPushToSubscription(sub, payload, env, { ttl: 3600, urgency: 'high' });
         if (r.ok) { sent++; kept.push(sub); }
         else if (r.expired) { expiredAny = true; }
         else kept.push(sub);
@@ -693,10 +699,12 @@ async function handlePresence(env, auth, me, body) {
     if (!zone) { state = 'lobby'; seat = 0; floor = 0; }
     else { floor = zone.floor; }
   }
+  const sid = String((body && body.sid) || '').slice(0, 48);   // 앱을 새로 연 '방문' 구분값 (강제 종료 뒤 재접속도 접속으로 인식)
   const sig = state === 'seated' ? `seat:${floor}:${seat}` : state;
   const prev = await kvGetJson(kv, 'oc:presence:' + uid);
   const prevOnline = Boolean(prev && prev.state !== 'offline' && (now - (Number(prev.updatedAt) || 0) <= PRESENCE_TTL_MS));
   const prevSig = prevOnline ? String(prev.sig || '') : 'offline';
+  const prevSid = (prevOnline && prev) ? String(prev.sid || '') : '';
 
   if (state === 'offline') {
     if (prev && prev.state === 'offline') return { ok: true, state: 'offline', changed: false, notified: 0 };
@@ -704,9 +712,12 @@ async function handlePresence(env, auth, me, body) {
     return { ok: true, state: 'offline', changed: prevOnline, notified: 0 };
   }
 
-  const changed = prevSig !== sig;
+  // 앱을 새로 열었는데(다른 sid) 이전 기록이 아직 '온라인'으로 남아 있던 경우(휴대폰 강제 종료·네트워크 끊김)도
+  // 새 접속으로 봅니다.
+  const newSession = Boolean(prevOnline && sid && prevSid && sid !== prevSid);
+  const changed = prevSig !== sig || newSession;
   const record = {
-    uid, state, sig,
+    uid, state, sig, sid,
     floor: floor || 0, seat: seat || 0,
     zoneId: zone ? zone.id : '', zoneName: zone ? zone.name : '',
     seatLabel: zone ? cafeSeatLabelOf(seat, floor, zone) : '',
@@ -721,9 +732,9 @@ async function handlePresence(env, auth, me, body) {
   await kvPutJson(kv, 'oc:presence:' + uid, record, { expirationTtl: 7 * 86400 });
   let notified = 0, targets = 0;
   if (changed) {
-    // 앉았을 때(착석·이동)와 '오프라인이었다가 다시 들어왔을 때'만 알립니다.
-    // 자리에서 일어나 대기 모드/작업실로 간 것(seated → lobby/studio)은 입장 알림이 아닙니다.
-    const isEnter = state !== 'seated' && !prevOnline;
+    // 앉았을 때(착석·이동)와 '접속(입장)'할 때 알립니다.
+    // 자리에서 일어나 대기 모드/작업실로 간 것(seated → lobby/studio, 같은 방문 안에서)은 입장 알림이 아닙니다.
+    const isEnter = state !== 'seated' && (!prevOnline || newSession);
     if (state === 'seated' || isEnter) {
       const r = await notifyFriendsOfPresence(env, user, record);
       notified = r.sent; targets = r.targets;
@@ -805,7 +816,7 @@ async function handlePushTest(env, me, body) {
   let expiredAny = false;
   const kept = [];
   for (const sub of subs) {
-    const r = await sendPushToSubscription(sub, payload, env, { dryRun, ttl: 300 });
+    const r = await sendPushToSubscription(sub, payload, env, { dryRun, ttl: 3600, urgency: 'high' });
     if (!dryRun && r.expired) { expiredAny = true; results.push(r); continue; }
     if (!dryRun) kept.push(sub);
     results.push(r);
@@ -816,6 +827,112 @@ async function handlePushTest(env, me, body) {
     else await kv.delete('oc:push:' + uid);
   }
   return { ok: true, dryRun, payload, results };
+}
+
+/* ---------- 친구 1:1 쪽지 (2026-12-30) ---------- */
+function cleanDmText(v) {
+  return String(v == null ? '' : v)
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
+    .replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, DM_MAX_LEN);
+}
+function dmPairKey(a, b) { return a < b ? `oc:dm:${a}|${b}` : `oc:dm:${b}|${a}`; }
+
+async function handleDmSend(env, meUser, body) {
+  const kv = env.PUSH_KV;
+  const uid = meUser.uid;
+  const toUid = String((body && body.toUid) || '').slice(0, 128);
+  const text = cleanDmText(body && body.text);
+  if (!toUid) throw pushHttpError(400, 'bad_request');
+  if (toUid === uid) throw pushHttpError(400, 'self');
+  if (!text) throw pushHttpError(400, 'empty_text');
+  const rel = await getRel(env, uid, toUid);
+  if (!rel || rel.status !== 'accepted') throw pushHttpError(403, 'not_friends');   // 서로 친구일 때만
+  const now = Date.now();
+  const key = dmPairKey(uid, toUid);
+  const doc = (await kvGetJson(kv, key)) || { messages: [] };
+  const messages = Array.isArray(doc.messages) ? doc.messages.slice() : [];
+  const msg = { id: 'm' + now.toString(36) + Math.random().toString(36).slice(2, 6), from: uid, to: toUid, text, at: now };
+  messages.push(msg);
+  await kvPutJson(kv, key, { messages: messages.slice(-DM_MAX_MESSAGES), updatedAt: now });
+  // 받는 친구의 안 읽은 개수 +1
+  const dmuKey = 'oc:dmu:' + toUid;
+  const dmu = (await kvGetJson(kv, dmuKey)) || { counts: {} };
+  if (!dmu.counts || typeof dmu.counts !== 'object') dmu.counts = {};
+  dmu.counts[uid] = Math.max(0, Math.floor(Number(dmu.counts[uid]) || 0)) + 1;
+  await kvPutJson(kv, dmuKey, { counts: dmu.counts, updatedAt: now });
+  // 받는 친구가 알림을 구독 중이면 잠금화면 쪽지 알림
+  let pushed = 0;
+  try {
+    const subDoc = await kvGetJson(kv, 'oc:push:' + toUid);
+    const subs = (subDoc && Array.isArray(subDoc.subs)) ? subDoc.subs : [];
+    if (subs.length) {
+      const nick = cleanNick(meUser.nick) || '친구';
+      const preview = text.replace(/\s+/g, ' ').slice(0, 80);
+      const payload = {
+        title: `💌 ${nick}님의 쪽지`,
+        body: preview,
+        url: `${PUSH_SITE_BASE}?dm=${encodeURIComponent(uid)}`,
+        tag: `dm:${uid}`,
+        dm: true, fromUid: uid, nick, text: preview, ts: now
+      };
+      const kept = []; let expiredAny = false;
+      for (const sub of subs.slice()) {
+        const r = await sendPushToSubscription(sub, payload, env, { ttl: 3600, urgency: 'high' });
+        if (r.ok) { pushed++; kept.push(sub); }
+        else if (r.expired) expiredAny = true;
+        else kept.push(sub);
+      }
+      if (expiredAny) {
+        if (kept.length) await kvPutJson(kv, 'oc:push:' + toUid, { subs: kept, updatedAt: Date.now() });
+        else await kv.delete('oc:push:' + toUid);
+      }
+    }
+  } catch (err) {}
+  return { ok: true, message: msg, pushed };
+}
+
+async function handleDmList(env, meUser, withUid) {
+  const kv = env.PUSH_KV;
+  const uid = meUser.uid;
+  const other = String(withUid || '').slice(0, 128);
+  if (!other) throw pushHttpError(400, 'bad_request');
+  const rel = await getRel(env, uid, other);
+  if (!rel || rel.status !== 'accepted') throw pushHttpError(403, 'not_friends');
+  const doc = (await kvGetJson(kv, dmPairKey(uid, other))) || { messages: [] };
+  const messages = (Array.isArray(doc.messages) ? doc.messages : [])
+    .filter(m => m && (m.from === uid || m.from === other))
+    .map(m => ({ id: String(m.id || ''), from: String(m.from), to: String(m.to), text: String(m.text || '').slice(0, DM_MAX_LEN), at: Number(m.at) || 0 }));
+  const otherUser = await kvGetJson(kv, 'oc:user:' + other);
+  // 읽음 처리 (안 읽은 개수가 있을 때만 KV 쓰기 — 무료 쓰기 한도 절약)
+  const dmuKey = 'oc:dmu:' + uid;
+  const dmu = (await kvGetJson(kv, dmuKey)) || { counts: {} };
+  if (dmu.counts && Number(dmu.counts[other]) > 0) {
+    dmu.counts[other] = 0;
+    await kvPutJson(kv, dmuKey, { counts: dmu.counts, updatedAt: Date.now() });
+  }
+  return { ok: true, serverTime: Date.now(), with: { uid: other, nick: (otherUser && otherUser.nick) || '친구' }, messages };
+}
+
+async function buildBadgePayload(env, meUser) {
+  const kv = env.PUSH_KV;
+  const uid = meUser.uid;
+  const idx = await getIdx(env, uid);
+  const incoming = [];
+  for (const f of idx.incoming) {
+    const rel = await getRel(env, uid, f);
+    if (!rel || rel.status !== 'pending' || rel.from !== f) continue;
+    const u = await kvGetJson(kv, 'oc:user:' + f);
+    incoming.push({ uid: f, nick: (u && u.nick) || '카페회원', code: (u && u.code) || '', at: Number(rel.createdAt) || 0 });
+  }
+  const dmu = (await kvGetJson(kv, 'oc:dmu:' + uid)) || {};
+  const counts = (dmu && dmu.counts && typeof dmu.counts === 'object') ? dmu.counts : {};
+  const byUid = {};
+  let unread = 0;
+  Object.keys(counts).forEach(k => {
+    const n = Math.max(0, Math.floor(Number(counts[k]) || 0));
+    if (n > 0) { byUid[k] = n; unread += n; }
+  });
+  return { ok: true, serverTime: Date.now(), incoming, unread, byUid, friendCount: (idx.friends || []).length };
 }
 
 /* ---------- 라우터 ---------- */
@@ -872,6 +989,24 @@ async function handlePush(request, env, cors, url) {
     if (path === '/push/friends' && request.method === 'GET') {
       const me = await ensureUserRecord(env, auth, cleanNick(request.headers.get('X-Cafe-Nick') || ''));
       return json(await buildFriendsPayload(env, me));
+    }
+    if (path === '/push/badge' && request.method === 'GET') {
+      const me = await ensureUserRecord(env, auth, cleanNick(request.headers.get('X-Cafe-Nick') || ''));
+      return json(await buildBadgePayload(env, me));
+    }
+    if (path === '/push/dm/send' && request.method === 'POST') {
+      const me = await ensureUserRecord(env, auth, cleanNick(body.nick) || cleanNick(request.headers.get('X-Cafe-Nick') || ''));
+      return json(await handleDmSend(env, me, body));
+    }
+    if (path === '/push/dm/list' && request.method === 'GET') {
+      const me = await ensureUserRecord(env, auth, '');
+      return json(await handleDmList(env, me, url.searchParams.get('with') || ''));
+    }
+    if (path === '/push/dm/unread' && request.method === 'GET') {
+      const me = await ensureUserRecord(env, auth, '');
+      const dmu = (await kvGetJson(env.PUSH_KV, 'oc:dmu:' + me.uid)) || {};
+      const counts = (dmu && dmu.counts && typeof dmu.counts === 'object') ? dmu.counts : {};
+      return json({ ok: true, counts });
     }
     if (path === '/push/presence' && request.method === 'POST') {
       const me = await ensureUserRecord(env, auth, cleanNick(body.nick));

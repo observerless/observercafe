@@ -42,6 +42,8 @@ function notificationFromPayload(data) {
       timestamp: Date.now(),
       data: {
         url,
+        dm: payload.dm === true,
+        text: String(payload.text || ''),
         fromUid: String(payload.fromUid || ''),
         nick: String(payload.nick || ''),
         sig: String(payload.sig || ''),
@@ -107,6 +109,16 @@ self.addEventListener('notificationclick', (event) => {
   const data = (event.notification && event.notification.data) || {};
   try { event.notification.close(); } catch (err) {}
   event.waitUntil(handleNotificationClick(data));
+});
+
+// 브라우저가 푸시 구독을 새로 발급했을 때(토큰 회전 등) — 열려 있는 앱에 알려 다시 등록하게 합니다.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    try {
+      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      clients.forEach((c) => { try { c.postMessage({ type: 'observercafe-push-resubscribe' }); } catch (err) {} });
+    } catch (err) {}
+  })());
 });
 
 // 앱(페이지)에서 보내는 메시지 — 알림 흐름을 직접 시험해 볼 때 사용합니다.

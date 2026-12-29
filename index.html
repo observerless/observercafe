@@ -3095,7 +3095,7 @@
     }
     .avc-tab:hover { background: #ffe9b8; }
     .avc-tab.is-active { background: var(--px-ink, #5b3b36); color: #fff6e4; border-color: var(--px-ink, #5b3b36); }
-    .avc-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 13px 15px 11px; }
+    .avc-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 13px 15px 11px; }
     .avc-cat-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .avc-cat-title b { font-family: 'Noto Serif KR', serif; font-size: 15px; color: #4a3225; }
     .avc-cat-title span { font-size: 10px; color: #8f7357; }
@@ -3118,7 +3118,7 @@
     .avc-dots { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
     .avc-dot { display: block; width: 6px; height: 6px; border: 1px solid #b99a70; background: transparent; }
     .avc-dot.is-on { background: #b8392f; border-color: #7a221f; }
-    .avc-item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 5px; margin-bottom: 6px; max-height: min(42vh, 300px); overflow-y: auto; overscroll-behavior: contain; padding: 3px 4px 3px 2px; border: 2px solid #e2cfae; background: #fbf1dd; scrollbar-width: thin; scrollbar-color: #c9a77d #f2e3c8; }
+    .avc-item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 5px; margin-bottom: 6px; max-height: min(38vh, 260px); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 3px 4px 3px 2px; border: 2px solid #e2cfae; background: #fbf1dd; scrollbar-width: thin; scrollbar-color: #c9a77d #f2e3c8; }
     .avc-grid-hint { margin: 0 2px 9px; font-size: 9.5px; color: #9a7d5f; letter-spacing: -.01em; }
     .avc-item-grid::-webkit-scrollbar { width: 8px; }
     .avc-item-grid::-webkit-scrollbar-thumb { background: #c9a77d; border: 2px solid #f2e3c8; }
@@ -3136,6 +3136,8 @@
     .avc-item-face img { width: 36px; height: 36px; border: 2px solid #e2cfae; background: #ffefc8; }
     .avc-item span { font-size: 8.5px; font-weight: 600; color: #6f5540; line-height: 1.15; text-align: center; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .avc-item.is-active span { color: #8a2a22; font-weight: 800; }
+    .avc-color-panel { margin-bottom: 9px; padding: 8px 9px 2px; border: 2px solid #e2cfae; background: #fbf1dd; }
+    .avc-color-panel .avc-color-head { margin-top: 0; }
     .avc-color-head { display: flex; align-items: baseline; gap: 8px; margin: 9px 0 6px; }
     .avc-color-head b { font-size: 12px; color: #4a3225; }
     .avc-color-head span { font-size: 9.5px; color: #9a7d5f; }
@@ -4609,49 +4611,100 @@
 .b1-bookshelf-hit:focus-visible { outline: none; }
 /* 2026-12-29: '추천 책장' 라벨 텍스트 제거 — 호버 시 은은한 테두리·밝기로만 인식 (aria-label 유지) */
 
-/* 추천 책장 팝업 모달 (따뜻한 크림·우드 톤) */
+/* 추천 책장 팝업 모달 — 1층 『觀察者』 서고처럼 어두운 나무 서가 + 책등 + 펼침 상세 (2026-12-30 개편) */
+.b1-shelf-modal { padding: 12px; }
 .b1-shelf-box {
-  width: min(880px, 100%); max-height: calc(100vh - 44px); overflow-y: auto;
-  display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; border-radius: 18px;
-  border: 2px solid #b98c56; background: linear-gradient(180deg, #fff8e8 0%, #f1dfc0 100%);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, .34), inset 0 0 0 2px #fffbf1;
-  font-family: 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; color: #3a2418;
-}
-.b1-shelf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 2px 2px 0 4px; }
-.b1-shelf-head-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.b1-shelf-kicker { font: 800 8.5px 'Inter', 'Noto Sans KR', sans-serif; letter-spacing: .18em; color: #a67627; }
-.b1-shelf-head b { font-size: 16px; font-weight: 800; color: #4a2b16; line-height: 1.25; }
-.b1-shelf-sub { margin: 0 2px; font-size: 11px; color: #7a5a3a; line-height: 1.5; }
-.b1-shelf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 2px; }
-.b1-shelf-book {
-  display: flex; align-items: stretch; gap: 8px; min-width: 0;
-  padding: 7px 9px 7px 7px; border-radius: 10px; border: 1.5px solid #d7b684; background: #fffbf2;
-  box-shadow: 0 2px 0 rgba(120, 80, 40, .16);
-}
-.b1-shelf-spine {
-  flex: none; width: 17px; border-radius: 4px 4px 5px 5px;
+  position: relative; width: min(940px, 100%); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 14px;
+  border: 1px solid rgba(255, 222, 170, .20);
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, .30) 0 3px, rgba(255, 255, 255, 0) 3px),
-    linear-gradient(180deg, var(--spine, #7a4734) 0%, var(--spine-d, #4a2d1c) 100%);
-  box-shadow: inset 0 0 0 1.5px rgba(58, 36, 24, .55), inset 0 -5px 0 rgba(0, 0, 0, .16), inset 0 4px 0 rgba(255, 236, 190, .38);
-  display: flex; align-items: center; justify-content: center;
+    radial-gradient(120% 70% at 50% -10%, rgba(255, 208, 144, .20), transparent 58%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 2px, transparent 2px 72px),
+    linear-gradient(180deg, #322013 0%, #21140c 48%, #150c07 100%);
+  color: #f6ead8; box-shadow: 0 20px 60px rgba(0,0,0,.6), inset 0 0 110px 24px rgba(0,0,0,.5);
+  font-family: 'Noto Sans KR', 'Gowun Dodum', 'Apple SD Gothic Neo', sans-serif;
 }
-.b1-shelf-spine span { writing-mode: vertical-rl; font: 800 8.5px 'Gowun Dodum', sans-serif; color: #fff3da; letter-spacing: .12em; text-shadow: 0 1px 0 rgba(0, 0, 0, .38); }
-.b1-shelf-copy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.b1-shelf-book-title { font-size: 12.5px; font-weight: 800; color: #3a2418; line-height: 1.3; word-break: keep-all; }
-.b1-shelf-book-author { font-size: 10px; font-weight: 700; color: #9a7440; }
-.b1-shelf-book-author:empty { display: none; }
-.b1-shelf-book-note { margin: 2px 0 0; font-size: 10.5px; font-weight: 500; color: #6b4a2c; line-height: 1.45; word-break: keep-all; }
-.b1-shelf-foot { margin: 2px 2px 0; font-size: 10px; font-weight: 700; color: #8a6a48; text-align: right; }
+.b1-shelf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 13px 16px 9px; border-bottom: 1px solid rgba(255, 222, 170, .16); background: linear-gradient(180deg, rgba(20,12,7,.55), rgba(20,12,7,0)); }
+.b1-shelf-head-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.b1-shelf-mast { font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; font-size: 21px; font-weight: 900; letter-spacing: .02em; color: #fbf1de; line-height: 1.15; }
+.b1-shelf-kicker { font: 800 8.5px 'Inter', 'Noto Sans KR', sans-serif; letter-spacing: .2em; color: #cba877; }
+.b1-shelf-head b { font-size: 15px; font-weight: 800; color: #f6ead8; line-height: 1.25; }
+.b1-shelf-sub { margin: 0; padding: 8px 18px 0 27px; font-size: 11px; color: rgba(246,234,216,.66); line-height: 1.5; word-break: keep-all; position: relative; }
+.b1-shelf-sub::before { content: ''; position: absolute; left: 15px; top: 15px; width: 5px; height: 5px; border-radius: 50%; background: #e2b064; box-shadow: 0 0 8px #e2b064; }
+.b1-shelf-close { flex: 0 0 auto; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,225,180,.3); border-radius: 50%; background: rgba(255,240,215,.08); color: #f6ead8; font-size: 14px; cursor: pointer; }
+.b1-shelf-close:hover { background: rgba(255,235,205,.22); }
+.b1-shelf-scroll { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 8px 12px 18px; overscroll-behavior: contain; }
+.b1-shelf-row { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 4px; box-sizing: border-box; }
+.b1-shelf-books { display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding: 26px 8px 0; min-height: 204px; }
+.b1-shelf-plank { height: 11px; margin: 0 -4px 14px; border-radius: 2px; background: linear-gradient(180deg, #bd8354 0%, #915e37 38%, #5b3820 100%); box-shadow: 0 6px 12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,224,178,.4); }
+.b1-mag {
+  --w: 52px; --h: 190px; position: relative; flex: 0 0 auto; width: var(--w); height: calc(var(--h) * var(--hb, 1));
+  display: flex; flex-direction: column; align-items: center; gap: 1.5px; padding: 13px 3px 11px;
+  border: 0; border-radius: 4px 5px 3px 3px; cursor: pointer; text-align: center; color: #fff6e4;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.10) 9%, rgba(255,255,255,0) 26%, rgba(0,0,0,.04) 52%, rgba(0,0,0,.20) 82%, rgba(0,0,0,.42) 100%),
+    linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 11%, rgba(0,0,0,0) 86%, rgba(0,0,0,.28) 100%),
+    var(--spine, #3b251a);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 1px 0 0 rgba(255,255,255,.08), inset -1px 0 0 rgba(0,0,0,.35), 3px 5px 10px rgba(0,0,0,.48);
+  transform-origin: bottom center; transition: transform .18s cubic-bezier(.2,.7,.2,1), box-shadow .18s ease, filter .18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.b1-mag::before, .b1-mag::after { content: ''; position: absolute; left: 1px; right: 1px; height: 7px; pointer-events: none; z-index: 2; background: repeating-linear-gradient(90deg, var(--foil, #e8c07a) 0 3px, transparent 3px 6px), var(--deep, #1c120c); }
+.b1-mag::before { top: 0; border-radius: 3px 4px 0 0; border-bottom: 1px solid rgba(0,0,0,.4); box-shadow: 0 1px 0 rgba(255,255,255,.12); }
+.b1-mag::after { bottom: 0; border-radius: 0 0 2px 2px; border-top: 1px solid rgba(0,0,0,.4); box-shadow: 0 -1px 0 rgba(255,255,255,.10); }
+.b1-mag:hover, .b1-mag:focus-visible { transform: translateY(-10px) rotate(-1.2deg); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 3px 14px 20px rgba(0,0,0,.55), 0 0 16px rgba(255,206,110,.3); filter: brightness(1.1); z-index: 3; outline: none; }
+.b1-mag.is-active { transform: translateY(-12px); box-shadow: 0 0 0 2px #ffe0a3, 3px 14px 20px rgba(0,0,0,.55); z-index: 4; }
+.b1-mag-frame { position: absolute; inset: 10px 3px; border: 1px solid var(--foil, #e8c07a); opacity: .42; pointer-events: none; border-radius: 1px; }
+.b1-mag-mast { position: relative; z-index: 1; font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; font-size: 7px; font-weight: 800; letter-spacing: .1em; line-height: 1; color: var(--foil, #e8c07a); padding-top: 4px; }
+.b1-mag-no { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-top: 2px; border-radius: 50%; border: 1.5px solid var(--foil, #e8c07a); background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.26), rgba(0,0,0,.22) 68%, rgba(0,0,0,.34)); color: var(--foil, #e8c07a); font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 900; line-height: 1; }
+.b1-mag-orn { position: relative; z-index: 1; font-size: 6px; line-height: 1; color: var(--foil, #e8c07a); margin-top: 1px; }
+.b1-mag-title { position: relative; z-index: 1; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap; overflow: hidden; font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; font-size: var(--tfs, 10px); font-weight: 700; letter-spacing: .04em; line-height: 1.04; padding: 4px 0 2px; color: #fff6e4; text-shadow: 0 1px 0 rgba(0,0,0,.32); }
+.b1-mag-author { position: relative; z-index: 1; font-size: 6px; font-weight: 700; color: #f6ead8; opacity: .82; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-bottom: 3px; }
+.b1-shelf-foot { max-width: 860px; margin: 4px auto 0; padding: 10px 8px 0; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font: 700 10px 'Inter', 'Noto Sans KR', sans-serif; letter-spacing: .04em; color: rgba(246,234,216,.55); border-top: 1px solid rgba(255,222,170,.12); }
+.b1-shelf-foot b { color: #e2b064; font-weight: 800; }
+
+/* 펼친 책 상세 카드 */
+.b1-book-detail { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(10, 6, 3, .62); backdrop-filter: blur(2px); }
+.b1-book-detail.hidden { display: none !important; }
+.b1-book-spread { position: relative; width: min(640px, 100%); max-height: calc(100dvh - 60px); overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: 150px minmax(0, 1fr); background: #fbf3e2; color: #3a2418; border-radius: 10px; box-shadow: 0 18px 48px rgba(0,0,0,.6); border: 2px solid #6b4426; }
+.b1-book-spread::before { content: ''; position: absolute; left: 150px; top: 0; bottom: 0; width: 10px; transform: translateX(-5px); background: linear-gradient(90deg, rgba(90,60,30,.28), rgba(255,255,255,.35) 45%, rgba(90,60,30,.22)); pointer-events: none; }
+.b1-book-cover { position: relative; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: #fff6e4; border-radius: 8px 0 0 8px; background: linear-gradient(160deg, rgba(255,255,255,.16), transparent 42%), linear-gradient(180deg, var(--spine, #7a3b2e), var(--deep, #4a2018)); overflow: hidden; }
+.b1-book-cover::before { content: ''; position: absolute; inset: 8px; border: 1.5px solid rgba(232,192,122,.6); border-radius: 3px; pointer-events: none; }
+.b1-book-cover-no { font: 900 12px 'Inter', sans-serif; letter-spacing: .12em; color: #ffe2a8; }
+.b1-book-cover-title { font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; font-size: 16px; font-weight: 900; line-height: 1.35; word-break: keep-all; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.b1-book-cover-author { font-size: 10px; font-weight: 700; color: #ffe2a8; opacity: .9; }
+.b1-book-copy { padding: 18px 18px 14px 20px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.b1-book-kicker { font: 800 8.5px 'Inter', 'Noto Sans KR', sans-serif; letter-spacing: .18em; color: #a67627; }
+.b1-book-title { margin: 0; font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; font-size: 20px; font-weight: 900; color: #3a2418; line-height: 1.3; word-break: keep-all; }
+.b1-book-author { margin: 0; font-size: 12px; font-weight: 700; color: #9a7440; }
+.b1-book-note { margin: 6px 0 0; padding: 10px 12px; border-radius: 8px; background: #fffaf0; border: 1px dashed #d9c3a0; font-size: 13px; line-height: 1.7; color: #5b3b26; word-break: keep-all; }
+.b1-book-note b { display: block; font-size: 9.5px; letter-spacing: .1em; color: #a67627; margin-bottom: 3px; font-family: 'Inter', 'Noto Sans KR', sans-serif; }
+.b1-book-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+.b1-book-btn { border: 1.5px solid #8a5f38; background: #fffaf0; color: #4a2b16; border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.b1-book-btn.primary { background: #8a5f38; color: #fff6e4; }
 @media (max-width: 767px) {
   .b1-bookshelf-hit { left: 57.5%; top: 20%; width: 20%; height: 32.5%; }
 }
 @media (max-width: 700px) {
-  .b1-shelf-box { padding: 10px; gap: 7px; max-height: calc(100vh - 28px); }
-  .b1-shelf-grid { grid-template-columns: 1fr; gap: 6px; }
-  .b1-shelf-head b { font-size: 14px; }
-  .b1-shelf-book-title { font-size: 12px; }
-  .b1-shelf-book-note { font-size: 10px; }
+  .b1-shelf-modal { padding: 8px; }
+  .b1-shelf-head { padding: 10px 12px 8px; }
+  .b1-shelf-mast { font-size: 18px; }
+  .b1-shelf-head b { font-size: 13.5px; }
+  .b1-shelf-sub { font-size: 10px; padding: 6px 12px 0 24px; }
+  .b1-shelf-scroll { padding: 4px 6px 12px; }
+  .b1-shelf-books { gap: 5px; padding: 22px 2px 0; min-height: 180px; }
+  .b1-mag { --w: 40px; --h: 164px; padding: 11px 2px 9px; }
+  .b1-mag-mast { font-size: 6px; }
+  .b1-mag-no { width: 22px; height: 22px; font-size: 13px; }
+  .b1-mag-title { font-size: calc(var(--tfs, 10px) - 1.2px); letter-spacing: .02em; }
+  .b1-mag-author { display: none; }
+  .b1-book-spread { grid-template-columns: 104px minmax(0, 1fr); }
+  .b1-book-spread::before { left: 104px; }
+  .b1-book-cover { padding: 12px 8px; }
+  .b1-book-cover-title { font-size: 13px; }
+  .b1-book-copy { padding: 14px 12px 12px 14px; }
+  .b1-book-title { font-size: 16.5px; }
+  .b1-book-note { font-size: 12px; }
 }
 
   </style>
@@ -5250,6 +5303,7 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
             </div>
             <button id="btn-open-avatar-customizer" class="px-3 py-1.5 rounded-xl text-xs font-semibold border shrink-0" style="border-color:var(--accent);background:var(--accent-soft);color:var(--accent);">🎨 캐릭터 꾸미기</button>
             <button id="btn-open-profile-modal" class="px-3 py-1.5 rounded-xl text-xs font-semibold border shrink-0" style="border-color:var(--border-strong);background:var(--bg-hover);">🖼️ 캐릭터 · 사진 설정</button>
+            <button id="btn-cafe-logout" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border shrink-0 hidden" style="border-color:var(--border-strong);background:var(--bg-hover);color:var(--text-secondary);" data-label="🚪 로그아웃" aria-label="로그아웃"><span class="logout-label">🚪 로그아웃</span></button>
           </div>
         </div>
 
@@ -5686,19 +5740,23 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
                 </div>
               </div>
 
-              <!-- 📚 난로 옆 벽면 추천 책장 팝업 (17권) -->
+              <!-- 📚 난로 옆 벽면 추천 책장 팝업 (17권) — 1층 『觀察者』 서고처럼 나무 서가 + 책등 + 펼침 상세 -->
               <div id="b1-bookshelf-modal" class="b1-coupon-modal b1-shelf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="b1-shelf-title">
                 <div class="b1-shelf-box">
                   <div class="b1-shelf-head">
                     <div class="b1-shelf-head-copy">
+                      <span class="b1-shelf-mast">더 루스트</span>
                       <span class="b1-shelf-kicker">B1 · THE ROOST · RECOMMENDED SHELF</span>
                       <b id="b1-shelf-title">📚 난로 옆 추천 책장</b>
                     </div>
-                    <button type="button" id="b1-bookshelf-close" class="b1-coupon-close" aria-label="추천 책장 닫기">✕</button>
+                    <button type="button" id="b1-bookshelf-close" class="b1-shelf-close" aria-label="추천 책장 닫기">✕</button>
                   </div>
-                  <p class="b1-shelf-sub">타닥타닥 난로 곁, 밤에 한 권씩 꺼내 읽고 싶은 17권 — 책등을 따라 한 줄 감상이 놓여 있어요.</p>
-                  <div class="b1-shelf-grid" id="b1-shelf-grid"></div>
-                  <div class="b1-shelf-foot" id="b1-shelf-foot">총 17권 · B1 더 루스트 추천 책장</div>
+                  <p class="b1-shelf-sub" id="b1-shelf-sub">책등을 누르면 책 한 권이 꺼내져, 제목·지은이·한 줄 감상을 펼쳐 보여 줍니다.</p>
+                  <div class="b1-shelf-scroll" id="b1-shelf-scroll">
+                    <div id="b1-shelf-grid" class="b1-shelf-rows"></div>
+                    <div class="b1-shelf-foot" id="b1-shelf-foot"><span>더 루스트 <b>THE ROOST</b> · 난로 옆 추천 책장</span><span>총 17권</span></div>
+                  </div>
+                  <div id="b1-book-detail" class="b1-book-detail hidden" role="dialog" aria-modal="true" aria-labelledby="b1-book-title"></div>
                 </div>
               </div>
             </div>
@@ -5861,6 +5919,7 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
           <span id="desk-live" class="desk-live"><i></i><span id="desk-live-text">실시간 연결 중</span></span>
           <div class="desk-studio-actions">
             <button type="button" id="desk-draw-toggle" class="desk-action" title="펜으로 그림 그리기">✏️ 그리기</button>
+            <button type="button" id="desk-clear-all" class="desk-action" title="이 책상의 필담(글·그림)을 모두 지우기">🧹 전체 지우기</button>
             <button type="button" id="desk-bg-btn" class="desk-action" title="종이 뒤에 사진이나 영상을 깔기">🖼️ 배경</button>
             <button type="button" id="desk-bg-reset" class="desk-action" title="종이 배경을 기본으로 되돌리기">배경 초기화</button>
             <button type="button" id="desk-download-txt" class="desk-action" title="텍스트 파일로 저장">TXT</button>
@@ -6462,6 +6521,11 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
           <span class="cafe-settings-copy"><b>캐릭터 · 사진 · 프로필 설정</b><small>사진 첨부 · 닉네임 · 상태 메시지</small></span>
           <span class="cafe-settings-arrow" aria-hidden="true">›</span>
         </button>
+        <button type="button" id="cafe-settings-logout" class="cafe-settings-item hidden" data-label="🚪 로그아웃">
+          <span class="cafe-settings-ico" aria-hidden="true">🚪</span>
+          <span class="cafe-settings-copy"><b class="cafe-settings-logout-label">로그아웃</b><small>이 기기를 비회원 상태로 돌리기</small></span>
+          <span class="cafe-settings-arrow" aria-hidden="true">›</span>
+        </button>
       </div>
       <p class="mt-3 text-[10px] leading-relaxed" style="color:var(--text-muted);">닉네임과 상태 메시지, 캐릭터 사진은 여기서 바꿀 수 있어요.</p>
     </div>
@@ -6784,6 +6848,57 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
     .fr-sound-toggle input { accent-color: var(--accent); width: 15px; height: 15px; }
     .fr-push-note { margin: 0; font-size: 10px; line-height: 1.55; color: var(--text-muted); word-break: keep-all; }
 
+    .fr-btn-dm { border-color: #c98a4a; background: #fff3d9; color: #7a4a1e; display: inline-flex; align-items: center; gap: 3px; }
+    .fr-btn-dm:hover { background: #ffe8c2; }
+    .fr-btn-dm.has-unread { border-color: #b8392f; background: #fde9d9; color: #9a2a20; }
+    .fr-dm-n { font-style: normal; display: inline-block; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px; background: #b8392f; color: #fff8ee; font: 800 9px/15px 'Inter', system-ui, sans-serif; text-align: center; }
+    .fr-push-diag { margin: 0; font-size: 10px; line-height: 1.55; color: #7a5a3a; background: #fbf1dd; border: 1px dashed #d9c3a0; border-radius: 9px; padding: 5px 8px; word-break: keep-all; font-weight: 700; }
+
+    /* ===================== 친구 1:1 쪽지 모달 (2026-12-30) ===================== */
+    #modal-dm { z-index: 2670; }
+    .dm-card {
+      width: min(520px, calc(100vw - 16px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
+      display: flex; flex-direction: column; overflow: hidden;
+      background: #fff8e8; color: #3d2413; border: 3px solid #5b3b36; border-radius: 18px;
+      box-shadow: 0 8px 0 rgba(58,34,20,.25), 0 30px 80px -20px rgba(0,0,0,.55);
+    }
+    .dm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px 9px; background: linear-gradient(180deg, #b98c56, #8a5f38); color: #fff8e8; border-bottom: 3px solid #5b3b36; }
+    .dm-head-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .dm-kicker { font: 800 8.5px 'Inter', sans-serif; letter-spacing: .18em; color: #ffe2b0; }
+    .dm-title { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: #fff8e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dm-sub { font-size: 10px; color: #f3ddb8; line-height: 1.4; word-break: keep-all; }
+    .dm-close { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 10px; border: 2px solid #5b3b36; background: #fff8e8; color: #5b3b36; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .dm-close:hover { background: #ffe9b8; }
+    .dm-messages {
+      flex: 1 1 auto; min-height: 200px; max-height: min(52vh, 430px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+      background-color: #fff8e8;
+      background-image: repeating-linear-gradient(180deg, transparent 0 27px, #f1e6cc 27px 28px);
+      background-attachment: local;
+    }
+    .dm-empty { margin: auto; padding: 24px 10px; text-align: center; font-size: 12px; color: #8a6a4a; line-height: 1.7; word-break: keep-all; }
+    .dm-day { align-self: center; padding: 2px 9px; border-radius: 999px; background: #e9d6b4; color: #6b4a2c; font: 800 9.5px 'Inter', 'Noto Sans KR', sans-serif; }
+    .dm-msg { display: flex; flex-direction: column; gap: 2px; max-width: 86%; }
+    .dm-msg .dm-bubble { padding: 7px 11px; border-radius: 13px 13px 13px 4px; background: #fff; border: 1.5px solid #d9c3a0; color: #3d2413; font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .dm-msg .dm-meta { font-size: 9px; color: #9a7d5f; font-weight: 700; }
+    .dm-msg.mine { align-self: flex-end; align-items: flex-end; }
+    .dm-msg.mine .dm-bubble { background: #b8392f; border-color: #8f2a22; color: #fff8e8; border-radius: 13px 13px 4px 13px; }
+    .dm-form { display: flex; align-items: flex-end; gap: 6px; padding: 8px 10px; border-top: 2px dashed #d9c3a0; background: #f8ecd6; }
+    .dm-form textarea { flex: 1 1 auto; min-width: 0; min-height: 38px; max-height: 96px; resize: vertical; border: 1.5px solid #c9a26a; border-radius: 11px; background: #fffdf6; color: #3d2413; padding: 8px 10px; font: 600 13px/1.45 'Noto Sans KR', sans-serif; outline: none; }
+    .dm-form textarea:focus { border-color: #b8392f; }
+    .dm-form button { flex: 0 0 auto; border: 2px solid #7d221b; background: linear-gradient(180deg, #c8402f, #a02e24); color: #fff8e8; border-radius: 11px; padding: 9px 14px; font: 800 12.5px/1.1 'Noto Sans KR', sans-serif; cursor: pointer; box-shadow: 0 2px 0 #5b3b36; }
+    .dm-form button:disabled { opacity: .55; cursor: progress; }
+    .dm-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 12px 7px; background: #f8ecd6; font-size: 10px; color: #8a6a4a; font-weight: 700; }
+    #dm-msg:empty { display: none; }
+    #dm-msg.is-ok { color: #2f6b45; }
+    #dm-msg.is-err { color: #b23a2f; }
+    @media (max-width: 520px) {
+      .dm-card { width: calc(100vw - 10px); max-height: calc(100dvh - 14px); border-radius: 14px; }
+      .dm-title { font-size: 15.5px; }
+      .dm-messages { max-height: 54vh; }
+      .dm-form button { padding: 9px 12px; }
+    }
+
     /* 상단 토스트 배너 (친구 입장·착석) */
     #friends-toast-layer { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 2950; width: min(440px, calc(100vw - 14px)); display: flex; flex-direction: column; align-items: stretch; gap: 7px; pointer-events: none; }
     .fr-toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 10px 10px 11px; border-radius: 16px; border: 1.5px solid var(--accent); background: var(--bg-surface-solid); color: var(--text-primary); box-shadow: 0 16px 36px -10px rgba(40,24,16,.45); cursor: pointer; animation: frToastIn .3s cubic-bezier(.2,.9,.3,1.2); transition: opacity .25s ease, transform .25s ease; }
@@ -6869,6 +6984,7 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
           <div class="fr-block fr-push-block">
             <span class="fr-block-label">잠금화면 · 상태 표시줄 알림</span>
             <p id="friends-push-status" class="fr-push-status">이 기기의 알림 상태를 확인하는 중…</p>
+            <p id="friends-push-diag" class="fr-push-diag" aria-live="polite"></p>
             <div id="friends-ios-guide" class="fr-ios-guide hidden">
               <strong>📱 아이폰은 ‘공유 → 홈 화면에 추가’로 연 서재 앱에서만 잠금화면 알림이 와요</strong>
               <ol>
@@ -6878,6 +6994,7 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
               </ol>
               <small>iOS 16.4 이상 Safari에서 지원돼요. 홈 화면 앱은 저장 공간이 따로라 처음 한 번 로그인이 필요할 수 있어요.</small>
             </div>
+            <p class="fr-push-note" id="friends-android-note">안드로이드 갤럭시 탭·폰은 <b>Chrome 또는 삼성 인터넷</b>에서 아래 <b>이 기기에서 알림 받기</b>를 누르고, 알림 권한을 <b>허용</b>해 주세요. 홈 화면에 추가한 앱이 더 안정적이에요.</p>
             <div class="fr-push-actions">
               <button type="button" id="friends-push-enable" class="fr-btn fr-btn-primary">🔔 이 기기에서 알림 받기</button>
               <button type="button" id="friends-push-test" class="fr-btn hidden">테스트 알림 보내기</button>
@@ -7096,6 +7213,26 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
   <!-- 친구 입장·착석 토스트 배너 (화면 상단) -->
   <div id="friends-toast-layer" aria-live="polite"></div>
 
+  <!-- 2026-12-30: 친구 1:1 쪽지 모달 (벽난로 옛 종이·우드 톤) -->
+  <div id="modal-dm" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] items-center justify-center hidden" style="z-index:2670;">
+    <div class="dm-card" role="dialog" aria-modal="true" aria-labelledby="dm-title">
+      <div class="dm-head">
+        <div class="dm-head-copy">
+          <span class="dm-kicker">💌 FRIEND NOTE · 1:1</span>
+          <strong id="dm-title" class="dm-title">💌 친구 쪽지</strong>
+          <small id="dm-sub" class="dm-sub">서로 친구인 사이에서만 오가는 1:1 쪽지예요</small>
+        </div>
+        <button id="dm-close" type="button" class="dm-close" aria-label="쪽지 창 닫기">✕</button>
+      </div>
+      <div id="dm-messages" class="dm-messages" aria-live="polite"></div>
+      <form id="dm-form" class="dm-form" autocomplete="off">
+        <textarea id="dm-input" maxlength="300" rows="1" placeholder="쪽지를 적어 보내세요…" aria-label="쪽지 내용"></textarea>
+        <button type="submit" id="dm-send">보내기</button>
+      </form>
+      <div class="dm-foot"><span id="dm-count">0 / 300</span><span id="dm-msg" role="status"></span></div>
+    </div>
+  </div>
+
   <!-- ========================================================================
        Firebase 프로젝트 설정 (observercafe · Spark 무료 플랜)
        - 웹 API 키는 브라우저에 공개되는 식별자이며, 실제 접근은 Firestore 보안 규칙과
@@ -7150,8 +7287,8 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
        ======================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, EmailAuthProvider, linkWithCredential, setPersistence, browserLocalPersistence, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, deleteField, collection, getDocs, getDocsFromServer, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged, signInAnonymously, signInWithCustomToken, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, EmailAuthProvider, linkWithCredential, setPersistence, browserLocalPersistence, indexedDBLocalPersistence, browserSessionPersistence, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, deleteField, collection, getDocs, getDocsFromServer, onSnapshot, query, orderBy, limit, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     /* ========================================================================
        1. 기본 폰트 & 초기 상태 (스튜디오 + 2층 카페 평면도 · 60석)
@@ -7374,18 +7511,40 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
     let serverReady = false;
     let firebaseAuthRetryDelay = 5000;      // 인증 재시도 간격(지수 backoff)
     let firebaseNextAuthAttempt = 0;
+    let fbLoginPending = false;             // 기기에 저장된 로그인 세션을 확인하는 중 (익명 로그인으로 덮어쓰지 않음)
+
+    // 기기에 저장된 '로그인 세션' 흔적이 있는지 — 느린 모바일에서 복원이 늦어도 익명 로그인으로 덮어쓰지 않기 위함
+    function fbHasStoredSessionHint() {
+      try {
+        if (localStorage.getItem('seojae.signedOut') === '1') return false;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i) || '';
+          if (k.indexOf('firebase:authUser:') === 0) return true;
+        }
+        if (localStorage.getItem('seojae.lastEmail')) return true;
+      } catch (err) {}
+      return false;
+    }
+
+    // 로그인 상태를 이 브라우저에 확실히 남깁니다. (새로고침·탭 닫았다 열어도 자동 로그인)
+    // 모바일(iOS Safari·홈 화면 PWA·Android Chrome·갤럭시 탭)에서도 유지되도록
+    // browserLocalPersistence → indexedDBLocalPersistence → browserSessionPersistence 순서로 시도합니다.
+    async function fbApplyPersistence(auth) {
+      const chain = [browserLocalPersistence, indexedDBLocalPersistence, browserSessionPersistence];
+      for (const p of chain) {
+        if (!p) continue;
+        try { await setPersistence(auth, p); return true; }
+        catch (err) { console.warn('로그인 유지 설정 실패, 다음 저장소 시도:', err); }
+      }
+      return false;
+    }
 
     // 저장된 로그인 세션이 복원될 때까지 기다립니다. (없으면 null)
-    // - 브라우저를 닫았다 열어도 이메일 계정이 그대로 유지되도록, 복원이 끝나기 전에
-    //   signInAnonymously()를 먼저 부르지 않습니다. (예전에는 2.5초만 기다려서
-    //   느린 모바일에서 복원이 늦으면 게스트 로그인이 계정 세션을 덮어써 로그인이 풀렸습니다)
+    // - authStateReady가 모바일에서 오래 걸려도(느린 IndexedDB·네트워크) 끊지 않고,
+    //   저장된 세션 흔적이 있으면 익명 로그인으로 덮지 않습니다.
     async function fbRestoredUser(auth) {
       if (!auth) return null;
-      try {
-        if (typeof auth.authStateReady === 'function') await auth.authStateReady();
-      } catch (err) { /* 아래 onAuthStateChanged로 한 번 더 확인합니다 */ }
-      if (auth.currentUser) return auth.currentUser;
-      return await new Promise(resolve => {
+      const waitForAuthState = () => new Promise(resolve => {
         let settled = false;
         let unsub = null;
         const finish = (user) => {
@@ -7397,9 +7556,20 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
         try {
           unsub = onAuthStateChanged(auth, user => finish(user), () => finish(null));
         } catch (err) { finish(null); return; }
-        // 저장된 세션이 정말 없을 때만 게스트로 시작합니다. (넉넉히 기다려 계정 세션을 지키는 쪽을 택함)
-        setTimeout(() => finish(null), 8000);
+        setTimeout(() => finish(auth.currentUser || null), 7000);
       });
+      try {
+        if (typeof auth.authStateReady === 'function') {
+          await Promise.race([
+            Promise.resolve(auth.authStateReady()).catch(() => null),
+            new Promise(resolve => setTimeout(resolve, 7000))
+          ]);
+        }
+      } catch (err) { /* 아래 onAuthStateChanged로 한 번 더 확인합니다 */ }
+      if (auth.currentUser) return auth.currentUser;
+      const fromListener = await waitForAuthState();
+      if (fromListener) return fromListener;
+      return auth.currentUser || null;
     }
 
     async function initFirebaseServer() {
@@ -7423,15 +7593,27 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
         fbAuth = fbAuth || getAuth(app);
 
         // 로그인 상태를 이 브라우저에 확실히 남깁니다. (새로고침·탭 닫았다 열어도 자동 로그인)
-        // ※ 어떤 로그인(signIn*)보다 먼저 적용해야 합니다.
-        try { await setPersistence(fbAuth, browserLocalPersistence); }
-        catch (err) { console.warn('로그인 유지 설정 실패:', err); }
+        // ※ 어떤 로그인(signIn*)보다 먼저 적용해야 합니다. 모바일은 저장소를 바꿔 가며 시도합니다.
+        await fbApplyPersistence(fbAuth);
 
         // 이 브라우저에 남아 있는 로그인 세션(이메일 계정/익명)을 먼저 확인합니다.
         // 세션이 있으면 익명 로그인으로 덮지 않고 그 계정으로 이어갑니다.
+        const wasMemberBefore = accountIsMember();
         const restored = await fbRestoredUser(fbAuth);
         if (restored) {
           fbUser = restored;
+        } else if (fbHasStoredSessionHint() && !fbAuth.currentUser) {
+          // 기기에 저장된 로그인 흔적이 있는데 아직 복원이 끝나지 않았습니다.
+          // (예전에는 여기서 바로 signInAnonymously를 불러 모바일에서 회원 세션을 덮어썼습니다)
+          // 익명 로그인을 보내지 않고 잠시 뒤 다시 복원을 시도합니다.
+          fbLoginPending = true;
+          window.__seojaeAuthPending = true;
+          serverReady = false;
+          window.__seojaeServerReady = false;
+          firebaseNextAuthAttempt = 0;
+          console.info('[observercafe] 저장된 로그인 세션을 확인하는 중입니다. 잠시 뒤 다시 시도합니다.');
+          setTimeout(() => { try { tryInitFirebaseServer(); } catch (err) {} }, 2500);
+          return false;
         } else if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(fbAuth, __initial_auth_token);
           fbUser = cred.user;
@@ -7439,11 +7621,18 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
           const cred = await signInAnonymously(fbAuth);
           fbUser = cred.user;
         }
+        fbLoginPending = false;
+        window.__seojaeAuthPending = false;
         serverReady = Boolean(fbUser && fbDb);
         if (serverReady) {
           console.info(`[observercafe] Firebase 연결됨 · project=${config.projectId} · uid=${fbUser.uid}`);
           window.__seojaeFirebaseUid = fbUser.uid;
           window.__seojaeServerReady = true;
+          // 부팅이 이미 끝난 뒤(느린 모바일에서 복원 재시도로) 회원 세션이 뒤늦게 확인되면 화면에도 반영합니다.
+          if (bootServerPhaseSettled && !wasMemberBefore && accountIsMember()) {
+            try { renderAccountUI(); } catch (err) {}
+            setTimeout(() => { try { onLateMemberRestore(); } catch (err) {} }, 30);
+          }
         }
         return serverReady;
       } catch (err) {
@@ -15300,6 +15489,8 @@ const AV_HAIR_BEHIND = {};
           `<div class="avc-swatches" role="group" aria-label="${meta.colorLabel}">${sw}</div>` +
           `<div class="avc-color-row"><span>직접 고르기</span><input type="color" id="avc-color-input" value="${avcDraft[meta.colorField]}" aria-label="${meta.colorLabel} 직접 고르기" /><span class="avc-color-code">${escapeHtml(avcDraft[meta.colorField])}</span></div>`;
       }
+      // 색상 팔레트(머리색·눈동자·옷 색)는 항목 격자보다 위에 둡니다.
+      // (예전에는 50종 헤어 격자 아래에 있어, 태블릿·안드로이드에서 안쪽 스크롤에 가려져 머리색 영역이 보이지 않았습니다)
       panel.innerHTML =
         `<div class="avc-cat-title"><b>${meta.title}</b><span>${meta.hint}</span></div>` +
         `<div class="avc-selector">` +
@@ -15307,9 +15498,9 @@ const AV_HAIR_BEHIND = {};
           `<div class="avc-sel-info"><span class="avc-sel-count">${cur + 1} / ${total}</span><strong class="avc-sel-name">${escapeHtml(meta.list[cur].name)}</strong><div class="avc-dots">${dots}</div></div>` +
           `<button type="button" class="avc-arrow" data-avc-step="1" aria-label="다음 ${meta.title}">▶</button>` +
         `</div>` +
+        (colorsHtml ? `<div class="avc-color-panel">${colorsHtml}</div>` : '') +
         `<div class="avc-item-grid" role="group" aria-label="${meta.title} 선택">${thumbs}</div>` +
-        (total > 8 ? `<div class="avc-grid-hint">항목이 많아요 — 격자를 위아래로 넘기거나 ◀ ▶ 로 넘겨 보세요.</div>` : '') +
-        colorsHtml;
+        (total > 8 ? `<div class="avc-grid-hint">항목이 많아요 — 격자를 위아래로 넘기거나 ◀ ▶ 로 넘겨 보세요.</div>` : '');
       // 고른 항목이 격자 스크롤 밖에 있으면 보이도록 살짝 맞춰 줍니다 (페이지 스크롤은 건드리지 않음).
       const gridEl = panel.querySelector('.avc-item-grid');
       const actEl = gridEl && gridEl.querySelector('.avc-item.is-active');
@@ -18772,6 +18963,13 @@ const AV_HAIR_BEHIND = {};
       lastInput: 0,
       lastRemoteAt: 0,
       remoteBy: '',
+      baseText: '',        // 마지막으로 서버와 맞춘 필담 텍스트 (새로 쓴 부분만 골라내는 기준)
+      baseTitle: '',
+      baseDraw: '',        // 마지막으로 서버와 맞춘 그림 (새로 그린 것만 겹쳐 쌓기 위한 기준)
+      lastLoadedDraw: '',
+      pendingDelta: '',    // 아직 서버에 올라가지 않은 '내가 새로 쓴 부분' — 원격 반영이 편집기를 잠시 덮어도 잃지 않게
+      saving: false,
+      pendingSave: false,
       drawMode: false,
       tool: 'pen',          // 'pen' | 'eraser'
       dirty: false,
@@ -18802,6 +19000,11 @@ const AV_HAIR_BEHIND = {};
       deskStudio.rev = 0;
       deskStudio.remoteBy = '';
       deskStudio.lastInput = 0;
+      deskStudio.baseText = '';
+      deskStudio.baseTitle = '';
+      deskStudio.baseDraw = '';
+      deskStudio.lastLoadedDraw = '';
+      deskStudio.pendingDelta = '';
       deskEl('desk-studio-name').textContent = def.name;
       deskEl('desk-title').value = '';
       deskEl('desk-editor').innerText = '';
@@ -18816,7 +19019,21 @@ const AV_HAIR_BEHIND = {};
       refreshDeskChatPanels();
       updateDeskLiveBadge();
       // 이미 받아 둔 공유본이 있으면 바로 채웁니다.
-      if (deskRemoteCache[def.id]) applyRemoteDeskDoc(def.id, deskRemoteCache[def.id], true);
+      const cached = deskRemoteCache[def.id];
+      if (cached) applyRemoteDeskDoc(def.id, cached, true);
+      else {
+        // 캐시가 없어도 서버의 최신 필담을 바로 불러옵니다. (자리에서 일어났다 다시 앉은 뒤 빈 종이가 보이지 않게)
+        try {
+          if (serverReady && fbDb) {
+            getDoc(doc(fbDb, CAFE_ROOM_COLL, deskRoomDocId(def.id))).then(snap => {
+              if (!deskStudio.open || deskStudio.deskId !== def.id) return;
+              const desks = snap.exists() ? ((snap.data() || {}).desks || {}) : {};
+              const remote = desks[def.id];
+              if (remote) { deskRemoteCache[def.id] = remote; applyRemoteDeskDoc(def.id, remote, false); }
+            }).catch(() => {});
+          }
+        } catch (err) {}
+      }
       setTimeout(() => { try { deskEl('desk-editor').focus(); } catch (err) {} }, 120);
       return true;
     }
@@ -18862,6 +19079,8 @@ const AV_HAIR_BEHIND = {};
       if (!deskStudio.open) return;
       deskStudio.dirty = true;
       deskStudio.lastInput = Date.now();
+      const d = deskCommonDelta(deskStudio.baseText || '', getDeskText());
+      if (d.trim()) deskStudio.pendingDelta = d;
       clearTimeout(deskStudio.saveTimer);
       deskStudio.saveTimer = setTimeout(() => { pushDeskDoc(); }, delay);
     }
@@ -18889,37 +19108,197 @@ const AV_HAIR_BEHIND = {};
       return png;
     }
 
+    /* ---------- 필담 누적(append/merge) 도우미 ----------
+       예전에는 내 화면의 편집기 전체를 그대로 덮어써서, 다른 사람이 쓴 글이나 앞서 쓴 필담이
+       새 텍스트로 뒤덮였습니다. 이제는 ① 마지막으로 서버와 맞춘 baseText와 비교해 '새로 쓴 부분'만
+       골라내고 ② 트랜잭션 안에서 서버의 최신 필담 뒤에 이어 붙이고 ③ 그림은 서버 그림 위에
+       내가 새로 그린 획을 겹쳐 쌓습니다. 전체 삭제는 '전체 지우기' 버튼으로만 합니다. */
+    function deskCommonDelta(base, local) {
+      const B = String(base || ''), L = String(local || '');
+      if (B === L) return '';
+      // 1) L이 B로 시작하면 끝에 새로 쓴 것만
+      if (B && L.indexOf(B) === 0) return L.slice(B.length);
+      if (!B) return L;
+      // 2) B가 L 안에 그대로 있으면 그 앞뒤의 새 내용
+      const at = B ? L.indexOf(B) : -1;
+      if (at >= 0) return (L.slice(0, at) + L.slice(at + B.length));
+      // 3) 가운데를 고친 경우 — 달라진 가운데 부분만 새로 쓴 내용으로 봅니다 (삭제는 반영하지 않음)
+      let p = 0;
+      const maxP = Math.min(B.length, L.length);
+      while (p < maxP && B[p] === L[p]) p++;
+      let s = 0;
+      while (s < Math.min(B.length - p, L.length - p) && B[B.length - 1 - s] === L[L.length - 1 - s]) s++;
+      return L.slice(p, L.length - s);
+    }
+    function deskMergeAppend(serverText, delta) {
+      const S = String(serverText || '');
+      const D = String(delta || '').replace(/\s+$/, '').trim();
+      if (!D) return S;
+      if (!S.trim()) return D;
+      return S.replace(/\s+$/, '') + '\n' + D;
+    }
+    function deskLoadImg(src) {
+      return new Promise(resolve => {
+        if (!src) { resolve(null); return; }
+        try {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        } catch (err) { resolve(null); }
+      });
+    }
+    // 서버 그림 위에 내가 새로 그린 획을 겹칩니다. (누적)
+    async function deskCompositeDrawings(serverDraw, localDraw) {
+      try {
+        if (!localDraw) return String(serverDraw || '');
+        if (!serverDraw || serverDraw === localDraw) return localDraw;
+        if (typeof document === 'undefined') return localDraw;
+        const [a, b] = await Promise.all([deskLoadImg(serverDraw), deskLoadImg(localDraw)]);
+        if (!a) return localDraw;
+        if (!b) return String(serverDraw);
+        const W = 900, H = 1270;
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const ctx = cv.getContext('2d');
+        if (!ctx) return localDraw;
+        ctx.drawImage(a, 0, 0, W, H);
+        ctx.drawImage(b, 0, 0, W, H);
+        const make = (maxWidth) => {
+          const scale = Math.min(1, maxWidth / W);
+          const off = document.createElement('canvas');
+          off.width = Math.max(1, Math.round(W * scale));
+          off.height = Math.max(1, Math.round(H * scale));
+          off.getContext('2d').drawImage(cv, 0, 0, off.width, off.height);
+          return off.toDataURL('image/png');
+        };
+        let png = make(640);
+        if (png.length > 240000) png = make(420);
+        if (png.length > 400000) return localDraw;
+        return png;
+      } catch (err) { return String(localDraw || serverDraw || ''); }
+    }
+    function applyDeskMergedToEditor(text, title, draw) {
+      const t = String(title || '');
+      const titleEl = deskEl('desk-title');
+      if (titleEl && document.activeElement !== titleEl && titleEl.value !== t) titleEl.value = t;
+      const editor = deskEl('desk-editor');
+      const txt = String(text || '');
+      if (editor) {
+        const cur = getDeskText();
+        if (cur.replace(/\s+$/, '') !== txt.replace(/\s+$/, '')) {
+          const focused = document.activeElement === editor;
+          editor.innerText = txt;
+          if (focused) deskSetCaretOffset(editor, txt.length);
+        }
+      }
+      const d = String(draw || '');
+      if (d !== deskStudio.lastLoadedDraw) {
+        deskStudio.lastLoadedDraw = d;
+        loadDeskDrawing(d);
+      }
+      deskStudio.baseText = txt;
+      deskStudio.baseTitle = t;
+      deskStudio.baseDraw = d;
+    }
+
     async function pushDeskDoc(immediate) {
       if (!deskStudio.open) return;
       const deskId = deskStudio.deskId;
       if (!deskId) return;
-      const rev = Date.now();
-      deskStudio.rev = rev;
-      const payload = {
-        title: String((deskEl('desk-title') && deskEl('desk-title').value) || '').slice(0, 80),
-        text: getDeskText().slice(0, 24000),
-        draw: deskDrawingPayload(),
-        rev,
-        tab: DESK_TAB_ID,
-        uid: String(cafeLobbyMyUid || ''),
-        by: String((state.profile && state.profile.nickname) || '작가님').slice(0, 20),
-        at: Date.now()
-      };
-      deskRemoteCache[deskId] = payload;
-      deskHasContent[deskId] = Boolean(String(payload.title).trim() || String(payload.text).trim() || String(payload.draw).trim());
-      if (!serverReady || !fbDb) { updateDeskLiveBadge(); return; }
+      if (deskStudio.saving) { deskStudio.pendingSave = true; return; }
+      const docRef = doc(fbDb, CAFE_ROOM_COLL, deskRoomDocId(deskId));
+      const localTitle = String((deskEl('desk-title') && deskEl('desk-title').value) || '').slice(0, 80);
+      const localText = getDeskText().slice(0, 24000);
+      const liveDelta = deskCommonDelta(deskStudio.baseText || '', localText);
+      const delta = liveDelta.trim() ? liveDelta : String(deskStudio.pendingDelta || '');
+      const localDraw = deskDrawingPayload();
+      const drawChanged = Boolean(localDraw) && localDraw !== (deskStudio.baseDraw || '');
+      if (!delta.trim() && !drawChanged) { deskStudio.dirty = false; return; }
+      const by = String((state.profile && state.profile.nickname) || '작가님').slice(0, 20);
+      const uid = String(cafeLobbyMyUid || '');
+      deskStudio.saving = true;
       try {
-        await setDoc(doc(fbDb, CAFE_ROOM_COLL, deskRoomDocId(deskId)), { desks: { [deskId]: payload } }, { merge: true });
-        if (deskStudio.rev === rev) deskStudio.dirty = false;
+        const mergeWith = async (serverDoc) => {
+          const cur = (serverDoc && typeof serverDoc === 'object') ? serverDoc : {};
+          const serverText = String(cur.text || '');
+          const mergedText = delta.trim() ? deskMergeAppend(serverText, delta).slice(0, 24000) : serverText;
+          const mergedTitle = (localTitle.trim() && localTitle.trim() !== String(deskStudio.baseTitle || '').trim())
+            ? localTitle : String(cur.title || localTitle || '');
+          const mergedDraw = drawChanged ? await deskCompositeDrawings(cur.draw || '', localDraw) : String(cur.draw || '');
+          return { ...cur, title: mergedTitle, text: mergedText, draw: mergedDraw, rev: Date.now(), tab: DESK_TAB_ID, uid, by, at: Date.now() };
+        };
+        let payload = null;
+        if (serverReady && fbDb) {
+          try {
+            // 트랜잭션: 서버의 최신 필담을 읽고 → 내 새 내용을 뒤에 이어 붙여 → 한 번에 저장
+            payload = await runTransaction(fbDb, async (tx) => {
+              const snap = await tx.get(docRef);
+              const desks = snap.exists() ? ((snap.data() || {}).desks || {}) : {};
+              const next = await mergeWith(desks[deskId]);
+              tx.set(docRef, { desks: { [deskId]: next } }, { merge: true });
+              return next;
+            });
+          } catch (txErr) {
+            // 트랜잭션이 막히면 일반 읽기→쓰기로 한 번 더 시도
+            console.warn('공유 필담 트랜잭션 실패, 일반 저장으로 재시도:', txErr);
+            try {
+              const snap = await getDoc(docRef);
+              const desks = snap.exists() ? ((snap.data() || {}).desks || {}) : {};
+              payload = await mergeWith(desks[deskId]);
+              await setDoc(docRef, { desks: { [deskId]: payload } }, { merge: true });
+            } catch (err) {
+              console.warn('공유 집필 저장 실패:', err);
+              const live = deskEl('desk-live');
+              if (live) live.classList.add('is-off');
+              const liveText = deskEl('desk-live-text');
+              if (liveText) liveText.textContent = '이 기기에만 저장됨';
+              if (immediate) showToast('공유 저장이 잠시 지연되고 있어요. 이 기기에는 저장했습니다.');
+              return;
+            }
+          }
+        } else {
+          payload = await mergeWith(deskRemoteCache[deskId] || {});
+        }
+        deskStudio.rev = payload.rev;
+        deskRemoteCache[deskId] = payload;
+        deskStudio.baseText = String(payload.text || '');
+        deskStudio.baseTitle = String(payload.title || '');
+        deskStudio.baseDraw = String(payload.draw || '');
+        deskHasContent[deskId] = Boolean(String(payload.title).trim() || String(payload.text).trim() || String(payload.draw).trim());
+        deskStudio.dirty = false;
+        deskStudio.pendingDelta = '';
+        // 합쳐진 결과를 내 화면에도 반영 (뒤에 이어 붙은 상대 필담도 바로 보이게)
+        applyDeskMergedToEditor(payload.text, payload.title, payload.draw);
         const live = deskEl('desk-live');
         if (live) live.classList.remove('is-off');
+      } finally {
+        deskStudio.saving = false;
+        if (deskStudio.pendingSave) { deskStudio.pendingSave = false; if (deskStudio.dirty) queueDeskSave(350); }
+      }
+    }
+
+    // 명시적 '전체 지우기' — 이 버튼을 눌렀을 때만 책상의 필담(제목·텍스트·그림)을 비웁니다.
+    async function deskClearAll() {
+      if (!deskStudio.open) return false;
+      const deskId = deskStudio.deskId; if (!deskId) return false;
+      clearTimeout(deskStudio.saveTimer); deskStudio.saveTimer = null;
+      deskStudio.dirty = false; deskStudio.pendingSave = false;
+      deskStudio.baseText = ''; deskStudio.baseTitle = ''; deskStudio.baseDraw = ''; deskStudio.lastLoadedDraw = ''; deskStudio.pendingDelta = '';
+      const titleEl = deskEl('desk-title'); if (titleEl) titleEl.value = '';
+      const editor = deskEl('desk-editor'); if (editor) editor.innerText = '';
+      clearDeskCanvas();
+      const payload = { title: '', text: '', draw: '', rev: Date.now(), tab: DESK_TAB_ID, uid: String(cafeLobbyMyUid || ''), by: String((state.profile && state.profile.nickname) || '작가님').slice(0, 20), at: Date.now(), clearedBy: String((state.profile && state.profile.nickname) || '작가님').slice(0, 20) };
+      deskStudio.rev = payload.rev;
+      deskRemoteCache[deskId] = payload;
+      deskHasContent[deskId] = false;
+      try {
+        if (serverReady && fbDb) await setDoc(doc(fbDb, CAFE_ROOM_COLL, deskRoomDocId(deskId)), { desks: { [deskId]: payload } }, { merge: true });
+        showToast('이 책상의 필담을 모두 지웠어요.');
+        return true;
       } catch (err) {
-        console.warn('공유 집필 저장 실패:', err);
-        const live = deskEl('desk-live');
-        if (live) live.classList.add('is-off');
-        const liveText = deskEl('desk-live-text');
-        if (liveText) liveText.textContent = '이 기기에만 저장됨';
-        if (immediate) showToast('공유 저장이 잠시 지연되고 있어요. 이 기기에는 저장했습니다.');
+        console.warn('필담 전체 지우기 실패:', err);
+        showToast('필담을 지우지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        return false;
       }
     }
 
@@ -18962,13 +19341,19 @@ const AV_HAIR_BEHIND = {};
       if (titleEl && document.activeElement !== titleEl && titleEl.value !== remoteTitle) titleEl.value = remoteTitle;
       const editor = deskEl('desk-editor');
       const text = String(data.text || '');
-      if (editor && getDeskText().trim() !== text.trim()) {
+      if (editor && getDeskText().replace(/\s+$/, '') !== text.replace(/\s+$/, '')) {
         const focused = document.activeElement === editor;
         const caret = focused ? deskCaretOffset(editor) : null;
         editor.innerText = text;
         if (focused && caret !== null) deskSetCaretOffset(editor, Math.min(caret, text.length));
       }
-      if (typeof data.draw === 'string') loadDeskDrawing(data.draw);
+      if (typeof data.draw === 'string' && data.draw !== deskStudio.lastLoadedDraw) {
+        deskStudio.lastLoadedDraw = data.draw;
+        loadDeskDrawing(data.draw);
+      }
+      deskStudio.baseText = text;
+      deskStudio.baseTitle = remoteTitle;
+      deskStudio.baseDraw = String(data.draw || '');
       deskStudio.remoteBy = String(data.by || '');
       deskStudio.lastRemoteAt = Number(data.at || 0);
       updateDeskLiveBadge();
@@ -19029,22 +19414,16 @@ const AV_HAIR_BEHIND = {};
         try { refreshDeskPencilStates(); } catch (err) {}
         return;
       }
-      Object.keys(DESK_DEFS).forEach(deskId => {
-        if (!deskSupportsChat(deskId)) return;
-        if (deskOccupantCount(deskId) !== 0) return;
-        if (!deskHasContent[deskId]) return;
-        clearSharedDesk(deskId);
-      });
+      // 2026-12-30: 예전에는 책상에 아무도 없으면 필담을 자동으로 비웠는데,
+      // 이제 누적된 필담은 남겨 두고 '전체 지우기' 버튼을 눌렀을 때만 지웁니다.
       if (deskStudio.open) {
         const deskId = deskStudio.deskId;
         const count = deskOccupantCount(deskId);
         if (!deskSupportsChat(deskId)) {
           closeDeskStudio({ discard: count === 0 });
-          if (count === 0) clearSharedDesk(deskId);
           showToast('1인 집중 테이블은 필담을 지원하지 않아요. 필담을 닫았습니다.');
         } else if (count < 2) {
-          closeDeskStudio({ discard: count === 0 });
-          if (count === 0) clearSharedDesk(deskId);
+          closeDeskStudio({ discard: false });
           showToast('같은 책상에 2명 이상 모여야 필담을 쓸 수 있어요. 필담을 닫았습니다.');
         }
       }
@@ -21645,6 +22024,24 @@ ${navList}
         queueDeskSave(300);
         showToast('그림을 모두 지웠어요. 상대 화면에도 곧 반영됩니다.');
       });
+      // 필담(제목·글·그림) 전체 지우기 — 누적된 필담을 지우는 유일한 방법 (두 번 눌러 확인)
+      const clearAllBtn = deskEl('desk-clear-all');
+      if (clearAllBtn) {
+        let confirmTimer = 0;
+        const resetLabel = () => { clearAllBtn.dataset.confirming = ''; clearAllBtn.textContent = '🧹 전체 지우기'; clearAllBtn.classList.remove('is-confirm'); };
+        clearAllBtn.addEventListener('click', () => {
+          if (clearAllBtn.dataset.confirming === '1') {
+            clearTimeout(confirmTimer); resetLabel();
+            deskClearAll();
+            return;
+          }
+          clearAllBtn.dataset.confirming = '1';
+          clearAllBtn.textContent = '정말 다 지울까요?';
+          clearAllBtn.classList.add('is-confirm');
+          clearTimeout(confirmTimer);
+          confirmTimer = setTimeout(resetLabel, 3800);
+        });
+      }
       document.querySelectorAll('#desk-draw-bar .desk-color').forEach(btn => {
         btn.addEventListener('click', () => {
           deskStudio.penColor = btn.dataset.deskColor || '#1B1A18';
@@ -21787,9 +22184,18 @@ ${navList}
         const v = has ? desks[id] : null;
         return { has, title: v ? String(v.title || '') : '', textLen: v ? String(v.text || '').length : 0, drawLen: v ? String(v.draw || '').length : 0, rev: v ? Number(v.rev || 0) : 0 };
       },
+      async deskDocFull(id) {
+        if (!serverReady || !fbDb) return null;
+        const snap = await getDoc(doc(fbDb, CAFE_ROOM_COLL, deskRoomDocId(id)));
+        const desks = snap.exists() ? ((snap.data() || {}).desks || {}) : {};
+        const v = desks[id] || null;
+        return { has: !!v, title: v ? String(v.title || '') : '', text: v ? String(v.text || '') : '', drawLen: v ? String(v.draw || '').length : 0, rev: v ? Number(v.rev || 0) : 0 };
+      },
       get presenceOwner() { return Boolean(cafeLobbyIsPresenceOwner); },
-      openDesk(id) { openDeskStudio(id); },
+      openDesk(id) { return openDeskStudio(id); },
       closeDesk() { closeDeskStudio(); },
+      clearAll() { return deskClearAll(); },
+      debug() { return { baseText: deskStudio.baseText, pendingDelta: deskStudio.pendingDelta, dirty: deskStudio.dirty, saving: deskStudio.saving, rev: deskStudio.rev, lastInput: deskStudio.lastInput, text: getDeskText() }; },
       chat(text) { return sendDeskChat(text); },
       // 검증용: 다른 기기에서 온 채팅 이벤트를 그대로 흘려 넣습니다. (내용 누출 여부 확인)
       simulateChat(ev) { try { handleRemoteDeskChat(ev || {}); return true; } catch (err) { return false; } },
@@ -22006,7 +22412,13 @@ ${navList}
       const avatar = document.getElementById('account-avatar');
       if (userEmail) userEmail.textContent = accountEmailOf();
       if (avatar) avatar.textContent = (state.profile && state.profile.avatarEmoji) || '🦊';
+      // 카페 프로필 카드·⚙️ 설정에도 회원일 때만 로그아웃 버튼을 보여 줍니다.
+      ['btn-cafe-logout', 'cafe-settings-logout'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.classList.toggle('hidden', !member);
+      });
       if (member) setAccountTab(accountTab, false);
+      if (!member) accountSignOutResetConfirm();
     }
 
     function setAccountTab(tab, resetError = true) {
@@ -22218,6 +22630,7 @@ ${navList}
         cred = await createUserWithEmailAndPassword(fbAuth, email, password);
       }
       fbUser = cred.user;
+      try { localStorage.removeItem('seojae.signedOut'); } catch (err) {}
       // 방금 비운 게스트 자리를 다른 사람 화면에서도 곧바로 내립니다.
       if (cafeLobbyLastReleasedUid && cafeLobbyLastReleasedUid !== fbUser.uid) {
         try { cafeLobbyAnnounceLeave(cafeLobbyLastReleasedUid); } catch (err) {}
@@ -22295,8 +22708,11 @@ ${navList}
       // 로그인으로 uid가 바뀌기 전에, 이 기기의 게스트 자리를 먼저 비웁니다.
       // (안 비우면 게스트 캐릭터가 70초 동안 카페에 하나 더 남아 같은 이메일이 2명처럼 보임)
       try { await cafeLobbyReleaseMySeatOnServer(); } catch (err) {}
+      // 모바일에서도 다음부터 자동 로그인이 유지되도록 저장소 설정을 한 번 더 확인합니다.
+      try { await fbApplyPersistence(fbAuth); } catch (err) {}
       const cred = await signInWithEmailAndPassword(fbAuth, email, password);
       fbUser = cred.user;
+      try { localStorage.removeItem('seojae.signedOut'); } catch (err) {}
       // 방금 비운 게스트 자리를 다른 사람 화면에서도 곧바로 내립니다. (문서 삭제가 막혀도 캐릭터가 바로 사라짐)
       if (cafeLobbyLastReleasedUid && cafeLobbyLastReleasedUid !== fbUser.uid) {
         try { cafeLobbyAnnounceLeave(cafeLobbyLastReleasedUid); } catch (err) {}
@@ -22310,14 +22726,63 @@ ${navList}
       return loaded;
     }
 
+    let accountSignOutConfirmUntil = 0;
+    function accountSignOutResetConfirm() {
+      accountSignOutConfirmUntil = 0;
+      const out = document.getElementById('account-signout');
+      if (out) { out.textContent = '로그아웃'; out.classList.remove('is-confirm'); }
+      const cafeOut = document.getElementById('btn-cafe-logout');
+      if (cafeOut) {
+        cafeOut.classList.remove('is-confirm');
+        const l = cafeOut.querySelector('.logout-label');
+        if (l) l.textContent = '🚪 로그아웃';
+      }
+      const setOut = document.getElementById('cafe-settings-logout');
+      if (setOut) {
+        setOut.classList.remove('is-confirm');
+        const l = setOut.querySelector('.cafe-settings-logout-label');
+        if (l) l.textContent = '로그아웃';
+      }
+    }
+    // 로그아웃 버튼은 두 번 눌러 확인합니다. (한 번 누르면 4초 동안 '정말 로그아웃할까요?')
+    function requestAccountSignOut(trigger) {
+      if (!accountIsMember()) return;
+      const now = Date.now();
+      if (accountSignOutConfirmUntil > now) {
+        accountSignOutResetConfirm();
+        accountSignOut();
+        return;
+      }
+      accountSignOutConfirmUntil = now + 4000;
+      if (trigger === 'account') {
+        const out = document.getElementById('account-signout');
+        if (out) { out.textContent = '정말 로그아웃할까요?'; out.classList.add('is-confirm'); }
+      } else if (trigger === 'cafe') {
+        const b = document.getElementById('btn-cafe-logout');
+        if (b) { const l = b.querySelector('.logout-label') || b; l.textContent = '정말 로그아웃할까요?'; b.classList.add('is-confirm'); }
+      } else if (trigger === 'settings') {
+        const b = document.getElementById('cafe-settings-logout');
+        if (b) { const l = b.querySelector('.cafe-settings-logout-label') || b; l.textContent = '정말 로그아웃할까요? 한 번 더 누르세요'; b.classList.add('is-confirm'); }
+      }
+      showToast('로그아웃하려면 한 번 더 눌러 주세요.');
+      setTimeout(() => { if (accountSignOutConfirmUntil && Date.now() >= accountSignOutConfirmUntil) accountSignOutResetConfirm(); }, 4200);
+    }
+
     async function accountSignOut() {
       if (!accountIsMember()) { closeAccountModal(); return; }
       showToast('로그아웃하는 중…');
+      accountSignOutResetConfirm();
       try { saveCurrentDocFromDOM(); } catch (err) {}
       try { await saveToServerDB(state); } catch (err) {}
       // 로그아웃하면 게스트 uid로 바뀌므로, 계정 자리를 먼저 비웁니다. (빈 자리가 70초 남지 않도록)
       try { await cafeLobbyReleaseMySeatOnServer(); } catch (err) {}
+      // 친구 폴링·개인 푸시 구독·화면을 먼저 내립니다. (다른 사람 화면에 유령으로 남지 않게)
+      try { friendsPresenceOffline(); } catch (err) {}
+      try { friendsOnMemberLeave(); } catch (err) {}
+      friendsPush.lastKnownMember = false;
+      try { friendsCloseDm(); } catch (err) {}
       try { await signOut(fbAuth); } catch (err) { console.warn('로그아웃 실패:', err); }
+      try { localStorage.setItem('seojae.signedOut', '1'); } catch (err) {}
       fbUser = null;
       serverReady = false;
       window.__seojaeServerReady = false;
@@ -22328,6 +22793,9 @@ ${navList}
       try { cafeAvatarClearLS(); } catch (err) {}
       try { cafeAvatarCloudStop(); } catch (err) {}
       try { localStorage.removeItem('seojae.nicknameChosen'); } catch (err) {}
+      try { localStorage.removeItem(B1_STORE_KEY); } catch (err) {}
+      try { localStorage.removeItem(LAST_EMAIL_KEY); } catch (err) {}
+      try { if (typeof resetFriendsLocalState === 'function') resetFriendsLocalState(); } catch (err) {}
       renderSidebar();
       renderFontList();
       renderPngList();
@@ -22342,6 +22810,8 @@ ${navList}
       applyCafeFloorView();
       try { renderCafeMiniPreview(true); } catch (err) {}
       closeAccountModal();
+      const settingsModal = document.getElementById('modal-cafe-settings');
+      if (settingsModal) { settingsModal.classList.add('hidden'); settingsModal.classList.remove('flex'); }
       showToast('로그아웃했어요. 이 기기는 비회원 상태로 돌아갑니다.');
       await rebootCafeLobby();
     }
@@ -22411,7 +22881,11 @@ ${navList}
       const form = document.getElementById('account-form');
       if (form) form.addEventListener('submit', submitAccountForm);
       const out = document.getElementById('account-signout');
-      if (out) out.addEventListener('click', accountSignOut);
+      if (out) out.addEventListener('click', () => requestAccountSignOut('account'));
+      const cafeOut = document.getElementById('btn-cafe-logout');
+      if (cafeOut) cafeOut.addEventListener('click', () => requestAccountSignOut('cafe'));
+      const settingsOut = document.getElementById('cafe-settings-logout');
+      if (settingsOut) settingsOut.addEventListener('click', () => requestAccountSignOut('settings'));
       // 비밀번호 찾기 · 아이디(이메일) 찾기
       const forgotPw = document.getElementById('account-forgot-pw');
       if (forgotPw) forgotPw.addEventListener('click', () => setAccountAux('reset'));
@@ -22551,6 +23025,29 @@ ${navList}
        ② 계정·서버 원고는 뒤이어 조용히 받아 화면을 갱신합니다. */
     let bootHydrating = true;   // 부팅 중 서버 덮어쓰기 방지
     let bootUIReady = false;
+    let bootServerPhaseSettled = false;   // 부팅의 계정·서버 단계가 끝났는지 (뒤늦은 로그인 복원 처리용)
+
+    // 느린 모바일에서 로그인 세션이 부팅 뒤에 확인됐을 때: 화면·계정 원고를 그 계정으로 채웁니다.
+    async function onLateMemberRestore() {
+      try { renderAccountUI(); } catch (err) {}
+      let loaded = null;
+      if (serverReady) {
+        try { loaded = await loadFromServerDB(); } catch (err) { console.warn('서버 원고 불러오기 실패:', err); }
+      }
+      if (loaded && loaded.docs && loaded.docs.length > 0) {
+        try {
+          applyLoadedStateIntoApp(loaded);
+          paintBootUI();
+          showToast('로그인했어요. 계정에 저장된 원고를 그대로 이어서 씁니다.');
+        } catch (err) {}
+      }
+      bootHydrating = Boolean(accountIsMember() && !loaded);
+      try { cafeAvatarSaveLS(state.profile); } catch (err) {}
+      try { cafeAvatarCloudWatch(); } catch (err) {}
+      try { cafeLobbyBoot(); } catch (err) {}
+      try { if (typeof friendsTick === 'function') friendsTick(); } catch (err) {}
+      try { if (state.viewMode === 'cafe' && activeCafeFloor() === 0) b1Activate(); } catch (err) {}
+    }
 
     let bootAvatarLocalWon = false;   // 부팅 때 이 기기의 캐릭터(더 최신)를 골라 계정으로 올려야 하는지
     function applyLoadedStateIntoApp(loaded) {
@@ -22643,6 +23140,9 @@ ${navList}
       // ② 계정 복원·서버 원고는 뒤이어. (화면은 이미 떠 있음)
       let serverLoaded = null;
       try { await initFirebaseServer(); } catch (err) { console.warn('서버 연결 실패:', err); }
+      // 계정 복원이 끝난 직후엔 서버 원고 유무와 상관없이 상단 계정 배지를 회원 상태로 맞춥니다.
+      // (예전에는 서버 원고를 받았을 때만 다시 그려서, 로그인이 늦게 복원되면 '로그인' 버튼으로 남았습니다)
+      try { renderAccountUI(); } catch (err) {}
       if (serverReady) {
         try {
           serverLoaded = (!IS_MOBILE_ENV || accountIsMember()) ? await loadFromServerDB() : null;
@@ -22659,12 +23159,28 @@ ${navList}
       // 계정 원고를 못 가져왔는데 계정 로그인 상태라면, 이 기기 원고로 서버를 덮어쓰지 않습니다.
       // (그 외에는 부팅이 끝나는 즉시 자동 저장이 다시 서버로 나갑니다)
       bootHydrating = Boolean(accountIsMember() && !serverLoaded);
+      // 회원으로 복원됐는데 원고를 못 받았으면(느린 모바일 네트워크) 잠시 뒤 한 번 더 받아 봅니다.
+      if (serverReady && accountIsMember() && !serverLoaded) {
+        setTimeout(async () => {
+          try {
+            const again = await loadFromServerDB();
+            if (again && again.docs && again.docs.length > 0) {
+              applyLoadedStateIntoApp(again);
+              paintBootUI();
+              bootHydrating = false;
+              try { cafeAvatarCloudWatch(); } catch (err) {}
+              try { cafeLobbyBoot(); } catch (err) {}
+            }
+          } catch (err) {}
+        }, 3000);
+      }
       // 부팅 때 이 기기의 캐릭터가 계정보다 더 최근이면(오프라인·로그인 전에 꾸민 값) 계정의 기본값으로 올립니다.
       try { cafeAvatarSaveLS(state.profile); } catch (err) {}
       if (serverReady && bootAvatarLocalWon) {
         try { await saveToServerDB(state); } catch (err) {}
       }
       try { cafeAvatarCloudWatch(); } catch (err) {}
+      bootServerPhaseSettled = true;
       window.__seojaeBoot = 'server';
 
       // ③ 좌석 동기화·닉네임 팝업 등 나머지
@@ -27868,7 +28384,7 @@ ${navList}
       if (fav) { const f = b1BarFavoriteDrink(st); fav.textContent = f ? `⭐ 밤 바 단골 ${B1_BAR_MAP[f].name}` : '⭐ 밤 바 단골 —'; }
     }
 
-    /* ---------- B1 효과음 (아주 작은 소리 · 토글 기본 꺼짐) ---------- */
+    /* ---------- B1 효과음 (작은 소리 · 토글 기본 꺼짐) · 모바일 오디오 잠금 해제 ---------- */
     function b1AudioCtx() {
       if (b1c.audio) return b1c.audio;
       try {
@@ -27876,15 +28392,33 @@ ${navList}
         if (!AC) return null;
         b1c.audio = new AC();
         b1c.master = b1c.audio.createGain();
-        b1c.master.gain.value = 0.085;
+        b1c.master.gain.value = 0.42;
         b1c.master.connect(b1c.audio.destination);
       } catch (err) { b1c.audio = null; }
       return b1c.audio;
     }
+    let b1AudioUnlocked = false;
+    // iOS Safari·Android Chrome은 '사용자 제스처 핸들러 안에서 동기적으로' resume + 무음 버퍼 재생을 해야
+    // AudioContext 잠금이 풀립니다. setTimeout·await 뒤의 resume은 무시되므로, 첫 터치/클릭 때 바로 풉니다.
+    function b1AudioUnlock() {
+      const ac = b1AudioCtx(); if (!ac) return false;
+      try {
+        if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
+        if (ac.state !== 'running') {
+          const src = ac.createBufferSource();
+          const buf = ac.createBuffer(1, 1, ac.sampleRate || 44100);
+          src.buffer = buf; src.connect(ac.destination); src.start(0);
+        }
+      } catch (err) {}
+      const first = !b1AudioUnlocked;
+      b1AudioUnlocked = true;
+      if (first) { try { b1AmbSync(); } catch (err) {} }
+      return ac.state === 'running';
+    }
     function b1PlaySound(kind) {
       if (!b1c.soundOn) return;
       const ac = b1AudioCtx(); if (!ac || !b1c.master) return;
-      try { if (ac.state === 'suspended') ac.resume(); } catch (err) {}
+      try { if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } } catch (err) {}
       const now = ac.currentTime;
       const tone = (freq, t0, dur, type, vol) => {
         try {
@@ -27930,7 +28464,10 @@ ${navList}
       b1c.store.sound = b1c.soundOn;
       b1StoreSave();
       b1UpdateSoundBtn();
-      if (b1c.soundOn) b1PlaySound('chime');
+      if (b1c.soundOn) {
+        b1AudioUnlock();                   // 클릭(사용자 제스처) 안에서 즉시 오디오 잠금 해제
+        b1PlaySound('chime');
+      }
       try { b1AmbSync(); } catch (err) {}
     }
 
@@ -27962,7 +28499,7 @@ ${navList}
       if (B1_AMB.built) return true;
       const ac = b1AudioCtx(); if (!ac) return false;
       try {
-        B1_AMB.master = ac.createGain(); B1_AMB.master.gain.value = 1; B1_AMB.master.connect(ac.destination);
+        B1_AMB.master = ac.createGain(); B1_AMB.master.gain.value = 0.9; B1_AMB.master.connect(ac.destination);
         B1_AMB.fireGain = ac.createGain(); B1_AMB.fireGain.gain.value = 0; B1_AMB.fireGain.connect(B1_AMB.master);
         B1_AMB.jazzGain = ac.createGain(); B1_AMB.jazzGain.gain.value = 0; B1_AMB.jazzGain.connect(B1_AMB.master);
         const sr = ac.sampleRate;
@@ -27989,9 +28526,9 @@ ${navList}
         if (B1_AMB.fireLfo) { try { B1_AMB.fireLfo.stop(); } catch (err) {} B1_AMB.fireLfo = null; }
         const src = ac.createBufferSource(); src.buffer = B1_AMB.fireBuf; src.loop = true;
         const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260; lp.Q.value = 0.6;
-        const g = ac.createGain(); g.gain.value = 0.055;
+        const g = ac.createGain(); g.gain.value = 0.09;
         const lfo = ac.createOscillator(); lfo.frequency.value = 0.27;
-        const lg = ac.createGain(); lg.gain.value = 0.022;
+        const lg = ac.createGain(); lg.gain.value = 0.035;
         lfo.connect(lg); lg.connect(g.gain); lfo.start();
         src.connect(lp); lp.connect(g); g.connect(B1_AMB.fireGain);
         src.start();
@@ -28012,10 +28549,10 @@ ${navList}
       // 잔잔한 잔불 크랙클 (랜덤 간격·랜덤 세기)
       if (Math.random() < 0.5) {
         const n = 1 + (Math.random() < 0.28 ? 1 : 0);
-        for (let i = 0; i < n; i++) b1AmbCrackle(ac, t + Math.random() * 0.09, 0.018 + Math.random() * 0.055, 0.025 + Math.random() * 0.085);
+        for (let i = 0; i < n; i++) b1AmbCrackle(ac, t + Math.random() * 0.09, 0.018 + Math.random() * 0.055, 0.04 + Math.random() * 0.12);
       }
       // 가끔 톡 튀는 장작 소리
-      if (Math.random() < 0.075) b1AmbCrackle(ac, t + Math.random() * 0.05, 0.05 + Math.random() * 0.05, 0.06 + Math.random() * 0.07, 380 + Math.random() * 260);
+      if (Math.random() < 0.075) b1AmbCrackle(ac, t + Math.random() * 0.05, 0.05 + Math.random() * 0.05, 0.09 + Math.random() * 0.1, 380 + Math.random() * 260);
     }
     function b1AmbCrackle(ac, when, dur, vol, freq) {
       try {
@@ -28050,14 +28587,18 @@ ${navList}
     }
     function b1AmbJazzBar() {
       const ac = b1c.audio; if (!ac || !B1_AMB.jazzSched) return;
-      if (ac.state !== 'running') { B1_AMB.jazzTimer = setTimeout(() => { try { b1AmbJazzBar(); } catch (err) {} }, 500); return; }
+      if (ac.state !== 'running') {
+        // 모바일에서 아직 잠겨 있으면 resume을 다시 시도하고, 풀리면 바로 다음 마디를 연주합니다.
+        try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (err) {}
+        B1_AMB.jazzTimer = setTimeout(() => { try { b1AmbJazzBar(); } catch (err) {} }, 400); return;
+      }
       const chord = B1_JAZZ_CHORDS[B1_AMB.bar % B1_JAZZ_CHORDS.length];
       const t0 = ac.currentTime + 0.08;
       const barDur = 3.4;   // 4비트 · ~70 BPM
-      chord.forEach((m, i) => b1AmbJazzNote(ac, m, t0 + i * 0.045, 3.1, i === 0 ? 0.052 : 0.038));
-      b1AmbJazzNote(ac, chord[0] - 12, t0, 2.6, 0.055);   // 부드러운 베이스
+      chord.forEach((m, i) => b1AmbJazzNote(ac, m, t0 + i * 0.045, 3.1, i === 0 ? 0.115 : 0.085));
+      b1AmbJazzNote(ac, chord[0] - 12, t0, 2.6, 0.13);   // 부드러운 베이스
       const mel = B1_JAZZ_MELODY[B1_AMB.bar % B1_JAZZ_MELODY.length];
-      if (mel) b1AmbJazzNote(ac, mel, t0 + 1.7, 1.8, 0.03);
+      if (mel) b1AmbJazzNote(ac, mel, t0 + 1.7, 1.8, 0.07);
       B1_AMB.bar++; B1_AMB.jazzBars++;
       B1_AMB.jazzTimer = setTimeout(() => { try { b1AmbJazzBar(); } catch (err) {} }, barDur * 1000);
     }
@@ -28112,6 +28653,7 @@ ${navList}
     function b1AmbTick() {
       if (!b1AmbWant()) { b1AmbSync(); return; }
       const ac = b1c.audio; if (!ac) return;
+      if (ac.state === 'suspended') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (err) {} }
       const fireOn = !!b1c.stoveBurning;
       const jazzOn = !(state && state.cafe && state.cafe.musicPlaying);
       const now = ac.currentTime;
@@ -28575,7 +29117,7 @@ ${navList}
       b1c.bubbleTyping = true;
       b.classList.add('is-typing');
       b.innerHTML = `<b>${escapeHtml(B1_BARISTA_NAME)}</b> · <span class="b1-dots" aria-label="말하는 중"><i>·</i><i>·</i><i>·</i></span>`;
-      try { if (b1c.soundOn) b1VoxBlip(430 + Math.random() * 70, 0.06, 'triangle', 0.10, 0.01); } catch (err) {}
+      try { if (b1c.soundOn) b1VoxBlip(430 + Math.random() * 70, 0.06, 'triangle', 0.16, 0.01); } catch (err) {}
       b1c.bubbleTimer = setTimeout(() => {
         b1c.bubbleTyping = false;
         b1c.bubbleTimer = 0;
@@ -29461,21 +30003,40 @@ ${navList}
         const btn = e.target.closest('[data-b1-secret]');
         if (btn) b1StartSecret(btn.dataset.b1Secret);
       });
-      window.addEventListener('resize', () => { try { b1UpdateLoungePeople(true); } catch (err) {} });
+      window.addEventListener('resize', () => { try { b1UpdateLoungePeople(true); } catch (err) {}; try { b1RenderBookshelf(false); } catch (err) {} });
+      // 모바일 오디오 잠금 해제 — 첫 터치·클릭·키 입력(사용자 제스처) 안에서 동기적으로 AudioContext를 풉니다.
+      if (!b1c.audioUnlockBound) {
+        b1c.audioUnlockBound = true;
+        ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => {
+          window.addEventListener(ev, () => { try { if (b1c.inited) b1AudioUnlock(); } catch (err) {} }, { capture: true, passive: true });
+        });
+      }
       // 🎟️ 쿠폰 팝업 — 아이콘 클릭으로 열고, 백드롭 · ✕ · Esc 로 닫기
       const couponBtn = b1El('b1-coupon-btn'); if (couponBtn) couponBtn.addEventListener('click', () => b1CouponOpen());
       const couponModal = b1El('b1-coupon-modal');
       if (couponModal) couponModal.addEventListener('click', (e) => { if (e.target === couponModal) b1CouponClose(); });
       const couponClose = b1El('b1-coupon-close'); if (couponClose) couponClose.addEventListener('click', () => b1CouponClose());
-      // 📚 난로 옆 추천 책장 — 책장 클릭으로 열고 백드롭 · ✕ · Esc 로 닫기
+      // 📚 난로 옆 추천 책장 — 책장 클릭으로 열고 백드롭 · ✕ · Esc 로 닫기 (책등 클릭 → 펼침 상세)
       const shelfBtn = b1El('b1-bookshelf'); if (shelfBtn) shelfBtn.addEventListener('click', () => b1BookshelfOpen());
       const shelfModal = b1El('b1-bookshelf-modal');
-      if (shelfModal) shelfModal.addEventListener('click', (e) => { if (e.target === shelfModal) b1BookshelfClose(); });
+      if (shelfModal) shelfModal.addEventListener('click', (e) => {
+        if (e.target === shelfModal) { b1BookshelfClose(); return; }
+        if (e.target.closest && e.target.closest('[data-b1-book-close]')) { b1BookDetailClose(); return; }
+        const spine = e.target.closest && e.target.closest('.b1-mag[data-b1-book]');
+        if (spine) { b1BookDetailOpen(spine.dataset.b1Book); return; }
+        // 상세 카드 바깥(어두운 배경)을 누르면 상세만 닫습니다.
+        const detail = b1El('b1-book-detail');
+        if (detail && !detail.classList.contains('hidden') && e.target === detail) b1BookDetailClose();
+      });
       const shelfClose = b1El('b1-bookshelf-close'); if (shelfClose) shelfClose.addEventListener('click', () => b1BookshelfClose());
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         const sm = b1El('b1-bookshelf-modal');
-        if (sm && !sm.classList.contains('hidden')) { b1BookshelfClose(); return; }
+        if (sm && !sm.classList.contains('hidden')) {
+          const detail = b1El('b1-book-detail');
+          if (detail && !detail.classList.contains('hidden')) { b1BookDetailClose(); return; }
+          b1BookshelfClose(); return;
+        }
         const m = b1El('b1-coupon-modal');
         if (m && !m.classList.contains('hidden')) b1CouponClose();
       });
@@ -29552,9 +30113,20 @@ ${navList}
         return Array.from({ length: n }, (_, i) => ({ uid: 'sim' + i, isMe: false, fresh: true, nickname: '손님' + (i + 1), avatarEmoji: emojis[i % emojis.length], photoDataUrl: '', avatarConfig: null, avatarMode: 'default', avatarUpdatedAt: 0 }));
       }
       const out = [];
+      const seen = new Set();
+      const myUid = String((typeof cafeLobbyMyUid !== 'undefined' && cafeLobbyMyUid) || (typeof fbUser !== 'undefined' && fbUser && fbUser.uid) || '');
       try {
         if (cafeLobbyPeople && typeof cafeLobbyPeople.forEach === 'function') {
-          cafeLobbyPeople.forEach(p => { if (p && p.fresh) out.push(p); });
+          cafeLobbyPeople.forEach((p, key) => {
+            if (!p || !p.fresh) return;
+            const uid = String(p.uid || key || '');
+            if (!uid || seen.has(uid)) return;
+            // 2026-12-30 수정: 내 캐릭터(p.isMe)가 라운지 '손님 목록'에도 들어와
+            // 내 자리(is-me)와 두 번 그려지던 쌍둥이 문제 — 내 캐릭터는 여기서 빼고 내 자리에만 한 번 그립니다.
+            if (p.isMe || (myUid && uid === myUid)) return;
+            seen.add(uid);
+            out.push(p);
+          });
         }
       } catch (err) {}
       return out;
@@ -29661,14 +30233,19 @@ ${navList}
       });
       if (wrap) {
         const pos = (seat) => `left:${(seat.x / 320 * 100).toFixed(2)}%;bottom:${((180 - seat.y) / 180 * 100).toFixed(2)}%;`;
+        const drawnUids = new Set();
         let html = shown.map((p, i) => {
           const seat = seatsForLive[i]; if (!seat) return '';
-          return `<div class="b1-char" style="${pos(seat)}" title="${escapeHtml(p.nickname || '손님')}">${b1LoungeCharHtml(p)}<span class="b1-char-name">${escapeHtml(p.nickname || '손님')}</span></div>`;
+          const pUid = String(p.uid || '');
+          if (pUid && drawnUids.has(pUid)) return '';   // 같은 uid는 무조건 한 명만
+          if (pUid) drawnUids.add(pUid);
+          return `<div class="b1-char" data-b1-uid="${escapeHtml(pUid)}" style="${pos(seat)}" title="${escapeHtml(p.nickname || '손님')}">${b1LoungeCharHtml(p)}<span class="b1-char-name">${escapeHtml(p.nickname || '손님')}</span></div>`;
         }).join('');
         if (mySeatId && !over) {
           const seat = B1_LOUNGE_SEATS.find(s => s.id === mySeatId);
+          const myUidStr = String((typeof cafeLobbyMyUid !== 'undefined' && cafeLobbyMyUid) || (typeof fbUser !== 'undefined' && fbUser && fbUser.uid) || '');
           // 2026-12-29: 내 캐릭터 위 '나' 배지 텍스트 제거 — 자리 링(is-me)만 은은하게 유지
-          if (seat) html += `<div class="b1-char is-me" style="${pos(seat)}" title="내 자리 · ${escapeHtml(b1LoungeSeatLabel(seat))}">${b1LoungeCharHtml(prof)}</div>`;
+          if (seat && !(myUidStr && drawnUids.has(myUidStr))) html += `<div class="b1-char is-me" data-b1-uid="${escapeHtml(myUidStr)}" style="${pos(seat)}" title="내 자리 · ${escapeHtml(b1LoungeSeatLabel(seat))}">${b1LoungeCharHtml(prof)}</div>`;
         }
         wrap.innerHTML = html;
       }
@@ -30375,7 +30952,7 @@ ${navList}
     function b1VoxBlip(hz, dur, type, vol, when) {
       const ac = b1AudioCtx(); if (!ac || !b1c.master) return;
       try {
-        if (ac.state === 'suspended') ac.resume();
+        if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
         const t0 = ac.currentTime + (when || 0.01);
         const o = ac.createOscillator(), g = ac.createGain();
         o.type = type || 'triangle';
@@ -30402,7 +30979,7 @@ ${navList}
           const isBlep = (i % 7) === 5;               // 가끔 '뾱' 하고 톤이 튀는 귀여운 블립
           const base = isBlep ? (720 + Math.random() * 150) : (440 + Math.random() * 130);
           const hz = base * (1 + ((i % 3) - 1) * 0.045);
-          b1VoxBlip(hz, isBlep ? 0.085 : 0.05, isBlep ? 'sine' : 'triangle', isBlep ? 0.12 : 0.15, 0.01);
+          b1VoxBlip(hz, isBlep ? 0.085 : 0.05, isBlep ? 'sine' : 'triangle', isBlep ? 0.2 : 0.26, 0.01);
         }, i * stepMs);
         timers.push(id);
       }
@@ -30650,29 +31227,67 @@ ${navList}
       { n: 16, title: '금각사', author: '미시마 유키오', color: '#4a3a5e', dark: '#2a1e3a', note: '절대 아름답기만 한 것을 사랑할 때 생기는 파멸을, 눈부신 문장으로 그린 책.' },
       { n: 17, title: '수확자', author: '닐 셔스터먼', color: '#9a6a2e', dark: '#5f4016', note: '죽음을 수확하게 된 소년의 이야기 — 어두운 상상력이 오히려 마음을 씻어 줘요.' }
     ];
-    function b1RenderBookshelf() {
+    function b1ShelfPerRow() {
+      const w = (typeof window !== 'undefined' && window.innerWidth) || 1024;
+      if (w <= 700) return 7;
+      if (w <= 900) return 8;
+      return 9;
+    }
+    function b1ShelfSpineHtml(b) {
+      const hb = (0.9 + ((b.n * 13) % 7) / 62).toFixed(3);   // 0.90~0.99 책마다 살짝 다른 책 높이
+      const tlen = String(b.title || '').length;
+      const tfs = tlen >= 12 ? '8px' : (tlen >= 9 ? '9px' : (tlen >= 6 ? '9.8px' : '10.6px'));
+      return `<button type="button" class="b1-mag" data-b1-book="${b.n}" style="--spine:${b.color};--deep:${b.dark};--foil:#e8c07a;--hb:${hb};--tfs:${tfs};" title="『${escapeHtml(b.title)}』 ${escapeHtml(b.author || '')} — 눌러서 꺼내 보기" aria-label="『${escapeHtml(b.title)}』 ${escapeHtml(b.author || '')} — 책 꺼내 보기">`
+        + `<span class="b1-mag-frame" aria-hidden="true"></span>`
+        + `<span class="b1-mag-mast">더 루스트</span>`
+        + `<span class="b1-mag-no">${String(b.n).padStart(2, '0')}</span>`
+        + `<span class="b1-mag-orn" aria-hidden="true">✦</span>`
+        + `<span class="b1-mag-title">${escapeHtml(b.title)}</span>`
+        + `<span class="b1-mag-author">${escapeHtml(b.author || '')}</span>`
+        + `</button>`;
+    }
+    function b1RenderBookshelf(force) {
       const grid = b1El('b1-shelf-grid'); if (!grid) return;
-      if (grid.children.length === B1_BOOKS.length) return;
-      grid.innerHTML = B1_BOOKS.map(b => (
-        `<article class="b1-shelf-book" data-book="${b.n}">` +
-          `<span class="b1-shelf-spine" style="--spine:${b.color};--spine-d:${b.dark};" aria-hidden="true"><span>${String(b.n).padStart(2, '0')}</span></span>` +
-          `<div class="b1-shelf-copy">` +
-            `<b class="b1-shelf-book-title">『${escapeHtml(b.title)}』</b>` +
-            `<span class="b1-shelf-book-author">${escapeHtml(b.author || '')}</span>` +
-            `<p class="b1-shelf-book-note">${escapeHtml(b.note || '')}</p>` +
-          `</div>` +
-        `</article>`
-      )).join('');
-      const foot = b1El('b1-shelf-foot'); if (foot) foot.textContent = `총 ${B1_BOOKS.length}권 · B1 더 루스트 추천 책장`;
+      const per = b1ShelfPerRow();
+      if (!force && grid.dataset.per === String(per) && grid.children.length === Math.ceil(B1_BOOKS.length / per)) return;
+      grid.dataset.per = String(per);
+      let html = '';
+      for (let i = 0; i < B1_BOOKS.length; i += per) {
+        const chunk = B1_BOOKS.slice(i, i + per);
+        html += `<div class="b1-shelf-row"><div class="b1-shelf-books">${chunk.map(b1ShelfSpineHtml).join('')}</div><div class="b1-shelf-plank"></div></div>`;
+      }
+      grid.innerHTML = html;
+      const foot = b1El('b1-shelf-foot');
+      if (foot) foot.innerHTML = `<span>더 루스트 <b>THE ROOST</b> · 난로 옆 추천 책장</span><span>총 ${B1_BOOKS.length}권</span>`;
+    }
+    function b1BookById(n) { return B1_BOOKS.find(b => Number(b.n) === Number(n)) || null; }
+    function b1BookDetailOpen(n) {
+      const b = b1BookById(n); if (!b) return false;
+      const detail = b1El('b1-book-detail'); if (!detail) return false;
+      detail.innerHTML = `<div class="b1-book-spread" role="group" aria-label="『${escapeHtml(b.title)}』 상세" style="--spine:${b.color};--deep:${b.dark};--foil:#e8c07a;">`
+        + `<div class="b1-book-cover"><span class="b1-book-cover-no">NO. ${String(b.n).padStart(2, '0')}</span><span class="b1-book-cover-title">${escapeHtml(b.title)}</span><span class="b1-book-cover-author">${escapeHtml(b.author || '')}</span></div>`
+        + `<div class="b1-book-copy"><span class="b1-book-kicker">더 루스트 · 난로 옆 추천 책장</span><h3 id="b1-book-title" class="b1-book-title">『${escapeHtml(b.title)}』</h3><p class="b1-book-author">${escapeHtml(b.author || '')}</p><div class="b1-book-note"><b>한 줄 감상</b>${escapeHtml(b.note || '')}</div><div class="b1-book-actions"><button type="button" class="b1-book-btn" data-b1-book-close>← 책장으로</button><button type="button" class="b1-book-btn primary" data-b1-book-close>닫기</button></div></div>`
+        + `</div>`;
+      detail.classList.remove('hidden');
+      document.querySelectorAll('#b1-shelf-grid .b1-mag').forEach(el => el.classList.toggle('is-active', Number(el.dataset.b1Book) === Number(b.n)));
+      return true;
+    }
+    function b1BookDetailClose() {
+      const detail = b1El('b1-book-detail'); if (!detail) return false;
+      detail.classList.add('hidden'); detail.innerHTML = '';
+      document.querySelectorAll('#b1-shelf-grid .b1-mag.is-active').forEach(el => el.classList.remove('is-active'));
+      return true;
     }
     function b1BookshelfOpen() {
       const m = b1El('b1-bookshelf-modal'); if (!m) return false;
-      try { b1RenderBookshelf(); } catch (err) {}
+      try { b1RenderBookshelf(false); } catch (err) {}
+      try { b1BookDetailClose(); } catch (err) {}
       m.classList.remove('hidden');
       return true;
     }
     function b1BookshelfClose() {
       const m = b1El('b1-bookshelf-modal'); if (!m) return false;
+      try { b1BookDetailClose(); } catch (err) {}
       m.classList.add('hidden');
       return true;
     }
@@ -30728,6 +31343,9 @@ ${navList}
       },
       bookshelfOpen() { return b1BookshelfOpen(); },
       bookshelfClose() { return b1BookshelfClose(); },
+      bookOpen(n) { return b1BookDetailOpen(n); },
+      bookClose() { return b1BookDetailClose(); },
+      bookDetail() { const d = b1El('b1-book-detail'); return d && !d.classList.contains('hidden') ? d.innerText.replace(/\s+/g, ' ').trim() : ''; },
       books() { return B1_BOOKS.map(b => ({ n: b.n, title: b.title, author: b.author, note: b.note, color: b.color })); },
       iconDataUrl(id, state) {
         try { const cv = document.createElement('canvas'); b1GRender(b1DrinkGrid(id, state || {}), cv); return cv.toDataURL('image/png'); }
@@ -30737,6 +31355,7 @@ ${navList}
       audioInfo() {
         return {
           soundOn: !!b1c.soundOn, ctxState: b1c.audio ? b1c.audio.state : 'none', built: B1_AMB.built,
+          unlocked: b1AudioUnlocked, masterGain: b1c.master ? b1c.master.gain.value : 0,
           want: B1_AMB.want, fireSched: B1_AMB.fireSched, jazzSched: B1_AMB.jazzSched,
           fireTarget: B1_AMB.fireTarget, jazzTarget: B1_AMB.jazzTarget,
           fireGain: B1_AMB.fireGain ? B1_AMB.fireGain.gain.value : 0,
@@ -30746,6 +31365,29 @@ ${navList}
         };
       },
       drinks: B1_DRINKS.map(d => ({ id: d.id, cat: d.cat, name: d.name, note: d.note })),
+      // 실제로 스피커로 나가는 신호의 레벨(RMS·피크)을 재는 검증용 도구 — AnalyserNode를 master에 잠시 붙입니다.
+      async measureLevel(ms) {
+        try {
+          const ac = b1c.audio; if (!ac) return { error: 'no_audio_context' };
+          const an = ac.createAnalyser(); an.fftSize = 2048;
+          if (b1c.master) b1c.master.connect(an);
+          if (B1_AMB.master) B1_AMB.master.connect(an);
+          const buf = new Float32Array(an.fftSize);
+          let peak = 0, rms = 0, n = 0;
+          const end = performance.now() + (Number(ms) || 700);
+          while (performance.now() < end) {
+            await new Promise(r => setTimeout(r, 40));
+            an.getFloatTimeDomainData(buf);
+            let s = 0, p = 0;
+            for (let i = 0; i < buf.length; i++) { const v = buf[i]; s += v * v; if (Math.abs(v) > p) p = Math.abs(v); }
+            const r0 = Math.sqrt(s / buf.length);
+            if (r0 > rms) rms = r0; if (p > peak) peak = p; n++;
+          }
+          if (b1c.master) { try { b1c.master.disconnect(an); } catch (err) {} }
+          if (B1_AMB.master) { try { B1_AMB.master.disconnect(an); } catch (err) {} }
+          return { rms: Number(rms.toFixed(4)), peak: Number(peak.toFixed(4)), samples: n, ctxState: ac.state };
+        } catch (err) { return { error: String(err) }; }
+      },
       open() { setCafeFloor(0); return activeCafeFloor(); },
       order(id, opts) { return b1Order(id, opts || {}); },
       askTemp(id, userText) { return b1AskTemp(id, userText || `${(B1_DRINK_MAP[id] || {}).name || ''} 한 잔 주세요!`); },
@@ -30819,7 +31461,7 @@ ${navList}
       sitLounge(id) { return b1LoungeSit(id); },
       couponOpen() { return b1CouponOpen(); },
       couponClose() { return b1CouponClose(); },
-      setSound(on) { const want = !!on; if (b1c.soundOn !== want) { b1c.soundOn = want; b1c.store.sound = want; b1StoreSave(); b1UpdateSoundBtn(); if (want) b1PlaySound('chime'); } try { b1AmbSync(); } catch (err) {} return b1c.soundOn; }
+      setSound(on) { const want = !!on; if (b1c.soundOn !== want) { b1c.soundOn = want; b1c.store.sound = want; b1StoreSave(); b1UpdateSoundBtn(); if (want) { b1AudioUnlock(); b1PlaySound('chime'); } } try { b1AmbSync(); } catch (err) {} return b1c.soundOn; }
     };
 
     /* B1-MODULE-END */
@@ -30864,8 +31506,15 @@ ${navList}
       addBusy: false,
       pushBusy: false,
       testResult: null,
-      confirmRemove: null       // { uid, until }
+      confirmRemove: null,      // { uid, until }
+      // 2026-12-30: 실시간 배지·쪽지
+      sessionId: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),   // 앱을 새로 열 때마다 다른 '방문' 값
+      badgeBusy: false, badgeLoaded: false, lastBadgeAt: 0,
+      unreadTotal: 0, unreadByUid: {}, dmSeenCounts: {}, notifiedIncoming: null,
+      pendingDmUid: '', dmOpen: false, dmWith: null, dmMessages: [], dmBusy: false, dmLastAt: 0, dmLoadedFor: '',
+      pushSyncFor: '', pushSyncedAt: 0
     };
+    if (!friendsPush.notifiedIncoming) friendsPush.notifiedIncoming = new Set();
 
     function friendsIsMember() {
       try { return Boolean(fbUser && fbUser.isAnonymous !== true && fbUser.email); } catch (err) { return false; }
@@ -30940,7 +31589,7 @@ ${navList}
       if (friendsPush.presenceBusy && !o.force) return;
       friendsPush.presenceBusy = true;
       try {
-        await friendsApi('POST', '/push/presence', { state: snap.state, floor: snap.floor || 0, seat: snap.seat || 0, nick: snap.nick });
+        await friendsApi('POST', '/push/presence', { state: snap.state, floor: snap.floor || 0, seat: snap.seat || 0, nick: snap.nick, sid: friendsPush.sessionId });
         friendsPush.presenceSig = snap.sig;
         friendsPush.presenceAt = Date.now();
       } catch (err) {
@@ -30995,6 +31644,8 @@ ${navList}
         const uid = (me && me.uid) || friendsMyUid();
         const firstForUid = friendsPush.baselineUid !== uid;
         friendsPush.apiMe = me;
+        const prevIncoming = friendsPush.incoming || [];
+        const prevIncomingSet = new Set(prevIncoming.map(x => String(x.uid || '')));
         friendsPush.friends = Array.isArray(data.friends) ? data.friends : [];
         friendsPush.incoming = Array.isArray(data.incoming) ? data.incoming : [];
         friendsPush.outgoing = Array.isArray(data.outgoing) ? data.outgoing : [];
@@ -31013,13 +31664,29 @@ ${navList}
             const n = seatNow.get(f.uid);
             if (n) friendsPush.lastNotified.set(f.uid, `seat:${cafeFloorOfSeat(n)}:${n}`);
           });
-        } else if (!o.silent) {
+          friendsPush.incoming.forEach(r => { if (r && r.uid) friendsPush.notifiedIncoming.add(String(r.uid)); });
+        } else {
           friendsPush.friends.forEach(f => { friendsDetectFromList(f); });
         }
+        // 새로 들어온 친구 요청은 배지·토스트로 바로 알립니다. (폴링·포커스 복귀 어느 경로든 notifiedIncoming으로 중복 방지)
+        friendsPush.incoming.forEach(r => {
+          const u = String((r && r.uid) || '');
+          if (!u || friendsPush.notifiedIncoming.has(u)) return;
+          if (prevIncomingSet.has(u)) { friendsPush.notifiedIncoming.add(u); return; }
+          if (firstForUid) { friendsPush.notifiedIncoming.add(u); return; }
+          friendsPush.notifiedIncoming.add(u);
+          friendsShowBanner({ uid: 'req-' + u, state: 'request', rawTitle: `👥 ${(r && r.nick) || '카페회원'}님이 친구 요청을 보냈어요`, rawSub: '눌러서 친구 패널을 열고 수락해 보세요 →' });
+          friendsPlayChime();
+        });
         friendsPush.loaded = true;
         friendsPush.loadedUid = uid;
         friendsUpdateHeaderBadge();
         if (friendsPush.panelOpen) friendsRenderPanel();
+        if (!friendsPush.pushSyncFor || friendsPush.pushSyncFor !== uid) {
+          friendsPush.pushSyncFor = uid;
+          try { friendsSyncPushOnce(); } catch (err) {}
+        }
+        if (friendsPush.pendingDmUid) { const pd = friendsPush.pendingDmUid; friendsPush.pendingDmUid = ''; try { friendsOpenDm(pd); } catch (err) {} }
         return true;
       } catch (err) {
         return false;
@@ -31055,6 +31722,196 @@ ${navList}
           rawSub: friendsSeatSub(f) + ' · 눌러서 보기 →'
         });
       }
+    }
+
+    /* ---------- 실시간 배지 폴링 (친구 요청 + 안 읽은 쪽지) — 5초마다 가볍게 ---------- */
+    async function friendsPollBadge() {
+      if (!friendsIsMember() || !serverReady) return false;
+      if (friendsPush.badgeBusy) return false;
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return false;
+      friendsPush.badgeBusy = true;
+      friendsPush.lastBadgeAt = Date.now();
+      try {
+        const data = await friendsApi('GET', '/push/badge');
+        const inc = Array.isArray(data.incoming) ? data.incoming : [];
+        const byUid = (data.byUid && typeof data.byUid === 'object') ? data.byUid : {};
+        const total = Math.max(0, Number(data.unread) || 0);
+        const firstBadge = !friendsPush.badgeLoaded;
+        friendsPush.badgeLoaded = true;
+        if (!friendsPush.dmBadgeReady) { friendsPush.dmBadgeReady = true; }
+        // 1) 새 친구 요청 → 토스트 + 목록 즉시 새로 고침
+        const curInc = new Set((friendsPush.incoming || []).map(x => String(x.uid)));
+        const badgeInc = new Set(inc.map(x => String(x.uid)));
+        let incomingChanged = badgeInc.size !== curInc.size || Array.from(badgeInc).some(u => !curInc.has(u));
+        inc.forEach(r => {
+          const u = String((r && r.uid) || '');
+          if (!u) return;
+          if (friendsPush.notifiedIncoming.has(u)) return;
+          friendsPush.notifiedIncoming.add(u);
+          if (firstBadge && curInc.has(u)) return;
+          friendsShowBanner({ uid: 'req-' + u, state: 'request', rawTitle: `👥 ${(r && r.nick) || '카페회원'}님이 친구 요청을 보냈어요`, rawSub: '눌러서 친구 패널을 열고 수락해 보세요 →' });
+          friendsPlayChime();
+        });
+        if (incomingChanged) { try { friendsRefreshList({ silent: true }); } catch (err) {} }
+        // 2) 안 읽은 쪽지 — 늘어난 친구가 있으면 토스트 + 모달 갱신
+        const prevCounts = friendsPush.dmSeenCounts || {};
+        const nextCounts = {};
+        Object.keys(byUid).forEach(u => {
+          const n = Math.max(0, Number(byUid[u]) || 0);
+          nextCounts[u] = n;
+          if (n <= 0) return;
+          const prev = Math.max(0, Number(prevCounts[u]) || 0);
+          if (!firstBadge && n > prev) {
+            const f = (friendsPush.friends || []).find(x => String(x.uid) === String(u));
+            const nick = (f && f.nick) || '친구';
+            friendsShowBanner({ uid: 'dm-' + u, state: 'dm', dmUid: String(u), rawTitle: `💌 ${nick}님이 쪽지를 보냈어요`, rawSub: '눌러서 쪽지 확인하기 →' });
+            friendsPlayChime();
+            if (friendsPush.dmOpen && friendsPush.dmWith && String(friendsPush.dmWith.uid) === String(u)) {
+              try { friendsDmLoad({ quiet: true }); } catch (err) {}
+            }
+          }
+        });
+        friendsPush.dmSeenCounts = nextCounts;
+        friendsPush.unreadByUid = byUid;
+        friendsPush.unreadTotal = total;
+        friendsUpdateHeaderBadge();
+        if (friendsPush.panelOpen) friendsRenderPanel();
+        return true;
+      } catch (err) {
+        return false;
+      } finally { friendsPush.badgeBusy = false; }
+    }
+
+    /* ---------- 친구 1:1 쪽지 (Cloudflare Worker PUSH_KV · 친구끼리만) ---------- */
+    function friendsDmTimeLabel(ms) {
+      const t = Number(ms) || 0; if (!t) return '';
+      try {
+        const d = new Date(t + 9 * 3600000);   // KST 표시
+        const hh = String(d.getUTCHours()).padStart(2, '0');
+        const mm = String(d.getUTCMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+      } catch (err) { return ''; }
+    }
+    function friendsDmSetMsg(text, ok) {
+      const el = document.getElementById('dm-msg');
+      if (!el) return;
+      el.textContent = text || '';
+      el.classList.toggle('is-ok', Boolean(text && ok));
+      el.classList.toggle('is-err', Boolean(text && !ok));
+    }
+    function friendsDmRender() {
+      const listEl = document.getElementById('dm-messages');
+      const titleEl = document.getElementById('dm-title');
+      const subEl = document.getElementById('dm-sub');
+      const w = friendsPush.dmWith;
+      if (titleEl) titleEl.textContent = w ? `💌 ${w.nick || '친구'}님과의 쪽지` : '💌 친구 쪽지';
+      if (subEl) subEl.textContent = w ? '서로 친구인 사이에서만 오가는 1:1 쪽지예요 · 최근 80통 보관' : '친구 패널에서 💌 쪽지를 눌러 대화를 시작하세요.';
+      if (!listEl) return;
+      const myUid = String(friendsMyUid() || '');
+      const msgs = friendsPush.dmMessages || [];
+      if (!msgs.length) {
+        listEl.innerHTML = '<p class="dm-empty">아직 나눈 쪽지가 없어요. 첫 쪽지를 남겨 보세요.</p>';
+        return;
+      }
+      let lastDay = '';
+      let html = '';
+      msgs.forEach(m => {
+        const mine = String(m.from) === myUid;
+        let day = '';
+        try { const d = new Date((Number(m.at) || 0) + 9 * 3600000); day = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; } catch (err) {}
+        if (day && day !== lastDay) { lastDay = day; html += `<div class="dm-day"><span>${escapeHtml(day)}</span></div>`; }
+        html += `<div class="dm-msg${mine ? ' mine' : ''}" data-dm-id="${escapeHtml(m.id || '')}">`
+          + `<span class="dm-bubble">${escapeHtml(m.text || '')}</span>`
+          + `<span class="dm-meta">${mine ? '나' : escapeHtml((w && w.nick) || '친구')} · ${escapeHtml(friendsDmTimeLabel(m.at))}</span>`
+          + `</div>`;
+      });
+      listEl.innerHTML = html;
+      try { listEl.scrollTop = listEl.scrollHeight; } catch (err) {}
+    }
+    async function friendsDmLoad(opts) {
+      const o = opts || {};
+      if (!friendsIsMember() || !friendsPush.dmWith) return false;
+      if (friendsPush.dmBusy) return false;
+      const uid = String(friendsPush.dmWith.uid);
+      friendsPush.dmBusy = true;
+      try {
+        const data = await friendsApi('GET', '/push/dm/list?with=' + encodeURIComponent(uid));
+        if (!friendsPush.dmOpen || !friendsPush.dmWith || String(friendsPush.dmWith.uid) !== uid) return false;
+        const msgs = Array.isArray(data.messages) ? data.messages : [];
+        friendsPush.dmMessages = msgs;
+        friendsPush.dmLastAt = Date.now();
+        if (data.with && data.with.nick && friendsPush.dmWith) friendsPush.dmWith.nick = data.with.nick;
+        const before = friendsPush.unreadByUid || {};
+        if (Number(before[uid]) > 0) {
+          const next = { ...before };
+          delete next[uid];
+          friendsPush.unreadByUid = next;
+          friendsPush.unreadTotal = Object.keys(next).reduce((a, k) => a + (Number(next[k]) || 0), 0);
+          friendsPush.dmSeenCounts[uid] = 0;
+          friendsUpdateHeaderBadge();
+          if (friendsPush.panelOpen) friendsRenderPanel();
+        }
+        friendsDmRender();
+        if (!o.quiet) friendsDmSetMsg('', true);
+        return true;
+      } catch (err) {
+        if (!o.quiet) friendsDmSetMsg(friendsApiErrorText(err), false);
+        return false;
+      } finally { friendsPush.dmBusy = false; }
+    }
+    async function friendsDmSend() {
+      if (!friendsIsMember() || !friendsPush.dmWith) return false;
+      const input = document.getElementById('dm-input');
+      const sendBtn = document.getElementById('dm-send');
+      const text = String((input && input.value) || '').replace(/\r/g, '').trim();
+      if (!text) { friendsDmSetMsg('보낼 쪽지 내용을 적어 주세요.', false); if (input) input.focus(); return false; }
+      if (text.length > 300) { friendsDmSetMsg('쪽지는 300자까지 보낼 수 있어요.', false); return false; }
+      const uid = String(friendsPush.dmWith.uid);
+      if (sendBtn) sendBtn.disabled = true;
+      friendsDmSetMsg('쪽지를 보내는 중…', true);
+      try {
+        const r = await friendsApi('POST', '/push/dm/send', { toUid: uid, text, nick: String((state.profile && state.profile.nickname) || '').slice(0, 24) });
+        if (r && r.message) {
+          const exists = (friendsPush.dmMessages || []).some(m => m.id === r.message.id);
+          if (!exists) friendsPush.dmMessages = (friendsPush.dmMessages || []).concat([r.message]).slice(-80);
+        }
+        if (input) input.value = '';
+        const countEl = document.getElementById('dm-count'); if (countEl) countEl.textContent = '0 / 300';
+        friendsDmSetMsg('', true);
+        friendsDmRender();
+        friendsPush.dmLastAt = Date.now();
+        return true;
+      } catch (err) {
+        friendsDmSetMsg(friendsApiErrorText(err), false);
+        return false;
+      } finally { if (sendBtn) sendBtn.disabled = false; }
+    }
+    function friendsOpenDm(uid, nick) {
+      if (!friendsIsMember()) { friendsRequireMember(); return false; }
+      const id = String(uid || ''); if (!id) return false;
+      const f = (friendsPush.friends || []).find(x => String(x.uid) === id);
+      if (!f) { showToast('친구 목록에 있는 친구에게만 쪽지를 보낼 수 있어요.'); return false; }
+      friendsPush.dmWith = { uid: id, nick: (f && f.nick) || nick || '친구' };
+      friendsPush.dmOpen = true;
+      friendsPush.dmMessages = [];
+      friendsPush.dmLoadedFor = id;
+      const modal = document.getElementById('modal-dm');
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+      const badge = document.getElementById('friends-badge');
+      if (badge) badge.classList.remove('hidden');
+      try { friendsClosePanel(); } catch (err) {}
+      friendsDmSetMsg('', true);
+      friendsDmRender();
+      friendsDmLoad().then(() => { setTimeout(() => { try { const inp = document.getElementById('dm-input'); if (inp && !window.matchMedia('(max-width: 767px)').matches) inp.focus(); } catch (err) {} }, 120); });
+      return true;
+    }
+    function friendsCloseDm() {
+      friendsPush.dmOpen = false;
+      friendsPush.dmWith = null;
+      friendsPush.dmMessages = [];
+      const modal = document.getElementById('modal-dm');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      friendsDmSetMsg('', true);
     }
 
     // 좌석표(Firestore 실시간)가 갱신될 때마다 호출됩니다. (cafeLobbyResolveSeats 끝)
@@ -31102,7 +31959,7 @@ ${navList}
       while (layer.children.length >= 3) layer.removeChild(layer.firstElementChild);
       const rawTitle = String(ev.rawTitle || '☕ observerCAFE');
       const rawSub = String(ev.rawSub || '');
-      const ico = ev.state === 'seated' ? '🪑' : (ev.state === 'notice' ? '🔔' : '☕');
+      const ico = ev.state === 'seated' ? '🪑' : (ev.state === 'notice' ? '🔔' : (ev.state === 'dm' ? '💌' : (ev.state === 'request' ? '👥' : '☕')));
       const btn = document.createElement('div');
       btn.className = 'fr-toast';
       btn.setAttribute('role', 'status');
@@ -31112,6 +31969,7 @@ ${navList}
       btn.dataset.frSeat = String(Number(ev.seat) || 0);
       btn.dataset.frZone = String(ev.zoneId || '');
       btn.dataset.frNick = String(ev.nick || '');
+      btn.dataset.frDmUid = String(ev.dmUid || '');
       btn.innerHTML = `<span class="fr-toast-ico" aria-hidden="true">${ico}</span>`
         + `<span class="fr-toast-copy"><span class="fr-toast-title">${escapeHtml(rawTitle)}</span><span class="fr-toast-sub">${escapeHtml(rawSub)}</span></span>`
         + `<button type="button" class="fr-toast-x" data-fr-dismiss aria-label="알림 닫기">✕</button>`;
@@ -31230,6 +32088,15 @@ ${navList}
     /* ---------- 서비스 워커 메시지 · 알림 클릭으로 들어온 자리 이동 ---------- */
     function friendsHandleSwPush(p) {
       if (!p || typeof p !== 'object') return;
+      // 2026-12-30: 친구 쪽지 푸시 (💌)
+      if (p.dm === true || p.dm === 'true') {
+        const dmUid = String(p.fromUid || '');
+        const dmNick = String(p.nick || '친구');
+        friendsShowBanner({ uid: 'dm-' + dmUid, state: 'dm', dmUid, rawTitle: `💌 ${dmNick}님이 쪽지를 보냈어요`, rawSub: String(p.text || '눌러서 쪽지 확인하기 →') });
+        friendsPlayChime();
+        try { friendsPollBadge(); } catch (err) {}
+        return;
+      }
       if (p.test) {
         friendsShowBanner({ uid: 'test', state: 'notice', rawTitle: p.title || '🔔 테스트 알림', rawSub: p.body || '' });
         friendsPlayChime();
@@ -31272,6 +32139,23 @@ ${navList}
     function friendsParseDeepLink() {
       try {
         const q = new URLSearchParams(location.search || '');
+        // 2026-12-30: 쪽지 알림을 눌러 들어오면 ?dm=<친구uid> — 그 친구와의 쪽지 창을 바로 엽니다.
+        if (q.has('dm')) {
+          const dmUid = String(q.get('dm') || '');
+          try { history.replaceState(null, '', location.pathname + location.hash); } catch (err) {}
+          if (dmUid) {
+            friendsPush.pendingDmUid = dmUid;
+            setTimeout(() => {
+              if (!friendsPush.pendingDmUid || !friendsIsMember()) return;
+              if (friendsPush.friends && friendsPush.friends.length) {
+                const u = friendsPush.pendingDmUid; friendsPush.pendingDmUid = ''; friendsOpenDm(u);
+              } else {
+                friendsRefreshList({ silent: true }).then(() => { const u = friendsPush.pendingDmUid; if (u) { friendsPush.pendingDmUid = ''; friendsOpenDm(u); } });
+              }
+            }, 2200);
+          }
+          return;
+        }
         if (!q.has('seat') && !q.has('zone')) return;
         const seat = Number(q.get('seat')) || 0;
         const floor = Number(q.get('floor')) || 0;
@@ -31364,6 +32248,7 @@ ${navList}
             const ico = seated ? '🪑' : (online ? '☕' : '💤');
             const status = online ? String(f.statusText || '입장 중') : '오프라인';
             const confirming = friendsPush.confirmRemove && friendsPush.confirmRemove.uid === f.uid && friendsPush.confirmRemove.until > Date.now();
+            const unreadDm = Math.max(0, Number((friendsPush.unreadByUid || {})[f.uid]) || 0);
             return `
             <div class="fr-row fr-friend-row ${online ? 'is-online' : 'is-offline'}" data-fr-uid="${escapeHtml(f.uid)}">
               <span class="fr-ava fr-ava-state ${online ? 'is-on' : ''}" aria-hidden="true">${ico}</span>
@@ -31373,6 +32258,7 @@ ${navList}
               </span>
               <span class="fr-row-actions">
                 ${seated ? `<button type="button" class="fr-btn fr-btn-sm fr-btn-view" data-fr-action="view" data-uid="${escapeHtml(f.uid)}">자리 보기</button>` : ''}
+                <button type="button" class="fr-btn fr-btn-sm fr-btn-dm${unreadDm ? ' has-unread' : ''}" data-fr-action="dm" data-uid="${escapeHtml(f.uid)}" data-nick="${escapeHtml(f.nick || '친구')}" title="${escapeHtml(f.nick || '친구')}님에게 쪽지 보내기" aria-label="${escapeHtml(f.nick || '친구')}님에게 쪽지 보내기${unreadDm ? ' · 안 읽은 쪽지 ' + unreadDm + '개' : ''}">💌 쪽지${unreadDm ? ` <i class="fr-dm-n">${unreadDm > 9 ? '9+' : unreadDm}</i>` : ''}</button>
                 <button type="button" class="fr-toggle ${f.notify !== false ? 'is-on' : ''}" data-fr-action="notify" data-uid="${escapeHtml(f.uid)}" aria-pressed="${f.notify !== false ? 'true' : 'false'}" title="이 친구의 입장·착석 알림">${f.notify !== false ? '🔔 알림' : '🔕 끔'}</button>
                 <button type="button" class="fr-btn fr-btn-sm fr-btn-danger" data-fr-action="remove" data-uid="${escapeHtml(f.uid)}">${confirming ? '정말 삭제?' : '삭제'}</button>
               </span>
@@ -31408,15 +32294,22 @@ ${navList}
     function friendsUpdateHeaderBadge() {
       const badge = document.getElementById('friends-badge');
       const btn = document.getElementById('btn-friends');
-      const n = (friendsPush.incoming || []).length;
+      const reqN = (friendsPush.incoming || []).length;
+      const dmN = Math.max(0, Number(friendsPush.unreadTotal) || 0);
+      const n = reqN + dmN;
       if (badge) {
         badge.textContent = n > 99 ? '99+' : String(n);
         badge.classList.toggle('hidden', !(n > 0));
+        badge.dataset.req = String(reqN);
+        badge.dataset.dm = String(dmN);
       }
       if (btn) {
         const on = (friendsPush.friends || []).filter(f => f.online).length;
         const total = (friendsPush.friends || []).length;
-        const tip = n > 0 ? `친구 요청 ${n}건 · 친구 ${on}/${total}명 접속 중` : (total ? `친구 ${on}/${total}명 접속 중` : '친구 · 입장 알림 · 잠금화면 웹 푸시');
+        const bits = [];
+        if (reqN > 0) bits.push(`친구 요청 ${reqN}건`);
+        if (dmN > 0) bits.push(`안 읽은 쪽지 ${dmN}개`);
+        const tip = bits.length ? `${bits.join(' · ')} · 친구 ${on}/${total}명 접속 중` : (total ? `친구 ${on}/${total}명 접속 중` : '친구 · 입장 알림 · 잠금화면 웹 푸시');
         btn.title = tip;
         btn.setAttribute('aria-label', '친구 — ' + tip);
       }
@@ -31528,6 +32421,8 @@ ${navList}
         } else if (action === 'view') {
           const f = (friendsPush.friends || []).find(x => x.uid === uid);
           if (f && f.online && f.state === 'seated') friendsFocusSeat(f.floor, f.seat, f.zoneId, { nick: f.nick });
+        } else if (action === 'dm') {
+          friendsOpenDm(uid, nick);
         } else if (action === 'request-uid') {
           await friendsRequestUid(uid, nick);
         } else if (action === 'copy-code') {
@@ -31592,6 +32487,7 @@ ${navList}
       const enableBtn = document.getElementById('friends-push-enable');
       const testBtn = document.getElementById('friends-push-test');
       const iosGuide = document.getElementById('friends-ios-guide');
+      const diagEl = document.getElementById('friends-push-diag');
       const isIOS = friendsIsIOS(), standalone = friendsIsStandalone(), supported = friendsPushSupported();
       const showIosGuide = isIOS && !standalone;
       if (iosGuide) iosGuide.classList.toggle('hidden', !showIosGuide);
@@ -31623,12 +32519,45 @@ ${navList}
           : '아직 이 기기는 알림을 받지 않아요. 아래 버튼을 눌러 잠금화면 알림을 켜 보세요.';
       }
       statusEl.textContent = text;
+      if (diagEl) {
+        const perm = supported && ('Notification' in window) ? Notification.permission : 'unsupported';
+        const pm = perm === 'granted' ? '허용' : (perm === 'denied' ? '차단' : (perm === 'default' ? '아직 묻지 않음' : '없음'));
+        const run = isIOS ? (standalone ? '아이폰 홈 화면 앱' : 'Safari 탭(홈 화면 추가 전)') : (standalone ? '홈 화면 앱' : '브라우저 탭');
+        diagEl.textContent = `내 기기 상태 — 지원 ${supported ? '예' : '아니오'} · 권한 ${pm} · 구독 ${sub ? '등록됨' : '없음'} · 실행 ${run} · 서버 등록 ${Number(friendsPush.subCount) || 0}대`;
+      }
       if (enableBtn) { enableBtn.classList.toggle('hidden', !showEnable); enableBtn.textContent = label; enableBtn.disabled = friendsPush.pushBusy; }
       if (testBtn) testBtn.classList.toggle('hidden', !(sub && supported));
                                       if (friendsPush.testResult) {
         const msg = document.getElementById('friends-push-msg');
         if (msg) { msg.textContent = friendsPush.testResult.text; msg.classList.toggle('is-ok', friendsPush.testResult.ok); msg.classList.toggle('is-err', !friendsPush.testResult.ok); }
       }
+    }
+    // 이 기기의 구독을 Worker에 자동으로 다시 맞춥니다. (앱을 다시 열거나, 권한은 있는데 구독이 비어 버린 경우)
+    async function friendsSyncPushOnce(force) {
+      if (!friendsIsMember() || !serverReady) return false;
+      if (!friendsPushSupported()) return false;
+      if (friendsIsIOS() && !friendsIsStandalone()) return false;
+      const now = Date.now();
+      if (!force && friendsPush.pushSyncedAt && now - friendsPush.pushSyncedAt < 10 * 60000) return false;
+      friendsPush.pushSyncedAt = now;
+      try {
+        const reg = await friendsEnsureSw();
+        await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub && Notification.permission === 'granted') {
+          const vapidRes = await fetch(friendsWorkerUrl('/push/vapid-public-key'), { cache: 'no-store' }).then(r => r.json());
+          if (vapidRes && vapidRes.key) {
+            sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: friendsUrlBase64ToUint8Array(vapidRes.key) });
+          }
+        }
+        if (sub) {
+          friendsPush.sub = sub;
+          const j = sub.toJSON();
+          await friendsApi('POST', '/push/subscribe', { subscription: { endpoint: j.endpoint, keys: j.keys || {} }, ua: String(navigator.userAgent || '').slice(0, 180) });
+        }
+      } catch (err) { /* 권한 미허용·지원 안 함 등은 조용히 넘어갑니다 */ }
+      try { await friendsPushRefreshState(); } catch (err) {}
+      return Boolean(friendsPush.sub);
     }
     async function friendsTogglePushEnable() {
       if (friendsPush.pushBusy) return;
@@ -31692,6 +32621,20 @@ ${navList}
     }
 
     /* ---------- 회원 상태 변화 · 주기 확인 ---------- */
+    function resetFriendsLocalState() {
+      friendsPush.loaded = false;
+      friendsPush.baselineUid = '';
+      friendsPush.presenceSig = '';
+      friendsPush.presenceAt = 0;
+      friendsPush.lastNotified = new Map();
+      friendsPush.friends = []; friendsPush.incoming = []; friendsPush.outgoing = []; friendsPush.apiMe = null;
+      friendsPush.testResult = null;
+      friendsPush.badgeLoaded = false; friendsPush.lastBadgeAt = 0; friendsPush.badgeBusy = false;
+      friendsPush.unreadTotal = 0; friendsPush.unreadByUid = {}; friendsPush.dmSeenCounts = {};
+      friendsPush.notifiedIncoming = new Set();
+      friendsPush.dmOpen = false; friendsPush.dmWith = null; friendsPush.dmMessages = []; friendsPush.dmLoadedFor = ''; friendsPush.dmLastAt = 0; friendsPush.pendingDmUid = '';
+      friendsPush.pushSyncFor = '';
+    }
     function friendsOnMemberEnter() {
       friendsPush.loaded = false;
       friendsPush.baselineUid = '';
@@ -31700,9 +32643,14 @@ ${navList}
       friendsPush.lastNotified = new Map();
       friendsPush.friends = []; friendsPush.incoming = []; friendsPush.outgoing = []; friendsPush.apiMe = null;
       friendsPush.testResult = null;
+      friendsPush.badgeLoaded = false; friendsPush.lastBadgeAt = 0; friendsPush.badgeBusy = false;
+      friendsPush.unreadTotal = 0; friendsPush.unreadByUid = {}; friendsPush.dmSeenCounts = {};
+      friendsPush.notifiedIncoming = new Set();
+      friendsPush.pushSyncFor = '';
       friendsEnsureSw().then(() => friendsPushRefreshState()).catch(() => {});
       friendsRefreshList({ silent: true });
       setTimeout(() => { try { friendsPresenceTick(true); } catch (err) {} }, 900);
+      setTimeout(() => { try { friendsPollBadge(); } catch (err) {} }, 600);
       friendsUpdateHeaderBadge();
       if (friendsPush.panelOpen) friendsRenderPanel();
     }
@@ -31728,6 +32676,11 @@ ${navList}
       friendsPush.presenceSig = ''; friendsPush.presenceAt = 0;
       friendsPush.lastNotified = new Map();
       friendsPush.testResult = null;
+      friendsPush.badgeLoaded = false; friendsPush.lastBadgeAt = 0; friendsPush.badgeBusy = false;
+      friendsPush.unreadTotal = 0; friendsPush.unreadByUid = {}; friendsPush.dmSeenCounts = {};
+      friendsPush.notifiedIncoming = new Set();
+      friendsPush.pushSyncFor = '';
+      try { friendsCloseDm(); } catch (err) {}
       friendsUpdateHeaderBadge();
       if (friendsPush.panelOpen) friendsRenderPanel();
       friendsPushRefreshState().catch(() => {});
@@ -31754,6 +32707,23 @@ ${navList}
       on('friends-add-input', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); friendsAddFromInput(); } });
       on('friends-push-enable', 'click', friendsTogglePushEnable);
       on('friends-push-test', 'click', friendsTestPush);
+      on('dm-close', 'click', friendsCloseDm);
+      const dmModal = document.getElementById('modal-dm');
+      if (dmModal) {
+        dmModal.addEventListener('click', (e) => { if (e.target === dmModal) friendsCloseDm(); });
+      }
+      const dmForm = document.getElementById('dm-form');
+      if (dmForm) dmForm.addEventListener('submit', (e) => { e.preventDefault(); friendsDmSend(); });
+      const dmInput = document.getElementById('dm-input');
+      if (dmInput) {
+        dmInput.addEventListener('input', () => {
+          const c = document.getElementById('dm-count');
+          if (c) c.textContent = `${String(dmInput.value || '').length} / 300`;
+        });
+        dmInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); friendsDmSend(); }
+        });
+      }
       on('friends-sound-toggle', 'change', (e) => {
         friendsSaveSoundPref(Boolean(e.target && e.target.checked));
         if (friendsPush.soundOn) friendsPlayChime();
@@ -31781,11 +32751,14 @@ ${navList}
           const nick = toast.dataset.frNick || '';
           friendsDismissToast(toast);
           if (st === 'notice') return;
+          if (st === 'request') { try { friendsOpenPanel(); } catch (err) {} return; }
+          if (st === 'dm') { try { friendsOpenDm(toast.dataset.frDmUid || '', toast.dataset.frNick || ''); } catch (err) {} return; }
           if (st === 'seated' && seat) { try { friendsFocusSeat(floor, seat, zone, { nick }); } catch (err) {} }
           else if (state.viewMode !== 'cafe') { try { applyViewMode('cafe', true); } catch (err) {} }
         });
       }
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && friendsPush.dmOpen) { friendsCloseDm(); return; }
         if (e.key === 'Escape' && friendsPush.panelOpen) friendsClosePanel();
       });
       ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, friendsUnlockAudio, { passive: true }));
@@ -31795,21 +32768,39 @@ ${navList}
             const msg = event.data || {};
             if (msg.type === 'observercafe-friend-push') { try { friendsHandleSwPush(msg.payload || {}); } catch (err) {} }
             else if (msg.type === 'observercafe-open-seat') { try { friendsApplyDeepTarget(msg); } catch (err) {} }
+            else if (msg.type === 'observercafe-push-resubscribe') { try { friendsSyncPushOnce(true); } catch (err) {} }
           });
         } catch (err) {}
       }
       window.addEventListener('pagehide', () => { try { friendsPresenceOffline(); } catch (err) {} });
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') setTimeout(() => { try { friendsPresenceTick(true); } catch (err) {} }, 500);
-      });
-      window.addEventListener('online', () => { setTimeout(() => { try { friendsPresenceTick(true); } catch (err) {} }, 900); });
+      const friendsWake = () => {
+        if (document.visibilityState !== 'visible') return;
+        setTimeout(() => { try { friendsPresenceTick(true); } catch (err) {} }, 300);
+        // 탭으로 돌아오면 배지·친구 목록을 바로 확인합니다. (몇 초 기다리지 않고 바로)
+        setTimeout(() => { try { friendsPollBadge(); } catch (err) {}; try { if (friendsIsMember() && serverReady) friendsRefreshList({ silent: true }); } catch (err) {} }, 120);
+      };
+      document.addEventListener('visibilitychange', friendsWake);
+      window.addEventListener('focus', friendsWake);
+      window.addEventListener('online', () => { setTimeout(() => { try { friendsPresenceTick(true); } catch (err) {}; try { friendsPollBadge(); } catch (err) {} }, 600); });
       setInterval(() => {
         try { friendsTick(); } catch (err) {}
         if (document.visibilityState !== 'visible') return;
         if (!friendsIsMember() || !serverReady) return;
         const now = Date.now();
-        if ((friendsPush.panelOpen || friendsPush.friends.length > 0) && now - friendsPush.lastListAt > 9000) {
-          friendsRefreshList({ silent: false }).catch(() => {});
+        // 5초마다 가벼운 배지 확인 (친구 요청·안 읽은 쪽지 → 배지·토스트가 바로 뜨게)
+        if (now - (friendsPush.lastBadgeAt || 0) > 5000) {
+          friendsPush.lastBadgeAt = now;
+          friendsPollBadge().catch(() => {});
+        }
+        // 쪽지 창이 열려 있으면 3.5초마다 새 쪽지 확인
+        if (friendsPush.dmOpen && now - (friendsPush.dmLastAt || 0) > 3500) {
+          friendsPush.dmLastAt = now;
+          friendsDmLoad({ quiet: true }).catch(() => {});
+        }
+        // 친구 패널이 열려 있으면 5초, 아니면 40초마다 전체 목록(접속 상태) 새로 고침
+        const listEvery = friendsPush.panelOpen ? 5000 : 40000;
+        if (now - friendsPush.lastListAt > listEvery) {
+          friendsRefreshList({ silent: !friendsPush.panelOpen }).catch(() => {});
         }
       }, 1000);
       setTimeout(() => { try { friendsParseDeepLink(); } catch (err) {} }, 1600);
@@ -32422,10 +33413,16 @@ ${navList}
     };
 
     window.__seojaeFriends = {
-      get state() { return { member: friendsIsMember(), loaded: friendsPush.loaded, panelOpen: friendsPush.panelOpen, me: friendsPush.apiMe, friends: friendsPush.friends, incoming: friendsPush.incoming, outgoing: friendsPush.outgoing, subCount: friendsPush.subCount, configured: friendsPush.configured, hasLocalSub: Boolean(friendsPush.sub), presenceSig: friendsPush.presenceSig, soundOn: friendsPush.soundOn, lastNotified: Object.fromEntries(friendsPush.lastNotified) }; },
+      get state() { return { member: friendsIsMember(), loaded: friendsPush.loaded, panelOpen: friendsPush.panelOpen, me: friendsPush.apiMe, friends: friendsPush.friends, incoming: friendsPush.incoming, outgoing: friendsPush.outgoing, subCount: friendsPush.subCount, configured: friendsPush.configured, hasLocalSub: Boolean(friendsPush.sub), presenceSig: friendsPush.presenceSig, soundOn: friendsPush.soundOn, lastNotified: Object.fromEntries(friendsPush.lastNotified), unreadTotal: friendsPush.unreadTotal, unreadByUid: friendsPush.unreadByUid, dmOpen: friendsPush.dmOpen, dmWith: friendsPush.dmWith, dmMessages: friendsPush.dmMessages.slice() }; },
       open() { friendsOpenPanel(); },
       close() { friendsClosePanel(); },
       refresh() { return friendsRefreshList({ silent: false }); },
+      pollBadge() { return friendsPollBadge(); },
+      openDm(uid, nick) { return friendsOpenDm(uid, nick); },
+      closeDm() { friendsCloseDm(); },
+      dmSend() { return friendsDmSend(); },
+      dmLoad() { return friendsDmLoad(); },
+      syncPush() { friendsPush.pushSyncedAt = 0; return friendsSyncPushOnce(true); },
       focusSeat(floor, seat, zoneId) { friendsFocusSeat(floor, seat, zoneId || ''); },
       simulatePush(payload) { friendsHandleSwPush(payload || {}); },
       chime() { friendsPlayChime(); },
