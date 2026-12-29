@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#8C5A3C" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#141417" media="(prefers-color-scheme: dark)" />
+<title>observerCAFE 개인정보처리방침 · Privacy Policy</title>
+<meta name="description" content="observerCAFE(서재 카페)가 수집·저장하는 정보와 보관 기간, 이용자의 권리, 문의처를 안내하는 개인정보처리방침입니다. 시행일 2026년 12월 29일." />
+<link rel="canonical" href="https://observerless.github.io/observercafe/privacy.html" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238C5A3C'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle'%3E%E2%98%95%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #F4F3EF;
+    --bg-2: #ECE7DC;
+    --paper: #FFFDF9;
+    --paper-2: #F8F5EE;
+    --ink: #1B1A18;
+    --ink-2: #55514A;
+    --muted: #7E786D;
+    --line: rgba(24, 24, 22, 0.10);
+    --line-strong: rgba(24, 24, 22, 0.20);
+    --accent: #8C5A3C;
+    --accent-ink: #6F4429;
+    --accent-soft: rgba(140, 90, 60, 0.10);
+    --accent-soft-2: rgba(140, 90, 60, 0.18);
+    --shadow: 0 1px 2px rgba(20, 18, 15, 0.04), 0 18px 40px -22px rgba(20, 18, 15, 0.22);
+    --chip-bg: rgba(140, 90, 60, 0.09);
+    --chip-ink: #6F4429;
+    --warn-bg: rgba(140, 90, 60, 0.07);
+    --radius: 18px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141417;
+      --bg-2: #1A1A1F;
+      --paper: #1E1E24;
+      --paper-2: #24242B;
+      --ink: #ECE8E1;
+      --ink-2: #BDB7AC;
+      --muted: #8F8A81;
+      --line: rgba(255, 255, 255, 0.10);
+      --line-strong: rgba(255, 255, 255, 0.20);
+      --accent: #CEA676;
+      --accent-ink: #E4C79F;
+      --accent-soft: rgba(206, 166, 118, 0.13);
+      --accent-soft-2: rgba(206, 166, 118, 0.24);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.30), 0 22px 48px -24px rgba(0, 0, 0, 0.70);
+      --chip-bg: rgba(206, 166, 118, 0.13);
+      --chip-ink: #E4C79F;
+      --warn-bg: rgba(206, 166, 118, 0.08);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+      "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.72;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+  .wrap {
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(140%) blur(8px);
+    -webkit-backdrop-filter: saturate(140%) blur(8px);
+  }
+  .topbar .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 58px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #FFF9F0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex: 0 0 auto;
+  }
+  .brand small {
+    display: block;
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+  }
+  .brand span { display: block; line-height: 1.25; }
+  .top-link {
+    flex: 0 0 auto;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--accent-ink);
+    border: 1px solid var(--line-strong);
+    padding: 7px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    padding: 44px 0 24px;
+    background:
+      radial-gradient(120% 90% at 85% -10%, var(--accent-soft) 0%, transparent 58%),
+      linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 100%);
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+    background-size: 22px 22px;
+    opacity: 0.35;
+    pointer-events: none;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0.8), transparent 70%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.8), transparent 70%);
+  }
+  .hero .wrap { position: relative; z-index: 1; }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin: 0 0 14px;
+  }
+  .kicker::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  h1 {
+    margin: 0 0 14px;
+    font-size: clamp(27px, 5.2vw, 40px);
+    line-height: 1.22;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  h1 .thin { font-weight: 500; color: var(--ink-2); }
+  .lead {
+    margin: 0 0 18px;
+    font-size: 16px;
+    color: var(--ink-2);
+    max-width: 720px;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hero-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; flex: 0 0 auto; }
+
+  /* ---------- Summary ---------- */
+  main { padding-bottom: 24px; }
+  .summary {
+    margin: 8px 0 30px;
+    padding: 20px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .summary h2 {
+    margin: 0 0 14px;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--accent-ink);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .sum-item {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    padding: 13px 14px;
+    border-radius: 13px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    min-width: 0;
+  }
+  .sum-ico {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-soft-2);
+    font-size: 15px;
+    line-height: 1;
+  }
+  .sum-item b { display: block; font-size: 14px; font-weight: 700; margin-bottom: 2px; letter-spacing: -0.01em; }
+  .sum-item p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+
+  /* ---------- TOC ---------- */
+  nav.toc {
+    margin: 0 0 34px;
+    padding: 18px 20px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  nav.toc h2 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .toc-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 20px;
+    counter-reset: toc;
+  }
+  .toc-list li { counter-increment: toc; min-width: 0; }
+  .toc-list a {
+    display: flex;
+    gap: 9px;
+    align-items: baseline;
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--line);
+    line-height: 1.45;
+  }
+  .toc-list a::before {
+    content: counter(toc, decimal-leading-zero);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Sections ---------- */
+  section.card {
+    margin: 0 0 18px;
+    padding: 24px 24px 8px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    scroll-margin-top: 16px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 14px;
+  }
+  .sec-num {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #FFF9F0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-color-scheme: dark) {
+    .sec-num { color: #1B1A18; }
+    .brand-mark { color: #1B1A18; }
+  }
+  section h2 {
+    margin: 0;
+    font-size: clamp(18px, 3.4vw, 21px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+  }
+  section h3 {
+    margin: 22px 0 10px;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink);
+  }
+  section h3 .tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: var(--chip-bg);
+    color: var(--chip-ink);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  section p { margin: 0 0 12px; color: var(--ink-2); font-size: 14.5px; }
+  section p strong, section li strong { color: var(--ink); font-weight: 700; }
+  section ul { margin: 0 0 14px; padding-left: 1.15em; }
+  section li { margin: 0 0 7px; color: var(--ink-2); font-size: 14.5px; }
+  section li::marker { color: var(--accent); }
+  .break { overflow-wrap: anywhere; word-break: break-word; }
+
+  /* Info rows (data items) */
+  .items { margin: 0 0 16px; display: grid; gap: 9px; }
+  .item {
+    padding: 13px 15px;
+    border-radius: 13px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    min-width: 0;
+  }
+  .item-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 5px;
+  }
+  .item-top b { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .item p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); }
+  .chips { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--chip-bg);
+    color: var(--chip-ink);
+    white-space: nowrap;
+    line-height: 1.6;
+  }
+  .chip.plain { background: transparent; border: 1px solid var(--line-strong); color: var(--muted); }
+
+  /* Callout */
+  .note {
+    margin: 0 0 16px;
+    padding: 13px 15px;
+    border-radius: 13px;
+    background: var(--warn-bg);
+    border: 1px dashed var(--line-strong);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .note .sum-ico { background: var(--accent-soft); }
+  .note p { margin: 0; font-size: 13.5px; }
+
+  /* Service grid */
+  .svc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 0 0 16px;
+  }
+  .svc {
+    padding: 12px 14px;
+    border-radius: 13px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    min-width: 0;
+  }
+  .svc b { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+  .svc span { display: block; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+
+  /* Footer */
+  footer {
+    margin-top: 30px;
+    border-top: 1px solid var(--line);
+    background: var(--bg-2);
+    padding: 26px 0 40px;
+  }
+  .foot-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .foot-brand { font-size: 13px; color: var(--ink-2); line-height: 1.65; }
+  .foot-brand b { color: var(--ink); font-weight: 700; }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFF9F0;
+    background: var(--accent);
+    padding: 10px 15px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  @media (prefers-color-scheme: dark) {
+    .back-btn { color: #1B1A18; }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 680px) {
+    .wrap { padding-left: 16px; padding-right: 16px; }
+    .hero { padding: 30px 0 18px; }
+    .lead { font-size: 15px; }
+    .summary { padding: 16px 14px; }
+    .summary-grid { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    nav.toc { padding: 15px 14px; }
+    .toc-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    section.card { padding: 19px 15px 4px; border-radius: 16px; }
+    .svc-grid { grid-template-columns: minmax(0, 1fr); }
+    .item { padding: 12px 12px; }
+    .sec-head { gap: 9px; }
+    .sec-num { width: 30px; height: 30px; border-radius: 9px; font-size: 11px; }
+    .topbar .wrap { min-height: 52px; }
+    .brand small { display: none; }
+  }
+  @media (max-width: 360px) {
+    body { font-size: 15px; }
+    .top-link { font-size: 11.5px; padding: 6px 9px; }
+    .hero-meta li { font-size: 11.5px; }
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .topbar, nav.toc, .back-btn { display: none; }
+    .hero { background: #fff; padding-top: 10px; }
+    .hero::after { display: none; }
+    section.card, .summary { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    a { color: #000; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="https://observerless.github.io/observercafe/" aria-label="observerCAFE 서재로 돌아가기">
+      <span class="brand-mark" aria-hidden="true">☕</span>
+      <span>observerCAFE<small>서재 카페 · OBSERVERLESS</small></span>
+    </a>
+    <a class="top-link" href="https://observerless.github.io/observercafe/">서재로 돌아가기 →</a>
+  </div>
+</header>
+
+<section class="hero" aria-labelledby="page-title">
+  <div class="wrap">
+    <p class="kicker">Privacy Policy</p>
+    <h1 id="page-title">개인정보처리방침<span class="thin"> · observerCAFE</span></h1>
+    <p class="lead">
+      observerCAFE(이하 “서비스”)는 이용자가 어떤 정보를 왜 맡기게 되는지, 그 정보를 어디에 얼마나 보관하는지
+      있는 그대로 적습니다. 광고·행태 분석 도구는 쓰지 않으며, 이용자의 개인정보를 판매하지 않습니다.
+    </p>
+    <ul class="hero-meta">
+      <li><span class="dot" aria-hidden="true"></span>시행일 2026년 12월 29일</li>
+      <li><span class="dot" aria-hidden="true"></span>버전 1.0</li>
+      <li><span class="dot" aria-hidden="true"></span>운영 observerCAFE</li>
+      <li><span class="dot" aria-hidden="true"></span>문의 observerkim503@gmail.com</li>
+    </ul>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <div class="summary" aria-label="핵심 요약">
+    <h2>한눈에 보기</h2>
+    <div class="summary-grid">
+      <div class="sum-item">
+        <span class="sum-ico" aria-hidden="true">🛡️</span>
+        <div>
+          <b>광고·분석·추적 없음</b>
+          <p>광고 네트워크나 행태 분석 도구를 사용하지 않고, 개인정보를 제3자에게 판매하지 않습니다.</p>
+        </div>
+      </div>
+      <div class="sum-item">
+        <span class="sum-ico" aria-hidden="true">🕶️</span>
+        <div>
+          <b>게스트는 기기에만</b>
+          <p>로그인 없이도 쓸 수 있고, 설정·원고 사본·지하 1층 도트 카페 기록은 이 기기의 브라우저 저장소에만 남습니다.
+            실시간 좌석 표시를 위한 임시 익명 좌석만 잠깐 저장되고 자동으로 사라집니다.</p>
+        </div>
+      </div>
+      <div class="sum-item">
+        <span class="sum-ico" aria-hidden="true">☕</span>
+        <div>
+          <b>회원은 계정에 동기화</b>
+          <p>이메일로 가입하면 이메일 주소와 프로필·원고·농장 기록이 Firebase(서울 리전)에,
+            친구·입장 알림·미래 편지가 Cloudflare Workers KV에 저장됩니다.</p>
+        </div>
+      </div>
+      <div class="sum-item">
+        <span class="sum-ico" aria-hidden="true">✉️</span>
+        <div>
+          <b>언제든 열람·삭제 요청</b>
+          <p>내 정보의 열람·정정·삭제와 계정 삭제는 <span class="break">observerkim503@gmail.com</span>으로 요청할 수 있습니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="toc" aria-label="목차">
+    <h2>목차</h2>
+    <ol class="toc-list">
+      <li><a href="#s1">적용 범위</a></li>
+      <li><a href="#s2">수집·이용하는 정보</a></li>
+      <li><a href="#s3">자동으로 수집될 수 있는 정보</a></li>
+      <li><a href="#s4">보관 기간과 파기</a></li>
+      <li><a href="#s5">제3자 서비스와 국외 이전</a></li>
+      <li><a href="#s6">공개 범위</a></li>
+      <li><a href="#s7">이용자의 권리와 행사 방법</a></li>
+      <li><a href="#s8">안전성 확보 조치</a></li>
+      <li><a href="#s9">아동의 개인정보</a></li>
+      <li><a href="#s10">방침의 변경</a></li>
+      <li><a href="#s11">문의처</a></li>
+    </ol>
+  </nav>
+
+  <!-- 01 -->
+  <section class="card" id="s1">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">01</span>
+      <h2>적용 범위</h2>
+    </div>
+    <p>이 방침은 웹 서비스 <strong>observerCAFE</strong>(<span class="break">https://observerless.github.io/observercafe/</span>)와
+      같은 화면을 담은 <strong>iOS·Android 앱 observerCAFE</strong>에 적용됩니다. 서비스 안에서 다른 사이트로 이동하거나
+      다른 서비스의 기능(음악 방송 링크, 내장된 지도 페이지 등)을 여는 경우에는 그 사이트의 방침이 따로 적용됩니다.</p>
+    <p>서비스는 회원가입을 하지 않아도 대부분의 기능을 <strong>게스트</strong>로 쓸 수 있으며, 이메일과 비밀번호로 가입한 이용자를
+      <strong>카페회원</strong>이라고 부릅니다.</p>
+  </section>
+
+  <!-- 02 -->
+  <section class="card" id="s2">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">02</span>
+      <h2>수집·이용하는 정보</h2>
+    </div>
+
+    <h3>2-1. 로그인 없이(게스트) 이용할 때 <span class="tag">기기 저장 중심</span></h3>
+    <div class="items">
+      <div class="item">
+        <div class="item-top"><b>기기에만 저장되는 서재 기록</b><span class="chips"><span class="chip">기기 저장소</span><span class="chip plain">서버 전송 없음</span></span></div>
+        <p>닉네임, 캐릭터 설정(피부·헤어·눈·의상 등), 원고 사본·그림, 화면 설정(테마·접기 상태·채팅창 위치 등),
+          책상 배경 사진, 지하 1층 도트 카페의 방문 횟수·음료 종류·도장 기록, 체험용 농장 미리보기 기록.
+          브라우저의 <strong>localStorage·IndexedDB</strong>에만 보관되며 서버로 보내지 않습니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>임시 익명 좌석 정보</b><span class="chips"><span class="chip">Firestore · 서울</span><span class="chip plain">45초 내 자동 정리</span></span></div>
+        <p>실시간 좌석 표시를 위해 Firebase <strong>익명 로그인</strong>으로 받은 익명 UID, 좌석 번호(1~60), 닉네임, 상태 메시지,
+          캐릭터(기본 이모지 또는 꾸민 설정), 프로필 사진을 고른 경우 그 축소 사진, 좌석에 앉은 시각·마지막 갱신 시각,
+          음성 대화를 켰을 때의 접속 정보(무작위 peerId, 음성방, 켜짐 여부). Firestore <strong>cafe_seats</strong> 컬렉션에 저장되며
+          자리를 비우거나 탭을 닫으면 즉시, 연결이 끊기면 늦어도 <strong>45초</strong> 뒤 빈자리로 표시되어 정리됩니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>기기에 남는 익명 UID 목록</b><span class="chips"><span class="chip">기기 저장소</span></span></div>
+        <p>같은 기기에서 게스트로 앉았던 익명 UID를 최대 4개까지 기억해, 나중에 로그인했을 때 남아 있던 게스트 좌석을
+          깔끔히 정리하는 데에만 씁니다.</p>
+      </div>
+    </div>
+
+    <h3>2-2. 카페회원(이메일 가입)일 때 <span class="tag">계정 동기화</span></h3>
+    <div class="items">
+      <div class="item">
+        <div class="item-top"><b>계정 정보</b><span class="chips"><span class="chip">Firebase Authentication</span></span></div>
+        <p>이메일 주소, 비밀번호, 계정 UID. 로그인과 본인 확인, 기기 간 동기화에 사용합니다. 비밀번호는 Firebase Authentication이
+          관리하며 서비스는 비밀번호 원문을 저장하거나 열람하지 않습니다. 비밀번호 재설정 메일도 Firebase가 발송합니다.
+          편의를 위해 마지막으로 로그인한 이메일 주소를 이 기기의 브라우저 저장소에 남깁니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>프로필과 캐릭터 설정</b><span class="chips"><span class="chip">Firestore · 서울</span><span class="chip">cafe_seats</span></span></div>
+        <p>닉네임(16자 이내), 상태 메시지, 프로필 사진(선택), 캐릭터 설정, 테마, 정밀 맞춤법 중계 서버 설정, 직접 추가한 글꼴 설정.
+          내 계정 공간(<span class="break">artifacts/seojae-studio/users/{UID}/seojae_meta/workspace</span>)에 저장되어 다른 기기에서
+          로그인해도 그대로 이어집니다. 프로필 사진은 긴 변 128px로 줄여 <strong>cafe_seats</strong>의 좌석 문서에도 함께 실리며,
+          같은 서재에 접속한 이용자에게 보입니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>원고와 글쓰기 자료</b><span class="chips"><span class="chip">Firestore · 서울</span><span class="chip plain">본인 계정만</span></span></div>
+        <p>원고 제목·본문·메모, 그림, 폴더, 글꼴·종이 설정. 내 계정 공간
+          (<span class="break">users/{UID}/seojae_docs</span>)과 기기 저장소에 보관하며 다른 이용자에게는 보이지 않습니다.
+          PDF·EPUB·DOCX·Markdown·TXT 내보내기는 기기 안에서 만들어지고 서비스 서버에는 남지 않습니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>함께 쓰는 서재 기록</b><span class="chips"><span class="chip">Firestore · 서울</span><span class="chip">서재 이용자에게 공개</span></span></div>
+        <p>같은 책상의 공유 집필 글·그림, 책상 쪽지(닉네임·내용 200자 이내), 테이블 채팅과 이모지 인사(닉네임·내용 200자 이내),
+          자리 비움 신호. Firestore <strong>cafe_room/room-1·room-2</strong>와 <strong>cafe_events</strong>에 저장되며 실시간으로
+          같은 서재의 이용자에게 보입니다. 채팅·인사 이벤트는 10분이 지나면 정리 대상이 됩니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>옥상 농장 기록</b><span class="chips"><span class="chip">Firestore · 서울</span><span class="chip">서재 이용자에게 공개</span></span></div>
+        <p>밭 이름, 작물·할 일·메모(30자 이내), 목표와 달성 기록, 물주기·연속 일수, 꾸미기 설정, 소유자 닉네임.
+          Firestore <strong>cafe_room/room-2</strong>의 <span class="break">farm</span> 필드에 저장됩니다. 빈 밭은 10일이 지나면
+          자동으로 풀립니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>계정에 남는 기기 저장 정보</b><span class="chips"><span class="chip">기기 저장소</span></span></div>
+        <p>마지막으로 꾸민 캐릭터의 거울 사본(<span class="break">seojae.avatar.v1</span>)과 마지막 이메일 등 화면 설정이
+          브라우저 저장소에 함께 남습니다.</p>
+      </div>
+    </div>
+
+    <h3>2-3. 선택해서 켜는 기능 <span class="tag">동의한 경우에만</span></h3>
+    <div class="items">
+      <div class="item">
+        <div class="item-top"><b>친구와 입장 알림</b><span class="chips"><span class="chip">Cloudflare Workers KV</span></span></div>
+        <p>카페회원끼리 친구를 맺을 때: 회원 프로필(UID, 가입 이메일, 닉네임, 6자리 친구 코드), 친구 관계와 친구별 알림 켜기/끄기,
+          접속·착석 상태(층, 좌석 번호, 온라인 여부, 닉네임). 이메일은 친구 요청을 찾을 때만 쓰이며 다른 회원에게 공개되지
+          않습니다. 착석 상태는 140초 넘게 갱신이 없으면 오프라인으로 보이고, 저장된 상태는 7일 뒤 자동 만료됩니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>웹 푸시(잠금화면 입장 알림)</b><span class="chips"><span class="chip">Cloudflare Workers KV</span></span></div>
+        <p>‘이 기기에서 알림 받기’를 눌러 허용한 경우에만: 브라우저가 발급한 푸시 구독 정보(주소, p256dh·auth 키), 브라우저
+          종류를 알려 주는 User-Agent(180자 이내), 등록 시각. 친구 입장·착석 안내를 보내는 데에만 씁니다. 알림을 끄거나
+          구독을 해제하면 삭제됩니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>미래 우체국</b><span class="chips"><span class="chip">Cloudflare Workers KV</span><span class="chip">Resend(발송 시)</span></span></div>
+        <p>편지 제목(80자 이내), 내용(3,000자 이내), 도착 예정 시각, 봉인 여부, 접수 번호, 발송 상태, 받는 이메일. 받는 주소는
+          요청 내용과 관계없이 <strong>본인 가입 이메일</strong>로 고정됩니다. 약속한 시각이 되면 메일 발송 서비스 Resend를 통해
+          본인 가입 이메일로 발송됩니다. 도착 전까지 내용을 봉인하면 서버도 그동안 본문을 응답에 담지 않습니다.
+          편지는 취소하거나 삭제를 요청할 때까지 보관됩니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>음성 대화</b><span class="chips"><span class="chip">실시간 전달만</span><span class="chip plain">녹음·저장 없음</span></span></div>
+        <p>마이크 권한을 허용하고 직접 ‘음성 대화’를 켰을 때만 마이크를 사용합니다. 목소리는 WebRTC(PeerJS)로 같은 구역의
+          이용자에게 실시간 전달되며, 네트워크 상태에 따라 공개 TURN 중계 서버를 거칠 수 있습니다. 서비스는 음성을 녹음하거나
+          저장하지 않습니다. 연결을 위해 무작위로 만든 peerId·음성방·켜짐 여부가 좌석 문서에 저장되고, 음성이 켜진 동안 같은
+          구역 이용자에게 보입니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>정밀 맞춤법 검사</b><span class="chips"><span class="chip">일시 전송</span><span class="chip plain">저장 안 함</span></span></div>
+        <p>기본 검사는 기기 안의 규칙으로만 합니다. ‘정밀 검사’를 실행할 때만 검사할 글 일부(600자 단위, 한 번에 최대 16조각)가
+          Cloudflare Worker 중계 서버를 거쳐 바른한글(<span class="break">nara-speller.co.kr</span>)로 일시 전송됩니다.
+          중계 서버는 받은 글을 저장하지 않습니다. 설정에서 기본 중계 서버를 끄면 사용자가 지정한 중계 주소나 공개 CORS
+          중계(allorigins 등)를 거쳐 전송됩니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>서울 날씨와 시간대</b><span class="chips"><span class="chip">Open-Meteo</span><span class="chip plain">위치 권한 없음</span></span></div>
+        <p>서울 고정 좌표(위도 37.5665, 경도 126.9780)로 현재 날씨를 조회해 창밖 하늘과 지하 1층 카페 배경을 바꿉니다.
+          기기의 위치 권한을 요청하지 않고, 어떠한 위치 정보도 수집하지 않습니다. 시간대는 한국 시간(KST)을 기준으로 합니다.</p>
+      </div>
+      <div class="item">
+        <div class="item-top"><b>문의와 삭제 요청</b><span class="chips"><span class="chip">이메일</span></span></div>
+        <p>문의·삭제 요청을 보내실 때의 이메일 주소와 내용을 요청 처리 목적으로만 사용합니다.</p>
+      </div>
+    </div>
+
+    <h3>2-4. 서비스가 직접 수집하지 않는 것</h3>
+    <ul>
+      <li>전화번호, 주소, 연락처, 통화 기록, 문자 메시지</li>
+      <li>기기의 위치 정보(날씨는 언제나 서울 고정 좌표입니다)</li>
+      <li>사진 보관함 전체 — 프로필 사진은 이용자가 직접 고른 한 장만 축소해 씁니다</li>
+      <li>카메라, 건강·운동 기록, 결제 정보(현재 서비스는 무료이며 인앱 결제가 없습니다)</li>
+      <li>광고 식별자와 행태 추적 데이터 — 광고·분석·추적 도구를 쓰지 않습니다</li>
+    </ul>
+  </section>
+
+  <!-- 03 -->
+  <section class="card" id="s3">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">03</span>
+      <h2>자동으로 수집될 수 있는 정보</h2>
+    </div>
+    <p>서비스는 별도의 접속 기록 분석 도구나 쿠키를 운영하지 않습니다. 다만 서비스를 제공하는 플랫폼(GitHub Pages, Google Firebase,
+      Cloudflare)은 서비스 운영에 필요한 범위에서 접속 IP 주소, 브라우저·기기 정보, 요청 시각 등 표준 서버 로그를 각자의 정책에 따라
+      기록할 수 있습니다.</p>
+    <p>글꼴과 화면 라이브러리(Google Fonts, jsDelivr, cdnjs), 날씨(Open-Meteo), 정밀 맞춤법(바른한글), 음성 연결(PeerJS·공개
+      STUN/TURN), 메일 발송(Resend)을 호출할 때 해당 사업자에게 접속 정보(IP 주소 등)가 전달될 수 있습니다.</p>
+    <div class="note">
+      <span class="sum-ico" aria-hidden="true">🍪</span>
+      <p>서비스는 광고·분석 목적의 쿠키나 추적 픽셀을 사용하지 않습니다. 로그인 유지와 화면 설정을 위한 브라우저 저장소만 씁니다.</p>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="card" id="s4">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">04</span>
+      <h2>보관 기간과 파기</h2>
+    </div>
+    <ul>
+      <li><strong>게스트 좌석:</strong> 자리를 비우거나 탭을 닫으면 즉시 삭제되고, 연결이 끊기면 늦어도 45초 뒤 빈자리로 표시되어 정리됩니다.</li>
+      <li><strong>회원 좌석 표시:</strong> 하트비트가 70초 넘게 갱신되지 않으면 빈자리로 표시되고 정리됩니다.</li>
+      <li><strong>채팅·이모지 인사 이벤트:</strong> 10분이 지나면 정리(삭제) 대상이 됩니다.</li>
+      <li><strong>친구 접속 상태:</strong> 마지막 갱신으로부터 7일이 지나면 Cloudflare KV에서 자동 만료됩니다.</li>
+      <li><strong>기기에 저장된 정보:</strong> 이용자가 브라우저 또는 앱의 데이터를 지우면 함께 삭제됩니다.</li>
+      <li><strong>회원 계정·원고·프로필·농장 기록:</strong> 회원 탈퇴(계정 삭제)를 요청해 처리할 때까지 보관합니다.</li>
+      <li><strong>친구 관계·알림 구독·미래 편지:</strong> 친구 삭제, 알림 해제, 편지 취소, 계정 삭제 요청 중 해당 처리를 하거나 요청을 받아 처리할 때까지 보관합니다.</li>
+      <li><strong>문의 내용:</strong> 요청을 처리한 뒤에는 필요한 최소 기간만 남기고 삭제합니다.</li>
+    </ul>
+    <p>전자적 파일 형태로 보관하는 정보는 재생할 수 없는 방법으로 삭제하며, 종이 문서로 출력해 보관하는 정보는 없습니다.</p>
+    <h3>계정과 데이터 삭제 요청 방법</h3>
+    <p>현재 앱 안에는 별도의 회원 탈퇴 버튼이 없어 <strong>이메일 접수</strong>로 처리합니다.
+      가입하신 이메일 주소에서 <span class="break">observerkim503@gmail.com</span>으로 제목에 “계정 삭제”를 적어 보내 주시면,
+      본인 확인 후 계정과 연결된 데이터(프로필, 원고, 좌석, 농장 기록, 친구 관계, 푸시 구독, 미래 편지)를 삭제하고 처리 결과를 회신해 드립니다.
+      앱 안에서 프로필·캐릭터·쪽지·농장·친구·편지·알림은 아래 7항의 방법으로 직접 정리하거나 끌 수 있습니다.</p>
+  </section>
+
+  <!-- 05 -->
+  <section class="card" id="s5">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">05</span>
+      <h2>제3자 서비스와 국외 이전</h2>
+    </div>
+    <p>서비스는 아래 사업자의 기능을 빌려 동작하며, 각 기능에 필요한 범위에서만 정보를 전달합니다. 개인정보를 팔거나 목적 외로
+      제3자에게 제공하지 않습니다. 법령에 따라 요구되는 경우에는 예외로 합니다.</p>
+    <div class="svc-grid">
+      <div class="svc"><b>Google Firebase</b><span>계정·프로필·원고·좌석·서재 문서 저장(Firebase Authentication, Cloud Firestore · 서울 asia-northeast3 리전)</span></div>
+      <div class="svc"><b>Cloudflare, Inc.</b><span>Workers·Workers KV — 맞춤법 중계, 음성 TURN 자격증명, 친구·푸시 구독·미래 편지 저장</span></div>
+      <div class="svc"><b>GitHub, Inc.</b><span>GitHub Pages — 정적 웹 호스팅</span></div>
+      <div class="svc"><b>Open-Meteo</b><span>서울 고정 좌표의 현재 날씨 조회(좌표만 전송)</span></div>
+      <div class="svc"><b>바른한글 (부산대학교)</b><span>정밀 맞춤법 검사 — 검사할 글 일부만 전송, 저장 안 함</span></div>
+      <div class="svc"><b>PeerJS · 공개 STUN/TURN</b><span>음성 대화의 연결(시그널링)과 중계</span></div>
+      <div class="svc"><b>Resend</b><span>미래 우체국 편지 메일 발송(발송 설정이 켜진 경우)</span></div>
+      <div class="svc"><b>Google Fonts · jsDelivr · cdnjs</b><span>글꼴과 화면 라이브러리(내보내기, 음성 연결 등) 불러오기</span></div>
+    </div>
+    <p><strong>국외 이전 안내:</strong> Firestore 데이터는 서울 리전에 저장됩니다. Cloudflare Workers KV는 전 세계 엣지 네트워크에
+      분산 저장될 수 있고, 나머지 해외 사업자(Google, GitHub, Open-Meteo, Resend 등)의 서버는 국외에 있습니다. 이전 목적은 위에 적은
+      기능의 제공이며, 이전 시점은 해당 기능을 사용할 때입니다. 국외 이전을 원하지 않으면 그 기능(친구·푸시·미래 편지·정밀 맞춤법
+      등)을 사용하지 않거나, 로그인하지 않고 게스트로 이용할 수 있습니다.</p>
+  </section>
+
+  <!-- 06 -->
+  <section class="card" id="s6">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">06</span>
+      <h2>공개 범위</h2>
+    </div>
+    <ul>
+      <li><strong>같은 서재 이용자에게 보이는 것:</strong> 닉네임, 상태 메시지, 앉은 층과 좌석 번호, 캐릭터(프로필 사진을 고른 경우 그 사진), 음성 대화 참여 여부, 함께 쓰는 글·그림, 책상 쪽지, 테이블 채팅과 이모지 인사, 옥상 농장 기록.</li>
+      <li><strong>친구에게 보이는 것:</strong> 위 항목과 접속·착석 상태, 친구 코드. 이메일 주소는 친구 요청을 찾을 때만 쓰이며 다른 회원에게 보이지 않습니다.</li>
+      <li><strong>다른 이용자에게 보이지 않는 것:</strong> 이메일 주소, 비밀번호, 내 계정의 원고와 설정, 맞춤법 검사 내용, 음성 원본.</li>
+      <li><strong>게스트로 남긴 원고·설정:</strong> 서버에 공개되지 않고 이 기기에만 있습니다.</li>
+    </ul>
+  </section>
+
+  <!-- 07 -->
+  <section class="card" id="s7">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">07</span>
+      <h2>이용자의 권리와 행사 방법</h2>
+    </div>
+    <p>이용자는 자신의 개인정보에 대해 열람·정정·삭제·처리 정지를 요청할 수 있고, 동의를 거부하거나 철회할 수 있습니다.
+      거부하더라도 로그인 없이 게스트로 서비스를 이용할 수 있습니다.</p>
+    <h3>앱 안에서 바로 할 수 있는 것</h3>
+    <ul>
+      <li>닉네임·상태 메시지·프로필 사진·캐릭터·테마 바꾸기, 캐릭터 지우기</li>
+      <li>내가 쓴 책상 쪽지 삭제, 옥상 농장 목표 수정·해제</li>
+      <li>친구 삭제와 친구별 알림 끄기 · 이 기기의 알림 구독 해제</li>
+      <li>미래 우체국의 예약 편지 취소</li>
+      <li>로그아웃, 브라우저 또는 앱의 데이터 삭제(기기에 저장된 정보)</li>
+    </ul>
+    <h3>이메일로 요청하기</h3>
+    <ul>
+      <li>열람·정정·삭제·처리 정지·계정 삭제 요청: <span class="break">observerkim503@gmail.com</span></li>
+      <li>본인 확인 절차를 거친 뒤 지체 없이 처리하고 결과를 회신해 드립니다. 대리인을 통한 요청도 위임 사실을 확인한 뒤 처리합니다.</li>
+      <li>비밀번호가 생각나지 않으면 로그인 창의 ‘비밀번호 찾기’ 또는 <strong>Firebase Authentication</strong>의 재설정 메일로 바꿀 수 있습니다.</li>
+    </ul>
+  </section>
+
+  <!-- 08 -->
+  <section class="card" id="s8">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">08</span>
+      <h2>안전성 확보 조치</h2>
+    </div>
+    <ul>
+      <li>모든 통신은 HTTPS(SSL/TLS)로 암호화합니다.</li>
+      <li>Firebase 보안 규칙으로 본인 계정 문서와 허용된 서재 문서만 읽고 쓸 수 있게 제한합니다.</li>
+      <li>비밀번호는 Firebase Authentication이 관리하며, 서비스 운영자는 비밀번호 원문을 저장하거나 볼 수 없습니다.</li>
+      <li>게스트 좌석은 45초 안에 자동으로 정리되고, 익명 UID는 계정 정보와 분리됩니다.</li>
+      <li>데이터베이스·서버 접근은 운영에 필요한 최소한의 관리자 계정으로만 하며, 관리자 계정은 추가 보호 조치를 적용해 운영합니다.</li>
+      <li>다만 인터넷을 통한 전송과 저장이 언제나 100% 안전할 수는 없다는 점을 솔직히 알려 드립니다.</li>
+    </ul>
+  </section>
+
+  <!-- 09 -->
+  <section class="card" id="s9">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">09</span>
+      <h2>아동의 개인정보</h2>
+    </div>
+    <p>서비스는 만 14세 미만 아동을 대상으로 하지 않으며, 아동의 개인정보를 고의로 수집하지 않습니다. 만 14세 미만 아동의
+      개인정보가 수집된 사실을 알게 되면 지체 없이 삭제하거나 해당 정보의 수집을 중단합니다. 보호자가 삭제를 요청하려면
+      <span class="break">observerkim503@gmail.com</span>으로 연락해 주세요.</p>
+  </section>
+
+  <!-- 10 -->
+  <section class="card" id="s10">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">10</span>
+      <h2>방침의 변경</h2>
+    </div>
+    <p>이 방침이 바뀌면 이 페이지에 변경 내용과 변경된 시행일을 게시합니다. 이용자 권리에 중요한 변경이 있을 때에는 시행일
+      7일 전부터 이 페이지에 미리 알립니다. 변경 전에 수집된 개인정보는 변경 전 방침에 따라 보호하며, 이용자가 동의한 범위를
+      넘어 새로 이용하려는 경우에는 다시 동의를 받습니다.</p>
+  </section>
+
+  <!-- 11 -->
+  <section class="card" id="s11">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">11</span>
+      <h2>문의처</h2>
+    </div>
+    <p>개인정보 처리에 관한 문의, 불만, 권리 행사 요청은 아래로 연락해 주세요.</p>
+    <div class="items">
+      <div class="item">
+        <div class="item-top"><b>observerCAFE 개인정보 문의</b><span class="chips"><span class="chip">운영 observerCAFE</span></span></div>
+        <p>이메일: <a class="break" href="mailto:observerkim503@gmail.com">observerkim503@gmail.com</a><br />
+          서비스: <a class="break" href="https://observerless.github.io/observercafe/">https://observerless.github.io/observercafe/</a></p>
+      </div>
+    </div>
+    <p>개인정보 침해에 관한 상담이 필요하면 개인정보보호위원회 개인정보침해신고센터(국번 없이 118) 등 공공기관에 도움을 요청할
+      수 있습니다.</p>
+    <p>이 방침은 <strong>2026년 12월 29일</strong>부터 시행합니다.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <b>observerCAFE</b> · 서재 카페 개인정보처리방침<br />
+      시행일 2026년 12월 29일 · 문의 <a class="break" href="mailto:observerkim503@gmail.com">observerkim503@gmail.com</a>
+    </div>
+    <a class="back-btn" href="https://observerless.github.io/observercafe/">☕ observerCAFE 서재로 돌아가기</a>
+  </div>
+</footer>
+
+</body>
+</html>

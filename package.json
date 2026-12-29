@@ -1,0 +1,36 @@
+{
+  "name": "observercafe-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "observerCAFE — 서재 카페(https://observerless.github.io/observercafe/)를 iOS·Android 앱으로 담는 Capacitor 프로젝트",
+  "license": "UNLICENSED",
+  "scripts": {
+    "www": "node scripts/stage-www.mjs",
+    "www:lite": "SKIP_LIBRARY=1 node scripts/stage-www.mjs",
+    "cap:copy": "npm run www && cap copy",
+    "cap:sync": "npm run www && cap sync",
+    "cap:doctor": "cap doctor",
+    "ios:add": "npm run www && cap add ios",
+    "ios:sync": "npm run www && cap sync ios",
+    "ios:open": "npm run www && cap sync ios && cap open ios",
+    "android:add": "npm run www && cap add android",
+    "android:sync": "npm run www && cap sync android",
+    "android:open": "npm run www && cap sync android && cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/push-notifications": "^9.0.3",
+    "@capacitor/share": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@capacitor/status-bar": "^9.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

@@ -1,0 +1,7 @@
+# Capacitor · Node 산출물 (GitHub Pages 에 올라가지 않게)
+node_modules/
+www/
+ios/
+android/
+.DS_Store
+*.log
