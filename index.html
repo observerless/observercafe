@@ -3501,7 +3501,8 @@
 .cafe-full-btn.primary { background: #5f9c3b; border-color: #2f6b2f; color: #fff; }
 .cafe-full-btn.primary:hover { background: #68a842; }
 @media (max-width: 767px) {
-  .cafe-waiting-banner { padding: 8px 10px; gap: 8px; }
+  /* 모바일에서는 대기 모드 배지(프로필 옆)가 있으니 배너는 숨겨요 — 자리 선택·채팅이 위로 올라옵니다 */
+  .cafe-waiting-banner { display: none !important; }
   .cwb-copy strong { font-size: 11.5px; }
   .cwb-status { font-size: 10px; }
 }
@@ -3904,6 +3905,11 @@
 .b1-bubble.is-on { opacity: 1; transform: translate(0, 0); }
 .b1-bubble::after { content: ''; position: absolute; right: -7px; bottom: 14px; width: 12px; height: 12px; background: #fff8e8; border-right: 2px solid #3a2418; border-top: 2px solid #3a2418; transform: rotate(45deg); }
 .b1-bubble b { color: #a8562e; font-weight: 800; }
+.b1-bubble.is-typing { opacity: .78; }
+.b1-bubble .b1-dots i { font-style: normal; display: inline-block; animation: b1DotPulse .9s ease-in-out infinite; }
+.b1-bubble .b1-dots i:nth-child(2) { animation-delay: .14s; }
+.b1-bubble .b1-dots i:nth-child(3) { animation-delay: .28s; }
+@keyframes b1DotPulse { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-1.5px); } }
 
 .b1-cat-zzz { position: absolute; left: 15%; bottom: 5%; z-index: 2; color: #f7e7c4; font: 700 11px 'Gowun Dodum', sans-serif; letter-spacing: 1px; pointer-events: none; opacity: .85; text-shadow: 0 1px 0 #2a1a12; }
 .b1-cat-zzz i { font-style: normal; display: inline-block; animation: b1Zzz 2.6s ease-in-out infinite; }
@@ -4008,35 +4014,7 @@
 .b1-drink-note { font-size: 10px; color: #8a6a48; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .b1-drink-go { flex: none; padding: 4px 7px; border-radius: 8px; background: #f3e0ba; color: #6d472b; font-size: 10px; font-weight: 800; border: 1.5px solid #c9a26a; }
 
-/* ---------- 스몰 톡 ---------- */
-.b1-talk { display: flex; flex-direction: column; gap: 6px; }
-.b1-log {
-  display: flex; flex-direction: column; gap: 6px;
-  height: 190px; overflow-y: auto; padding: 7px 8px;
-  border: 2px solid #d9bb8b; border-radius: 10px; background: #fffaf0;
-  scroll-behavior: smooth; overscroll-behavior: contain;
-}
-.b1-log-row { display: flex; align-items: flex-end; gap: 5px; max-width: 94%; }
-.b1-log-row.is-user { align-self: flex-end; flex-direction: row-reverse; }
-.b1-log-ava {
-  flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #3a2418;
-  background: #ffd9a3; display: inline-flex; align-items: center; justify-content: center;
-  font-size: 11px; line-height: 1; overflow: hidden;
-}
-.b1-log-ava canvas { width: 20px; height: 20px; image-rendering: pixelated; display: block; }
-.b1-log-ava img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
-.b1-log-ava img.px-ava, .b1-log-ava img.px-custom-ava { width: 100% !important; height: 100% !important; object-fit: contain !important; border-radius: 0 !important; }
-.b1-log-ava > div { width: 100%; height: 100%; }
-.b1-log-row.is-user .b1-log-ava { background: #d8e6cf; }
-.b1-msg {
-  padding: 6px 9px; border-radius: 10px; font-size: 11.5px; line-height: 1.5;
-  border: 1.5px solid #e2c79a; background: #fff; color: #3f2a1a;
-  border-bottom-left-radius: 3px; max-width: 100%; overflow-wrap: anywhere;
-}
-.b1-log-row.is-user .b1-msg { background: #a8562e; border-color: #7c3b1d; color: #fff7ea; border-bottom-left-radius: 10px; border-bottom-right-radius: 3px; }
-.b1-log-row.is-taste .b1-msg { background: #f6efdc; border-style: dashed; color: #6b4a2c; font-style: normal; }
-.b1-log-row.is-typing .b1-msg { color: #9a7a54; letter-spacing: 2px; }
-.b1-chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 0; }
+/* ---------- 선택지 칩 (스몰 톡 로그 카드는 없앴고 말풍선 + 아래 말 걸기 띠로만 대화) ---------- */
 .b1-chip-btn {
   padding: 6px 10px; border-radius: 999px; border: 1.5px solid #b98c56;
   background: #fffaf0; color: #6d472b; font: 800 10.5px 'Gowun Dodum', 'Noto Sans KR', sans-serif;
@@ -4055,25 +4033,30 @@
 .b1-input-row input::placeholder { color: #b09a7c; font-weight: 600; }
 .b1-input-row input:focus { border-color: #a8562e; background: #fff; }
 
-/* ---------- 선택지 말풍선: 바 스툴에 앉은 유저 캐릭터 바로 옆(오른쪽)에 뜨는 대답 고르기 ---------- */
-.b1-choice-dock {
-  position: absolute; z-index: 9;
-  left: 55cqw; bottom: 11.6cqw;
-  width: max-content; max-width: 42cqw;
-  padding: 5px 6px; border: 2px solid #3a2418; border-radius: 10px;
-  background: #fff8e8; color: #3a2418;
-  box-shadow: 2px 2px 0 rgba(20, 10, 5, .35), inset 0 0 0 1.5px #fffbf1;
+/* ---------- 말 걸기 띠: 카페 씬 바깥, 무대 하단(앉은 캐릭터) 바로 밑에 붙는 선택지 + 한 줄 입력 ---------- */
+.b1-dock {
+  position: relative;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 8px 10px;
+  border: 2px solid #b98c56; border-radius: 12px;
+  background: #fff6e2;
+  box-shadow: inset 0 0 0 2px #fffbf1, 0 2px 0 rgba(20, 10, 5, .25);
+  --b1-seat-x: 50%;
   font-family: 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
 }
-.b1-choice-dock::before {
-  content: ''; position: absolute; left: -7px; bottom: 0.9cqw; width: 12px; height: 12px;
-  background: #fff8e8; border-left: 2px solid #3a2418; border-bottom: 2px solid #3a2418;
-  transform: rotate(45deg);
+/* 무대 쪽(앉은 캐릭터)을 가리키는 작은 꼬리 — 좌석 위치(--b1-seat-x)를 따라 움직입니다 */
+.b1-dock::before {
+  content: ''; position: absolute; top: -8px; left: var(--b1-seat-x); width: 12px; height: 12px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #fff6e2; border-left: 2px solid #b98c56; border-top: 2px solid #b98c56;
+  border-top-left-radius: 4px;
 }
+.b1-choice-dock { display: flex; flex-direction: column; }
 .b1-choice-dock.is-empty { display: none; }
-.b1-choice-dock.is-left::before { left: auto; right: -7px; border-left: 0; border-bottom: 0; border-right: 2px solid #3a2418; border-top: 2px solid #3a2418; }
-.b1-choice-chips { display: flex; flex-direction: column; gap: 4px; max-height: 23cqw; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.b1-choice-chips .b1-chip-btn { width: 100%; text-align: left; font-size: 11.5px; padding: 5px 9px; border-radius: 8px; line-height: 1.3; }
+.b1-choice-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.b1-choice-chips .b1-chip-btn { padding: 5px 11px; font-size: 11.5px; line-height: 1.3; text-align: center; }
+.b1-dock .b1-input-row { align-items: center; }
+.b1-dock .b1-input-row input { padding: 6px 10px; font-size: 12px; }
 
 /* ---------- 유저 말풍선: 유저 캐릭터 옆에 잠깐 뜨는 내가 한 말 ---------- */
 .b1-user-bubble {
@@ -4091,7 +4074,7 @@
   transform: rotate(45deg);
 }
 .b1-user-bubble.is-on { display: block; }
-.b1-user-bubble.is-left { left: auto; right: 16.25cqw; }
+.b1-user-bubble.is-left { left: auto; }
 .b1-user-bubble.is-left::before { left: auto; right: -7px; border-left: 0; border-bottom: 0; border-right: 2px solid #7c3b1d; border-top: 2px solid #7c3b1d; }
 
 /* ---------- 빈 바 스툴에 앉기 핫스펏 (주문 없이도 앉아 있기) ---------- */
@@ -4142,10 +4125,10 @@
   .b1-layout { grid-template-columns: 1fr; }
   .b1-main { display: contents; }
   .b1-stage { order: 1; }
-  .b1-statusbar { order: 2; }
+  .b1-dock { order: 2; }
+  .b1-statusbar { order: 3; }
   .b1-side { display: contents; }
-  .b1-menu-card { order: 3; }
-  .b1-talk { order: 4; }
+  .b1-menu-card { order: 4; }
   .b1-stamp-card { order: 5; }
   .b1-layout > * { min-width: 0; }
   /* 모바일 메뉴판: 컴팩트 보드 — 커피·차 두 칸 나란히, 이름만 2×2 */
@@ -4180,18 +4163,17 @@
   .b1-drink-note { font-size: 9px; white-space: normal; overflow: visible; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .b1-drink-go { padding: 2px 6px; font-size: 9px; margin-left: auto; }
   .b1-drink.is-rec::after { font-size: 7.5px; padding: 1px 4px; right: 4px; }
-  .b1-log { height: 148px; }
-  .b1-bubble { font-size: 9.5px; padding: 4px 7px; max-width: 37%; bottom: 44%; line-height: 1.4; }
+  .b1-bubble { font-size: 10px; padding: 4px 7px; max-width: 40%; bottom: 44%; line-height: 1.42; }
   .b1-bubble::after { right: -5px; bottom: 10px; width: 10px; height: 10px; }
-  .b1-talk .b1-card-head span { display: none; }
   #b1-barista { left: 37.25%; width: 20.5%; height: 26%; }
   #b1-user { width: 6cqw; height: 12cqw; }
   .b1-user-bob.is-default { height: 60%; margin-bottom: 13%; }
-  .b1-choice-dock { left: 55cqw; bottom: 11.6cqw; padding: 4px 5px; }
-  .b1-choice-dock::before { left: -6px; bottom: 0.9cqw; width: 10px; height: 10px; }
-  .b1-choice-dock.is-left::before { left: auto; right: -6px; }
-  .b1-choice-chips { gap: 3px; max-height: 20.5cqw; }
-  .b1-choice-chips .b1-chip-btn { font-size: 10px; padding: 2.5px 6px; line-height: 1.22; border-radius: 7px; }
+  .b1-dock { padding: 6px 7px; gap: 5px; border-radius: 11px; }
+  .b1-dock::before { top: -7px; width: 11px; height: 11px; }
+  .b1-choice-chips { gap: 4px; }
+  .b1-choice-chips .b1-chip-btn { font-size: 10.5px; padding: 4px 9px; line-height: 1.25; }
+  .b1-dock .b1-input-row input { padding: 5px 8px; font-size: 11.5px; }
+  .b1-dock .b1-input-row .b1-btn { padding: 5px 9px; font-size: 10.5px; }
   .b1-user-bubble { bottom: 11.6cqw; padding: 4px 7px; font-size: 10.5px; }
   .b1-user-bubble::before { bottom: 0.9cqw; width: 10px; height: 10px; }
   .b1-seat-spot .b1-seat-tag { font-size: 8.5px; padding: 2px 5px; top: -1.4cqw; }
@@ -4309,6 +4291,98 @@
   #cafe-lounge-view .mobile-library-open .mlo-copy small, #cafe-lounge-view .mobile-pc-open .mpc-copy small { font-size: 9px !important; line-height: 1.25 !important; }
   #cafe-lounge-view .cafe-waiting-banner { padding: 6px 9px !important; }
   #cafe-lounge-view #cafe-seat-footbar { padding-top: 6px !important; padding-bottom: 6px !important; }
+}
+  </style>
+  <style id="cafe-mobile-v2-style">
+/* =====================================================================
+   모바일·태블릿 편의 개선 (2026-12-29)
+   - 날씨 칩 + 층 탭 한 줄 · 짧은 라벨 (≤767px)
+   - 대기 모드일 때 같은 테이블 채팅·인사 이모지 줄 숨김 (≤767px)
+   - 착석 상세: 필담 · 쪽지 · 인사 이모지 한 줄 툴바 + 좌석 목록 가로 1줄 스크롤 (≤767px)
+   - 음악·뽀모도로: 프로필 옆 아이콘 → 팝업(모달) (≤1024px, PC는 기존 그대로)
+   ===================================================================== */
+.cafe-top-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
+.cafe-floor-tab .ft-short { display: none; }
+.cafe-quick-tools { display: none; flex: none; }
+.cafe-tool-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg-hover); color: var(--text-primary); font-size: 16px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cafe-tool-btn:active { transform: scale(.94); }
+.cafe-tool-btn.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.cafe-tool-dot { position: absolute; right: -1px; top: -1px; width: 9px; height: 9px; border-radius: 50%; background: transparent; border: 1.5px solid transparent; }
+.cafe-tool-btn.is-active .cafe-tool-dot { background: #39966a; border-color: #fff8ec; box-shadow: 0 0 0 2px rgba(57,150,106,.18); animation: cafeToolDotPulse 1.5s ease-in-out infinite; }
+@keyframes cafeToolDotPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.cafe-tool-popup-head { display: none; }
+
+@media (max-width: 1024px) {
+  #cafe-focus-tools { display: none !important; }
+  .cafe-quick-tools { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+  body.cafe-tool-open #cafe-focus-tools {
+    display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    position: fixed; inset: 0; z-index: 2560; height: auto !important; padding: 14px;
+    background: rgba(24, 14, 6, .6); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  body.cafe-tool-open #cafe-focus-tools .cafe-tool-popup-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: min(460px, 100%); padding: 7px 8px 7px 14px; border-radius: 14px;
+    border: 1.5px solid var(--border-strong); background: var(--bg-surface-solid); color: var(--text-primary);
+    box-shadow: 0 12px 32px rgba(0,0,0,.28);
+  }
+  body.cafe-tool-open #cafe-focus-tools .cafe-tool-popup-head strong { font-size: 13px; font-weight: 800; }
+  .cafe-tool-popup-close { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg-hover); color: var(--text-primary); font-size: 13px; cursor: pointer; }
+  body.cafe-tool-open #cafe-focus-tools > #cafe-music-section,
+  body.cafe-tool-open #cafe-focus-tools > #cafe-pomodoro {
+    display: block; width: min(460px, 100%) !important; max-width: 100%; max-height: calc(100vh - 96px); overflow-y: auto;
+    border-radius: 18px; box-shadow: 0 14px 36px rgba(0,0,0,.3);
+  }
+  body.cafe-tool-open[data-cafe-tool="music"] #cafe-pomodoro { display: none !important; }
+  body.cafe-tool-open[data-cafe-tool="pomo"] #cafe-music-section { display: none !important; }
+  body.cafe-tool-open #cafe-focus-tools .lp-fold-btn,
+  body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !important; }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  body.cafe-tool-open #cafe-focus-tools > #cafe-pomodoro { height: 250px !important; }
+  body.cafe-tool-open #cafe-focus-tools > #cafe-music-section,
+  body.cafe-tool-open #cafe-music-player { height: 372px !important; }
+  /* 태블릿: 상태 글자 옆(왼쪽)에 아이콘을 붙여 오른쪽에 떠 있는 채팅 독과 겹치지 않게 */
+  .my-status-line #my-display-status { flex: 0 1 auto; }
+  .cafe-quick-tools { margin-left: 2px; }
+}
+@media (max-width: 767px) {
+  /* 날씨 칩 + 층 탭 한 줄 */
+  .cafe-top-stack { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 6px; width: 100%; }
+  .cafe-top-stack > div:first-child { flex: 0 0 auto; }
+  .cafe-top-stack .weather-quick-controls { flex-wrap: nowrap; }
+  .cafe-top-stack #weather-status-text { font-size: 0 !important; padding: 0 8px; min-height: 26px; }
+  .cafe-top-stack #weather-status-text::after { content: attr(data-short); font-size: 10px; font-weight: 800; white-space: nowrap; letter-spacing: -.01em; }
+  .cafe-top-stack #cafe-floor-tabs { flex: 1 1 auto; width: auto; min-width: 0; max-width: none; padding: 3px; gap: 2px; }
+  .cafe-top-stack .cafe-floor-tab { flex: 1 1 0; justify-content: center; padding: 6px 4px; gap: 0; font-size: 10.5px; min-width: 0; }
+  .cafe-top-stack .cafe-floor-tab .ft-long, .cafe-top-stack .cafe-floor-tab .ft-ico { display: none; }
+  .cafe-top-stack .cafe-floor-tab .ft-short { display: inline; }
+  /* 대기 모드일 때는 같은 테이블 채팅 · 인사 이모지 줄 숨김 */
+  body.cafe-waiting-mode #cafe-chat-panel { display: none !important; }
+  body.cafe-waiting-mode .cafe-greet-emoji-row { display: none !important; }
+  /* 착석 상세 툴바: 필담 · 쪽지 · 인사 이모지 한 줄 */
+  .mobile-desk-tools { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; margin: 2px 0 8px; min-width: 0; }
+  .mobile-desk-tools .mobile-desk-pencils { display: flex; flex-wrap: nowrap; gap: 5px; margin: 0; }
+  .mobile-desk-tools .mobile-desk-notes { display: flex; flex-wrap: nowrap; gap: 5px; margin: 0; }
+  .mobile-desk-tools .desk-pencil { position: static; width: 34px; height: 34px; padding: 0; justify-content: center; font-size: 15px; border-radius: 8px; }
+  .mobile-desk-tools .mobile-desk-note-chip { position: relative; width: 34px; height: 34px; min-height: 0; padding: 0; justify-content: center; gap: 0; font-size: 15px; border-radius: 8px; }
+  .mobile-desk-tools .mobile-desk-note-chip > span { display: none; }
+  .mobile-desk-tools .mobile-desk-note-chip[data-count]:not([data-count="0"])::after { content: attr(data-count); position: absolute; right: -4px; top: -5px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 999px; background: #d9657a; color: #fff6e4; font: 800 9px/14px 'Noto Sans KR', sans-serif; text-align: center; }
+  .mobile-greet-wrap { position: relative; flex: none; margin-left: auto; }
+  .mobile-greet-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 2px solid #5b3b36; border-radius: 8px; background: #fff6e4; font-size: 16px; line-height: 1; cursor: pointer; }
+  .mobile-greet-btn[aria-expanded="true"] { background: #ffe9b8; }
+  .mobile-greet-pop { position: absolute; right: 0; top: 40px; z-index: 30; display: grid; grid-template-columns: repeat(4, 34px); gap: 5px; padding: 7px; border: 2px solid #5b3b36; border-radius: 10px; background: #fff6e4; box-shadow: 0 6px 18px rgba(30,20,16,.3); }
+  .mobile-greet-pop[hidden] { display: none !important; }
+  .mobile-greet-pop .emoji-pick-btn { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--border-subtle); background: #fffaf0; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; }
+  /* 착석 상세: 원래 인사 이모지 줄은 숨김 (툴바의 👋 버튼이 대신) */
+  #mobile-room-detail:not(.hidden) ~ #cafe-seat-footbar .cafe-greet-emoji-row { display: none !important; }
+  /* 좌석 목록 한 줄 (가로 스크롤) */
+  #mobile-room-people { display: flex !important; flex-direction: row; flex-wrap: nowrap; align-items: stretch; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 8px; margin: 0 -2px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  #mobile-room-people .msr-group { display: none !important; }
+  #mobile-room-people .mobile-seat-row { flex: 0 0 78px; width: 78px; min-height: 96px; }
+  #mobile-people-fade { display: none; }
+  #cafe-lounge-view { overflow-x: hidden; }
 }
   </style>
 </head>
@@ -4687,6 +4761,11 @@
                 <button id="btn-cafe-voice-toggle" type="button" class="cafe-headset-toggle" aria-label="음성 대화 켜기" aria-pressed="false" title="음성 대화 켜기">
                   <span aria-hidden="true">🎧</span><i class="cafe-headset-dot" aria-hidden="true"></i>
                 </button>
+                <div id="cafe-quick-tools" class="cafe-quick-tools" aria-label="카페 빠른 도구">
+                  <button id="btn-cafe-tool-music" type="button" class="cafe-tool-btn" aria-label="음악 플레이어 열기" aria-haspopup="dialog" aria-expanded="false" title="음악 · 사운드룸">🎵<i class="cafe-tool-dot" aria-hidden="true"></i></button>
+                  <button id="btn-cafe-tool-pomo" type="button" class="cafe-tool-btn" aria-label="뽀모도로 타이머 열기" aria-haspopup="dialog" aria-expanded="false" title="뽀모도로">⏱️<i class="cafe-tool-dot" aria-hidden="true"></i></button>
+                </div>
+
               </div>
             </div>
             <button id="btn-mobile-cafe-settings" type="button" class="cafe-mobile-settings-btn" aria-label="카페 설정 — 캐릭터 꾸미기 · 사진 · 프로필 설정" title="카페 설정">⚙️</button>
@@ -4728,6 +4807,11 @@
 
         <!-- 음악 플레이어와 뽀모도로: 두 영역만 좌우 1:1 배치 -->
         <div id="cafe-focus-tools" class="cafe-focus-tools">
+        <!-- 태블릿·모바일(≤1024px) 팝업 머리 — PC에서는 숨김 -->
+        <div class="cafe-tool-popup-head" id="cafe-tool-popup-head">
+          <strong id="cafe-tool-popup-title">🎵 음악 · 사운드룸</strong>
+          <button type="button" id="cafe-tool-popup-close" class="cafe-tool-popup-close" aria-label="닫기">✕</button>
+        </div>
         <!-- LP 플레이어 영역: 날씨 컨트롤은 카페 전체 배치도 제목 옆으로 이동 -->
         <div class="w-full" id="cafe-music-section">
           <div class="lp-player-shell w-full rounded-2xl border flex flex-col" id="cafe-music-player">
@@ -4838,12 +4922,13 @@
         <!-- 단 하나의 카페 평면도: 창문과 모든 좌석 유형을 한 공간 안에 배치 -->
         <section id="cafe-spaces-section" class="cafe-floorplan-shell p-3 sm:p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="min-w-0">
+            <div class="min-w-0 cafe-top-stack">
               <div class="flex items-center flex-wrap gap-2">
                 <div class="weather-quick-controls">
-                  <span id="weather-status-text" class="weather-current-chip" title="한국 시간(Asia/Seoul)과 서울의 실제 날씨에 맞춰 자동으로 바뀌어요">서울 자동 · 불러오는 중…</span>
+                  <span id="weather-status-text" data-short="불러오는 중…" class="weather-current-chip" title="한국 시간(Asia/Seoul)과 서울의 실제 날씨에 맞춰 자동으로 바뀌어요">서울 자동 · 불러오는 중…</span>
                 </div>
               </div>
+              <div id="cafe-floor-tabs" class="cafe-floor-tabs" role="tablist" aria-label="카페 층 선택"></div>
             </div>
             <div class="fp-map-legend">
               <span><i class="fp-legend-dot" style="background:#fffaf2;border:1px solid #a88b6c;"></i>빈 자리</span>
@@ -4852,7 +4937,6 @@
               <strong id="room-occupancy-text" class="text-xs px-2 py-1 rounded-full" style="background:var(--accent-soft);color:var(--accent);">0 / 60석</strong>
             </div>
           </div>
-          <div id="cafe-floor-tabs" class="cafe-floor-tabs" role="tablist" aria-label="카페 층 선택"></div>
           <div id="cafe-waiting-banner" class="cafe-waiting-banner" hidden role="status" aria-live="polite">
             <span class="cwb-icon" aria-hidden="true">🪑</span>
             <div class="cwb-copy">
@@ -4874,10 +4958,25 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 min-w-0"><strong id="mobile-room-detail-title">공간</strong><span id="mobile-room-detail-count" class="mobile-room-count">0 / 0명</span></div>
                 <p id="mobile-room-detail-desc">이 공간에 있는 사람들과 빈자리를 확인해 보세요.</p>
-              <div id="mobile-desk-pencils" class="mobile-desk-pencils"></div>
               </div>
             </div>
-            <div id="mobile-desk-notes" class="mobile-desk-notes"></div>
+            <div id="mobile-desk-tools" class="mobile-desk-tools">
+              <div id="mobile-desk-pencils" class="mobile-desk-pencils"></div>
+              <div id="mobile-desk-notes" class="mobile-desk-notes"></div>
+              <div class="mobile-greet-wrap">
+                <button type="button" id="mobile-greet-emoji-btn" class="mobile-greet-btn" aria-haspopup="true" aria-expanded="false" aria-label="인사 이모지 고르기" title="인사 이모지">👋</button>
+                <div id="mobile-greet-emoji-pop" class="mobile-greet-pop" hidden role="menu" aria-label="인사 이모지 고르기">
+                  <button type="button" data-emoji="☕" class="emoji-pick-btn" aria-label="커피 이모지">☕</button>
+                  <button type="button" data-emoji="👋" class="emoji-pick-btn" aria-label="손 흔들기 이모지">👋</button>
+                  <button type="button" data-emoji="✨" class="emoji-pick-btn" aria-label="반짝임 이모지">✨</button>
+                  <button type="button" data-emoji="👏" class="emoji-pick-btn" aria-label="박수 이모지">👏</button>
+                  <button type="button" data-emoji="❤️" class="emoji-pick-btn" aria-label="하트 이모지">❤️</button>
+                  <button type="button" data-emoji="🍵" class="emoji-pick-btn" aria-label="차 이모지">🍵</button>
+                  <button type="button" data-emoji="🎶" class="emoji-pick-btn" aria-label="음표 이모지">🎶</button>
+                  <button type="button" data-emoji="🍀" class="emoji-pick-btn" aria-label="클로버 이모지">🍀</button>
+                </div>
+              </div>
+            </div>
             <div id="mobile-room-people" class="mobile-room-people"></div>
           </div>
           <div id="cafe-floor-1" class="cafe-floorplan">
@@ -5016,9 +5115,6 @@
                     <canvas id="b1-served-cup" class="b1-stage-layer" width="24" height="24" aria-hidden="true"></canvas>
                     <div class="b1-bubble" id="b1-bubble" aria-hidden="true"></div>
                     <div class="b1-user-bubble" id="b1-user-bubble" aria-hidden="true"></div>
-                    <div class="b1-choice-dock is-empty" id="b1-choice-dock" aria-label="바리스타에게 할 말 고르기">
-                      <div class="b1-choice-chips" id="b1-chips"></div>
-                    </div>
                     <div class="b1-seat-spots" id="b1-seat-spots">
                       <button type="button" class="b1-seat-spot" data-b1-seat="left" aria-label="왼쪽 바 스툴에 앉기"><span class="b1-seat-tag">🪑 앉기</span></button>
                       <button type="button" class="b1-seat-spot" data-b1-seat="mid" aria-label="가운데 바 스툴에 앉기"><span class="b1-seat-tag">🪑 앉기</span></button>
@@ -5026,6 +5122,16 @@
                     </div>
                     <div class="b1-cat-zzz" aria-hidden="true">z <i>z</i></div>
                     <button type="button" id="b1-sound-btn" class="b1-sound-btn" aria-pressed="false" title="카페 효과음 켜기/끄기">🔇 소리</button>
+                  </div>
+                  <!-- 말 걸기 띠: 앉은 캐릭터 바로 밑(무대 바깥) — 선택지 + 한 줄 입력 -->
+                  <div class="b1-dock" id="b1-dock">
+                    <div class="b1-choice-dock is-empty" id="b1-choice-dock" aria-label="바리스타에게 할 말 고르기">
+                      <div class="b1-choice-chips" id="b1-chips"></div>
+                    </div>
+                    <form class="b1-input-row" id="b1-form" autocomplete="off">
+                      <input type="text" id="b1-input" maxlength="90" placeholder="바리스타 모카에게 한마디…" aria-label="바리스타에게 할 말" />
+                      <button type="submit" id="b1-send" class="b1-btn primary">보내기</button>
+                    </form>
                   </div>
                   <div class="b1-statusbar" id="b1-statusbar" data-phase="idle" role="status" aria-live="polite">
                     <span class="b1-status-ico" id="b1-status-ico" aria-hidden="true">☕</span>
@@ -5041,14 +5147,6 @@
                       <button type="button" id="b1-skip-btn" class="b1-mini-btn" hidden>건너뛰기 ›</button>
                       <button type="button" id="b1-leave-btn" class="b1-mini-btn" title="음료를 주문하지 않아도 앉아 있을 수 있어요">자리 비우기</button>
                     </div>
-                  </div>
-                  <div class="b1-card b1-talk" id="b1-talk">
-                    <div class="b1-card-head"><b>💬 바리스타 모카와 스몰 톡</b><span>캐릭터 옆 선택지를 고르거나 직접 한마디 남겨 보세요</span></div>
-                    <div class="b1-log" id="b1-log" role="log" aria-live="polite"></div>
-                    <form class="b1-input-row" id="b1-form" autocomplete="off">
-                      <input type="text" id="b1-input" maxlength="90" placeholder="바리스타에게 한마디…" aria-label="바리스타에게 할 말" />
-                      <button type="submit" id="b1-send" class="b1-btn primary">보내기</button>
-                    </form>
                   </div>
                 </div>
                 <aside class="b1-side">
@@ -5168,7 +5266,7 @@
 <!-- FARM-HTML-END -->
           <div id="cafe-seat-footbar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
             <p id="seat-filter-caption" class="text-[10px]" style="color:var(--text-muted);">빈 의자를 누르면 내 캐릭터가 그 자리에 앉습니다. 다른 손님이 앉은 자리는 이모지로 인사할 수 있어요.</p>
-            <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="cafe-greet-emoji-row flex items-center gap-1.5 flex-wrap">
               <span class="text-[10px] font-medium mr-1" style="color:var(--text-secondary);">인사 이모지</span>
               <button data-emoji="☕" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">☕</button>
               <button data-emoji="👋" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">👋</button>
@@ -8678,6 +8776,8 @@
       const banner = document.getElementById('cafe-waiting-banner');
       const mySeat = room ? getMySeatNumberInRoom(room) : null;
       const waiting = Boolean(state.cafe && state.cafe.waitingMode && !mySeat);
+      // 모바일에서 대기 모드(미착석)일 때 같은 테이블 채팅·인사 이모지 줄을 숨기기 위한 표시 (PC·착석 시에는 그대로)
+      try { document.body.classList.toggle('cafe-waiting-mode', waiting); } catch (err) {}
       const c = cafeSeatCounts(room);
       const full = c.total > 0 && c.used >= c.total;
       const inCafe = state.viewMode === 'cafe' && activeCafeFloor() !== 3 && activeCafeFloor() !== 0;
@@ -9335,6 +9435,7 @@
       if (!display || !phase || !start || !status) return;
       const pomoBox = document.getElementById('cafe-pomodoro');
       if (pomoBox) { pomoBox.dataset.phase = pomodoroState.phase; pomoBox.classList.toggle('is-running', pomodoroState.running); }
+      _pomodoroSyncToolDot();
       display.textContent = pomodoroFormat(pomodoroState.remaining);
       const foldTime = document.getElementById('pomodoro-fold-time');
       if (foldTime) foldTime.textContent = pomodoroFormat(pomodoroState.remaining);
@@ -9342,6 +9443,13 @@
       start.textContent = pomodoroState.running ? '일시정지' : (pomodoroState.remaining === pomodoroDuration(pomodoroState.phase) ? '시작' : '계속');
       status.textContent = pomodoroState.running ? '지금은 타이머가 진행 중이에요.' : (pomodoroState.phase === 'focus' ? '집중할 시간을 설정하고 시작해 보세요.' : '잠시 쉬어가세요. 준비되면 시작을 눌러 주세요.');
       ['pomodoro-focus-min','pomodoro-break-min'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = pomodoroState.running; });
+    }
+    // 모바일·태블릿 프로필 옆 ⏱️ 아이콘 활성 점
+    function _pomodoroSyncToolDot() {
+      const tb = document.getElementById('btn-cafe-tool-pomo');
+      if (tb) { tb.classList.toggle('is-active', Boolean(pomodoroState.running)); tb.setAttribute('aria-pressed', pomodoroState.running ? 'true' : 'false'); }
+      const tt = document.getElementById('pomodoro-fold-time');
+      if (tt && pomodoroState.running) tt.textContent = pomodoroFormat(pomodoroState.remaining);
     }
     function pomodoroStopInterval() {
       if (pomodoroState.interval) clearInterval(pomodoroState.interval);
@@ -13039,13 +13147,14 @@ const AV_HAIR_BEHIND = {};
       let farmUsed = 0;
       try { farmUsed = window.__seojaeFarm ? window.__seojaeFarm.plantedReal : 0; } catch (err) {}
       // 층 순서: B1 카페 → 1층 → 2층 → 3층(옥상 농장) — 지하 1층인 B1 카페가 1층 왼쪽에 옵니다.
-      const tabs = [`<button type="button" class="cafe-floor-tab cafe-floor-tab-b1${current === 0 ? ' is-active' : ''}" data-floor-tab="0" role="tab" aria-selected="${current === 0 ? 'true' : 'false'}" aria-label="지하 1층 B1 도트 카페 — 바리스타 모카와 음료 6종">☕ B1 카페</button>`];
+      // 모바일(≤767px)에서는 짧은 라벨(.ft-short)만 보여 날씨 칩과 한 줄에 나란히 놓습니다. (PC는 .ft-long 그대로)
+      const tabs = [`<button type="button" class="cafe-floor-tab cafe-floor-tab-b1${current === 0 ? ' is-active' : ''}" data-floor-tab="0" role="tab" aria-selected="${current === 0 ? 'true' : 'false'}" aria-label="지하 1층 B1 도트 카페 — 바리스타 모카와 음료 8종"><span class="ft-ico" aria-hidden="true">☕</span><span class="ft-long">B1 카페</span><span class="ft-short">B1</span></button>`];
       [1, 2].forEach(floor => {
         const occ = cafeFloorOccupancy(room, floor);
         const act = floor === current;
-        tabs.push(`<button type="button" class="cafe-floor-tab${act ? ' is-active' : ''}" data-floor-tab="${floor}" role="tab" aria-selected="${act ? 'true' : 'false'}" aria-label="${floor}층, ${occ.total}석 중 ${occ.used}석 이용 중">${floor}층 <b>${occ.used}/${occ.total}</b></button>`);
+        tabs.push(`<button type="button" class="cafe-floor-tab${act ? ' is-active' : ''}" data-floor-tab="${floor}" role="tab" aria-selected="${act ? 'true' : 'false'}" aria-label="${floor}층, ${occ.total}석 중 ${occ.used}석 이용 중"><span class="ft-long">${floor}층 <b>${occ.used}/${occ.total}</b></span><span class="ft-short">${floor}층</span></button>`);
       });
-      tabs.push(`<button type="button" class="cafe-floor-tab cafe-floor-tab-farm${current === 3 ? ' is-active' : ''}" data-floor-tab="3" role="tab" aria-selected="${current === 3 ? 'true' : 'false'}" aria-label="3층 옥상 농장, 100칸 중 ${farmUsed}칸 경작 중">🌾 옥상 농장 <b>${farmUsed}/100</b></button>`);
+      tabs.push(`<button type="button" class="cafe-floor-tab cafe-floor-tab-farm${current === 3 ? ' is-active' : ''}" data-floor-tab="3" role="tab" aria-selected="${current === 3 ? 'true' : 'false'}" aria-label="3층 옥상 농장, 100칸 중 ${farmUsed}칸 경작 중"><span class="ft-ico" aria-hidden="true">🌾</span><span class="ft-long">옥상 농장 <b>${farmUsed}/100</b></span><span class="ft-short">옥상</span></button>`);
       wrap.innerHTML = tabs.join('');
     }
     function applyCafeFloorView() {
@@ -13865,11 +13974,25 @@ const AV_HAIR_BEHIND = {};
         tint: `linear-gradient(115deg,rgba(255,255,255,.17),transparent 20%,transparent 73%,rgba(255,255,255,.10)), linear-gradient(180deg,${rgba(top)},${rgba(bot)})`
       };
     }
-    function cafeSkyChipText() {
+    function cafeSkyChipParts() {
       const w = CAFE_SKY.weather, t = CAFE_SKY.tod;
       const icon = (t === 'night' && (w === 'clear' || w === 'cloudy')) ? (w === 'cloudy' ? '☁️' : '🌙') : (CAFE_WEATHER_ICON[w] || '☀️');
       const temp = (CAFE_SKY.temp != null && Number.isFinite(Number(CAFE_SKY.temp))) ? ` ${Math.round(Number(CAFE_SKY.temp))}°` : '';
-      return `서울 자동 · ${icon} ${CAFE_WEATHER_LABEL[w] || '맑음'}${temp} · ${CAFE_TOD_LABEL[t] || ''} ${CAFE_SKY.kst || cafeKstClockLabel()}`;
+      return { icon: icon, label: `${CAFE_WEATHER_LABEL[w] || '맑음'}${temp}`, tod: CAFE_TOD_LABEL[t] || '', kst: CAFE_SKY.kst || cafeKstClockLabel() };
+    }
+    function cafeSkyChipText() {
+      const p = cafeSkyChipParts();
+      return `서울 자동 · ${p.icon} ${p.label} · ${p.tod} ${p.kst}`;
+    }
+    // 모바일(≤767px)용 짧은 날씨 칩 — 아이콘 + 날씨 + 기온만 (CSS ::after 가 data-short 를 그립니다)
+    function cafeSkyChipShort() {
+      const p = cafeSkyChipParts();
+      return `${p.icon} ${p.label}`;
+    }
+    function cafeSetWeatherChipText(el) {
+      if (!el) return;
+      el.textContent = cafeSkyChipText();
+      el.dataset.short = cafeSkyChipShort();
     }
 
     function resizeCafeWeatherCanvas() {
@@ -13928,8 +14051,7 @@ const AV_HAIR_BEHIND = {};
         wall.style.setProperty('--wx-tint', st.tint);
       });
       if (wxChanged || !weatherParticles.length) weatherParticles = makeCafeWeatherParticles(w);
-      const statusText = document.getElementById('weather-status-text');
-      if (statusText) statusText.textContent = cafeSkyChipText();
+      cafeSetWeatherChipText(document.getElementById('weather-status-text'));
       // 집필 스튜디오 미니맵의 창 밖 하늘도 같이 맞춥니다.
       if (typeof renderCafeMiniPreview === 'function' && state.viewMode !== 'cafe') {
         try { cafeMiniLastSig = ''; renderCafeMiniPreview(true); } catch (err) {}
@@ -13942,7 +14064,7 @@ const AV_HAIR_BEHIND = {};
       const changed = tod !== CAFE_SKY.tod;
       CAFE_SKY.tod = tod; CAFE_SKY.kst = kst;
       if (changed) cafeApplySky();
-      else { const statusText = document.getElementById('weather-status-text'); if (statusText) statusText.textContent = cafeSkyChipText(); }
+      else cafeSetWeatherChipText(document.getElementById('weather-status-text'));
     }
 
     async function cafeFetchSeoulWeather(force) {
@@ -14416,6 +14538,9 @@ const AV_HAIR_BEHIND = {};
       if (turntable) turntable.classList.toggle('is-playing', playing);
       const lamp = document.getElementById('lp-playing-lamp');
       if (lamp) lamp.classList.toggle('is-playing', playing);
+      // 모바일·태블릿 프로필 옆 🎵 아이콘 활성 점 (재생 중이면 켜짐)
+      const toolMusic = document.getElementById('btn-cafe-tool-music');
+      if (toolMusic) { toolMusic.classList.toggle('is-active', playing); toolMusic.setAttribute('aria-pressed', playing ? 'true' : 'false'); }
       const deckState = document.getElementById('lp-deck-state');
       if (deckState) deckState.textContent = playing ? 'NEEDLE DOWN • PLAY' : 'NEEDLE UP • PAUSE';
       document.getElementById('lp-selected-title').textContent = selected.title;
@@ -17000,6 +17125,48 @@ const AV_HAIR_BEHIND = {};
         if (prof) prof.onclick = () => { close(); const b = document.getElementById('btn-open-profile-modal'); if (b) b.click(); };
         if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
       })();
+      // 모바일·태블릿(≤1024px): 프로필 옆 🎵 · ⏱️ 아이콘 → 팝업(모달)으로 음악·뽀모도로 조작 (PC는 기존 바 그대로)
+      (function bindCafeQuickTools() {
+        const modalTools = document.getElementById('cafe-focus-tools');
+        const closeBtn = document.getElementById('cafe-tool-popup-close');
+        const titleEl = document.getElementById('cafe-tool-popup-title');
+        const btns = { music: document.getElementById('btn-cafe-tool-music'), pomo: document.getElementById('btn-cafe-tool-pomo') };
+        if (!modalTools || !btns.music || !btns.pomo) return;
+        const isMobileOrTablet = () => !window.matchMedia || window.matchMedia('(max-width: 1024px)').matches;
+        const openTool = (which) => {
+          if (!isMobileOrTablet()) return;
+          // 모바일에선 접힌 상태로 시작하므로, 팝업에서는 펼쳐서 보여 줍니다 (접기 버튼은 팝업에서 숨김)
+          try { if (window.__seojaeTopToolsFolded && window.__seojaeTopToolsFolded()) { const fb = document.getElementById('lp-fold-btn'); if (fb) fb.click(); } } catch (err) {}
+          document.body.classList.add('cafe-tool-open');
+          document.body.dataset.cafeTool = which;
+          if (titleEl) titleEl.textContent = which === 'music' ? '🎵 음악 · 사운드룸' : '⏱️ 뽀모도로';
+          btns.music.setAttribute('aria-expanded', which === 'music' ? 'true' : 'false');
+          btns.pomo.setAttribute('aria-expanded', which === 'pomo' ? 'true' : 'false');
+        };
+        const closeTool = () => {
+          document.body.classList.remove('cafe-tool-open');
+          delete document.body.dataset.cafeTool;
+          btns.music.setAttribute('aria-expanded', 'false');
+          btns.pomo.setAttribute('aria-expanded', 'false');
+        };
+        btns.music.onclick = () => openTool('music');
+        btns.pomo.onclick = () => openTool('pomo');
+        if (closeBtn) closeBtn.onclick = closeTool;
+        modalTools.addEventListener('click', (e) => { if (e.target === modalTools) closeTool(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('cafe-tool-open')) closeTool(); });
+      })();
+
+      // 모바일 착석 상세: 👋 인사 이모지 팝오버 (필담·쪽지 아이콘 오른쪽)
+      (function bindMobileGreetEmoji() {
+        const btn = document.getElementById('mobile-greet-emoji-btn');
+        const pop = document.getElementById('mobile-greet-emoji-pop');
+        if (!btn || !pop) return;
+        const setOpen = (open) => { pop.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+        btn.onclick = (e) => { e.stopPropagation(); setOpen(pop.hidden); };
+        pop.addEventListener('click', (e) => { if (e.target.closest('.emoji-pick-btn')) setOpen(false); });
+        document.addEventListener('click', (e) => { if (!pop.hidden && !e.target.closest('.mobile-greet-wrap')) setOpen(false); });
+      })();
+
       const avcOpenBtn = document.getElementById('btn-open-avatar-customizer');
       if (avcOpenBtn) avcOpenBtn.onclick = () => openAvatarCustomizer({ initial: state.profile.avatarConfig || null, onApply: applyAvatarConfigToProfile });
       const avcProfileBtn = document.getElementById('btn-profile-open-customizer');
@@ -17831,7 +17998,7 @@ const AV_HAIR_BEHIND = {};
         const count = deskNotesOf(deskId).length;
         const name = deskDef(deskId).name;
         const label = `${name} 쪽지 ${count ? count + '장 보기' : '남기기'}`;
-        return `<button type="button" class="mobile-desk-note-chip${count ? ' has-notes' : ''}" data-note-desk="${deskId}" aria-label="${escapeHtml(label)}">📝 <span>${count ? `쪽지 ${count}` : '쪽지 남기기'}</span></button>`;
+        return `<button type="button" class="mobile-desk-note-chip${count ? ' has-notes' : ''}" data-note-desk="${deskId}" data-count="${count}" aria-label="${escapeHtml(label)}">📝 <span>${count ? `쪽지 ${count}` : '쪽지 남기기'}</span></button>`;
       }).join('');
     }
 
@@ -25355,6 +25522,8 @@ ${navList}
       messages: [], chips: [], rot: {},
       recommended: '',
       typing: false, typingTimer: 0,
+      bubbleQueue: [], bubbleDone: null, bubbleActive: false, bubbleTyping: false,
+      sipNote: '',
       sessionGreeted: false,
       pose: 'idle', poseUntil: 0, blinkUntil: 0, nextBlinkAt: 0,
       userSpriteSig: '',
@@ -25564,8 +25733,10 @@ ${navList}
     /* ---------- B1 바리스타 '모카' (40px 높이, 1:2 스타듀 비율 버스트) ---------- */
     const B1_BAR = {
       ink: '#2f1c12',
-      hair: '#7a4a2c', hairHi: '#aa6e45', hairSh: '#59341f',
-      skin: '#f7d0ad', skinSh: '#dfa983', skinHi: '#fde3ca', blush: '#ef9f8c', lip: '#a85f4c',
+      // 모카 — 따뜻한 크림·라떼빛 치즈 태비 고양이 털
+      fur: '#f2c98a', furHi: '#ffe7bb', furSh: '#d29a58',
+      stripe: '#b9712f', stripeD: '#8f5222', muzzle: '#fce7bd',
+      earIn: '#f2a892', earInD: '#d97f6b', nose: '#e07a72', noseD: '#a94f4b', whisker: '#fff6e0',
       shirt: '#f2e3c5', shirtSh: '#d3bd96',
       apron: '#5b7148', apronSh: '#405433', apronHi: '#7d9664',
       tie: '#f1e4c8', tieSh: '#c8b38c',
@@ -25579,77 +25750,71 @@ ${navList}
       tea: '#6f8a5a', teaD: '#4b643d', cream: '#fff3dc'
     };
     const B1_BAR_EYES = {
-      open: ['kAk', 'ApA', 'kyk'],
-      gentle: ['kAk', 'ApA', 'kAk'],
-      focus: ['kAk', 'ApA', 'kAk'],
-      blink: ['...', 'kkk', '...'],
-      happy: ['k.k', '.k.', '...']
+      open:   ['kAAAk', 'AypAA', 'AApAA', 'kAAAk'],
+      gentle: ['kAAAk', 'AypAA', 'AApAA', 'kAAAk'],
+      focus:  ['kAAAk', 'AypAA', 'AApAA', 'kAAAk'],
+      blink:  ['.....', '.....', 'kkkkk', '.....'],
+      happy:  ['.....', '.kkk.', 'k...k', '.....']
     };
     function b1BaristaEyeStamp(g, style) {
-      // 고양이 눈 — 호박빛 홍채 + 세로 동공 슬릿
-      const cmap = { k: '#3b2419', A: '#f2b23a', y: '#ffd766', p: '#241208' };
+      // 고양이 눈 — 크고 둥근 호박빛 눈 + 세로 동공 슬릿 + 반짝임 (5×4, 좌우 대칭)
+      const cmap = { k: '#2b1710', A: '#f5a62e', y: '#ffe07a', p: '#170b07' };
       const rowsL = B1_BAR_EYES[style] || B1_BAR_EYES.open;
       const rowsR = rowsL.map(r => r.split('').reverse().join(''));
       const stamp = (rows, x0) => {
-        for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) {
           const ch = rows[j][i];
           if (ch !== '.' && cmap[ch]) b1GPut(g, x0 + i, 8 + j, cmap[ch]);
         }
       };
-      stamp(rowsL, 24); stamp(rowsR, 30);
+      stamp(rowsL, 21); stamp(rowsR, 31);
     }
     function b1BaristaHeadGrid(opt) {
+      // 모카 — 사람 얼굴이 아닌 진짜 고양이 바리스타의 머리 (56×20 격자)
       const B = B1_BAR;
       const hg = b1GridNew(56, 20);
       const P = (x, y, c) => b1GPut(hg, x, y, c);
       const R = (x, y, w, h, c) => b1GRect(hg, x, y, w, h, c);
       const H = (y, x, w, c) => b1GHline(hg, y, x, w, c);
       const V = (x, y, h, c) => b1GVline(hg, x, y, h, c);
-      // 머리 뒤쪽(뒷머리) · 옆으로 묶은 낮은 번
-      R(20, 5, 17, 10, B.hairSh);
-      b1GCircle(hg, 39.2, 12.2, 3.2, B.hairSh);
-      b1GCircle(hg, 39.2, 12.0, 2.5, B.hair);
-      P(38, 11, B.hairHi); P(39, 10, B.hairHi); P(40, 12, B.hairHi); P(41, 13, B.hairSh);
-      // 머리끈 (머스타드)
-      R(36, 10, 2, 3, B.scarf); P(37, 10, B.scarfSh); P(36, 12, B.scarfSh);
-      // 얼굴
-      H(5, 23, 11, B.skin); R(22, 6, 13, 7, B.skin); H(13, 23, 11, B.skin); H(14, 24, 9, B.skinSh); H(15, 26, 5, B.skinSh);
-      // 얼굴 양옆 그늘
-      V(22, 6, 7, B.skinSh); V(34, 6, 7, B.skinSh); H(13, 24, 9, B.skinSh);
-      // 머리 윗 덮개
-      H(1, 24, 9, B.hair); H(2, 22, 13, B.hair); H(3, 21, 15, B.hair); H(4, 20, 17, B.hair);
-      // 옆머리 (어깨까지 오는 보브)
-      R(20, 5, 2, 10, B.hair); R(35, 5, 2, 9, B.hair); P(20, 14, B.hairSh); P(35, 13, B.hairSh); P(21, 13, B.hairSh); P(36, 12, B.hairSh);
-      // 앞머리 (왼쪽으로 쓸어 넘긴 처피)
-      H(5, 21, 7, B.hair); H(5, 33, 3, B.hair); H(6, 20, 5, B.hair); H(6, 35, 2, B.hair); P(25, 7, B.hairSh); P(24, 7, B.hairSh); P(34, 6, B.hairSh);
-      // 머리카락 하이라이트 · 음영
-      P(25, 2, B.hairHi); P(26, 2, B.hairHi); P(27, 2, B.hairHi); P(24, 3, B.hairHi); P(25, 3, B.hairHi); P(26, 3, B.hairHi); P(23, 4, B.hairHi); P(24, 4, B.hairHi);
-      P(33, 3, B.hairSh); P(34, 3, B.hairSh); P(34, 4, B.hairSh); P(35, 4, B.hairSh); P(35, 5, B.hairSh); P(32, 2, B.hairSh);
-      // 고양이 귀 (머리 위 양쪽 — 바깥은 머리색, 안쪽은 분홍)
-      const earIn = '#f2b7a4', earInD = '#dd8f7c';
-      P(21, 0, B.hair); P(22, 0, B.hair); P(23, 0, B.hairSh);
-      P(20, 1, B.hair); P(21, 1, earIn); P(22, 1, earIn); P(23, 1, B.hair); P(24, 1, B.hairSh);
-      P(20, 2, B.hair); P(21, 2, earIn); P(22, 2, earInD); P(23, 2, B.hair); P(24, 2, B.hair);
-      P(20, 3, B.hair); P(21, 3, B.hair); P(22, 3, B.hairSh);
-      P(33, 0, B.hairSh); P(34, 0, B.hair); P(35, 0, B.hair);
-      P(32, 1, B.hairSh); P(33, 1, B.hair); P(34, 1, earIn); P(35, 1, earIn); P(36, 1, B.hair);
-      P(32, 2, B.hair); P(33, 2, B.hair); P(34, 2, earInD); P(35, 2, earIn); P(36, 2, B.hair);
-      P(33, 3, B.hairSh); P(34, 3, B.hair); P(35, 3, B.hair);
-      // 고양이 수염 (양볼 바깥으로 뻗은 크림빛 수염)
-      const wk = B.cream;
-      P(18, 9, wk); P(19, 9, wk); P(20, 9, wk); P(21, 9, wk);
-      P(17, 11, wk); P(18, 11, wk); P(19, 11, wk); P(20, 11, wk); P(21, 11, wk);
-      P(18, 13, wk); P(19, 13, wk); P(20, 13, wk); P(21, 13, wk);
-      P(35, 9, wk); P(36, 9, wk); P(37, 9, wk);
-      P(35, 11, wk); P(36, 11, wk); P(37, 11, wk); P(38, 11, wk);
-      P(35, 13, wk); P(36, 13, wk); P(37, 13, wk);
-      // 눈 · 볼터치 · 고양이 코 · ω 입
+      const FUR = B.fur, FHI = B.furHi, FSH = B.furSh, ST = B.stripe, STD = B.stripeD, MUZ = B.muzzle;
+      // ---- 고양이 귀 (뾰족한 삼각형 두 개, 안쪽은 분홍) ----
+      R(20, 0, 3, 1, FUR);
+      [[1, 19, 23], [2, 18, 24], [3, 17, 25], [4, 17, 25]].forEach(e => {
+        const y = e[0], a = e[1], b = e[2];
+        R(a, y, b - a + 1, 1, FUR); R(56 - b, y, b - a + 1, 1, FUR);
+      });
+      R(21, 1, 1, 1, B.earIn);
+      [[2, 20, 22], [3, 19, 22], [4, 19, 22]].forEach(e => {
+        R(e[1], e[0], e[2] - e[1] + 1, 1, B.earIn); R(56 - e[2], e[0], e[2] - e[1] + 1, 1, B.earIn);
+      });
+      [[21, 3], [22, 4], [20, 4]].forEach(p => { P(p[0], p[1], B.earInD); P(56 - p[0], p[1], B.earInD); });
+      // ---- 얼굴 윤곽 (둥근 고양이 볼 + 살짝 복실한 볼털) ----
+      [[5, 17, 39], [6, 16, 40], [7, 16, 40], [8, 16, 40], [9, 16, 40], [10, 15, 41], [11, 15, 41], [12, 15, 41],
+       [13, 16, 40], [14, 17, 39], [15, 20, 36], [16, 23, 33], [17, 25, 31]].forEach(r => R(r[1], r[0], r[2] - r[1] + 1, 1, FUR));
+      P(14, 10, FUR); P(13, 11, FUR); P(14, 12, FUR); P(15, 14, FUR); P(17, 15, FUR);
+      P(42, 10, FUR); P(43, 11, FUR); P(42, 12, FUR); P(41, 14, FUR); P(39, 15, FUR);
+      // ---- 털 음영 · 하이라이트 ----
+      H(13, 17, 3, FSH); H(13, 36, 3, FSH); H(14, 18, 3, FSH); H(14, 35, 3, FSH);
+      H(5, 21, 10, FHI); H(6, 19, 4, FHI); H(7, 17, 3, FHI); H(6, 35, 3, FSH); H(7, 38, 2, FSH);
+      // ---- 이마 줄무늬 (M자 태비 무늬) + 관자놀이 짧은 줄무늬 ----
+      V(26, 5, 2, ST); V(30, 5, 2, ST); V(28, 5, 3, STD); P(25, 6, ST); P(31, 6, ST);
+      H(7, 17, 2, ST); H(9, 16, 2, ST); H(7, 38, 2, ST); H(9, 39, 2, ST);
+      // ---- 주둥이(머즐) — 밝은 크림빛 둥근 주둥이 + 수염 패드 ----
+      b1GCircle(hg, 28, 14.4, 5.0, MUZ);
+      R(21, 13, 3, 2, MUZ); R(33, 13, 3, 2, MUZ);
+      // ---- 역삼각형 고양이 코 ----
+      R(27, 12, 3, 1, B.nose); P(26, 12, B.nose); P(30, 12, B.nose); P(28, 13, B.noseD);
+      // ---- ω 입 ----
+      V(28, 13, 2, B.noseD);
+      P(25, 14, B.noseD); P(31, 14, B.noseD);
+      P(26, 15, B.ink); P(27, 15, B.noseD); P(29, 15, B.noseD); P(30, 15, B.ink);
+      // ---- 큰 고양이 눈 (호박빛 홍채 · 세로 동공) ----
       b1BaristaEyeStamp(hg, (opt && opt.eye) || 'open');
-      P(23, 11, B.blush); P(33, 11, B.blush);
-      P(27, 10, '#f0b1a0'); P(28, 10, '#e58b8b'); P(29, 10, '#f0b1a0');
-      const mk = '#8a4f3c';
-      P(27, 11, mk); P(29, 11, mk);
-      P(26, 12, mk); P(28, 12, mk); P(30, 12, mk);
+      // ---- 양옆 수염 (양볼 바깥으로 뻗은 크림빛 수염 3줄) ----
+      [[10, 11, 5], [11, 13, 5], [13, 15, 4]].forEach(w => {
+        H(w[1], w[0], w[2], B.whisker); H(w[1], 56 - (w[0] + w[2] - 1), w[2], B.whisker);
+      });
       return hg;
     }
     function b1BaristaGrid(pose, opt) {
@@ -25664,7 +25829,7 @@ ${navList}
       const V = (x, y, h, c) => b1GVline(g, x, y, h, c);
       const post = [];   // 외곽선 뒤에 그릴 픽셀 (물줄기 · 김)
       // ---- 몸통 ----
-      R(26, 16, 5, 1, B.skinSh);                       // 목
+      R(26, 16, 5, 1, B.furSh);                       // 목
       // 셔츠 어깨 · 몸판
       R(22, 17, 13, 10, B.shirt);
       V(22, 17, 10, B.shirtSh); V(34, 17, 10, B.shirtSh); H(17, 23, 11, B.shirt); H(18, 23, 11, B.shirtSh);
@@ -25687,11 +25852,11 @@ ${navList}
       R(33, 27, 3, 8, B.towel); H(27, 33, 3, '#ffffff'); H(30, 33, 3, B.towelStripe); H(35, 33, 3, B.towelSh); V(35, 27, 8, B.towelSh);
       // ---- 팔 (기본: 양팔 내림) ----
       const idleArms = () => {
-        R(18, 18, 3, 13, B.shirt); V(18, 18, 13, B.shirtSh); R(18, 31, 3, 2, B.skin); V(18, 31, 2, B.skinSh);
-        R(35, 18, 3, 13, B.shirt); V(37, 18, 13, B.shirtSh); R(35, 31, 3, 2, B.skin); V(37, 31, 2, B.skinSh);
+        R(18, 18, 3, 13, B.shirt); V(18, 18, 13, B.shirtSh); R(18, 31, 3, 2, B.fur); V(18, 31, 2, B.furSh);
+        R(35, 18, 3, 13, B.shirt); V(37, 18, 13, B.shirtSh); R(35, 31, 3, 2, B.fur); V(37, 31, 2, B.furSh);
       };
-      const leftIdle = () => { R(18, 18, 3, 13, B.shirt); V(18, 18, 13, B.shirtSh); R(18, 31, 3, 2, B.skin); V(18, 31, 2, B.skinSh); };
-      const rightIdle = () => { R(35, 18, 3, 13, B.shirt); V(37, 18, 13, B.shirtSh); R(35, 31, 3, 2, B.skin); V(37, 31, 2, B.skinSh); };
+      const leftIdle = () => { R(18, 18, 3, 13, B.shirt); V(18, 18, 13, B.shirtSh); R(18, 31, 3, 2, B.fur); V(18, 31, 2, B.furSh); };
+      const rightIdle = () => { R(35, 18, 3, 13, B.shirt); V(37, 18, 13, B.shirtSh); R(35, 31, 3, 2, B.fur); V(37, 31, 2, B.furSh); };
       const frame = Math.floor(t / 0.32) % 2;
       if (poseName === 'idle' || poseName === 'nod') {
         idleArms();
@@ -25700,7 +25865,7 @@ ${navList}
         // 오른팔을 오른쪽 그라인더 손잡이로 뻗음
         R(35, 19, 4, 4, B.shirt); R(38, 21, 5, 4, B.shirt); H(24, 38, 5, B.shirtSh);
         R(42, 21 + frame, 4, 4, B.shirt); H(24 + frame, 42, 4, B.shirtSh);
-        R(45, 21 + frame, 3, 3, B.skin); R(47, 22 + frame, 2, 2, B.skinSh);
+        R(45, 21 + frame, 3, 3, B.fur); R(47, 22 + frame, 2, 2, B.furSh);
         if (poseName === 'grind') {
           // 손잡이 크랭크 (돌아가는 느낌)
           R(48, 22 + frame, 2, 2, B.steelD); P(49, 21 + frame, B.steelHi);
@@ -25713,7 +25878,7 @@ ${navList}
         rightIdle();
         // 왼팔로 구리 주전자를 들고 왼쪽 아래 컵에 물을 부음
         R(18, 19, 5, 4, B.shirt); H(22, 18, 5, B.shirtSh); R(14, 22, 5, 4, B.shirt); H(25, 14, 5, B.shirtSh);
-        R(12, 20, 4, 4, B.shirt); R(10, 20, 3, 3, B.skin); P(10, 22, B.skinSh); P(12, 21, B.skinSh);
+        R(12, 20, 4, 4, B.shirt); R(10, 20, 3, 3, B.fur); P(10, 22, B.furSh); P(12, 21, B.furSh);
         // 주전자
         R(9, 14, 4, 1, B.copperD); P(10, 13, B.brass); P(11, 13, B.brass);
         R(8, 15, 6, 2, B.copperHi); R(7, 17, 8, 6, B.copper); R(8, 23, 6, 1, B.copperD); V(14, 17, 6, B.copperD); P(9, 18, B.copperHi); P(10, 18, B.copperHi);
@@ -25733,7 +25898,7 @@ ${navList}
         // 오른팔로 스팀 밀크 피처를 들고 있음
         R(35, 19, 4, 4, B.shirt); R(38, 21, 5, 4, B.shirt); H(24, 38, 5, B.shirtSh);
         R(42, 21, 4, 4, B.shirt); H(24, 42, 4, B.shirtSh);
-        R(44, 21, 3, 3, B.skin); P(46, 23, B.skinSh);
+        R(44, 21, 3, 3, B.fur); P(46, 23, B.furSh);
         // 스테인리스 피처
         R(45, 20, 5, 1, B.steelHi); R(44, 21, 6, 1, B.steelHi); R(44, 22, 6, 6, B.steel); V(49, 22, 6, B.steelD); R(45, 28, 4, 1, B.steelD); P(44, 21, B.steelHi); P(51, 24, B.steelD); P(51, 25, B.steelD); P(50, 26, B.steelD);
         // 피처 위로 김
@@ -25745,7 +25910,7 @@ ${navList}
       } else if (poseName === 'stir') {
         rightIdle();
         R(18, 19, 5, 4, B.shirt); H(22, 18, 5, B.shirtSh); R(14, 22, 5, 4, B.shirt); H(25, 14, 5, B.shirtSh);
-        R(12, 21, 4, 4, B.shirt); R(10, 21, 3, 3, B.skin); P(10, 23, B.skinSh);
+        R(12, 21, 4, 4, B.shirt); R(10, 21, 3, 3, B.fur); P(10, 23, B.furSh);
         // 컵 (카운터 위)
         R(4, 34, 7, 5, '#fff6e4'); H(34, 4, 7, '#d9c7a4'); H(38, 5, 5, '#cbb58f'); V(4, 34, 5, '#d9c7a4'); V(10, 34, 5, '#cbb58f'); H(35, 5, 5, '#e0a24f'); P(11, 35, '#d9c7a4'); P(12, 36, '#d9c7a4'); P(11, 37, '#d9c7a4');
         // 숟가락 (살살 젓는 움직임)
@@ -25760,7 +25925,7 @@ ${navList}
         leftIdle();
         R(35, 19, 4, 4, B.shirt); R(38, 22, 5, 4, B.shirt); H(25, 38, 5, B.shirtSh);
         R(42, 24, 4, 4, B.shirt); H(27, 42, 4, B.shirtSh);
-        R(46, 26, 3, 3, B.skin); P(48, 28, B.skinSh);
+        R(46, 26, 3, 3, B.fur); P(48, 28, B.furSh);
         // 건네는 컵 (손끝 — 곧 손님 쪽으로 미끄러짐)
         R(45, 33, 6, 5, '#fff6e4'); H(33, 45, 6, '#d9c7a4'); H(37, 46, 4, '#cbb58f'); H(34, 46, 4, '#c98a4a'); V(45, 33, 5, '#d9c7a4'); V(50, 33, 5, '#cbb58f'); P(51, 34, '#d9c7a4'); P(52, 35, '#d9c7a4'); P(51, 36, '#d9c7a4'); H(38, 44, 8, '#e3d3b2'); H(39, 44, 8, '#a68f6a');
       }
@@ -26634,9 +26799,10 @@ ${navList}
       try {
         const hg = b1BaristaHeadGrid({ eye: 'open' });
         b1GOutline(hg, B1_BAR.ink);
-        const g = b1GridNew(16, 16);
-        for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-          const c = hg.d[y + 1] && hg.d[y + 1][x + 20];
+        // 새 고양이 얼굴(귀 ~ 수염)을 그대로 잘라 쓴 작은 아바타 — x18..38, y1..17
+        const g = b1GridNew(21, 17);
+        for (let y = 0; y < 17; y++) for (let x = 0; x < 21; x++) {
+          const c = hg.d[y + 1] && hg.d[y + 1][x + 18];
           if (c) g.d[y][x] = c;
         }
         const cv = document.createElement('canvas');
@@ -26645,52 +26811,156 @@ ${navList}
       } catch (err) { b1c.portraitUrl = ''; }
       return b1c.portraitUrl;
     }
-    function b1ShowBubble(text) {
-      const b = b1El('b1-bubble'); if (!b) return;
-      const clean = String(text || '').replace(/\s+/g, ' ').trim();
-      if (!clean) { b.classList.remove('is-on'); return; }
-      // 좁은 화면(모바일)에서는 말풍선이 장면을 너무 가리지 않도록 짧게 줄여 2줄 안에 맞춥니다.
+    /* ---------- 모카 말풍선: 긴 대사는 문장/구절 단위로 나눠 시간차로 하나씩 (진짜 말하는 것처럼) ---------- */
+    function b1BubbleMaxLen() {
       const stage = b1El('b1-stage');
       const narrow = Boolean(stage && stage.getBoundingClientRect().width < 540);
-      const lim = narrow ? 30 : 92;
-      b.innerHTML = `<b>${escapeHtml(B1_BARISTA_NAME)}</b> · ${escapeHtml(clean.length > lim ? clean.slice(0, lim - 1) + '…' : clean)}`;
-      b.classList.add('is-on');
+      return narrow ? 26 : 34;
     }
-    function b1ClearBubble() { const b = b1El('b1-bubble'); if (b) b.classList.remove('is-on'); }
+    function b1BubbleSplit(text) {
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return [];
+      const max = b1BubbleMaxLen();
+      // 1) 문장 부호(. ! ? …) 뒤에서 나누기
+      const sents = [];
+      let cur = '';
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        cur += ch;
+        if (/[.!?…]/.test(ch)) {
+          while (i + 1 < clean.length && /[.!?…"'”’\]]/.test(clean[i + 1])) { cur += clean[++i]; }
+          if (cur.trim()) sents.push(cur.trim());
+          cur = '';
+        }
+      }
+      if (cur.trim()) sents.push(cur.trim());
+      // 2) 너무 긴 문장은 쉼표 → 공백 순으로 자연스럽게 나누기
+      const pieces = [];
+      sents.forEach(sn => {
+        if (sn.length <= max) { pieces.push(sn); return; }
+        let rest = sn;
+        while (rest.length > max) {
+          if (rest.length <= max + 4) { pieces.push(rest); rest = ''; break; }   // 몇 글자 넘쳐도 한 문장은 그대로 (말풍선은 줄바꿈으로 감쌈)
+          let cut = -1;
+          // 1) 쉼표·가운뎃점·줄표 뒤에서 나누기
+          for (let i = Math.min(rest.length - 1, max + 6); i >= 7; i--) {
+            if (/[,·—–]/.test(rest[i])) { cut = i + 1; break; }
+          }
+          // 2) 공백에서 나누기 — 남는 조각이 너무 짧으면 반으로 고르게
+          if (cut < 0) {
+            const want = (rest.length <= max * 1.75) ? Math.ceil(rest.length / 2) : max;
+            for (let i = Math.min(rest.length - 1, want); i >= Math.max(4, Math.floor(want * 0.5)); i--) {
+              if (rest[i] === ' ') { cut = i + 1; break; }
+            }
+          }
+          if (cut < 0) cut = max;
+          pieces.push(rest.slice(0, cut).trim());
+          rest = rest.slice(cut).trim();
+        }
+        if (rest) pieces.push(rest);
+      });
+      // 3) 아주 짧은 조각은 앞뒤 조각과 합치기 (말풍선이 너무 잘게 쪼개지지 않게)
+      const out = [];
+      pieces.forEach(p => {
+        if (!p) return;
+        if (out.length && (p.length < 12 || out[out.length - 1].length < 8) && (out[out.length - 1].length + 1 + p.length) <= max) {
+          out[out.length - 1] = out[out.length - 1] + ' ' + p;
+        } else out.push(p);
+      });
+      return out;
+    }
+    function b1BubbleDur(txt) {
+      // 말풍선 하나가 머무는 시간 (약 1.4~1.8초)
+      return Math.max(1400, Math.min(1800, 1000 + String(txt || '').length * 22));
+    }
+    function b1BubbleWrite(txt) {
+      const b = b1El('b1-bubble'); if (!b) return;
+      b.innerHTML = `<b>${escapeHtml(B1_BARISTA_NAME)}</b> · ${escapeHtml(txt)}`;
+      b.dataset.text = txt;
+    }
+    function b1CancelBubbles(hide) {
+      if (b1c.bubbleTimer) { clearTimeout(b1c.bubbleTimer); b1c.bubbleTimer = 0; }
+      b1c.bubbleQueue = [];
+      b1c.bubbleDone = null;
+      b1c.bubbleActive = false;
+      b1c.bubbleTyping = false;
+      const b = b1El('b1-bubble');
+      if (b && hide) { b.classList.remove('is-on', 'is-typing'); b.dataset.text = ''; }
+    }
+    function b1ClearBubble() { b1CancelBubbles(true); }
+    function b1BubbleStep() {
+      const b = b1El('b1-bubble'); if (!b) return;
+      b1c.bubbleTimer = 0;
+      const q = b1c.bubbleQueue || [];
+      if (!q.length) {
+        b1c.bubbleActive = false; b1c.bubbleTyping = false;
+        b.classList.remove('is-typing');
+        const done = b1c.bubbleDone; b1c.bubbleDone = null;
+        if (done) { try { done(); } catch (err) {} }
+        return;
+      }
+      // 타이핑하듯 잠깐 '···' 을 보여 준 뒤 다음 말풍선으로 넘어갑니다
+      const next = q.shift();
+      b1c.bubbleTyping = true;
+      b.classList.add('is-typing');
+      b.innerHTML = `<b>${escapeHtml(B1_BARISTA_NAME)}</b> · <span class="b1-dots" aria-label="말하는 중"><i>·</i><i>·</i><i>·</i></span>`;
+      b1c.bubbleTimer = setTimeout(() => {
+        b1c.bubbleTyping = false;
+        b1c.bubbleTimer = 0;
+        b.classList.remove('is-typing');
+        b1BubbleWrite(next);
+        b1c.bubbleTimer = setTimeout(b1BubbleStep, b1BubbleDur(next));
+      }, 460);
+    }
+    function b1ShowBubble(text) {
+      // 새 말풍선 — 이전 큐는 취소하고 처음부터 재생
+      b1CancelBubbles(false);
+      const b = b1El('b1-bubble'); if (!b) return;
+      const chunks = b1BubbleSplit(text);
+      if (!chunks.length) { b.classList.remove('is-on', 'is-typing'); b.dataset.text = ''; return; }
+      b1c.bubbleActive = true;
+      b1c.bubbleQueue = chunks.slice(1);
+      b.classList.remove('is-typing');
+      b1BubbleWrite(chunks[0]);
+      b.classList.add('is-on');
+      b1c.bubbleTimer = setTimeout(b1BubbleStep, b1BubbleDur(chunks[0]));
+    }
+    function b1QueueBubble(text, onDone) {
+      // 이어서 말하기 — 진행 중이면 큐 뒤에 붙이고, 아니면 바로 시작
+      const b = b1El('b1-bubble'); if (!b) return;
+      const chunks = b1BubbleSplit(text);
+      if (!chunks.length) { if (onDone) { try { onDone(); } catch (err) {} } return; }
+      if (!b1c.bubbleActive) {
+        b1c.bubbleActive = true;
+        b1c.bubbleDone = null;
+        b1c.bubbleQueue = chunks.slice(1);
+        b.classList.remove('is-typing');
+        b1BubbleWrite(chunks[0]);
+        b.classList.add('is-on');
+        if (b1c.bubbleTimer) clearTimeout(b1c.bubbleTimer);
+        b1c.bubbleTimer = setTimeout(b1BubbleStep, b1BubbleDur(chunks[0]));
+      } else {
+        b1c.bubbleQueue = (b1c.bubbleQueue || []).concat(chunks);
+      }
+      if (onDone) b1c.bubbleDone = onDone;
+    }
     function b1ShowUserBubble(text) {
       const b = b1El('b1-user-bubble'); if (!b) return;
       const clean = String(text || '').replace(/\s+/g, ' ').trim();
       if (!clean) { b.classList.remove('is-on'); return; }
-      const stage = b1El('b1-stage');
-      const narrow = Boolean(stage && stage.getBoundingClientRect().width < 540);
-      const lim = narrow ? 26 : 64;
       let nick = '나';
       try { nick = b1CallName(); } catch (err) {}
-      b.innerHTML = `<b>${escapeHtml(nick)}</b> · ${escapeHtml(clean.length > lim ? clean.slice(0, lim - 1) + '…' : clean)}`;
+      b.innerHTML = `<b>${escapeHtml(nick)}</b> · ${escapeHtml(clean)}`;
       b.classList.add('is-on');
     }
     function b1ClearUserBubble() { const b = b1El('b1-user-bubble'); if (b) b.classList.remove('is-on'); }
     function b1PushMsg(role, text) {
+      // 대화 로그 카드는 없어졌고, 기록(b1c.messages)만 남겨요. 모카의 말은 말풍선으로 이어서 말합니다.
       b1c.messages.push({ role: role, text: String(text || '') });
       if (b1c.messages.length > 70) b1c.messages = b1c.messages.slice(-60);
-      b1RenderLog();
-      if (role === 'barista') { b1ClearUserBubble(); b1ShowBubble(text); }
+      if (role === 'barista') { b1ClearUserBubble(); b1QueueBubble(text); }
     }
-    function b1RenderLog() {
-      const log = b1El('b1-log'); if (!log) return;
-      let userAva = '🙂';
-      try { userAva = renderAvatarHtml(state.profile, 'w-full h-full text-[11px]'); } catch (err) {}
-      const pt = b1BaristaPortrait();
-      const barAva = pt ? `<img src="${pt}" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block;" draggable="false" />` : '☕';
-      let html = b1c.messages.map(m => {
-        if (m.role === 'user') return `<div class="b1-log-row is-user"><span class="b1-log-ava" aria-hidden="true">${userAva}</span><div class="b1-msg">${escapeHtml(m.text)}</div></div>`;
-        if (m.role === 'taste') return `<div class="b1-log-row is-taste"><span class="b1-log-ava" aria-hidden="true">☕</span><div class="b1-msg">${escapeHtml(m.text)}</div></div>`;
-        return `<div class="b1-log-row"><span class="b1-log-ava" aria-hidden="true">${barAva}</span><div class="b1-msg">${escapeHtml(m.text)}</div></div>`;
-      }).join('');
-      if (b1c.typing) html += `<div class="b1-log-row is-typing"><span class="b1-log-ava" aria-hidden="true">${barAva}</span><div class="b1-msg">···</div></div>`;
-      log.innerHTML = html;
-      log.scrollTop = log.scrollHeight;
-    }
+    function b1RenderLog() { /* 스몰 톡 로그 카드 제거 — 말풍선으로만 대화 */ }
     function b1SetChips(chips) {
       b1c.chips = Array.isArray(chips) ? chips.slice(0, 4) : [];
       const wrap = b1El('b1-chips'); if (!wrap) return;
@@ -26715,12 +26985,14 @@ ${navList}
         user.classList.toggle('is-standing', Boolean(cfg.standing));
         user.style.left = xPct + '%';
       }
-      [b1El('b1-choice-dock'), b1El('b1-user-bubble')].forEach(el => {
-        if (!el) return;
-        el.classList.toggle('is-left', cfg.dock === 'left');
-        if (cfg.dock === 'left') { el.style.left = 'auto'; el.style.right = (100 - xPct + 5) + 'cqw'; }
-        else { el.style.right = 'auto'; el.style.left = (xPct + 5) + 'cqw'; }
-      });
+      const dockEl = b1El('b1-dock');
+      if (dockEl) dockEl.style.setProperty('--b1-seat-x', xPct + '%');
+      const ub = b1El('b1-user-bubble');
+      if (ub) {
+        ub.classList.toggle('is-left', cfg.dock === 'left');
+        if (cfg.dock === 'left') { ub.style.left = 'auto'; ub.style.right = (100 - xPct + 5) + 'cqw'; }
+        else { ub.style.right = 'auto'; ub.style.left = (xPct + 5) + 'cqw'; }
+      }
       const spots = document.querySelectorAll('#b1-seat-spots .b1-seat-spot');
       Array.prototype.forEach.call(spots, btn => {
         const taken = btn.dataset.b1Seat === seat;
@@ -26764,22 +27036,23 @@ ${navList}
     }
     function b1SendUserText(raw) {
       const text = String(raw || '').replace(/\s+/g, ' ').trim();
-      if (!text || b1c.typing) return false;
+      if (!text) return false;
       const input = b1El('b1-input');
       if (input && input.value.trim() === text) input.value = '';
+      clearTimeout(b1c.typingTimer);
+      b1CancelBubbles(true);       // 이전에 말하던 말풍선 큐·타이머는 깔끔하게 취소
       b1PushMsg('user', text);
       b1ShowUserBubble(text);
       b1c.typing = true;
       b1SetChips([]);
-      b1RenderLog();
-      clearTimeout(b1c.typingTimer);
       b1c.typingTimer = setTimeout(() => {
         b1c.typing = false;
         let res;
         try { res = b1Respond(text); } catch (err) { res = { text: '그렇군요. 오늘의 이야기 잘 들었어요.', chips: b1DefaultChips() }; }
-        b1PushMsg('barista', res.text);
         if (res.recommended) { b1c.recommended = res.recommended; b1SyncMenuState(); }
-        b1SetChips(res.chips && res.chips.length ? res.chips : b1DefaultChips());
+        const chips = (res.chips && res.chips.length) ? res.chips : b1DefaultChips();
+        b1PushMsg('barista', res.text);                     // → 말풍선으로 시간차 재생
+        b1c.bubbleDone = () => { b1SetChips(chips); };      // 다 말하면 다시 선택지 노출
       }, 460);
       return true;
     }
@@ -26830,6 +27103,8 @@ ${navList}
       if (!b1EnsureInit()) return false;
       const d = B1_DRINK_MAP[drinkId]; if (!d) return false;
       if (b1c.phase === 'brewing') return false;
+      b1CancelBubbles(true);       // 주문을 시작하면 이전 말풍선 큐는 취소
+      b1c.sipNote = '';
       b1c.drinkId = d.id; b1c.phase = 'brewing'; b1c.brewStep = 0; b1c.sips = 0; b1c.sipBusy = false;
       b1c.brewStart = performance.now(); b1c.brewTotal = b1BrewTimeline(d);
       b1c.pose = d.brew[0].pose; b1c.poseUntil = 0;
@@ -26867,7 +27142,7 @@ ${navList}
     }
     function b1ServeCurrent() {
       const d = B1_DRINK_MAP[b1c.drinkId]; if (!d) return;
-      b1c.phase = 'served'; b1c.sips = 0; b1c.sipBusy = false;
+      b1c.phase = 'served'; b1c.sips = 0; b1c.sipBusy = false; b1c.sipNote = '';
       b1c.pose = 'serve'; b1c.poseUntil = performance.now() + 620;
       const st = b1c.store;
       b1RollToday(st);
@@ -26910,6 +27185,7 @@ ${navList}
       const cup = b1El('b1-served-cup'); if (cup) b1DrawDrinkIcon(cup, d.id, { sips: b1c.sips });
       b1PlaySound('sip');
       b1PushMsg('taste', d.sips[b1c.sips - 1]);
+      b1c.sipNote = d.sips[b1c.sips - 1];
       if (b1c.sips >= 3) {
         b1c.phase = 'done';
         b1c.pose = 'nod'; b1c.poseUntil = performance.now() + 1200;
@@ -26929,7 +27205,7 @@ ${navList}
     }
     function b1ResetOrder(backToMenu) {
       if (b1c.phase === 'brewing') return false;
-      b1c.phase = 'idle'; b1c.drinkId = ''; b1c.sips = 0; b1c.sipBusy = false; b1c.pose = 'idle'; b1c.brewStep = 0;
+      b1c.phase = 'idle'; b1c.drinkId = ''; b1c.sips = 0; b1c.sipBusy = false; b1c.sipNote = ''; b1c.pose = 'idle'; b1c.brewStep = 0;
       const cup = b1El('b1-served-cup'); if (cup) cup.classList.remove('is-on');
       b1c.recommended = b1c.recommended || '';
       b1SyncMenuState(); b1UpdateStatusUI();
@@ -26965,7 +27241,7 @@ ${navList}
         if (dots) dots.hidden = true;
       } else if (phase === 'served' && d) {
         if (title) title.textContent = `${d.name} 나왔어요!`;
-        if (sub) sub.textContent = b1c.sips === 0 ? '향을 먼저 맡아 보고, 천천히 한 모금 해 보세요. (0/3)' : `한 모금씩 천천히 즐겨 보세요. (${b1c.sips}/3)`;
+        if (sub) sub.textContent = b1c.sipNote || (b1c.sips === 0 ? '향을 먼저 맡아 보고, 천천히 한 모금 해 보세요. (0/3)' : `한 모금씩 천천히 즐겨 보세요. (${b1c.sips}/3)`);
         if (prog) prog.hidden = true;
         if (skip) skip.hidden = true;
         if (sipBtn) { sipBtn.hidden = false; sipBtn.disabled = b1c.sipBusy || b1c.sips >= 3; sipBtn.textContent = b1c.sips === 0 ? '한 모금 마시기' : '한 모금 더 마시기'; }
@@ -27147,7 +27423,9 @@ ${navList}
         return {
           inited: b1c.inited, active: b1c.active, phase: b1c.phase, drink: b1c.drinkId, brewStep: b1c.brewStep,
           sips: b1c.sips, sipBusy: b1c.sipBusy, pose: b1c.pose, recommended: b1c.recommended, typing: b1c.typing,
-          soundOn: b1c.soundOn, seat: b1c.seat, messages: b1c.messages.map(m => ({ role: m.role, text: m.text })), chips: b1c.chips.map(c => c.label)
+          soundOn: b1c.soundOn, seat: b1c.seat, messages: b1c.messages.map(m => ({ role: m.role, text: m.text })), chips: b1c.chips.map(c => c.label),
+          bubbleText: (b1El('b1-bubble') && b1El('b1-bubble').dataset.text) || '', bubbleActive: b1c.bubbleActive, bubbleTyping: b1c.bubbleTyping,
+          bubbleQueue: (b1c.bubbleQueue || []).slice(), sipNote: b1c.sipNote
         };
       },
       get store() { return JSON.parse(JSON.stringify(b1c.store)); },
@@ -27162,7 +27440,8 @@ ${navList}
       sit(key) { return b1Sit(key); },
       setRecommended(id) { if (B1_DRINK_MAP[id]) { b1c.recommended = id; b1SyncMenuState(); } return b1c.recommended; },
       resetStore() { try { localStorage.removeItem(B1_STORE_KEY); } catch (err) {} b1c.store = b1StoreDefault(); b1RollToday(b1c.store); b1c.sessionGreeted = false; b1RenderStamps(); b1UpdateStatusUI(); return b1c.store; },
-      tickOnce() { try { b1BrewTick(performance.now()); } catch (err) {} return b1c.phase; }
+      tickOnce() { try { b1BrewTick(performance.now()); } catch (err) {} return b1c.phase; },
+      splitBubble(text) { return b1BubbleSplit(text); }
     };
 
     /* B1-MODULE-END */
