@@ -4313,12 +4313,7 @@
 .b1-lounge-moka-hit::before { content: ''; position: absolute; inset: -3%; border-radius: 14px; border: 2px dashed rgba(255, 226, 163, 0); transition: border-color .16s ease, background .16s ease; }
 .b1-lounge-moka-hit:hover::before, .b1-lounge-moka-hit:focus-visible::before { border-color: rgba(255, 226, 163, .85); background: rgba(255, 226, 163, .10); }
 .b1-lounge-moka-hit:focus-visible { outline: none; }
-.b1-lounge-moka-tag {
-  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap;
-  padding: 2px 8px; border-radius: 999px; border: 1.5px solid #3a2418; background: #fff3da; color: #4a2b16;
-  font: 800 10px 'Gowun Dodum', 'Noto Sans KR', sans-serif; box-shadow: 1.5px 1.5px 0 rgba(20, 10, 5, .35); pointer-events: none;
-}
-.b1-lounge-moka-hit:hover .b1-lounge-moka-tag, .b1-lounge-moka-hit:focus-visible .b1-lounge-moka-tag { background: #ffe0a3; }
+/* 2026-12-29: '모카와 대화' 라벨 텍스트 제거 — 호버 시 은은한 테두리·밝기로만 인식 (aria-label 유지) */
 
 /* 미래 우체국 우체통 — 지하 1층 힐링 카페 한켠으로 이사 */
 .b1-postbox {
@@ -4329,14 +4324,7 @@
 }
 .b1-postbox:hover, .b1-postbox:focus-visible { outline: none; transform: translateY(-2px); filter: drop-shadow(0 0 5px rgba(255, 206, 110, .95)) brightness(1.07); }
 .b1-postbox:active { transform: translateY(1px); }
-.b1-postbox .b1-postbox-tag {
-  position: absolute; left: 50%; top: calc(100% + 2px); transform: translateX(-50%);
-  display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; padding: 1px 6px;
-  background: #fff6e4; color: #3a2418; border: 2px solid #3a2418; box-shadow: 2px 2px 0 rgba(58, 42, 34, .28);
-  font: 800 9px/1.3 'Gowun Dodum', 'Noto Sans KR', sans-serif; letter-spacing: -.02em; pointer-events: none;
-}
-.b1-postbox .b1-postbox-tag b { color: #a4432c; font-weight: 900; }
-.b1-postbox:hover .b1-postbox-tag, .b1-postbox:focus-visible .b1-postbox-tag { background: #ffe9b8; }
+/* 2026-12-29: '미래 우체국' 라벨 텍스트 제거 — 호버 시 은은한 번짐·밝기로만 인식 (aria-label·title 유지) */
 
 .b1-live-badge {
   position: absolute; z-index: 5; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px;
@@ -4475,7 +4463,6 @@
 
 @media (max-width: 880px) {
   .b1-lounge-legend { font-size: 9px; padding: 2px 6px; }
-  .b1-lounge-moka-tag { font-size: 9px; padding: 2px 6px; }
   .b1-lounge-cta { margin-left: 0; width: 100%; }
 }
 /* 모바일(≤767px): 모카 말풍선을 스테이지 폭의 ~88%까지 가로로 길게 — 위치·꼬리는 기준 무대 그대로 모카 머리 위로 */
@@ -4492,7 +4479,6 @@
   .b1-loyal-head { font-size: 9.5px; }
   .b1-live-badge { font-size: 9.5px; padding: 3px 8px; bottom: 6px; right: 6px; }
   .b1-sound-lounge { bottom: 6px; left: 6px; font-size: 9px; padding: 3px 7px; }
-  .b1-postbox .b1-postbox-tag { font-size: 8px; padding: 1px 4px; }
 }
 
 /* ---------- 🎟️ 쿠폰 아이콘 + 팝업 (2026-12-29: 방문 도장·마신 음료를 팝업으로) ---------- */
@@ -4621,14 +4607,7 @@
 .b1-bookshelf-hit::before { content: ''; position: absolute; inset: -4%; border-radius: 12px; border: 2px dashed rgba(255, 226, 163, 0); transition: border-color .16s ease, background .16s ease; }
 .b1-bookshelf-hit:hover::before, .b1-bookshelf-hit:focus-visible::before { border-color: rgba(255, 226, 163, .88); background: rgba(255, 226, 163, .10); }
 .b1-bookshelf-hit:focus-visible { outline: none; }
-.b1-bookshelf-tag {
-  position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); white-space: nowrap;
-  padding: 2px 8px; border-radius: 999px; border: 1.5px solid #3a2418; background: #fff3da; color: #4a2b16;
-  font: 800 10px 'Gowun Dodum', 'Noto Sans KR', sans-serif; box-shadow: 1.5px 1.5px 0 rgba(20, 10, 5, .35); pointer-events: none;
-  transition: background .14s ease, transform .14s ease;
-}
-.b1-bookshelf-tag b { color: #a4432c; font-weight: 900; }
-.b1-bookshelf-hit:hover .b1-bookshelf-tag, .b1-bookshelf-hit:focus-visible .b1-bookshelf-tag { background: #ffe0a3; transform: translateX(-50%) translateY(-1px); }
+/* 2026-12-29: '추천 책장' 라벨 텍스트 제거 — 호버 시 은은한 테두리·밝기로만 인식 (aria-label 유지) */
 
 /* 추천 책장 팝업 모달 (따뜻한 크림·우드 톤) */
 .b1-shelf-box {
@@ -4666,7 +4645,6 @@
 .b1-shelf-foot { margin: 2px 2px 0; font-size: 10px; font-weight: 700; color: #8a6a48; text-align: right; }
 @media (max-width: 767px) {
   .b1-bookshelf-hit { left: 57.5%; top: 20%; width: 20%; height: 32.5%; }
-  .b1-bookshelf-tag { font-size: 8.5px; padding: 1px 6px; }
 }
 @media (max-width: 700px) {
   .b1-shelf-box { padding: 10px; gap: 7px; max-height: calc(100vh - 28px); }
@@ -5592,9 +5570,9 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
                       <canvas id="b1-lounge-canvas" width="640" height="360" aria-hidden="true"></canvas>
                       <div class="b1-lounge-people" id="b1-lounge-people" aria-hidden="true"></div>
                     <div class="b1-lounge-seats" id="b1-lounge-seats" role="group" aria-label="20석 라운지 — 빈 자리를 누르면 앉아요"></div>
-                      <button type="button" class="b1-lounge-moka-hit" id="b1-lounge-moka" aria-label="바 안쪽의 바리스타 모카에게 말 걸기 — 1:1 대면으로 대화하고 주문해요"><span class="b1-lounge-moka-tag">💬 모카와 대화</span></button>
-                      <button type="button" class="b1-postbox" id="b1-postbox" data-postbox-open title="미래 우체국 — 미래의 나에게 편지 보내기" aria-label="미래 우체국 열기 — 미래의 나에게 편지를 보내요"><span class="b1-postbox-tag" aria-hidden="true">📮 <b>미래 우체국</b></span></button>
-                      <button type="button" class="b1-bookshelf-hit" id="b1-bookshelf" aria-haspopup="dialog" aria-controls="b1-bookshelf-modal" title="난로 옆 추천 책장 — 누르면 17권을 한 권씩 볼 수 있어요" aria-label="난로 옆 추천 책장 열기 — 추천 도서 17권"><span class="b1-bookshelf-tag" aria-hidden="true">📚 <b>추천 책장</b></span></button>
+                      <button type="button" class="b1-lounge-moka-hit" id="b1-lounge-moka" title="바리스타 모카에게 말 걸기" aria-label="바 안쪽의 바리스타 모카에게 말 걸기 — 1:1 대면으로 대화하고 주문해요"></button>
+                      <button type="button" class="b1-postbox" id="b1-postbox" data-postbox-open title="미래 우체국 — 미래의 나에게 편지 보내기" aria-label="미래 우체국 열기 — 미래의 나에게 편지를 보내요"></button>
+                      <button type="button" class="b1-bookshelf-hit" id="b1-bookshelf" aria-haspopup="dialog" aria-controls="b1-bookshelf-modal" title="난로 옆 추천 책장 — 누르면 17권을 한 권씩 볼 수 있어요" aria-label="난로 옆 추천 책장 열기 — 추천 도서 17권"></button>
                       <div class="b1-lounge-legend" id="b1-lounge-legend" aria-hidden="true">바 스툴 4 · 쇼파 8 · 1인 쇼파 4 · 카페 테이블 4 = <b>20석</b> · 빈 자리를 누르면 앉아요</div>
                     </div>
                     <div class="b1-lounge-bar">
@@ -29689,7 +29667,8 @@ ${navList}
         }).join('');
         if (mySeatId && !over) {
           const seat = B1_LOUNGE_SEATS.find(s => s.id === mySeatId);
-          if (seat) html += `<div class="b1-char is-me" style="${pos(seat)}" title="내 자리 · ${escapeHtml(b1LoungeSeatLabel(seat))}">${b1LoungeCharHtml(prof)}<span class="b1-char-name">나</span></div>`;
+          // 2026-12-29: 내 캐릭터 위 '나' 배지 텍스트 제거 — 자리 링(is-me)만 은은하게 유지
+          if (seat) html += `<div class="b1-char is-me" style="${pos(seat)}" title="내 자리 · ${escapeHtml(b1LoungeSeatLabel(seat))}">${b1LoungeCharHtml(prof)}</div>`;
         }
         wrap.innerHTML = html;
       }
@@ -30840,7 +30819,7 @@ ${navList}
       sitLounge(id) { return b1LoungeSit(id); },
       couponOpen() { return b1CouponOpen(); },
       couponClose() { return b1CouponClose(); },
-      setSound(on) { const want = !!on; if (b1c.soundOn !== want) { b1c.soundOn = want; b1c.store.sound = want; b1StoreSave(); b1UpdateSoundBtn(); if (want) b1PlaySound('chime'); } return b1c.soundOn; }
+      setSound(on) { const want = !!on; if (b1c.soundOn !== want) { b1c.soundOn = want; b1c.store.sound = want; b1StoreSave(); b1UpdateSoundBtn(); if (want) b1PlaySound('chime'); } try { b1AmbSync(); } catch (err) {} return b1c.soundOn; }
     };
 
     /* B1-MODULE-END */
