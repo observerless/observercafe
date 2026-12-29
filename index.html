@@ -31572,7 +31572,10 @@ ${navList}
     /* ---------- 접속·착석 상태 (Worker 로 보고 → 친구에게 푸시) ---------- */
     function friendsPresenceSnapshot() {
       if (!friendsIsMember()) return null;
-      const nick = String((state.profile && state.profile.nickname) || '카페회원').slice(0, 24);
+      const rawNick = String((state.profile && state.profile.nickname) || '').trim();
+      // 계정 원고를 불러오기 전의 임시 기본 이름(작가님·observer1)은 Worker에 보내지 않습니다.
+      // (그대로 보내면 Worker의 회원 닉네임이 '작가님'으로 덮여 친구 알림에 '작가님님이…'로 뜽니다)
+      const nick = (rawNick && rawNick !== '작가님' && rawNick !== 'observer1') ? rawNick.slice(0, 24) : '';
       const room = cafeLobbyRoom();
       const mySeat = room ? getMySeatNumberInRoom(room) : null;
       if (mySeat) {
@@ -31602,8 +31605,12 @@ ${navList}
       if (!snap) return;
       const now = Date.now();
       const changed = snap.sig !== friendsPush.presenceSig;
-      // 바뀌면 즉시, 그대로면 70초에 한 번(Worker 쓰기 간격 60초·온라인 판정 140초보다 넉넉하게)
-      if (changed || force || now - friendsPush.presenceAt > 70000) friendsPresencePost(snap, { force: changed || Boolean(force) });
+      const nickChanged = Boolean(snap.nick) && snap.nick !== friendsPush.presenceNick;
+      // 바뀌면 즉시(자리·상태·닉네임 변화), 그대로면 70초에 한 번(Worker 쓰기 간격 60초·온라인 판정 140초보다 넉넉하게)
+      if (changed || nickChanged || force || now - friendsPush.presenceAt > 70000) {
+        friendsPush.presenceNick = snap.nick || friendsPush.presenceNick;
+        friendsPresencePost(snap, { force: changed || nickChanged || Boolean(force) });
+      }
     }
     function friendsPresenceOffline() {
       if (!friendsIsMember() || !friendsPush.presenceSig) return;
