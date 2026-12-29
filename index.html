@@ -14,6 +14,20 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="서재 카페" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <!-- 카카오톡·SNS 공유 미리보기 (OG / Twitter Card) — 새 레퍼런스 모카 + B1 힐링 카페 라운지 1200×630 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="서재 · observerCAFE" />
+  <meta property="og:title" content="서재 · observerCAFE — 20석 힐링 카페 '더 루스트'" />
+  <meta property="og:description" content="지하 1층에는 20석 힐링 카페와 바리스타 고양이 '모카'가 있어요. 푹신한 소파, 푸릇한 식물, 타닥타닥 난로 곁에서 한 잔과 아주 작은 비밀이 기다립니다." />
+  <meta property="og:url" content="https://observerless.github.io/observercafe/" />
+  <meta property="og:image" content="https://observerless.github.io/observercafe/images/og-preview-v2.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="서재 · observerCAFE — 지하 1층 힐링 카페의 바리스타 모카와 아늑한 라운지" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="서재 · observerCAFE — 20석 힐링 카페 '더 루스트'" />
+  <meta name="twitter:description" content="지하 1층에는 20석 힐링 카페와 바리스타 고양이 '모카'가 있어요. 푸릇한 식물, 타닥타닥 난로, 그리고 아주 작은 비밀." />
+  <meta name="twitter:image" content="https://observerless.github.io/observercafe/images/og-preview-v2.png" />
 
   <!-- Tailwind CSS: 미리 만들어 둔 정적 CSS를 문서 끝(head 마지막)에 넣어 두었습니다. (CDN JIT 제거 → 첫 화면이 바로 뜸) -->
 
@@ -3776,7 +3790,7 @@
 }
 .b1-chip-b1 { background: #ffe6bf; border-color: #b37a3c; }
 
-.b1-layout { display: grid; grid-template-columns: minmax(148px, .56fr) minmax(0, 1.92fr) minmax(176px, .66fr); gap: 10px; align-items: start; }
+.b1-layout { display: grid; grid-template-columns: minmax(132px, 188px) minmax(0, 1fr); gap: 10px; align-items: start; }
 .b1-board { min-width: 0; }
 .b1-main { min-width: 0; display: flex; flex-direction: column; gap: 9px; }
 .b1-side { min-width: 0; display: flex; flex-direction: column; gap: 9px; }
@@ -4245,6 +4259,303 @@
   .cafe-floor-tab b { padding: 2px 4px; font-size: 9px; }
 }
 
+
+/* ==========================================================================
+   B1 2차 개편 (2026-12-29) — 20석 힐링 카페 라운지 ↔ 모카 1:1 대면 클로즈업
+   ========================================================================== */
+/* 화면 전환: 라운지(기본) / 클로즈업 */
+.b1-mode-lounge .b1-layout { display: block; }
+.b1-mode-lounge .b1-board,
+.b1-mode-lounge .b1-side,
+.b1-mode-lounge #b1-stage,
+.b1-mode-lounge #b1-dock,
+.b1-mode-lounge #b1-statusbar { display: none !important; }
+.b1-mode-closeup .b1-lounge { display: none !important; }
+.b1-wrap.b1-mode-closeup { padding: 10px; }
+
+/* ---------- 20석 힐링 카페 라운지 ---------- */
+.b1-lounge { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.b1-lounge-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  border: 4px solid #24150e; border-radius: 2px; overflow: hidden;
+  background: #2b1a12; box-shadow: 4px 4px 0 rgba(16, 8, 4, .45), inset 0 0 0 2px rgba(255, 214, 150, .10);
+  container-type: inline-size; user-select: none; -webkit-user-select: none; isolation: isolate;
+}
+#b1-lounge-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.b1-lounge-stage::after {
+  content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  background: radial-gradient(76% 72% at 50% 46%, rgba(255, 196, 120, .04) 0%, rgba(20, 10, 5, 0) 62%, rgba(14, 7, 3, .42) 100%);
+}
+.b1-lounge-people { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.b1-char {
+  position: absolute; width: 5cqw; height: 10cqw; transform: translateX(-50%); pointer-events: auto;
+  display: flex; align-items: flex-end; justify-content: center;
+  filter: drop-shadow(0 1px 0 rgba(20, 10, 5, .35));
+}
+.b1-char-sprite { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; animation: b1CharBob 3.6s steps(2, end) infinite; }
+.b1-char-sprite.is-default { width: auto; height: 64%; }
+.b1-char-photo { position: relative; display: block; width: 100%; height: 100%; animation: b1CharBob 3.6s steps(2, end) infinite; }
+.b1-char-body { position: absolute; left: 0; bottom: 0; width: 100%; height: 48%; object-fit: contain; image-rendering: pixelated; }
+.b1-char-face { position: absolute; left: 12%; bottom: 40%; width: 76%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 14%; image-rendering: auto; background: #fff6e4; box-shadow: 0 0 0 1.5px #2a1a12, 0 0 0 2.5px #c99a4a; }
+.b1-char-name {
+  position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%); white-space: nowrap;
+  padding: 1px 5px; border-radius: 999px; background: rgba(255, 243, 218, .96); border: 1.5px solid #3a2418;
+  color: #4a2b16; font: 800 8.5px 'Gowun Dodum', 'Noto Sans KR', sans-serif;
+  opacity: 0; transition: opacity .14s ease; pointer-events: none;
+}
+.b1-char:hover .b1-char-name { opacity: 1; }
+@keyframes b1CharBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
+
+.b1-lounge-moka-hit {
+  position: absolute; z-index: 4; left: 16%; top: 23%; width: 13.5%; height: 17%;
+  padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.b1-lounge-moka-hit::before { content: ''; position: absolute; inset: -3%; border-radius: 14px; border: 2px dashed rgba(255, 226, 163, 0); transition: border-color .16s ease, background .16s ease; }
+.b1-lounge-moka-hit:hover::before, .b1-lounge-moka-hit:focus-visible::before { border-color: rgba(255, 226, 163, .85); background: rgba(255, 226, 163, .10); }
+.b1-lounge-moka-hit:focus-visible { outline: none; }
+.b1-lounge-moka-tag {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap;
+  padding: 2px 8px; border-radius: 999px; border: 1.5px solid #3a2418; background: #fff3da; color: #4a2b16;
+  font: 800 10px 'Gowun Dodum', 'Noto Sans KR', sans-serif; box-shadow: 1.5px 1.5px 0 rgba(20, 10, 5, .35); pointer-events: none;
+}
+.b1-lounge-moka-hit:hover .b1-lounge-moka-tag, .b1-lounge-moka-hit:focus-visible .b1-lounge-moka-tag { background: #ffe0a3; }
+
+/* 미래 우체국 우체통 — 지하 1층 힐링 카페 한켠으로 이사 */
+.b1-postbox {
+  position: absolute; z-index: 4; left: 3.6%; top: 60.5%; width: 7.2%; aspect-ratio: 14 / 22;
+  padding: 0; margin: 0; border: 0; border-radius: 0; overflow: visible;
+  background: url(images/postbox.png) center / 100% 100% no-repeat; image-rendering: pixelated; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform .16s ease, filter .16s ease;
+}
+.b1-postbox:hover, .b1-postbox:focus-visible { outline: none; transform: translateY(-2px); filter: drop-shadow(0 0 5px rgba(255, 206, 110, .95)) brightness(1.07); }
+.b1-postbox:active { transform: translateY(1px); }
+.b1-postbox .b1-postbox-tag {
+  position: absolute; left: 50%; top: calc(100% + 2px); transform: translateX(-50%);
+  display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; padding: 1px 6px;
+  background: #fff6e4; color: #3a2418; border: 2px solid #3a2418; box-shadow: 2px 2px 0 rgba(58, 42, 34, .28);
+  font: 800 9px/1.3 'Gowun Dodum', 'Noto Sans KR', sans-serif; letter-spacing: -.02em; pointer-events: none;
+}
+.b1-postbox .b1-postbox-tag b { color: #a4432c; font-weight: 900; }
+.b1-postbox:hover .b1-postbox-tag, .b1-postbox:focus-visible .b1-postbox-tag { background: #ffe9b8; }
+
+.b1-live-badge {
+  position: absolute; z-index: 5; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 999px; border: 2px solid #2a1a12; background: #fff5e0; color: #4a2b16;
+  font: 800 10.5px 'Gowun Dodum', 'Noto Sans KR', sans-serif; box-shadow: 2px 2px 0 rgba(20, 10, 5, .35);
+}
+.b1-live-badge[hidden] { display: none !important; }
+.b1-live-badge.is-crowded { background: #ffe0a3; }
+.b1-sound-lounge { top: auto; bottom: 8px; right: auto; left: 8px; }
+.b1-lounge-legend {
+  position: absolute; z-index: 5; left: 8px; top: 8px; padding: 3px 8px; border-radius: 999px;
+  background: rgba(30, 17, 10, .62); color: #f2dcb8; font: 700 10px 'Gowun Dodum', 'Noto Sans KR', sans-serif;
+  letter-spacing: -.01em; pointer-events: none;
+}
+.b1-lounge-legend b { color: #ffd76a; }
+
+.b1-lounge-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 8px 10px; border: 2px solid #b98c56; border-radius: 12px; background: #fff6e2;
+  box-shadow: inset 0 0 0 2px #fffbf1, 0 2px 0 rgba(20, 10, 5, .25);
+}
+.b1-lounge-info { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.b1-lounge-cta { margin-left: auto; font-size: 12.5px; padding: 9px 14px; border-radius: 12px; }
+
+/* ---------- 1:1 대면 클로즈업 무대 ---------- */
+.b1-back-lounge {
+  position: absolute; left: 8px; top: 8px; z-index: 8; display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 9px; border-radius: 999px; border: 2px solid #2a1a12; background: #fff5e0; color: #4a2b16;
+  font: 800 10px 'Gowun Dodum', 'Noto Sans KR', sans-serif; cursor: pointer; box-shadow: 2px 2px 0 rgba(20, 10, 5, .35);
+}
+.b1-back-lounge:hover { background: #ffe0a3; transform: translateY(-1px); }
+
+.b1-closeup-me { position: absolute; z-index: 4; left: 4%; bottom: 3.5%; width: 7cqw; height: 14cqw; pointer-events: none; filter: drop-shadow(0 2px 0 rgba(20, 10, 5, .35)); }
+.b1-closeup-me .b1-me-sprite { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; }
+.b1-closeup-me .b1-me-photo { position: relative; display: block; width: 100%; height: 100%; }
+.b1-closeup-me .b1-me-body { position: absolute; left: 0; bottom: 0; width: 100%; height: 46%; object-fit: contain; image-rendering: pixelated; }
+.b1-closeup-me .b1-me-face { position: absolute; left: 8%; bottom: 38%; width: 84%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 14%; background: #fff6e4; box-shadow: 0 0 0 2px #2a1a12, 0 0 0 3px #c99a4a; }
+.b1-closeup-me .b1-me-name {
+  position: absolute; left: 50%; bottom: -2.4cqw; transform: translateX(-50%); white-space: nowrap;
+  padding: 1px 6px; border-radius: 999px; background: #fff3da; border: 1.5px solid #3a2418; color: #4a2b16;
+  font: 800 9px 'Gowun Dodum', 'Noto Sans KR', sans-serif;
+}
+
+/* 클로즈업: 큰 모카가 정면 중앙, 카운터 위 컵, 말풍선은 머리 위 */
+#b1-barista { left: 43.125%; bottom: 40%; width: 12.5%; height: 22.222%; }
+.b1-mode-closeup #b1-barista { left: 30%; bottom: 26%; width: 40%; height: 50.8%; z-index: 3; filter: drop-shadow(0 3px 0 rgba(20, 10, 5, .30)); }
+.b1-mode-closeup .b1-bubble { left: 50%; bottom: 72.5%; max-width: 54%; font-size: 12px; padding: 6px 11px; line-height: 1.45; }
+.b1-mode-closeup .b1-bubble::after { left: 50%; }
+.b1-mode-closeup .b1-user-bubble { left: 12.5cqw; bottom: 25cqw; max-width: 46cqw; font-size: 12px; }
+.b1-mode-closeup .b1-user-bubble::before { left: -7px; bottom: 0.9cqw; }
+.b1-mode-closeup #b1-served-cup { left: 52%; bottom: 21.7%; width: 8.6%; height: 15.3%; z-index: 5; }
+.b1-mode-closeup #b1-served-cup.is-on { left: 43%; }
+.b1-mode-closeup #b1-audio-fallback, .b1-mode-closeup .b1-chalk, .b1-mode-closeup #b1-user,
+.b1-mode-closeup #b1-stool-fg, .b1-mode-closeup .b1-seat-spots, .b1-mode-closeup .b1-cat-zzz { display: none !important; }
+
+/* 비밀 2 — 탈 벗는 모션 + 반전 얼굴 등장 */
+.b1-stage.is-maskoff-shake #b1-barista { animation: b1MaskOffShake .44s steps(4, end) 1; }
+@keyframes b1MaskOffShake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  20% { transform: translate(-1.6%, 0) rotate(-1.4deg); }
+  40% { transform: translate(1.6%, -0.6%) rotate(1.4deg); }
+  60% { transform: translate(-1.2%, 0.4%) rotate(-.9deg); }
+  80% { transform: translate(1.2%, 0) rotate(.9deg); }
+}
+.b1-stage.is-maskoff-in #b1-barista { animation: b1MaskOffIn .55s cubic-bezier(.2, 1.4, .4, 1) 1; }
+@keyframes b1MaskOffIn {
+  0% { transform: scale(.86) translateY(2%); filter: drop-shadow(0 0 0 rgba(255, 220, 150, 0)); }
+  55% { transform: scale(1.06) translateY(-1%); filter: drop-shadow(0 0 14px rgba(255, 220, 150, .95)); }
+  100% { transform: scale(1); filter: drop-shadow(0 3px 0 rgba(20, 10, 5, .30)); }
+}
+.b1-mask-ghost {
+  position: absolute; z-index: 6; left: 34.3%; top: 23.2%; width: 32.1%; height: auto; pointer-events: none;
+  image-rendering: pixelated; filter: drop-shadow(0 2px 0 rgba(20, 10, 5, .35)); will-change: transform, opacity;
+}
+.b1-mask-ghost.is-fly { animation: b1MaskFly .78s ease-out 1 forwards; }
+@keyframes b1MaskFly {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(-42%, -104%) rotate(-26deg) scale(.72); }
+}
+.b1-maskoff-fx {
+  position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0;
+  background: radial-gradient(44% 48% at 50% 44%, rgba(255, 246, 210, .95) 0%, rgba(255, 214, 130, .55) 32%, rgba(255, 180, 90, 0) 70%);
+}
+.b1-maskoff-fx.is-on { animation: b1MaskOffFlash 1.05s steps(10, end) 1; }
+@keyframes b1MaskOffFlash { 0% { opacity: 0; } 10% { opacity: 1; } 28% { opacity: .2; } 44% { opacity: .66; } 100% { opacity: 0; } }
+
+/* ---------- 시크릿 메뉴 '코피 루왁' (단골 10잔 해금) ---------- */
+.b1-secret-group .b1-group-title span { color: #f6d27a; }
+.b1-board-item.is-secret-item { border-color: rgba(233, 192, 92, .45); color: #f9ecc4; }
+.b1-board-item.is-locked { opacity: .78; border-style: dashed; }
+.b1-board-item.is-locked .b1-board-name { color: #d9c9a4; }
+.b1-board-item.is-secret-open { background: rgba(255, 226, 170, .16); border-color: #e2b777; }
+.b1-board-item.is-secret-open::before { content: '시크릿'; margin-left: auto; font-size: 7.5px; font-weight: 800; padding: 1px 4px; border-radius: 999px; background: #f2c84b; color: #3a2418; }
+.b1-board-item.is-secret-open .b1-board-mark { display: none; }
+
+.b1-loyal { margin-top: 7px; padding: 6px 8px; border-radius: 10px; border: 1.5px solid #c9a26a; background: #fbf0d8; }
+.b1-loyal.is-unlocked { border-color: #c27a35; background: #fff0d0; box-shadow: inset 0 0 0 1.5px #ffe2ad; }
+.b1-loyal-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 10px; font-weight: 800; color: #6d3a18; }
+.b1-loyal-menu { font-size: 9.5px; padding: 1px 6px; border-radius: 999px; background: #efe2c4; color: #7a5a3a; border: 1px solid #c9a26a; }
+.b1-loyal-menu.is-locked { color: #8a6a48; }
+.b1-loyal-menu.is-open { background: #ffe0a3; color: #7a3f14; border-color: #c27a35; }
+.b1-loyal-bar { margin-top: 5px; height: 6px; border-radius: 999px; background: #ecd8b4; border: 1.5px solid #b98c56; overflow: hidden; }
+.b1-loyal-bar i { display: block; height: 100%; width: 0%; background: repeating-linear-gradient(90deg, #c27a35 0 8px, #e0a45d 8px 16px); transition: width .2s ease; }
+.b1-stamps .b1-stamp.is-locked canvas { filter: grayscale(1); opacity: .28; }
+.b1-stamps .b1-stamp.is-locked b { color: #9a7a54; }
+.b1-stamps .b1-stamp.is-unlocked { border-style: solid; border-color: #c27a35; }
+.b1-stamps .b1-stamp.is-secret.is-on { background: #fff3cf; }
+.b1-stamps .b1-stamp.is-secret.is-on canvas { filter: none; opacity: 1; }
+
+.b1-secret-replay { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.b1-secret-replay[hidden] { display: none !important; }
+.b1-secret-btn {
+  padding: 3px 7px; border-radius: 999px; border: 1.5px dashed #b98c56; background: transparent; color: #7a4a22;
+  font: 800 9.5px 'Gowun Dodum', 'Noto Sans KR', sans-serif; cursor: pointer; white-space: nowrap;
+}
+.b1-secret-btn:hover { background: #fff1d6; border-style: solid; }
+
+@media (max-width: 880px) {
+  .b1-lounge-legend { font-size: 9px; padding: 2px 6px; }
+  .b1-lounge-moka-tag { font-size: 9px; padding: 2px 6px; }
+  .b1-lounge-cta { margin-left: 0; width: 100%; }
+}
+/* 모바일(≤767px): 모카 말풍선을 스테이지 폭의 ~88%까지 가로로 길게 — 꼬리만 모카 머리(중앙)로 */
+@media (max-width: 767px) {
+  .b1-mode-closeup .b1-bubble { left: 50%; right: auto; transform: translateX(-50%); max-width: 88%; width: max-content; font-size: 11.5px; padding: 5px 9px; line-height: 1.45; bottom: 73%; }
+  .b1-mode-closeup .b1-bubble.is-on { transform: translateX(-50%); }
+  .b1-mode-closeup .b1-bubble::after { left: 50%; bottom: -6px; width: 9px; height: 9px; }
+  .b1-mode-closeup .b1-user-bubble { left: 11cqw; bottom: 27cqw; max-width: 62cqw; font-size: 11px; }
+  .b1-lounge-moka-hit { left: 15%; top: 22%; width: 15.5%; height: 18%; }
+  .b1-lounge-legend { display: none; }
+}
+@media (max-width: 620px) {
+  .b1-mode-closeup #b1-barista { left: 27.5%; width: 45%; height: 57.15%; bottom: 25%; }
+  .b1-mode-closeup .b1-bubble { bottom: 71%; }
+  .b1-closeup-me { width: 8.5cqw; height: 17cqw; }
+  .b1-closeup-me .b1-me-name { font-size: 8px; bottom: -2.8cqw; }
+  .b1-back-lounge { padding: 3px 7px; font-size: 9px; }
+  .b1-loyal-head { font-size: 9.5px; }
+  .b1-live-badge { font-size: 9.5px; padding: 3px 8px; bottom: 6px; right: 6px; }
+  .b1-sound-lounge { bottom: 6px; left: 6px; font-size: 9px; padding: 3px 7px; }
+  .b1-postbox .b1-postbox-tag { font-size: 8px; padding: 1px 4px; }
+}
+
+/* ---------- 🎟️ 쿠폰 아이콘 + 팝업 (2026-12-29: 방문 도장·마신 음료를 팝업으로) ---------- */
+.b1-coupon-btn { cursor: pointer; font-family: 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; transition: transform .08s ease, background .12s ease; }
+.b1-coupon-btn:hover { background: #ffeccb; border-color: #a8562e; }
+.b1-coupon-btn:active { transform: translateY(1px); }
+.b1-coupon-btn b { padding: 0 4px; border-radius: 999px; background: #a8562e; color: #fff6e6; font-size: 9.5px; font-weight: 800; }
+.b1-coupon-modal {
+  position: fixed; inset: 0; z-index: 2640; display: flex; align-items: center; justify-content: center;
+  padding: 14px; background: rgba(24, 14, 6, .6); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.b1-coupon-modal.hidden { display: none !important; }
+.b1-coupon-box {
+  width: min(460px, 100%); max-height: calc(100vh - 48px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 18px;
+  border: 2px solid #b98c56; background: #fff6e2; box-shadow: 0 14px 36px rgba(0, 0, 0, .32);
+  font-family: 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; color: #3a2418;
+}
+.b1-coupon-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0 6px; }
+.b1-coupon-head b { font-size: 13.5px; font-weight: 800; color: #4a2b16; }
+.b1-coupon-close {
+  display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%;
+  border: 1.5px solid #b98c56; background: #fffaf0; color: #4a2b16; font-size: 13px; cursor: pointer;
+}
+.b1-coupon-close:hover { background: #ffeccb; }
+.b1-coupon-box .b1-stamp-card { box-shadow: inset 0 0 0 2px #fffbf1; }
+.b1-coupon-box .b1-stamps { gap: 6px; }
+.b1-coupon-box .b1-stamp canvas { width: 34px; height: 34px; }
+.b1-coupon-tip { margin: 0 2px 2px; font-size: 10px; font-weight: 700; color: #7a5a3a; line-height: 1.45; }
+.b1-coupon-tip b { color: #a8562e; }
+
+/* ---------- 카페 영역 가로 확장 (2026-12-29) ---------- */
+.b1-wrap.b1-mode-lounge { padding: 10px; }
+.b1-mode-closeup .b1-main { max-width: none; }
+@media (max-width: 880px) {
+  .b1-wrap { padding: 7px; }
+  .b1-layout { gap: 6px; }
+  .b1-main { gap: 6px; }
+  .b1-lounge { gap: 6px; }
+  .b1-lounge-stage { border-width: 3px; }
+}
+@media (max-width: 620px) {
+  .b1-wrap { padding: 6px; border-radius: 12px; }
+  .b1-wrap.b1-mode-lounge { padding: 6px; }
+  .b1-layout { gap: 6px; }
+  .b1-main { gap: 6px; }
+  .b1-lounge { gap: 6px; }
+  .b1-top { margin-bottom: 7px; }
+  .b1-coupon-box { padding: 8px; }
+  .b1-coupon-box .b1-stamp canvas { width: 30px; height: 30px; }
+  .b1-coupon-head b { font-size: 12.5px; }
+}
+
+/* ---------- B1 메뉴판: 머리말·그룹 제목·발끝 문구 제거 (2026-12-29) — 음료 버튼만 깔끔하게 ---------- */
+.b1-menu-card .b1-board-head,
+.b1-menu-card .b1-group-title,
+.b1-menu-card .b1-board-foot { display: none !important; }
+.b1-menu-card .b1-board-frame { padding: 8px 7px; gap: 4px; }
+.b1-menu-card .b1-menu-group + .b1-menu-group { margin-top: 2px; padding-top: 4px; border-top: 1px dashed rgba(243, 236, 216, .2); }
+.b1-menu-card .b1-board-item { padding: 6px 7px; }
+@media (max-width: 880px) {
+  .b1-menu-card .b1-board-frame { padding: 7px 6px; column-gap: 8px; row-gap: 4px; }
+  .b1-menu-card .b1-menu-group + .b1-menu-group { margin-top: 0; padding-top: 0; border-top: 0; }
+  .b1-menu-card .b1-board-item { padding: 6px 5px; }
+}
+
+/* PC(>880px) 클로즈업 2열 배치: 왼쪽 메뉴판 · 오른쪽 무대가 남은 폭을 꽉 채웁니다 (DOM 순서는 무대 먼저) */
+@media (min-width: 881px) {
+  .b1-layout > .b1-main { grid-column: 2; grid-row: 1; }
+  .b1-layout > .b1-board { grid-column: 1; grid-row: 1; }
+}
+
+/* 모바일(≤767px) 클로즈업: 가로로 넓어진 말풍선과 겹치지 않게 뒤로가기·소리 버튼을 스테이지 아래쪽 모서리로 */
+@media (max-width: 767px) {
+  .b1-mode-closeup #b1-back-lounge { top: auto; bottom: 2.2cqw; left: 2.2cqw; }
+  .b1-mode-closeup #b1-sound-btn { top: auto; bottom: 2.2cqw; right: 2.2cqw; }
+}
   </style>
   <style id="kakao-ext-style">
 /* 카카오톡 인앱 브라우저에서만 표시하는 외부 브라우저 안내 배너 */
@@ -4345,7 +4656,6 @@
   #cafe-lounge-view .mobile-library-open .mlo-icon, #cafe-lounge-view .mobile-pc-open .mpc-icon { width: 28px !important; height: 28px !important; font-size: 14px !important; }
   #cafe-lounge-view .mobile-library-open .mlo-copy b, #cafe-lounge-view .mobile-pc-open .mpc-copy b { font-size: 12px !important; }
   #cafe-lounge-view .mobile-library-open .mlo-copy small, #cafe-lounge-view .mobile-pc-open .mpc-copy small { font-size: 9px !important; line-height: 1.25 !important; }
-  #cafe-lounge-view .cafe-waiting-banner { padding: 6px 9px !important; }
   #cafe-lounge-view #cafe-seat-footbar { padding-top: 6px !important; padding-bottom: 6px !important; }
 }
   </style>
@@ -4357,9 +4667,17 @@
    - 착석 상세: 필담 · 쪽지 · 인사 이모지 한 줄 툴바 + 좌석 목록 가로 1줄 스크롤 (≤767px)
    - 음악·뽀모도로: 프로필 옆 아이콘 → 팝업(모달) (≤1024px, PC는 기존 그대로)
    ===================================================================== */
-.cafe-top-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
+/* 2026-12-29: PC·태블릿에서도 날씨 영역 바로 오른쪽 한 줄에 층 탭(#cafe-floor-tabs)이 나란히 */
+.cafe-top-stack { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; flex: 1 1 auto; }
+.cafe-top-stack > div:first-child { flex: 0 0 auto; }
+.cafe-top-stack .weather-quick-controls { flex-wrap: nowrap; }
+/* 사용하지 않는 범례·점유 표시는 PC·모바일 모두 숨김 (DOM 은 남겨 두어 스크립트 갱신이 에러 나지 않게) */
+.fp-map-legend, #room-occupancy-text { display: none !important; }
 .cafe-floor-tab .ft-short { display: none; }
-.cafe-quick-tools { display: none; flex: none; }
+.cafe-quick-tools { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+/* 2026-12-29: PC에서도 ⚙️ 캐릭터 설정 아이콘 표시 (프로필 옆 아이콘 팝업으로 통일) */
+.cafe-mobile-settings-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg-hover); color: var(--text-primary); font-size: 17px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cafe-mobile-settings-btn:active { transform: scale(.94); }
 .cafe-tool-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg-hover); color: var(--text-primary); font-size: 16px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cafe-tool-btn:active { transform: scale(.94); }
 .cafe-tool-btn.is-active { border-color: var(--accent); background: var(--accent-soft); }
@@ -4368,37 +4686,37 @@
 @keyframes cafeToolDotPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 .cafe-tool-popup-head { display: none; }
 
-@media (max-width: 1024px) {
-  #cafe-focus-tools { display: none !important; }
-  .cafe-quick-tools { display: inline-flex; align-items: center; gap: 5px; flex: none; }
-  body.cafe-tool-open #cafe-focus-tools {
-    display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-    position: fixed; inset: 0; z-index: 2560; height: auto !important; padding: 14px;
-    background: rgba(24, 14, 6, .6); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
-    overflow-y: auto; overscroll-behavior: contain;
-  }
-  body.cafe-tool-open #cafe-focus-tools .cafe-tool-popup-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    width: min(460px, 100%); padding: 7px 8px 7px 14px; border-radius: 14px;
-    border: 1.5px solid var(--border-strong); background: var(--bg-surface-solid); color: var(--text-primary);
-    box-shadow: 0 12px 32px rgba(0,0,0,.28);
-  }
-  body.cafe-tool-open #cafe-focus-tools .cafe-tool-popup-head strong { font-size: 13px; font-weight: 800; }
-  .cafe-tool-popup-close { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg-hover); color: var(--text-primary); font-size: 13px; cursor: pointer; }
-  body.cafe-tool-open #cafe-focus-tools > #cafe-music-section,
-  body.cafe-tool-open #cafe-focus-tools > #cafe-pomodoro {
-    display: block; width: min(460px, 100%) !important; max-width: 100%; max-height: calc(100vh - 96px); overflow-y: auto;
-    border-radius: 18px; box-shadow: 0 14px 36px rgba(0,0,0,.3);
-  }
-  body.cafe-tool-open[data-cafe-tool="music"] #cafe-pomodoro { display: none !important; }
-  body.cafe-tool-open[data-cafe-tool="pomo"] #cafe-music-section { display: none !important; }
-  body.cafe-tool-open #cafe-focus-tools .lp-fold-btn,
-  body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !important; }
+/* 2026-12-29: PC(>1024px)에서도 모바일·태블릿과 똑같이 — 프로필 옆 🎵 · ⏱️ · ⚙️ 아이콘 → 중앙 팝업(모달) */
+#cafe-focus-tools { display: none !important; }
+body.cafe-tool-open #cafe-focus-tools {
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  position: fixed; inset: 0; z-index: 2560; height: auto !important; padding: 14px;
+  background: rgba(24, 14, 6, .6); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  overflow-y: auto; overscroll-behavior: contain;
 }
-@media (min-width: 768px) and (max-width: 1024px) {
+body.cafe-tool-open #cafe-focus-tools .cafe-tool-popup-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: min(520px, 100%); padding: 7px 8px 7px 14px; border-radius: 14px;
+  border: 1.5px solid var(--border-strong); background: var(--bg-surface-solid); color: var(--text-primary);
+  box-shadow: 0 12px 32px rgba(0,0,0,.28);
+}
+body.cafe-tool-open #cafe-focus-tools .cafe-tool-popup-head strong { font-size: 13px; font-weight: 800; }
+.cafe-tool-popup-close { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg-hover); color: var(--text-primary); font-size: 13px; cursor: pointer; }
+body.cafe-tool-open #cafe-focus-tools > #cafe-music-section,
+body.cafe-tool-open #cafe-focus-tools > #cafe-pomodoro {
+  display: block; width: min(520px, 100%) !important; max-width: 100%; max-height: calc(100vh - 96px); overflow-y: auto;
+  border-radius: 18px; box-shadow: 0 14px 36px rgba(0,0,0,.3);
+}
+body.cafe-tool-open[data-cafe-tool="music"] #cafe-pomodoro { display: none !important; }
+body.cafe-tool-open[data-cafe-tool="pomo"] #cafe-music-section { display: none !important; }
+body.cafe-tool-open #cafe-focus-tools .lp-fold-btn,
+body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !important; }
+@media (min-width: 768px) {
   body.cafe-tool-open #cafe-focus-tools > #cafe-pomodoro { height: 250px !important; }
   body.cafe-tool-open #cafe-focus-tools > #cafe-music-section,
   body.cafe-tool-open #cafe-music-player { height: 372px !important; }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
   /* 태블릿: 상태 글자 옆(왼쪽)에 아이콘을 붙여 오른쪽에 떠 있는 채팅 독과 겹치지 않게 */
   .my-status-line #my-display-status { flex: 0 1 auto; }
   .cafe-quick-tools { margin-left: 2px; }
@@ -4994,15 +5312,7 @@
               <strong id="room-occupancy-text" class="text-xs px-2 py-1 rounded-full" style="background:var(--accent-soft);color:var(--accent);">0 / 60석</strong>
             </div>
           </div>
-          <div id="cafe-waiting-banner" class="cafe-waiting-banner" hidden role="status" aria-live="polite">
-            <span class="cwb-icon" aria-hidden="true">🪑</span>
-            <div class="cwb-copy">
-              <strong>대기 중 · 원하는 빈 자리를 눌러 앉아 보세요</strong>
-              <span id="cafe-waiting-sub">지금은 좌석을 차지하지 않아요. 빈 자리를 누르면 바로 앉습니다.</span>
-            </div>
-            <span id="cafe-waiting-status" class="cwb-status">1층 0/30 · 2층 0/30</span>
-            <button type="button" id="cafe-waiting-other-floor" class="cwb-btn" hidden></button>
-          </div>
+          <!-- 2026-12-29: 대기 모드 안내 배너 영역은 PC·모바일 모두 제거 (프로필 옆 '대기 모드' 배지와 빈 자리 클릭 착석은 그대로) -->
           <div id="mobile-room-lobby" class="mobile-room-lobby hidden" aria-label="카페 공간 목록">
             <div class="mobile-room-grid" id="mobile-room-grid"></div>
             <button type="button" id="mobile-library-open" class="mobile-library-open" data-library-open aria-label="『觀察者』 서고 열기 — 라운지 02 책장에서 발행한 잡지 34권과 신문 29호를 꺼내 봅니다"><span class="mlo-icon" aria-hidden="true">📖</span><span class="mlo-copy"><b>書架 · 『觀察者』 서고</b><small>라운지 02 책장 — 잡지 34권 · 신문 29호</small></span><span class="mlo-arrow">열기 →</span></button>
@@ -5071,7 +5381,7 @@
                 <div class="fp-zone-head"><span class="fp-zone-title">06</span></div>
                 <div id="fp-triple-seats" class="fp-three-clusters fp-zone-furniture"></div>
               </article>
-              <button type="button" class="fp-postbox" id="fp-postbox" data-postbox-open title="미래 우체국 — 미래의 나에게 편지 보내기" aria-label="미래 우체국 열기 — 미래의 나에게 편지를 보내요"><span class="fp-postbox-tag" aria-hidden="true">📮 <b>미래 우체국</b></span></button>
+              <!-- 미래 우체국 우체통은 지하 1층 힐링 카페 한켠으로 이사했어요 (2026-12-29) — #b1-postbox · 상단 📮 우체국 버튼은 그대로 -->
               <i class="px-prop s-plantTL"></i><i class="px-prop s-plantTR"></i><i class="px-prop s-clock"></i><i class="px-prop s-plantL"></i><i class="px-prop s-barrelL"></i><i class="px-prop s-lampR"></i><i class="px-prop s-plantR"></i><i class="px-prop s-barrelR"></i>
               <div class="fp-cat-layer" aria-hidden="true">
                 <div class="fp-cat" id="fp-cat-1" data-cat="1"><i class="fp-cat-sprite"></i><span class="fp-cat-bubble"></span></div>
@@ -5131,56 +5441,63 @@
           </div>
           <!-- B1-CAFE-BEGIN -->
           <!-- ================================================================
-               B1 · 지하 1층 도트 카페 'THE ROOST' — 바리스타 모카 · 음료 6종 · 스몰 톡
-               (좌석 데이터/Firestore 없이 게스트·회원 모두 이용. 게스트는 localStorage에만 기록)
+               B1 · 지하 1층 힐링 카페 'THE ROOST' (2026-12-29 2차 개편)
+               - 평소 화면: 20석 힐링 카페 라운지 (바 스툴 4 · 쇼파 8 · 1인 쇼파 4 · 카페 테이블 4)
+                 푸릇한 식물 · 은은한 조명 · 계절 난로 · 미래 우체국 우체통 · 실시간 동시 착석 인원
+               - 모카 클릭 / '모카와 대화·주문' → 1:1 대면 클로즈업 무대 (레퍼런스 모카 · 2줄 말풍선 ·
+                 선택지 전용 · 2단계 주문 · 메뉴판 · 방문 도장 · 단골 10잔 시크릿 '코피 루왁')
                ================================================================ -->
-          <div id="cafe-floor-b1" class="hidden" aria-label="지하 1층 도트 카페 — 더 루스트">
-            <div class="b1-wrap">
+          <div id="cafe-floor-b1" class="hidden" aria-label="지하 1층 힐링 카페 — 더 루스트">
+            <div class="b1-wrap b1-mode-lounge" id="b1-wrap">
               <div class="b1-top">
                 <div class="b1-title">
-                  <span class="b1-kicker">B1 · THE ROOST · PIXEL CAFE</span>
-                  <strong>☕ 지하 1층 · 도트 카페</strong>
-                  <span class="b1-sub">따뜻한 램프 아래, 바리스타 '모카'가 천천히 커피를 내려 드려요. 한 잔 주문하고 스몰 톡을 나눠 보세요.</span>
+                  <span class="b1-kicker">B1 · THE ROOST · HEALING LOUNGE CAFE</span>
+                  <strong>☕ 지하 1층 · 힐링 카페 '더 루스트'</strong>
+                  <span class="b1-sub">20석 쉼터 — 푹신한 소파와 푸릇한 식물, 타닥타닥 난로 곁에서 바리스타 '모카'와 천천히 한 잔.</span>
                 </div>
                 <div class="b1-chips">
                   <span id="b1-sky-chip" class="b1-chip b1-chip-b1" title="한국 시간과 서울 실제 날씨에 맞춰 자동으로 바뀌어요">서울 자동 · 불러오는 중…</span>
                   <span id="b1-stamp-chip" class="b1-chip">☕ 첫 방문</span>
+                  <button type="button" id="b1-coupon-btn" class="b1-chip b1-coupon-btn" aria-haspopup="dialog" aria-controls="b1-coupon-modal" aria-label="방문 도장 · 마신 음료 쿠폰 열기" title="방문 도장 · 마신 음료 쿠폰 (누르면 열려요)">🎟️ 쿠폰 <b id="b1-coupon-count">0/9</b></button>
                 </div>
               </div>
               <div class="b1-layout">
-                <aside class="b1-board b1-menu-card" id="b1-menu-board" aria-label="오늘의 메뉴판 — 이름을 누르면 주문할 수 있어요">
-                  <div class="b1-board-frame">
-                    <div class="b1-board-head"><b>TODAY'S MENU</b><span>THE ROOST · B1</span></div>
-                    <div class="b1-menu-group">
-                      <div class="b1-group-title"><span>커피</span><small>COFFEE · 4</small></div>
-                      <div class="b1-drink-list b1-board-list" id="b1-drink-list-coffee"></div>
-                    </div>
-                    <div class="b1-menu-group">
-                      <div class="b1-group-title"><span>차</span><small>TEA · 4</small></div>
-                      <div class="b1-drink-list b1-board-list" id="b1-drink-list-tea"></div>
-                    </div>
-                    <div class="b1-board-foot">이름을 누르면 모카가 내려 드려요</div>
-                  </div>
-                </aside>
+
+                <!-- ===== 평소 화면: 20석 힐링 카페 라운지 ===== -->
                 <div class="b1-main">
-                  <div class="b1-stage" id="b1-stage" aria-label="지하 1층 카페 실내 — 바리스타가 카운터 너머에 서 있고 손님이 앞의 바 스툴에 앉아 있습니다">
+                  <div class="b1-lounge" id="b1-lounge" aria-label="20석 힐링 카페 라운지 — 바리스타 모카는 바 안쪽 멀리에 있어요">
+                    <div class="b1-lounge-stage" id="b1-lounge-stage">
+                      <canvas id="b1-lounge-canvas" width="640" height="360" aria-hidden="true"></canvas>
+                      <div class="b1-lounge-people" id="b1-lounge-people" aria-hidden="true"></div>
+                      <button type="button" class="b1-lounge-moka-hit" id="b1-lounge-moka" aria-label="바 안쪽의 바리스타 모카에게 말 걸기 — 1:1 대면으로 대화하고 주문해요"><span class="b1-lounge-moka-tag">💬 모카와 대화</span></button>
+                      <button type="button" class="b1-postbox" id="b1-postbox" data-postbox-open title="미래 우체국 — 미래의 나에게 편지 보내기" aria-label="미래 우체국 열기 — 미래의 나에게 편지를 보내요"><span class="b1-postbox-tag" aria-hidden="true">📮 <b>미래 우체국</b></span></button>
+                      <span class="b1-live-badge" id="b1-live-badge" role="status" aria-live="polite" hidden>🟢 실시간 접속 0명</span>
+                      <button type="button" id="b1-sound-btn-lounge" class="b1-sound-btn b1-sound-lounge" aria-pressed="false" title="카페 효과음 켜기/끄기">🔇 소리</button>
+                      <div class="b1-lounge-legend" aria-hidden="true">바 스툴 4 · 쇼파 8 · 1인 쇼파 4 · 카페 테이블 4 = <b>20석</b></div>
+                    </div>
+                    <div class="b1-lounge-bar">
+                      <div class="b1-lounge-info">
+                        <span class="b1-chip" id="b1-lounge-visits">👣 첫 방문</span>
+                        <span class="b1-chip" id="b1-lounge-cups">☕ 마신 잔 0잔</span>
+                        <span class="b1-chip" id="b1-lounge-loyal">👑 단골까지 0/10잔</span>
+                      </div>
+                      <button type="button" class="b1-btn primary b1-lounge-cta" id="b1-lounge-cta">💬 모카와 대화 / 주문</button>
+                    </div>
+                  </div>
+
+                  <!-- ===== 1:1 대면 클로즈업 무대 ===== -->
+                  <div class="b1-stage" id="b1-stage" aria-label="바리스타 모카와 1:1 대면 — 카운터 너머의 모카에게 말을 걸고 주문합니다">
                     <canvas id="b1-canvas" width="640" height="360" aria-hidden="true"></canvas>
-                    <div class="b1-chalk" aria-hidden="true"><b>TODAY'S MENU</b><i>COFFEE · TEA</i><span>SEOJAE B1</span></div>
                     <canvas id="b1-barista" class="b1-stage-layer" width="56" height="40" aria-hidden="true"></canvas>
-                    <div id="b1-user" aria-hidden="true"></div>
-                    <canvas id="b1-stool-fg" class="b1-stage-layer" width="640" height="360" aria-hidden="true"></canvas>
+                    <div class="b1-closeup-me" id="b1-closeup-me" aria-hidden="true"></div>
                     <canvas id="b1-served-cup" class="b1-stage-layer" width="24" height="24" aria-hidden="true"></canvas>
+                    <div class="b1-maskoff-fx" id="b1-maskoff-fx" aria-hidden="true"></div>
                     <div class="b1-bubble" id="b1-bubble" aria-hidden="true"></div>
                     <div class="b1-user-bubble" id="b1-user-bubble" aria-hidden="true"></div>
-                    <div class="b1-seat-spots" id="b1-seat-spots">
-                      <button type="button" class="b1-seat-spot" data-b1-seat="left" aria-label="왼쪽 바 스툴에 앉기"><span class="b1-seat-tag">🪑 앉기</span></button>
-                      <button type="button" class="b1-seat-spot" data-b1-seat="mid" aria-label="가운데 바 스툴에 앉기"><span class="b1-seat-tag">🪑 앉기</span></button>
-                      <button type="button" class="b1-seat-spot" data-b1-seat="right" aria-label="오른쪽 바 스툴에 앉기"><span class="b1-seat-tag">🪑 앉기</span></button>
-                    </div>
-                    <div class="b1-cat-zzz" aria-hidden="true">z <i>z</i></div>
+                    <button type="button" id="b1-back-lounge" class="b1-back-lounge" title="20석 힐링 카페 라운지로 돌아가기">← 카페로 돌아가기</button>
                     <button type="button" id="b1-sound-btn" class="b1-sound-btn" aria-pressed="false" title="카페 효과음 켜기/끄기">🔇 소리</button>
                   </div>
-                  <!-- 말 걸기 띠: 앉은 캐릭터 바로 밑(무대 바깥) — 정해진 선택지·주문 선택 버튼만 (자유 입력 없음) -->
+                  <!-- 말 걸기 띠: 클로즈업 무대 아래 — 정해진 선택지·주문 선택 버튼만 (자유 입력 없음) -->
                   <div class="b1-dock" id="b1-dock">
                     <div class="b1-choice-dock is-empty" id="b1-choice-dock" aria-label="바리스타에게 할 말 고르기">
                       <div class="b1-choose" id="b1-choose" hidden role="group" aria-label="주문 선택">
@@ -5194,7 +5511,7 @@
                     <span class="b1-status-ico" id="b1-status-ico" aria-hidden="true">☕</span>
                     <div class="b1-status-copy">
                       <strong id="b1-status-title">오늘의 한 잔을 골라 보세요</strong>
-                      <span id="b1-status-sub">음료 주문은 선택이에요 — 앉아서 스몰 톡만 나눠도 좋아요. 메뉴판에서 주문하면 바리스타 모카가 직접 내려 드려요.</span>
+                      <span id="b1-status-sub">음료 주문은 선택이에요 — 모카와 스몰 톡만 나눠도 좋아요. 메뉴판에서 이름을 누르면 모카가 직접 내려 드려요.</span>
                       <div class="b1-progress" id="b1-progress" hidden><i id="b1-progress-fill"></i></div>
                     </div>
                     <div class="b1-status-actions">
@@ -5205,21 +5522,53 @@
                       <button type="button" id="b1-go2f-btn" class="b1-btn" hidden>2층으로 가기</button>
                       <button type="button" id="b1-dropcup-btn" class="b1-mini-btn" hidden>컵 내려놓기</button>
                       <button type="button" id="b1-skip-btn" class="b1-mini-btn" hidden>건너뛰기 ›</button>
-                      <button type="button" id="b1-leave-btn" class="b1-mini-btn" title="음료를 주문하지 않아도 앉아 있을 수 있어요">자리 비우기</button>
                     </div>
                   </div>
                 </div>
-                <aside class="b1-side">
+
+                <aside class="b1-board b1-menu-card" id="b1-menu-board" aria-label="오늘의 메뉴판 — 이름을 누르면 주문할 수 있어요">
+                  <div class="b1-board-frame">
+                    <div class="b1-board-head"><b>TODAY'S MENU</b><span>THE ROOST · B1</span></div>
+                    <div class="b1-menu-group">
+                      <div class="b1-group-title"><span>커피</span><small>COFFEE · 4</small></div>
+                      <div class="b1-drink-list b1-board-list" id="b1-drink-list-coffee"></div>
+                    </div>
+                    <div class="b1-menu-group">
+                      <div class="b1-group-title"><span>차</span><small>TEA · 4</small></div>
+                      <div class="b1-drink-list b1-board-list" id="b1-drink-list-tea"></div>
+                    </div>
+                    <div class="b1-menu-group b1-secret-group">
+                      <div class="b1-group-title"><span>시크릿</span><small>SECRET · 1</small></div>
+                      <div class="b1-drink-list b1-board-list" id="b1-drink-list-secret"></div>
+                    </div>
+                    <div class="b1-board-foot">이름을 누르면 모카가 내려 드려요</div>
+                  </div>
+                </aside>
+              </div>
+
+              <!-- 🎟️ 쿠폰 팝업 — 방문 도장 · 마신 음료 · 단골 진행률 · 비밀 다시 보기 (PC·모바일 공통, 아이콘을 누르면 열려요) -->
+              <div id="b1-coupon-modal" class="b1-coupon-modal hidden" role="dialog" aria-modal="true" aria-labelledby="b1-coupon-title">
+                <div class="b1-coupon-box">
+                  <div class="b1-coupon-head">
+                    <b id="b1-coupon-title">🎟️ 방문 도장 · 마신 음료 쿠폰</b>
+                    <button type="button" id="b1-coupon-close" class="b1-coupon-close" aria-label="쿠폰 닫기">✕</button>
+                  </div>
                   <div class="b1-card b1-stamp-card">
-                    <div class="b1-card-head"><b>🎫 방문 도장 · 마신 음료</b><span id="b1-stamp-count">0 / 8</span></div>
+                    <div class="b1-card-head"><b>🎫 방문 도장 · 마신 음료</b><span id="b1-stamp-count">0 / 9</span></div>
                     <div class="b1-stamps" id="b1-stamps"></div>
+                    <div class="b1-loyal" id="b1-loyal" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="커피 단골 10잔 진행률">
+                      <div class="b1-loyal-head"><span id="b1-loyal-label">👑 단골까지 0/10잔</span><span id="b1-loyal-menu" class="b1-loyal-menu is-locked">🔒 코피 루왁 (단골 해금)</span></div>
+                      <div class="b1-loyal-bar"><i id="b1-loyal-fill"></i></div>
+                    </div>
                     <div class="b1-stamp-foot">
                       <span id="b1-stamp-visits">👣 첫 방문</span>
                       <span id="b1-stamp-cups">☕ 마신 잔 0잔</span>
                       <span id="b1-stamp-fav">⭐ 단골 음료 —</span>
                     </div>
+                    <div class="b1-secret-replay" id="b1-secret-replay" hidden></div>
                   </div>
-                </aside>
+                  <p class="b1-coupon-tip">커피를 10잔 드시면 단골이 되어 시크릿 메뉴 <b>코피 루왁</b>이 열려요. 🗝️</p>
+                </div>
               </div>
             </div>
           </div>
@@ -8751,6 +9100,8 @@
       try { syncSharedDeskPresence(); } catch (err) {}
       // 9) 친구 입장·착석 알림 (실시간 좌석표에서 바로 감지)
       try { friendsOnSeatsResolved(); } catch (err) {}
+      // 10) B1 힐링 카페 라운지의 '실시간 동시 착석' 인원 표시 (이미 구독 중인 좌석표만 사용 — 추가 읽기 없음)
+      try { if (typeof b1OnLivePeopleChanged === 'function') b1OnLivePeopleChanged(); } catch (err) {}
     }
 
     // 같은 자리를 두 사람이 동시에 골랐을 때, 진 쪽을 빈자리로 옮깁니다.
@@ -13674,7 +14025,6 @@ const AV_HAIR_BEHIND = {};
       try { refreshDeskPencilStates(); } catch (err) {}
       try { syncDeskNoteStickers(); } catch (err) {}
       try { refreshMobileDeskNoteChips(); } catch (err) {}
-      resizeCafeWeatherCanvas();
       try { refreshDeskChatPanels(); } catch (err) {}
       try { redrawCafeSpeakingDots(); } catch (err) {}
       try { cafeUpdateWaitingUI(); } catch (err) {}
@@ -14071,19 +14421,25 @@ const AV_HAIR_BEHIND = {};
     }
 
     function resizeCafeWeatherCanvas() {
+      // 읽기(rect)와 쓰기(canvas.width)를 번갈아 하면 브라우저가 매번 전체 레이아웃을 다시 계산합니다(전환 시 수 초).
+      // → 먼저 모든 크기를 한 번에 읽어 두고, 크기가 그대로인 캔버스는 다시 만들지 않습니다.
+      const list = document.querySelectorAll('.fp-window-wall > .cafe-weather-canvas');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const boxes = [];
+      for (let i = 0; i < list.length; i++) {
+        const pane = list[i].parentElement;
+        boxes.push(pane ? pane.getBoundingClientRect() : null);
+      }
       weatherCanvases.length = 0;
-      document.querySelectorAll('.fp-window-wall > .cafe-weather-canvas').forEach(canvas => {
-        const pane = canvas.parentElement;
-        if (!pane) return;
-        const rect = pane.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(rect.width * dpr);
-        canvas.height = Math.round(rect.height * dpr);
+      for (let i = 0; i < list.length; i++) {
+        const canvas = list[i], rect = boxes[i];
+        if (!rect || rect.width <= 0 || rect.height <= 0) continue;   // 숨겨진 층(display:none)은 건너뜁니다
+        const w = Math.round(rect.width * dpr), h = Math.round(rect.height * dpr);
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
         const ctx = canvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         weatherCanvases.push({ canvas, ctx, dpr });
-      });
+      }
     }
 
     function makeCafeWeatherParticles(weather) {
@@ -14131,6 +14487,8 @@ const AV_HAIR_BEHIND = {};
       if (typeof renderCafeMiniPreview === 'function' && state.viewMode !== 'cafe') {
         try { cafeMiniLastSig = ''; renderCafeMiniPreview(true); } catch (err) {}
       }
+      // B1 계절 난로(기온 ≤ 12°C → 불꽃 / 따뜻하면 빈티지 난로 소품)도 날씨에 맞춰 바꿔 줍니다.
+      try { if (typeof b1OnSkyApplied === 'function') b1OnSkyApplied(); } catch (err) {}
     }
 
     function cafeSkyRefreshTime() {
@@ -17207,9 +17565,8 @@ const AV_HAIR_BEHIND = {};
         const titleEl = document.getElementById('cafe-tool-popup-title');
         const btns = { music: document.getElementById('btn-cafe-tool-music'), pomo: document.getElementById('btn-cafe-tool-pomo') };
         if (!modalTools || !btns.music || !btns.pomo) return;
-        const isMobileOrTablet = () => !window.matchMedia || window.matchMedia('(max-width: 1024px)').matches;
+        // 2026-12-29: PC에서도 동일한 아이콘 팝업으로 엽니다 (전 뷰포트 공통)
         const openTool = (which) => {
-          if (!isMobileOrTablet()) return;
           // 모바일에선 접힌 상태로 시작하므로, 팝업에서는 펼쳐서 보여 줍니다 (접기 버튼은 팝업에서 숨김)
           try { if (window.__seojaeTopToolsFolded && window.__seojaeTopToolsFolded()) { const fb = document.getElementById('lp-fold-btn'); if (fb) fb.click(); } } catch (err) {}
           document.body.classList.add('cafe-tool-open');
@@ -25565,10 +25922,35 @@ ${navList}
         serveIce: '얼음 잔에 붓자마자 꿀과 난초 향이 은은하게 퍼져요. 시원하게 향부터 맡아 보세요.',
         sipsIce: ['첫 모금 — 꿀처럼 달큰한 향이 시원하게 올라와요.', '둘째 모금 — 난초 같은 꽃향이 코끝에 부드럽게 번져요.', '마지막 모금 — 시원한 목에 긴 단향과 여운이 남아요.'],
         afterIce: '다 드셨네요. 아이스 밀란향은 향을 천천히 음미할수록 더 달아져요.'
+      },
+      {
+        // 시크릿 메뉴 — 커피류 누적 10잔(단골 승급) 달성 시 해금
+        id: 'luwak', cat: 'coffee', secret: true, name: '코피 루왁', en: 'KOPI LUWAK',
+        note: '사향고양이가 골라 준 원두 — 단골 10잔의 시크릿 메뉴',
+        line: '코피 루왁이요? 후후, 단골이시니까 말씀드리는데… 사향고양이가 제일 잘 익은 커피 열매만 골라 먹고, 뱃속에서 살살 발효된 원두를 모아 볶은 거예요. 향이 아주 진하고 달콤하답니다.',
+        serve: '네, 코피 루왁이에요. 진한 카라멜 같은 향이 벌써 올라오죠? 사향고양이가 골라 준 원두라 틀림없어요. 천천히 향부터 맡아 보세요.',
+        brew: [
+          { pose: 'grind', ms: 1500, say: '루왁 원두를 곱게 갈고 있어요…' },
+          { pose: 'pour', ms: 2400, say: '향이 날아가지 않게 살살 물을 부어요…' },
+          { pose: 'serve', ms: 1100, say: '진한 향을 조심히 컵에 담아요…' }
+        ],
+        sips: [
+          '첫 모금 — 진한 카라멜과 초콜릿 같은 향이 확 퍼져요.',
+          '둘째 모금 — 묵직한 바디감 뒤로 달큰한 단맛이 오래 남아요.',
+          '마지막 모금 — 사향고양이가 고른 이유를 알 것 같네요.'
+        ],
+        after: '다 드셨네요. 코피 루왁은 마시기보다 향을 음미하는 거래요. 오늘 하루도 최고의 단골이셨습니다.',
+        lineIce: '아이스 코피 루왁이요? 후후, 단골이시니까 말씀드리는데… 사향고양이가 제일 잘 익은 열매만 골라 먹고 발효된 원두를 모아 볶은 거예요. 차갑게 내려도 진한 카라멜 향이 그대로 살아 있어요.',
+        serveIce: '아이스 코피 루왁이에요. 얼음 위로 진한 카라멜 향이 퍼져요. 시원하게 향부터 맡아 보세요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 카라멜 향이 진해요.', '둘째 모금 — 묵직한 바디감 뒤로 달큰한 단맛이 시원하게 남아요.', '마지막 모금 — 사향고양이가 고른 이유를 알 것 같네요.'],
+        afterIce: '다 드셨네요. 아이스 코피 루왁은 차가울수록 향이 더 또렷해져요.'
       }
     ];
     const B1_DRINK_MAP = {};
     B1_DRINKS.forEach(d => { B1_DRINK_MAP[d.id] = d; });
+    const B1_PUBLIC_DRINKS = B1_DRINKS.filter(d => !d.secret);
+    const B1_LOYAL_TARGET = 10;                 // 커피류 누적 10잔 → 단골 승급 · 시크릿 '코피 루왁' 해금
+    const B1_SECRET_IDS = ['s1', 's2', 's3', 's4'];
     const B1_CAT_LABEL = { coffee: '커피', tea: '차' };
     const B1_CUP_TTL = 4 * 3600 * 1000;   // 테이크아웃 컵 유지 시간(4시간)
     // 온도별 이름 — '아이스 밀란향' / '따뜻한 아메리카노'
@@ -25579,7 +25961,7 @@ ${navList}
       return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
     }
     function b1StoreDefault() {
-      return { v: 1, visits: 0, cups: 0, todayDate: '', todayVisits: 0, todayCups: 0, stamps: {}, lastDrink: '', sound: false, seat: 'mid', takeoutCup: null };
+      return { v: 1, visits: 0, cups: 0, todayDate: '', todayVisits: 0, todayCups: 0, stamps: {}, lastDrink: '', sound: false, seat: 'mid', takeoutCup: null, seenSecrets: [] };
     }
     function b1StoreLoad() {
       const st = b1StoreDefault();
@@ -25602,6 +25984,11 @@ ${navList}
             }
           });
         }
+        // 방문 비밀 이벤트(1~4) — 한 번 본 비밀은 다시 자동으로 시작하지 않습니다
+        if (Array.isArray(raw.seenSecrets)) {
+          st.seenSecrets = [];
+          raw.seenSecrets.forEach(id => { if (B1_SECRET_IDS.indexOf(id) >= 0 && st.seenSecrets.indexOf(id) < 0) st.seenSecrets.push(id); });
+        }
         // 손에 든 테이크아웃 컵 — 4시간 안의 것만 유지 (새로고침·층 이동 뒤에도 들고 있음)
         const tc = raw.takeoutCup;
         if (tc && typeof tc === 'object' && B1_DRINK_MAP[tc.drinkId] && (tc.temp === 'ice' || tc.temp === 'hot')) {
@@ -25617,8 +26004,15 @@ ${navList}
     function b1StoreSave() {
       try { localStorage.setItem(B1_STORE_KEY, JSON.stringify(b1c.store)); } catch (err) {}
     }
-    function b1StampedIds(st) { return B1_DRINKS.filter(d => st.stamps[d.id] && st.stamps[d.id].count > 0).map(d => d.id); }
+    function b1StampedIds(st) { return B1_PUBLIC_DRINKS.filter(d => st.stamps[d.id] && st.stamps[d.id].count > 0).map(d => d.id); }
     function b1StampedCount(st) { return b1StampedIds(st || b1c.store).length; }
+    function b1CoffeeCups(st) {
+      const s = st || b1c.store;
+      let n = 0;
+      B1_DRINKS.forEach(d => { if (d.cat === 'coffee') n += (s.stamps[d.id] && s.stamps[d.id].count) || 0; });
+      return n;
+    }
+    function b1LuwakUnlocked(st) { return b1CoffeeCups(st) >= B1_LOYAL_TARGET; }
     function b1FavoriteDrink(st) {
       const s = st || b1c.store;
       let best = '', bestN = 0;
@@ -25660,7 +26054,22 @@ ${navList}
       catImg: null, bgCanvas: null, bgReady: false,
       bubbleTimer: 0,
       logSig: '',
-      initFailed: false
+      initFailed: false,
+      // 2026-12-29 2차 개편 상태
+      view: 'lounge',           // lounge(20석 힐링 카페 평소 화면) | closeup(모카 1:1 대면 클로즈업)
+      maskOff: false,           // 비밀 2 — 탈을 벗은 반전 얼굴(09e5a98 세로 동공) 표시 중
+      secret: null,             // 진행 중인 비밀 대화 { id, node }
+      secretAnim: false,        // 탈 벗는 모션 재생 중
+      secretAnimTimer: 0, maskAnimTimer: 0, maskOnTimer: 0,
+      greetDone: false,         // 이번 방문 인사를 1:1 대면에서 이미 했는지
+      stoveBurning: null,       // 계절 난로: 불꽃(true) / 빈티지 소품(false)
+      seasonOverride: null,     // 검증용: 'burn' | 'off' | null
+      loungeLayer: null,        // { burning, back, counter }
+      closeupBg: null,
+      liveOverride: null,       // 검증용: 가짜 실시간 인원 수
+      liveSig: '', liveShown: 0,
+      voiceTimers: [],
+      refreshingCupUI: false, inFloorChange: false
     };
 
     /* ---------- B1 픽셀 격자 도우미 ---------- */
@@ -25837,6 +26246,20 @@ ${navList}
         b1GLine(g, 19, 13, 21, 5, '#c9c4b6'); P(21, 4, '#e8e3d6'); P(22, 4, '#c9c4b6');
         b1GOutline(g, '#3a2418');
         if (steamOn) b1IconSteamAdd(g, [[11, 2, 6], [15, 2, 5]]);
+      } else if (id === 'luwak') {
+        // 코피 루왁 — 시크릿 메뉴: 금테 크림 컵 + 진한 흑갈색 커피 + 황금빛 향기 반짝이
+        b1IconSaucer(g);
+        P(18, 12, '#f2c84b'); P(19, 12, '#f2c84b'); P(20, 13, '#e0a92f'); P(20, 14, '#e0a92f'); P(20, 15, '#f2c84b'); P(19, 16, '#f2c84b'); P(18, 16, '#f2c84b');
+        R(7, 11, 11, 8, '#fff6e2'); V(7, 11, 8, '#e2cfa8'); V(17, 11, 8, '#c8b38d'); H(18, 8, 9, '#d4c19e');
+        R(6, 10, 13, 1, '#f2c84b'); H(11, 7, 11, '#8a6a2c');
+        const lt = 12 + sips * 2;
+        if (lt <= 17) { H(lt, 8, 9, '#7a4a22'); R(8, lt + 1, 9, 18 - lt - 1, '#3a2114'); if (lt + 2 <= 17) H(lt + 2, 9, 7, '#5a3418'); }
+        if (sips === 0) { P(11, 13, '#c97a3a'); P(13, 14, '#c97a3a'); P(12, 15, '#e0a050'); }
+        else if (sips === 1) { P(12, 15, '#c97a3a'); }
+        P(3, 7, '#fff3c4'); P(2, 8, '#ffe08a'); P(3, 8, '#fff8e0'); P(4, 8, '#ffe08a'); P(3, 9, '#ffe08a');
+        P(20, 7, '#fff3c4'); P(19, 8, '#ffe08a'); P(21, 8, '#ffe08a');
+        b1GOutline(g, '#3a2418');
+        if (steamOn) b1IconSteamAdd(g, [[10, 2, 8], [14, 3, 9]]);
       } else if (id === 'milan') {
         // 밀란향 — 유리잔에 담긴 황금빛 우롱차 + 꿀방울
         b1IconSaucer(g);
@@ -25868,7 +26291,8 @@ ${navList}
       earlgrey:  ['#a85a22', '#d98a4a', '#7a3f18'],
       chamomile: ['#e8c96a', '#f6e3a8', '#c9a445'],
       yuzu:      ['#f0b33c', '#f8cf6a', '#d9822a'],
-      milan:     ['#e8b33c', '#f8d570', '#b97a1c']
+      milan:     ['#e8b33c', '#f8d570', '#b97a1c'],
+      luwak:     ['#3a2114', '#7a4a22', '#241209']
     };
     function b1DrinkGridTemp(id, sips, temp, takeout) {
       const g = b1GridNew(24, 24);
@@ -25921,14 +26345,20 @@ ${navList}
       return g;
     }
 
-    /* ---------- B1 바리스타 '모카' (40px 높이, 1:2 스타듀 비율 버스트) ---------- */
+    /* ---------- B1 바리스타 '모카' (40px 높이, 1:2 스타듀 비율 버스트) ----------
+       평소 얼굴(2026-12-29 레퍼런스 사진 그대로): 따뜻한 치즈 골드/머스터드 단색 두상 ·
+       이마에 부드러운 주황 짧은 세로 줄무늬 2~3개 · 귀 안쪽 연분홍 · 동글동글 심플한 짙은 갈색
+       단추 눈(흰 반짝임/사선/노란 눈 금지) · 이빨 0개 · 짙은 갈색 역삼각 코 · 깔끔한 ω 입 ·
+       양옆 얇고 깔끔한 수염 3줄.
+       반전 얼굴(비밀 2 전용, b1BaristaMaskOffHead): 09e5a98 판 '강렬한 세로 동공 치즈 태비' 그대로 보존. */
     const B1_BAR = {
       ink: '#2f1c12',
-      // 모카 — 2026-12-29 순둥이 재작성: 따뜻한 크림·밀크티빛 고양이 털
-      fur: '#f6d5a2', furHi: '#fff0d2', furSh: '#e3b883',
-      stripe: '#dba86e', stripeD: '#c89158', muzzle: '#fff4de',
-      earIn: '#f7bfb0', earInD: '#e79d8c', nose: '#ee9d94', noseD: '#c97a72', whisker: '#fff8ea',
-      mouth: '#8a5a4a', blush: '#f7b9a7', eye: '#2e1c14', eyeHi: '#ffffff',
+      // 평소 얼굴 — 따뜻한 치즈 골드/머스터드 단색 두상
+      fur: '#e8b93c', furHi: '#f6d25f', furSh: '#c8952a',
+      stripe: '#dc8f2c', stripeD: '#c2761f',
+      earIn: '#f2b6b0', earInD: '#dd938c',
+      eye: '#33200f', nose: '#5b3520', noseD: '#4a2a18', mouth: '#5b3520', whisker: '#fff1cf',
+      blush: '#f0a85a',
       shirt: '#f2e3c5', shirtSh: '#d3bd96',
       apron: '#5b7148', apronSh: '#405433', apronHi: '#7d9664',
       tie: '#f1e4c8', tieSh: '#c8b38c',
@@ -25941,85 +26371,161 @@ ${navList}
       water: '#bfe3f1', waterHi: '#f2fbff',
       tea: '#6f8a5a', teaD: '#4b643d', cream: '#fff3dc'
     };
-    // 눈 모양 (6×4): K = 짙은 브라운 눈동자, H = 흰 하이라이트(2×2 반짝임)
-    // open/gentle/focus = 크고 동그란 순둥이 눈, blink = 부드러운 감은 눈, happy = 웃는 아치 눈
-    const B1_BAR_EYES = {
-      open:   ['.KKKK.', 'KHHKKK', 'KHHKKK', '.KKKK.'],
-      gentle: ['.KKKK.', 'KHHKKK', 'KHHKKK', '.KKKK.'],
-      focus:  ['.KKKK.', 'KHHKKK', 'KHHKKK', '.KKKK.'],
-      blink:  ['......', '......', '......', '......'],
-      happy:  ['......', '......', '......', '......']
+    // 반전 얼굴 전용 팔레트 — 09e5a98 판 그대로 (치즈 태비 · 호박빛 눈)
+    const B1_BAR_MASKOFF = {
+      ink: '#2f1c12',
+      fur: '#f2c98a', furHi: '#ffe7bb', furSh: '#d29a58',
+      stripe: '#b9712f', stripeD: '#8f5222', muzzle: '#fce7bd',
+      earIn: '#f2a892', earInD: '#d97f6b', nose: '#e07a72', noseD: '#a94f4b', whisker: '#fff6e0',
+      shirt: '#f2e3c5', shirtSh: '#d3bd96',
+      apron: '#5b7148', apronSh: '#405433', apronHi: '#7d9664',
+      tie: '#f1e4c8', tieSh: '#c8b38c',
+      scarf: '#d9a441', scarfSh: '#a67627',
+      towel: '#fff6e4', towelSh: '#d6c5a6', towelStripe: '#c9584a',
+      wood: '#8a5a33', woodHi: '#b98052', woodSh: '#5c3a20',
+      copper: '#b9653a', copperHi: '#e89a63', copperD: '#7a3f24',
+      brass: '#e9c05c',
+      steel: '#c9c4b6', steelHi: '#f5f1e6', steelD: '#8a8578',
+      water: '#bfe3f1', waterHi: '#f2fbff',
+      tea: '#6f8a5a', teaD: '#4b643d', cream: '#fff3dc'
+    };
+    /* 평소 얼굴 — 동글동글 심플한 짙은 갈색 단추 눈 (5×4, 흰 반짝임 없음). 왼쪽 눈 x20..24 · 오른쪽 눈 x32..36 */
+    const B1_BAR_EYE_SHAPES = {
+      open:   ['.KKK.', 'KKKKK', 'KKKKK', 'KKKKK', '.KKK.'],
+      gentle: ['.KKK.', 'KKKKK', 'KKKKK', 'KKKKK', '.KKK.'],
+      focus:  ['.KKK.', 'KKKKK', 'KKKKK', 'KKKKK', '.KKK.'],
+      blink:  ['.....', '.....', '.....', '.....', '.....'],
+      happy:  ['.....', '.....', '.....', '.....', '.....']
     };
     function b1BaristaEyeStamp(g, style) {
-      // 좌우 대칭 6×4 눈 — 왼쪽 눈 x19..24, 오른쪽 눈 x32..37 (가로 중심 x=28)
-      const cmap = { K: B1_BAR.eye, H: B1_BAR.eyeHi };
-      const stamp = (rows, x0, mirror) => {
-        for (let j = 0; j < rows.length; j++) for (let i = 0; i < 6; i++) {
-          const ch = rows[j][mirror ? 5 - i : i];
-          if (ch !== '.' && cmap[ch]) b1GPut(g, x0 + i, 8 + j, cmap[ch]);
-        }
-      };
+      const K = B1_BAR.eye;
+      const put = (x, y) => { b1GPut(g, x, y, K); b1GPut(g, 56 - x, y, K); };
       if (style === 'blink') {
         // 감은 눈 — 살짝 내려앉은 부드러운 곡선
-        [[20, 11], [21, 11], [22, 11], [23, 11], [19, 10], [24, 10]].forEach(p => { b1GPut(g, p[0], p[1], cmap.K); b1GPut(g, 56 - p[0], p[1], cmap.K); });
+        [[20, 12], [21, 12], [22, 12], [23, 12], [24, 12], [20, 11], [24, 11]].forEach(p => put(p[0], p[1]));
         return;
       }
       if (style === 'happy') {
         // 웃는 눈 — 위로 둥글게 굽은 아치 (⌒)
-        [[20, 9], [21, 9], [22, 9], [23, 9], [19, 10], [24, 10]].forEach(p => { b1GPut(g, p[0], p[1], cmap.K); b1GPut(g, 56 - p[0], p[1], cmap.K); });
+        [[20, 12], [21, 11], [22, 11], [23, 11], [24, 12]].forEach(p => put(p[0], p[1]));
         return;
       }
-      const rowsL = B1_BAR_EYES[style] || B1_BAR_EYES.open;
-      stamp(rowsL, 19, false); stamp(rowsL, 32, true);
+      const rows = B1_BAR_EYE_SHAPES[style] || B1_BAR_EYE_SHAPES.open;
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) {
+        if (rows[j] && rows[j][i] === 'K') { put(20 + i, 9 + j); }
+      }
     }
     function b1BaristaHeadGrid(opt) {
-      // 모카 — 동글동글 순한 고양이 바리스타 머리 (56×20 격자, 가로 중심 x=28 · 좌우 대칭 x → 56-x)
+      // 모카 평소 얼굴 — 56×20 격자, 가로 중심 x=28 (좌우 대칭 x → 56-x)
       const B = B1_BAR;
       const hg = b1GridNew(56, 20);
       const P = (x, y, c) => b1GPut(hg, x, y, c);
       const R = (x, y, w, h, c) => b1GRect(hg, x, y, w, h, c);
       const H = (y, x, w, c) => b1GHline(hg, y, x, w, c);
       const V = (x, y, h, c) => b1GVline(hg, x, y, h, c);
-      const FUR = B.fur, FHI = B.furHi, FSH = B.furSh, ST = B.stripe, STD = B.stripeD, MUZ = B.muzzle;
-      // ---- 아담하고 둥그스름한 고양이 귀 (안쪽 연분홍) ----
-      [[1, 19, 21], [2, 18, 22], [3, 17, 23], [4, 17, 24], [5, 17, 25]].forEach(e => {
+      const FUR = B.fur, FHI = B.furHi, FSH = B.furSh, ST = B.stripe, STD = B.stripeD;
+      // ---- 동글동글 큰 얼굴 + 두 삼각 귀 (귀 끝 rows 0..3 은 좌우 두 조각) ----
+      [[0, 17, 20], [1, 16, 22], [2, 15, 24], [3, 15, 26]].forEach(e => {
         R(e[1], e[0], e[2] - e[1] + 1, 1, FUR); R(56 - e[2], e[0], e[2] - e[1] + 1, 1, FUR);
       });
-      [[2, 20, 20], [3, 19, 21], [4, 19, 23]].forEach(e => {
+      [[4, 14, 42], [5, 14, 42], [6, 14, 42], [7, 14, 42], [8, 14, 42], [9, 14, 42], [10, 14, 42],
+       [11, 14, 42], [12, 14, 42], [13, 14, 42], [14, 14, 42], [15, 15, 41], [16, 16, 40],
+       [17, 18, 38], [18, 21, 35], [19, 24, 32]].forEach(r => R(r[1], r[0], r[2] - r[1] + 1, 1, FUR));
+      // ---- 귀 안쪽 연분홍 ----
+      [[1, 17, 20], [2, 17, 21], [3, 17, 22]].forEach(e => {
         R(e[1], e[0], e[2] - e[1] + 1, 1, B.earIn); R(56 - e[2], e[0], e[2] - e[1] + 1, 1, B.earIn);
       });
-      [[19, 4], [20, 4]].forEach(p => { P(p[0], p[1], B.earInD); P(56 - p[0], p[1], B.earInD); });
-      P(17, 4, FSH); P(56 - 17, 4, FSH);
-      // ---- 찐빵처럼 동그란 얼굴 윤곽 (각진 볼털·튀어나온 수염 없음) ----
-      [[5, 17, 39], [6, 15, 41], [7, 14, 42], [8, 13, 43], [9, 13, 43], [10, 13, 43],
-       [11, 12, 44], [12, 12, 44], [13, 13, 43], [14, 14, 42], [15, 16, 40],
-       [16, 19, 37], [17, 23, 33]].forEach(r => R(r[1], r[0], r[2] - r[1] + 1, 1, FUR));
-      // ---- 털 결 · 하이라이트 (부드럽게) ----
-      H(5, 21, 5, FHI); H(6, 17, 4, FHI); H(7, 15, 2, FHI);
-      H(6, 36, 4, FSH); H(7, 40, 2, FSH);
-      H(14, 15, 2, FSH); H(14, 39, 2, FSH); H(15, 16, 2, FSH); H(15, 38, 2, FSH);
-      H(16, 20, 3, FSH); H(16, 33, 3, FSH); H(17, 24, 3, FSH); H(17, 29, 3, FSH);
-      // ---- 옅은 이마 줄무늬 + 관자놀이 짧은 줄무늬 ----
-      V(25, 5, 2, ST); V(31, 5, 2, ST); V(28, 5, 3, STD); P(24, 6, ST); P(32, 6, ST);
-      H(8, 14, 2, ST); H(8, 40, 2, ST); H(10, 13, 2, ST); H(10, 41, 2, ST);
-      // ---- 밝은 크림빛 둥근 주둥이 ----
-      b1GCircle(hg, 28, 14.4, 4.3, MUZ);
-      // ---- 볼 연분홍 블러시 ----
-      R(15, 13, 3, 2, B.blush); R(38, 13, 3, 2, B.blush); P(15, 13, FUR); P(40, 13, FUR);
-      // ---- 짧고 얇은 수염 (양쪽 2줄, 연한 크림색) ----
-      H(13, 12, 3, B.whisker); H(13, 41, 3, B.whisker);
-      H(15, 13, 2, B.whisker); H(15, 41, 2, B.whisker);
-      // ---- 크고 동그란 짙은 브라운 눈 + 흰 반짝임 ----
+      [[2, 18], [3, 18], [3, 21]].forEach(p => { P(p[0], p[1], B.earInD); P(56 - p[0], p[1], B.earInD); });
+      // ---- 아주 은은한 털 결 (단색 두상 위에 빛만 살짝) ----
+      H(4, 22, 12, FHI); H(5, 16, 5, FHI); H(5, 36, 4, FHI); H(6, 15, 2, FHI);
+      H(16, 18, 4, FSH); H(16, 34, 4, FSH); H(17, 21, 3, FSH); H(17, 32, 3, FSH); H(18, 24, 3, FSH); H(18, 29, 3, FSH);
+      // ---- 이마에 부드러운 주황 짧은 세로 줄무늬 3개 ----
+      V(24, 4, 3, ST); V(28, 4, 4, STD); V(32, 4, 3, ST); P(24, 7, ST); P(32, 7, ST);
+      // ---- 동글동글 심플한 짙은 갈색 단추 눈 (흰 반짝임/사선/노란 눈 없음) ----
       b1BaristaEyeStamp(hg, (opt && opt.eye) || 'open');
-      // ---- 작고 부드러운 연분홍 역삼각형 코 ----
-      P(27, 12, '#f5b4ab'); P(28, 12, B.nose); P(29, 12, B.nose); P(28, 13, B.noseD);
-      // ---- 작은 부드러운 미소 입 (◡) ----
-      [[26, 14], [27, 14], [29, 14], [30, 14], [27, 15], [28, 15], [29, 15]].forEach(p => P(p[0], p[1], B.mouth));
+      // ---- 짙은 갈색 역삼각 코 ----
+      H(11, 26, 5, B.nose); H(12, 27, 3, B.nose); P(28, 13, B.noseD); P(28, 14, B.noseD);
+      // ---- 깔끔한 ω 입 (이빨 0개) ----
+      [[21, 15], [22, 16], [23, 17], [24, 17], [25, 17], [26, 16], [27, 15], [28, 15], [29, 15],
+       [30, 16], [31, 17], [32, 17], [33, 17], [34, 16], [35, 15]].forEach(p => P(p[0], p[1], B.mouth));
+      // ---- 양옆 얇고 깔끔한 수염 3줄 (얼굴 밖으로) ----
+      [[10, 13, 9], [12, 13, 6], [14, 13, 9]].forEach(w => {
+        H(w[0], w[2], w[1] - w[2] + 1, B.whisker); H(w[0], 56 - w[1], w[1] - w[2] + 1, B.whisker);
+      });
+      return hg;
+    }
+    /* ---------- 비밀 2 전용 반전 얼굴 — 09e5a98 판 '강렬한 세로 동공 치즈 태비' (그대로 보존) ---------- */
+    const B1_BAR_EYES = {
+      open:   ['kAAAk', 'AypAA', 'AApAA', 'kAAAk'],
+      gentle: ['kAAAk', 'AypAA', 'AApAA', 'kAAAk'],
+      focus:  ['kAAAk', 'AypAA', 'AApAA', 'kAAAk'],
+      blink:  ['.....', '.....', 'kkkkk', '.....'],
+      happy:  ['.....', '.kkk.', 'k...k', '.....']
+    };
+    function b1BaristaMaskOffEyeStamp(g, style) {
+      // 고양이 눈 — 크고 둥근 호박빛 눈 + 세로 동공 슬릿 + 반짝임 (5×4, 좌우 대칭)
+      const cmap = { k: '#2b1710', A: '#f5a62e', y: '#ffe07a', p: '#170b07' };
+      const rowsL = B1_BAR_EYES[style] || B1_BAR_EYES.open;
+      const rowsR = rowsL.map(r => r.split('').reverse().join(''));
+      const stamp = (rows, x0) => {
+        for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) {
+          const ch = rows[j][i];
+          if (ch !== '.' && cmap[ch]) b1GPut(g, x0 + i, 8 + j, cmap[ch]);
+        }
+      };
+      stamp(rowsL, 21); stamp(rowsR, 31);
+    }
+    function b1BaristaMaskOffHead(opt) {
+      // 모카 반전 얼굴 — 09e5a98 의 진짜 고양이 바리스타 머리 (56×20 격자)
+      const B = B1_BAR_MASKOFF;
+      const hg = b1GridNew(56, 20);
+      const P = (x, y, c) => b1GPut(hg, x, y, c);
+      const R = (x, y, w, h, c) => b1GRect(hg, x, y, w, h, c);
+      const H = (y, x, w, c) => b1GHline(hg, y, x, w, c);
+      const V = (x, y, h, c) => b1GVline(hg, x, y, h, c);
+      const FUR = B.fur, FHI = B.furHi, FSH = B.furSh, ST = B.stripe, STD = B.stripeD, MUZ = B.muzzle;
+      // ---- 고양이 귀 (뾰족한 삼각형 두 개, 안쪽은 분홍) ----
+      R(20, 0, 3, 1, FUR);
+      [[1, 19, 23], [2, 18, 24], [3, 17, 25], [4, 17, 25]].forEach(e => {
+        const y = e[0], a = e[1], b = e[2];
+        R(a, y, b - a + 1, 1, FUR); R(56 - b, y, b - a + 1, 1, FUR);
+      });
+      R(21, 1, 1, 1, B.earIn);
+      [[2, 20, 22], [3, 19, 22], [4, 19, 22]].forEach(e => {
+        R(e[1], e[0], e[2] - e[1] + 1, 1, B.earIn); R(56 - e[2], e[0], e[2] - e[1] + 1, 1, B.earIn);
+      });
+      [[21, 3], [22, 4], [20, 4]].forEach(p => { P(p[0], p[1], B.earInD); P(56 - p[0], p[1], B.earInD); });
+      // ---- 얼굴 윤곽 (둥근 고양이 볼 + 살짝 복실한 볼털) ----
+      [[5, 17, 39], [6, 16, 40], [7, 16, 40], [8, 16, 40], [9, 16, 40], [10, 15, 41], [11, 15, 41], [12, 15, 41],
+       [13, 16, 40], [14, 17, 39], [15, 20, 36], [16, 23, 33], [17, 25, 31]].forEach(r => R(r[1], r[0], r[2] - r[1] + 1, 1, FUR));
+      P(14, 10, FUR); P(13, 11, FUR); P(14, 12, FUR); P(15, 14, FUR); P(17, 15, FUR);
+      P(42, 10, FUR); P(43, 11, FUR); P(42, 12, FUR); P(41, 14, FUR); P(39, 15, FUR);
+      // ---- 털 음영 · 하이라이트 ----
+      H(13, 17, 3, FSH); H(13, 36, 3, FSH); H(14, 18, 3, FSH); H(14, 35, 3, FSH);
+      H(5, 21, 10, FHI); H(6, 19, 4, FHI); H(7, 17, 3, FHI); H(6, 35, 3, FSH); H(7, 38, 2, FSH);
+      // ---- 이마 줄무늬 (M자 태비 무늬) + 관자놀이 짧은 줄무늬 ----
+      V(26, 5, 2, ST); V(30, 5, 2, ST); V(28, 5, 3, STD); P(25, 6, ST); P(31, 6, ST);
+      H(7, 17, 2, ST); H(9, 16, 2, ST); H(7, 38, 2, ST); H(9, 39, 2, ST);
+      // ---- 주둥이(머즐) — 밝은 크림빛 둥근 주둥이 + 수염 패드 ----
+      b1GCircle(hg, 28, 14.4, 5.0, MUZ);
+      R(21, 13, 3, 2, MUZ); R(33, 13, 3, 2, MUZ);
+      // ---- 역삼각형 고양이 코 ----
+      R(27, 12, 3, 1, B.nose); P(26, 12, B.nose); P(30, 12, B.nose); P(28, 13, B.noseD);
+      // ---- ω 입 ----
+      V(28, 13, 2, B.noseD);
+      P(25, 14, B.noseD); P(31, 14, B.noseD);
+      P(26, 15, B.ink); P(27, 15, B.noseD); P(29, 15, B.noseD); P(30, 15, B.ink);
+      // ---- 큰 고양이 눈 (호박빛 홍채 · 세로 동공) ----
+      b1BaristaMaskOffEyeStamp(hg, (opt && opt.eye) || 'open');
+      // ---- 양옆 수염 (양볼 바깥으로 뻗은 크림빛 수염 3줄) ----
+      [[10, 11, 5], [11, 13, 5], [13, 15, 4]].forEach(w => {
+        H(w[1], w[0], w[2], B.whisker); H(w[1], 56 - (w[0] + w[2] - 1), w[2], B.whisker);
+      });
       return hg;
     }
     function b1BaristaGrid(pose, opt) {
-      const B = B1_BAR;
       const o = opt || {};
+      const B = o.maskOff ? B1_BAR_MASKOFF : B1_BAR;
       const t = o.t || 0;
       const poseName = pose || 'idle';
       const g = b1GridNew(56, 40);
@@ -26131,7 +26637,7 @@ ${navList}
       }
       // ---- 머리 (호흡 시 1px bob) ----
       const bob = poseName === 'nod' ? 1 : ((poseName === 'idle') ? (Math.floor(t / 1.25) % 2) : 0);
-      b1GBlit(g, b1BaristaHeadGrid({ eye: o.eye || 'open' }), 0, bob);
+      b1GBlit(g, o.maskOff ? b1BaristaMaskOffHead({ eye: o.eye || 'open' }) : b1BaristaHeadGrid({ eye: o.eye || 'open' }), 0, bob);
       // ---- 외곽선 ----
       b1GOutline(g, B.ink);
       // ---- 외곽선 밖 후처리(물줄기 · 김) ----
@@ -26141,9 +26647,9 @@ ${navList}
 
     /* ---------- B1 카페 배경 픽셀아트 (320×180 논리 격자 → 640×360 캔버스) ---------- */
     const B1_W = 320, B1_H = 180, B1_S = 2;
-    const B1_GLASS = { x: 260, y: 16, w: 42, h: 32 };
-    const B1_LAMPS = [{ x: 100, ph: 0 }, { x: 158, ph: 2.1 }, { x: 244, ph: 4.0 }];
-    const B1_BAR_X = 124, B1_BAR_LOCAL_CX = 28;   // 바리스타 캔버스(56×40)의 왼쪽 끝 x · 몸통 중심 local x
+    const B1_GLASS = { x: 248, y: 12, w: 48, h: 30 };   // 라운지 창문 유리 (창밖 하늘·날씨)
+    const B1_LAMPS = [{ x: 52, ph: 0 }, { x: 116, ph: 2.1 }, { x: 206, ph: 4.0 }, { x: 268, ph: 1.2 }];
+    const B1_BAR_X = 96, B1_BAR_LOCAL_CX = 28;   // 클로즈업 모카 캔버스(56×40)의 왼쪽 끝(30%×320) · 몸통 중심 local x
 
     function b1BuildBackground() {
       const c = document.createElement('canvas'); c.width = B1_W * B1_S; c.height = B1_H * B1_S;
@@ -26531,10 +27037,11 @@ ${navList}
       }
       ctx.restore();
       // 창틀 십자 살
+      const mx = G.x + Math.floor(G.w / 2) - 1, my = G.y + Math.floor(G.h / 2) - 1;
       ctx.fillStyle = '#33201a';
-      ctx.fillRect(G.x + 20, G.y, 2, G.h); ctx.fillRect(G.x, G.y + 16, G.w, 2);
+      ctx.fillRect(mx, G.y, 2, G.h); ctx.fillRect(G.x, my, G.w, 2);
       ctx.fillStyle = 'rgba(255,220,170,.20)';
-      ctx.fillRect(G.x + 20, G.y, 1, G.h); ctx.fillRect(G.x, G.y + 16, G.w, 1);
+      ctx.fillRect(mx, G.y, 1, G.h); ctx.fillRect(G.x, my, G.w, 1);
       // 유리 가장자리 그림자
       ctx.fillStyle = 'rgba(16,8,4,.35)'; ctx.fillRect(G.x, G.y, G.w, 1); ctx.fillRect(G.x, G.y, 1, G.h);
     }
@@ -26604,14 +27111,15 @@ ${navList}
     }
     function b1DrawSteam(ctx, t, dt) {
       const pose = b1c.pose;
-      // 에스프레소 머신 스팀 완드 (은은하게)
-      b1SpawnSteamParticle('wand', 2.6, dt, 81, 99, 1.5);
-      if (pose === 'steam') b1SpawnSteamParticle('pitcher', 12, dt, B1_BAR_X + 46, 82, 3);
-      if (pose === 'stir') b1SpawnSteamParticle('stircup', 7, dt, B1_BAR_X + 8, 100, 3);
-      if (pose === 'pour') b1SpawnSteamParticle('pourcup', 7, dt, B1_BAR_X + 5, 98, 2.5);
+      // 클로즈업 모카: 캔버스 왼쪽 30%(96) · 56격자 → 128 논리px · 위 23.2%(41.8)
+      const BS = 128 / 56, BY = 41.76;
+      const gx = (lx) => B1_BAR_X + lx * BS, gy = (ly) => BY + ly * BS;
+      if (pose === 'steam') b1SpawnSteamParticle('pitcher', 12, dt, gx(47), gy(20), 4);
+      if (pose === 'stir') b1SpawnSteamParticle('stircup', 7, dt, gx(8), gy(34), 4);
+      if (pose === 'pour') b1SpawnSteamParticle('pourcup', 7, dt, gx(5), gy(34), 3);
       if (b1c.phase === 'served' && b1c.sips < 3 && b1c.temp !== 'ice') {
-        const cx = 160, cy = 96 - b1c.sips * 1.2;
-        b1SpawnSteamParticle('cup', 5.5, dt, cx, cy, 5);
+        const cx = 160, cy = 124 - b1c.sips * 1.2;
+        b1SpawnSteamParticle('cup', 5.5, dt, cx, cy, 6);
         b1c.cupSteam = (b1c.cupSteam || 0) + 1;   // 컵에서 김이 올라오는지(핫 전용) 검증용
       }
       // 갱신 · 그리기
@@ -26637,26 +27145,25 @@ ${navList}
       else if (pose === 'serve' || pose === 'nod') eye = 'happy';
       else if (pose === 'pour' || pose === 'steam' || pose === 'stir') eye = 'gentle';
       else if (pose === 'grind' || pose === 'leaf') eye = 'focus';
-      const grid = b1BaristaGrid(pose, { t: t, eye: eye });
+      const grid = b1BaristaGrid(pose, { t: t, eye: eye, maskOff: !!b1c.maskOff });
       b1GRender(grid, cv);
     }
     function b1DrawMainFrame(now, t, dt) {
+      // 1:1 대면 클로즈업 무대 — 따뜻한 나무 벽 · 보케 불빛 · 카운터 위 레퍼런스 모카
       const cv = document.getElementById('b1-canvas'); if (!cv) return;
       const ctx = cv.getContext('2d');
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = false;
-      if (b1c.bgReady && b1c.bgCanvas) ctx.drawImage(b1c.bgCanvas, 0, 0);
+      if (b1c.closeupBg) ctx.drawImage(b1c.closeupBg, 0, 0);
       else { ctx.fillStyle = '#2b1a12'; ctx.fillRect(0, 0, cv.width, cv.height); }
       ctx.setTransform(B1_S, 0, 0, B1_S, 0, 0);
       ctx.imageSmoothingEnabled = false;
-      b1DrawWindowScene(ctx, t);
-      b1DrawLamps(ctx, t);
-      b1DrawClockHands(ctx, now);
-      // 머신 파일럿 램프 깜빡임
-      const pa = 0.45 + 0.55 * Math.abs(Math.sin(t * 2.1));
-      ctx.fillStyle = `rgba(255,180,80,${pa})`; ctx.fillRect(66, 80, 2, 2);
+      b1DrawCloseupLights(ctx, t);
       b1DrawDust(ctx, t);
       b1DrawSteam(ctx, t, dt);
+      const vg = ctx.createLinearGradient(0, 0, 0, 180);
+      vg.addColorStop(0, 'rgba(10,5,2,.20)'); vg.addColorStop(.3, 'rgba(10,5,2,0)'); vg.addColorStop(.86, 'rgba(10,5,2,0)'); vg.addColorStop(1, 'rgba(10,5,2,.26)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, 320, 180);
     }
 
     /* ---------- B1 런타임: 주문 · 브루잉 · 한 모금 · 스몰 톡 ---------- */
@@ -26697,20 +27204,40 @@ ${navList}
         html = `<img class="b1-user-bob is-bob is-default" src="images/char_${key}_back.png" alt="" draggable="false" style="image-rendering:pixelated;" />`;
       }
       wrap.innerHTML = html;
+      try { b1RefreshCloseupMe(); } catch (err) {}
+    }
+    function b1RefreshCloseupMe() {
+      const wrap = b1El('b1-closeup-me'); if (!wrap) return;
+      const p = state.profile || {};
+      const kind = (typeof cafeAvatarKindOf === 'function') ? cafeAvatarKindOf(p) : 'default';
+      const cfg = kind === 'custom' ? cafeSanitizeAvatarConfig(p.avatarConfig) : null;
+      const photo = kind === 'photo' ? String(p.photoDataUrl || '') : '';
+      const emoji = p.avatarEmoji || '🦊';
+      const key = PX_CHARS[emoji] || 'fox';
+      let html = '';
+      if (cfg) {
+        const src = avatarPngDataUrl(cfg, { dir: 'front', pose: 'stand' });
+        html = `<img class="b1-me-sprite" src="${src}" alt="" draggable="false" />`;
+      } else if (photo) {
+        html = `<span class="b1-me-photo"><img class="b1-me-body" src="images/char_body_${key}.png" alt="" draggable="false" /><img class="b1-me-face" src="${photo}" alt="" draggable="false" /></span>`;
+      } else {
+        html = `<img class="b1-me-sprite is-default" src="images/char_${key}.png" alt="" draggable="false" style="height:64%;width:auto;margin:0 auto;" />`;
+      }
+      wrap.innerHTML = html + `<span class="b1-me-name">${escapeHtml(String(p.nickname || '나'))}</span>`;
     }
 
     function b1RenderMenu() {
-      const cats = { coffee: b1El('b1-drink-list-coffee'), tea: b1El('b1-drink-list-tea') };
+      const cats = { coffee: b1El('b1-drink-list-coffee'), tea: b1El('b1-drink-list-tea'), secret: b1El('b1-drink-list-secret') };
       if (!cats.coffee || !cats.tea) return;
-      cats.coffee.innerHTML = ''; cats.tea.innerHTML = '';
+      cats.coffee.innerHTML = ''; cats.tea.innerHTML = ''; if (cats.secret) cats.secret.innerHTML = '';
       B1_DRINKS.forEach(d => {
-        const host = cats[d.cat]; if (!host) return;
+        const host = cats[d.secret ? 'secret' : d.cat]; if (!host) return;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'b1-board-item';
+        btn.className = 'b1-board-item' + (d.secret ? ' is-secret-item' : '');
         btn.dataset.b1Drink = d.id;
-        btn.setAttribute('aria-label', `${d.name} 주문`);
-        btn.title = d.name;
+        btn.setAttribute('aria-label', d.secret ? `${d.name} — 시크릿 메뉴` : `${d.name} 주문`);
+        btn.title = d.secret ? '시크릿 메뉴 — 단골 10잔을 채우면 열려요' : d.name;
         btn.innerHTML = `<span class="b1-board-name">${escapeHtml(d.name)}</span><i class="b1-board-mark" aria-hidden="true"></i>`;
         host.appendChild(btn);
       });
@@ -26719,18 +27246,31 @@ ${navList}
     }
     function b1SyncMenuState() {
       const choosing = b1c.phase === 'pick-temp' || b1c.phase === 'pick-place';
+      const unlocked = b1LuwakUnlocked(b1c.store);
       document.querySelectorAll('.b1-board-item').forEach(btn => {
         const id = btn.dataset.b1Drink;
+        const d = B1_DRINK_MAP[id];
         const busy = b1c.phase === 'brewing';
+        const locked = Boolean(d && d.secret && !unlocked);
+        const open = Boolean(d && d.secret && unlocked);
         btn.classList.toggle('is-busy', busy);
+        btn.classList.toggle('is-locked', locked);
+        btn.classList.toggle('is-secret-open', open);
         btn.classList.toggle('is-ordering', id === b1c.drinkId && (choosing || b1c.phase === 'brewing' || b1c.phase === 'served' || b1c.phase === 'done'));
         btn.classList.toggle('is-rec', id === b1c.recommended && b1c.phase === 'idle');
         btn.disabled = busy;
+        if (d && d.secret) {
+          const nm = btn.querySelector('.b1-board-name');
+          if (nm) nm.textContent = (locked ? '🔒 ' : '🗝️ ') + d.name;
+          btn.title = locked ? `코피 루왁 — 단골 10잔 달성 시 해금 (지금 ${b1CoffeeCups(b1c.store)}/${B1_LOYAL_TARGET}잔)` : '시크릿 메뉴 코피 루왁 — 지금 주문할 수 있어요';
+        }
       });
     }
     function b1SyncBoardStamps() {
       const st = b1c.store;
       document.querySelectorAll('#b1-menu-board .b1-board-item').forEach(btn => {
+        const d = B1_DRINK_MAP[btn.dataset.b1Drink];
+        if (d && d.secret) return;   // 시크릿 메뉴 표시는 b1SyncMenuState 가 담당
         const n = (st.stamps[btn.dataset.b1Drink] && st.stamps[btn.dataset.b1Drink].count) || 0;
         const mk = btn.querySelector('.b1-board-mark');
         if (mk) mk.textContent = n > 0 ? '✓' : '';
@@ -26741,34 +27281,59 @@ ${navList}
       const wrap = b1El('b1-stamps'); if (!wrap) return;
       const st = b1c.store;
       if (!wrap.children.length) {
+        // 공개 8종 + 시크릿 1종(코피 루왁) = 3×3 도장판
         B1_DRINKS.forEach(d => {
           const cell = document.createElement('div');
-          cell.className = 'b1-stamp'; cell.dataset.stamp = d.id;
+          cell.className = 'b1-stamp' + (d.secret ? ' is-secret' : ''); cell.dataset.stamp = d.id;
           cell.innerHTML = `<i></i><canvas width="24" height="24" aria-hidden="true"></canvas><b>${escapeHtml(d.name)}</b>`;
           wrap.appendChild(cell);
           b1DrawDrinkIcon(cell.querySelector('canvas'), d.id, { sips: 0 });
         });
       }
       const prevOn = new Set(Array.from(wrap.querySelectorAll('.b1-stamp.is-on')).map(el => el.dataset.stamp));
+      const coffee = b1CoffeeCups(st), unlocked = coffee >= B1_LOYAL_TARGET;
       B1_DRINKS.forEach(d => {
         const cell = wrap.querySelector(`[data-stamp="${d.id}"]`); if (!cell) return;
         const n = (st.stamps[d.id] && st.stamps[d.id].count) || 0;
+        const locked = Boolean(d.secret && !unlocked);
         cell.classList.toggle('is-on', n > 0);
         cell.classList.toggle('is-new', n > 0 && !prevOn.has(d.id));
+        cell.classList.toggle('is-locked', locked);
+        cell.classList.toggle('is-unlocked', Boolean(d.secret && unlocked));
         const iEl = cell.querySelector('i');
-        if (iEl) iEl.textContent = n > 0 ? '✓' + (n > 1 ? '×' + n : '') : '';
-        cell.setAttribute('aria-label', `${d.name} 도장 ${n > 0 ? '받음 ×' + n : '없음'}`);
+        if (iEl) iEl.textContent = locked ? '🔒' : (n > 0 ? '✓' + (n > 1 ? '×' + n : '') : '');
+        const bEl = cell.querySelector('b');
+        if (bEl && d.secret) bEl.textContent = locked ? '🔒 코피 루왁' : '코피 루왁';
+        cell.setAttribute('aria-label', d.secret ? `코피 루왁 — ${locked ? '단골 10잔 달성 시 해금' : (n > 0 ? '도장 받음 ×' + n : '해금됨 · 시크릿 메뉴')}` : `${d.name} 도장 ${n > 0 ? '받음 ×' + n : '없음'}`);
       });
       const stamped = b1StampedCount(st);
-      const b1Total = B1_DRINKS.length;
-      const sc = b1El('b1-stamp-count'); if (sc) sc.textContent = `${stamped} / ${b1Total}`;
+      const b1Total = B1_PUBLIC_DRINKS.length;
+      const luwakN = (st.stamps.luwak && st.stamps.luwak.count) || 0;
+      const cellTotal = B1_DRINKS.length;                 // 공개 8종 + 시크릿 코피 루왁 = 9칸
+      const cellOn = stamped + (luwakN > 0 ? 1 : 0);
+      const sc = b1El('b1-stamp-count'); if (sc) sc.textContent = `${cellOn} / ${cellTotal}`;
+      const cc = b1El('b1-coupon-count'); if (cc) cc.textContent = `${cellOn}/${cellTotal}`;
+      const cbtn = b1El('b1-coupon-btn'); if (cbtn) cbtn.setAttribute('aria-label', `방문 도장 · 마신 음료 쿠폰 열기 — 도장 ${cellOn}/${cellTotal}`);
       const vis = b1El('b1-stamp-visits'); if (vis) vis.textContent = st.visits > 1 ? `👣 ${st.visits}번째 방문` : '👣 첫 방문';
       const cups = b1El('b1-stamp-cups'); if (cups) cups.textContent = `☕ 마신 잔 ${st.cups}잔`;
       const fav = b1El('b1-stamp-fav');
       if (fav) { const f = b1FavoriteDrink(st); fav.textContent = f ? `⭐ 단골 음료 ${B1_DRINK_MAP[f].name}` : '⭐ 단골 음료 —'; }
       const chip = b1El('b1-stamp-chip');
-      if (chip) chip.textContent = stamped >= B1_DRINKS.length ? `🏆 ${B1_DRINKS.length}종 완성 · ${st.visits}번째 방문` : (st.visits <= 1 ? '☕ 첫 방문' : `🎫 도장 ${stamped}/${B1_DRINKS.length} · ${st.visits}번째 방문`);
+      if (chip) chip.textContent = stamped >= b1Total ? `🏆 ${b1Total}종 완성 · ${st.visits}번째 방문` : (st.visits <= 1 ? '☕ 첫 방문' : `🎟️ 도장 ${cellOn}/${cellTotal} · ${st.visits}번째 방문`);
+      // 단골 커피 10잔 진행률 (10잔 미만 🔒 코피 루왁 (단골 해금) → 10잔 이상 주문 가능)
+      const ll = b1El('b1-loyal-label'); if (ll) ll.textContent = unlocked ? '👑 단골 달성!' : `👑 단골까지 ${coffee}/${B1_LOYAL_TARGET}잔`;
+      const lm = b1El('b1-loyal-menu');
+      if (lm) {
+        lm.textContent = unlocked ? '🗝️ 코피 루왁 해금 · 주문 가능' : '🔒 코피 루왁 (단골 해금)';
+        lm.classList.toggle('is-locked', !unlocked); lm.classList.toggle('is-open', unlocked);
+      }
+      const lf = b1El('b1-loyal-fill'); if (lf) lf.style.width = Math.min(100, Math.round(coffee / B1_LOYAL_TARGET * 100)) + '%';
+      const lbar = b1El('b1-loyal');
+      if (lbar) { lbar.classList.toggle('is-unlocked', unlocked); lbar.setAttribute('aria-valuenow', String(Math.min(coffee, B1_LOYAL_TARGET))); }
       try { b1SyncBoardStamps(); } catch (err) {}
+      try { b1SyncMenuState(); } catch (err) {}
+      try { b1RenderSecretReplay(); } catch (err) {}
+      try { b1UpdateLoungeInfo(); } catch (err) {}
     }
 
     /* ---------- B1 효과음 (아주 작은 소리 · 토글 기본 꺼짐) ---------- */
@@ -26817,13 +27382,16 @@ ${navList}
       else if (kind === 'clink') { tone(1040, 0, 0.16, 'triangle', 0.2); tone(1560, 0.05, 0.2, 'triangle', 0.14); }
       else if (kind === 'chime') { tone(659, 0, 0.35, 'sine', 0.2); tone(880, 0.14, 0.4, 'sine', 0.18); tone(1046, 0.28, 0.6, 'sine', 0.14); }
       else if (kind === 'sip') { noise(0, 0.22, 1300, 1.2, 0.14); }
+      else if (kind === 'maskoff') { noise(0, 0.45, 1400, 0.7, 0.26); tone(520, 0.05, 0.5, 'sine', 0.16); tone(780, 0.22, 0.5, 'sine', 0.14); tone(1175, 0.4, 0.7, 'triangle', 0.12); }
     }
     function b1UpdateSoundBtn() {
-      const btn = b1El('b1-sound-btn'); if (!btn) return;
-      btn.classList.toggle('is-on', b1c.soundOn);
-      btn.setAttribute('aria-pressed', b1c.soundOn ? 'true' : 'false');
-      btn.textContent = b1c.soundOn ? '🔊 소리' : '🔇 소리';
-      btn.title = b1c.soundOn ? '카페 효과음 끄기' : '카페 효과음 켜기 (아주 작은 소리)';
+      ['b1-sound-btn', 'b1-sound-btn-lounge'].forEach(id => {
+        const btn = b1El(id); if (!btn) return;
+        btn.classList.toggle('is-on', b1c.soundOn);
+        btn.setAttribute('aria-pressed', b1c.soundOn ? 'true' : 'false');
+        btn.textContent = b1c.soundOn ? '🔊 소리' : '🔇 소리';
+        btn.title = b1c.soundOn ? '카페 효과음 끄기' : '카페 효과음 켜기 (아주 작은 소리)';
+      });
     }
     function b1ToggleSound() {
       b1c.soundOn = !b1c.soundOn;
@@ -26834,27 +27402,66 @@ ${navList}
     }
 
     /* ---------- 추천 · 응답 엔진 ---------- */
+    /* 메뉴별 추천 멘트 (전체 8종 + 단골 해금 시 시크릿 '코피 루왁' = 9종) */
+    const B1_REC_WHY = {
+      americano: '깔끔한 에스프레소에 뜨거운 물을 채운 기본 중의 기본이에요.',
+      handdrip: '천천히 내린 만큼 향과 산미가 곱게 살아나는 한 잔이에요.',
+      latte: '부드러운 스팀 밀크가 올라간 카페라떼요. 첫 잔으로 실패 없는 선택이죠.',
+      special: '오늘 들어온 시즌 싱글오리진이에요. 꽃향과 과일 산미가 맑아요.',
+      earlgrey: '향긋한 베르가못 홍차예요. 기분 전환에 참 좋아요.',
+      chamomile: '마음을 잔잔하게 해 주는 캐모마일이에요. 잠 오기 전에도 좋고요.',
+      yuzu: '유자청을 듬뿍 넣은 달큰 상큼한 차예요.',
+      milan: '꿀과 난초 향이 은은한 봉황단총 우롱차랍니다.',
+      luwak: '단골만 아는 시크릿 메뉴예요. 사향고양이가 골라 준 진한 카라멜 향이 일품이죠.'
+    };
+    const B1_REC_WEATHER = {
+      rain: { id: 'handdrip', why: '빗소리와 천천히 내린 핸드드립이 참 잘 어울려요.' },
+      storm: { id: 'handdrip', why: '천둥번개 치는 날엔 지하에서 핸드드립 한 잔이 제일 아늑해요.' },
+      snow: { id: 'yuzu', why: '눈 오는 날엔 달큰한 유자차로 손 녹이기 좋아요.' },
+      cold: { id: 'yuzu', why: '날이 꽤 추워서 몸을 데워 줄 유자차가 좋겠어요.' },
+      night: { id: 'chamomile', why: '늦은 시간엔 마음을 잔잔하게 해 주는 캐모마일이 좋아요.' },
+      morning: { id: 'americano', why: '아침엔 깔끔한 아메리카노로 하루를 여는 게 좋죠.' },
+      hot: { id: 'earlgrey', why: '더운 날엔 향긋한 얼그레이가 깔끔해요.' }
+    };
+    let b1RecDeck = [];
+    let b1RecLast = '';
+    function b1RecommendPool() {
+      // 전체 메뉴(커피 4 + 차 4, 단골 10잔 해금 시 시크릿 '코피 루왁' 포함) — 잠긴 메뉴는 추천하지 않습니다
+      return B1_DRINKS.filter(d => !d.secret || b1LuwakUnlocked(b1c.store)).map(d => d.id);
+    }
+    function b1RecShuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+      return arr;
+    }
     function b1RecommendExclude(exId) {
-      const w = CAFE_SKY.weather, ok = CAFE_SKY.source === 'open-meteo', tod = b1TimeOfDay(), temp = CAFE_SKY.temp;
-      const list = [];
-      const add = (id, why) => { if (id !== exId) list.push({ id: id, why: why }); };
-      if (ok && (w === 'rain' || w === 'storm')) add('handdrip', '빗소리와 천천히 내린 핸드드립이 참 잘 어울려요.');
-      if (ok && w === 'snow') add('yuzu', '눈 오는 날엔 달큰한 유자차로 손 녹이기 좋아요.');
-      if (temp != null && Number(temp) <= 3) add('yuzu', '날이 꽤 추워서 몸을 데워 줄 유자차가 좋겠어요.');
-      if (tod === 'night' || tod === 'dawn') add('chamomile', '늦은 시간엔 마음을 잔잔하게 해 주는 캐모마일이 좋아요.');
-      if (tod === 'morning') add('americano', '아침엔 깔끔한 아메리카노로 하루를 여는 게 좋죠.');
-      if (temp != null && Number(temp) >= 27) add('earlgrey', '더운 날엔 향긋한 얼그레이가 깔끔해요.');
-      const fav = b1FavoriteDrink();
-      if (fav) add(fav, `요즘 자주 찾으시는 ${B1_DRINK_MAP[fav].name}도 좋아요.`);
-      add('latte', '부드러운 스팀 밀크가 올라간 카페라떼요. 첫 잔으로 실패 없는 선택이죠.');
-      add('americano', '깔끔한 아메리카노는 언제 마셔도 좋아요.');
-      add('earlgrey', '향긋한 얼그레이는 기분 전환에 좋아요.');
-      add('handdrip', '천천히 내린 핸드드립은 향을 음미하기 좋아요.');
-      add('chamomile', '캐모마일은 마음을 편하게 해 줘요.');
-      add('yuzu', '달큰한 유자차는 기운을 돋워 줘요.');
-      add('special', '오늘 들어온 시즌 싱글오리진 스페셜 원두예요. 꽃향과 과일 산미가 맑아요.');
-      add('milan', '꿀과 난초 향이 은은한 봉황단총 우롱차 밀란향도 좋아요.');
-      return list[0] || { id: 'latte', why: '오늘은 라떼가 잘 나와요.' };
+      const pool = b1RecommendPool();
+      // 덱이 비었거나 메뉴 구성(루왁 해금)이 바뀌면 새로 섞습니다 — 누를 때마다 전체 메뉴가 차례로 돌아가요
+      if (!b1RecDeck.length || b1RecDeck.some(id => pool.indexOf(id) < 0)) b1RecDeck = b1RecShuffle(pool.slice());
+      const avoid = [exId, b1c.recommended, b1RecLast].filter(Boolean);
+      let idx = b1RecDeck.findIndex(id => avoid.indexOf(id) < 0);
+      if (idx < 0) {
+        // 한 바퀴 다 돌았거나 전부 겹치면 새로 섞고 직전 추천만 피합니다
+        b1RecDeck = b1RecShuffle(b1RecDeck.concat(pool).filter((v, i, a) => a.indexOf(v) === i));
+        idx = b1RecDeck.findIndex(id => id !== exId && id !== b1RecLast);
+        if (idx < 0) idx = 0;
+      }
+      const id = b1RecDeck.splice(idx, 1)[0] || 'latte';
+      b1RecLast = id;
+      let why = B1_REC_WHY[id] || '오늘 잘 어울리는 한 잔이에요.';
+      // 날씨·시간대에 맞는 메뉴면 그 얘기를 살짝 곁들여요
+      try {
+        const w = CAFE_SKY.weather, ok = CAFE_SKY.source === 'open-meteo', temp = CAFE_SKY.temp, tod = b1TimeOfDay();
+        const hints = [];
+        if (ok && (w === 'rain' || w === 'storm')) hints.push(B1_REC_WEATHER[w]);
+        if (ok && w === 'snow') hints.push(B1_REC_WEATHER.snow);
+        if (temp != null && Number(temp) <= 3) hints.push(B1_REC_WEATHER.cold);
+        if (temp != null && Number(temp) >= 27) hints.push(B1_REC_WEATHER.hot);
+        if (tod === 'night' || tod === 'dawn') hints.push(B1_REC_WEATHER.night);
+        if (tod === 'morning') hints.push(B1_REC_WEATHER.morning);
+        const hit = hints.find(h => h && h.id === id);
+        if (hit) why += ' ' + hit.why;
+      } catch (err) {}
+      return { id: id, why: why };
     }
     function b1Recommend() { return b1RecommendExclude(''); }
     function b1RecommendTea() {
@@ -26890,7 +27497,8 @@ ${navList}
       const tod = b1TimeOfDay();
       const w = CAFE_SKY.weather, okWx = CAFE_SKY.source === 'open-meteo';
       const temp = CAFE_SKY.temp;
-      const rec = b1Recommend();
+      let _recCache = null;
+      const rec = () => { if (!_recCache) _recCache = b1Recommend(); return _recCache; };   // 실제로 추천이 필요할 때만 덱을 소비합니다
       const recChip = (o) => ({ label: `그걸로 주문할게요 (${B1_DRINK_MAP[o.id].name})`, order: o.id, cta: true });
       const def2 = () => b1DefaultChips().slice(0, 2);
       const has = re => re.test(s);
@@ -26912,7 +27520,7 @@ ${navList}
       if (has(/조금 ?나아진|나아진 ?것 ?같/)) return { text: b1Rot('better', ['다행이에요. 따뜻한 기운이 옮겨진 모양이에요. 조금 더 앉아 가세요.', '그 말씀 들으니 저도 기분이 좋아요.']), chips: def2() };
       if (has(/그냥 ?있어도 ?돼|있어도 ?돼|앉아 ?있어도/)) return { text: b1Rot('stay', ['그럼요. 자리 오래 앉아 계셔도 돼요. 다 드시면 따뜻한 물도 살짝 더 드릴게요.', '얼마든지요. 여긴 시간이 천천히 가는 곳이니까요.']), chips: def2() };
       if (has(/다른 ?추천|또 ?다른|다른 ?건 ?없|다른 ?메뉴/)) {
-        const alt = b1RecommendExclude(b1c.recommended || rec.id);
+        const alt = b1RecommendExclude(b1c.recommended || rec().id);
         b1c.recommended = alt.id;
         return { text: `그럼 오늘은 ${B1_DRINK_MAP[alt.id].name}도 좋아요. ${alt.why}`, recommended: alt.id, chips: [recChip(alt), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
@@ -26922,7 +27530,8 @@ ${navList}
         return { text: '원두는 산미 적고 고소한 하우스 블렌드예요. 작은 로스터리에서 볶아 온 지 얼마 안 된 원두입니다.', chips: def2() };
       }
       if (has(/다음엔 ?뭘|뭐 ?마셔볼까|다음 ?잔|뭐가 ?좋을까|뭐 ?마실까/)) {
-        return { text: `다음 잔은 ${B1_DRINK_MAP[rec.id].name} 어때요? ${rec.why}`, recommended: rec.id, chips: [recChip(rec), { label: '차가 땡겨요', say: '차가 땡겨요' }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+        const r0 = rec();
+        return { text: `다음 잔은 ${B1_DRINK_MAP[r0.id].name} 어때요? ${r0.why}`, recommended: r0.id, chips: [recChip(r0), { label: '차가 땡겨요', say: '차가 땡겨요' }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
       if (has(/오늘 ?처음|처음 ?왔어요|처음이에요|초면|첫 ?방문/)) return { text: `처음 오셨구나! 환영해요. 자주 오시면 도장도 모을 수 있어요. 여덟 종을 다 모으면 명예 손님이래요.`, chips: def2() };
       if (has(/^아직 ?안 ?마셨|아직이요/)) return { text: '그럼 지금 첫 잔을 내려 드려요. 아침엔 아메리카노가 깔끔하고 좋아요.', chips: [{ label: '아메리카노 주문할게요', order: 'americano', cta: true }, { label: '추천해 주세요!', say: '추천해 주세요!' }] };
@@ -26932,13 +27541,15 @@ ${navList}
         return { text: `그럼 따뜻한 ${B1_DRINK_MAP[tid].name} 어때요? 몸이 살살 녹아요.`, recommended: tid, chips: [{ label: `그걸로 주문할게요 (${B1_DRINK_MAP[tid].name})`, order: tid, cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
       if (has(/한 ?잔 ?더|리필|더 ?주문/)) {
-        b1c.recommended = rec.id;
-        return { text: `좋아요, 한 잔 더 내려 드릴게요. 오늘은 ${B1_DRINK_MAP[rec.id].name}이 잘 어울려요. ${rec.why}`, recommended: rec.id, chips: [recChip(rec), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+        const r1 = rec();
+        b1c.recommended = r1.id;
+        return { text: `좋아요, 한 잔 더 내려 드릴게요. 오늘은 ${B1_DRINK_MAP[r1.id].name}이 잘 어울려요. ${r1.why}`, recommended: r1.id, chips: [recChip(r1), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
       if (has(/^기다리는 ?동안|심심해요|얘기해요|얘기 ?해 ?요/)) return { text: '좋아요, 금방 나와요. 오늘은 어떤 하루를 보내셨어요?', chips: [{ label: '그냥 평범했어요', say: '그냥 평범했어요' }, { label: '좀 바빴어요', say: '좀 바빴어요' }, { label: '기분이 좋아요', say: '기분이 좋아요' }] };
       if (has(/^오늘 ?추천|추천해|추천 ?좀|추천 ?해/)) {
-        b1c.recommended = rec.id;
-        return { text: `오늘은 ${B1_DRINK_MAP[rec.id].name} 어때요? ${rec.why}`, recommended: rec.id, chips: [recChip(rec), { label: '다른 추천도 있나요?', say: '다른 추천도 있나요?' }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+        const r2 = rec();
+        b1c.recommended = r2.id;
+        return { text: `오늘은 ${B1_DRINK_MAP[r2.id].name} 어때요? ${r2.why}`, recommended: r2.id, chips: [recChip(r2), { label: '다른 추천도 있나요?', say: '다른 추천도 있나요?' }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
       if (has(/^오늘 ?어땠|어땠어요|어떠셨어요|하루는 ?어땠/)) {
         const byTod = {
@@ -26957,7 +27568,7 @@ ${navList}
       if (has(/커피 ?얘기|원두 ?얘기|커피에 ?대해|커피 ?이야기/)) return { text: '오늘 원두는 고소한 견과류 향이 나는 하우스 블렌드예요. 차 중에선 유자차가 제일 인기예요. 유자청을 아끼지 않고 듬뿍 넣거든요.', chips: [{ label: '유자차 주문할게요', order: 'yuzu', cta: true }, { label: '핸드드립은 어때요?', say: '핸드드립은 어때요?' }] };
       if (has(/^오늘 ?날씨|날씨 ?어때|날씨 ?어떄|비 ?와|비 ?오|눈 ?와|눈 ?오|추워|추운|춥|더워|더운|덥|바람|맑아|맑은|흐려|흐린|안개|천둥/)) {
         const wl = weatherLine();
-        return { text: wl + (okWx && (w === 'rain' || w === 'storm') ? ' 오늘은 핸드드립이 잘 어울려요.' : (okWx && w === 'snow' ? ' 따뜻한 유자차 어때요?' : '')), chips: okWx ? [recChip(rec), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] : def2() };
+        return { text: wl + (okWx && (w === 'rain' || w === 'storm') ? ' 오늘은 핸드드립이 잘 어울려요.' : (okWx && w === 'snow' ? ' 따뜻한 유자차 어때요?' : '')), chips: okWx ? [recChip(rec()), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] : def2() };
       }
       if (has(/핸드드립은 ?어때|핸드드립 ?어떄/)) return { text: '핸드드립요? 오늘 원두는 산미가 적고 고소해서 차분히 내리면 단맛이 참 예쁘게 올라와요.', chips: [{ label: '그걸로 주문할게요 (핸드드립)', order: 'handdrip', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
 
@@ -26967,7 +27578,7 @@ ${navList}
       }
       if (has(/잘 ?거|자야|졸려|잠이|밤새|잠 ?안|불면|새벽/)) return { text: '푹 자고 싶은 날엔 캐모마일이 좋아요. 카페인 없이 마음만 살살 풀어 드릴게요.', chips: [{ label: '캐모마일 주세요', order: 'chamomile', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       if (has(/좋아|행복|신나|기뻐|기분 ?좋|기분이 ?좋|최고|재밌|웃기|설레|기대|즐거|괜찮은 ?하루|괜찮았/)) return { text: b1Rot('happy', ['그런 날엔 달콤한 거 한 잔이 어울려요. 오늘 기분을 라테아트 위에 올려 드려야겠네요.', '기분 좋은 날엔 커피도 더 달콤하게 느껴지죠. 오늘 하루가 참 좋아 보여요.']), chips: [{ label: '라떼 주문할게요', order: 'latte', cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
-      if (has(/평범|그냥 ?그래|뭐 ?별거|무난/)) return { text: '평범한 날이 제일 오래 기억에 남는다고 해요. 오늘은 어떤 잔으로 그날을 표시해 볼까요?', chips: [recChip(rec), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+      if (has(/평범|그냥 ?그래|뭐 ?별거|무난/)) return { text: '평범한 날이 제일 오래 기억에 남는다고 해요. 오늘은 어떤 잔으로 그날을 표시해 볼까요?', chips: [recChip(rec()), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
 
       // --- 일 · 공부 ---
       if (has(/글|원고|집필|작업|공부|시험|과제|회사|일해|일이|야근|회의|프로젝트|마감|서재|노트북|문서|업무/)) {
@@ -27001,10 +27612,10 @@ ${navList}
       try {
         const hg = b1BaristaHeadGrid({ eye: 'open' });
         b1GOutline(hg, B1_BAR.ink);
-        // 새 고양이 얼굴(둥근 귀 ~ 동그란 볼, 외곽선 포함)을 그대로 잘라 쓴 작은 아바타 — x12..44, y0..19 (33×20)
-        const g = b1GridNew(33, 20);
-        for (let y = 0; y < 20; y++) for (let x = 0; x < 33; x++) {
-          const c = hg.d[y] && hg.d[y][x + 12];
+        // 레퍼런스 모카 얼굴(삼각 귀 ~ 동그란 볼 + 양옆 수염 3줄, 외곽선 포함)을 그대로 잘라 쓴 작은 아바타 — x6..50, y0..19 (45×20)
+        const g = b1GridNew(45, 20);
+        for (let y = 0; y < 20; y++) for (let x = 0; x < 45; x++) {
+          const c = hg.d[y] && hg.d[y][x + 6];
           if (c) g.d[y][x] = c;
         }
         const cv = document.createElement('canvas');
@@ -27015,15 +27626,16 @@ ${navList}
     }
     /* ---------- 모카 말풍선(머리 위 2줄): 실제 줄바꿈을 재어 2줄에 다 들어오면 한 말풍선, 긴 대사만 2줄 분량씩 나눠 시간차로 ---------- */
     function b1BubbleLayout() {
-      const narrow = (typeof window.matchMedia === 'function') && window.matchMedia('(max-width: 620px)').matches;
-      const pct = narrow ? 0.41 : 0.38;
+      const narrow = (typeof window.matchMedia === 'function') && window.matchMedia('(max-width: 767px)').matches;
+      // 모바일(≤767px)은 말풍선을 스테이지 폭의 ~88%까지 가로로 길게 — 한 말풍선에 2줄이 시원하게 들어갑니다
+      const pct = narrow ? 0.88 : 0.54;
       const stage = b1El('b1-stage');
       // 컨테이너 쿼리(cqw) 기준은 스테이지의 테두리를 뺀 안쪽 폭 — clientWidth가 같은 값입니다
       let sw = stage ? stage.clientWidth : 0;
       if (!(sw > 0)) sw = narrow ? 318 : 574;
-      const maxW = sw * pct;
+      let maxW = sw * pct;
       const b = b1El('b1-bubble');
-      let padL = narrow ? 7 : 9, padR = padL, bd = 2, fs = narrow ? 10 : 10.5;
+      let padL = narrow ? 9 : 11, padR = padL, bd = 2, fs = narrow ? 11.5 : 12;
       let family = "'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif";
       if (b) {
         try {
@@ -27033,6 +27645,11 @@ ${navList}
           if (isFinite(bl)) bd = bl; if (isFinite(br) && br > bd) bd = br;
           if (parseFloat(cs.fontSize)) fs = parseFloat(cs.fontSize);
           if (cs.fontFamily) family = cs.fontFamily;
+          // CSS 의 실제 max-width 를 측정 폭으로 사용합니다 (px 면 그대로, % 면 스테이지 폭 기준으로 환산)
+          const mws = String(cs.maxWidth || '');
+          const mw = parseFloat(mws);
+          if (isFinite(mw) && mws.indexOf('px') > 0) { if (mw > 40) maxW = mw; }
+          else if (isFinite(mw) && mws.indexOf('%') > 0 && mw > 0) { maxW = sw * mw / 100; }
         } catch (err) {}
       }
       // 글자 폭의 소수점 반올림 여유로 1px를 빼 두어 실제 렌더가 2줄을 넘지 않게 합니다
@@ -27150,9 +27767,11 @@ ${navList}
       const b = b1El('b1-bubble'); if (!b) return;
       b.innerHTML = `<b>${escapeHtml(B1_BARISTA_NAME)}</b> · ${escapeHtml(txt)}`;
       b.dataset.text = txt;
+      try { b1SpeakVoice(txt); } catch (err) {}   // '도도도도도 / 뾱뾱뾱' — 글자 타이밍에 맞춘 도트 음성 블립 (소리 켰을 때만)
     }
     function b1CancelBubbles(hide) {
       if (b1c.bubbleTimer) { clearTimeout(b1c.bubbleTimer); b1c.bubbleTimer = 0; }
+      try { b1VoiceStop(); } catch (err) {}
       b1c.bubbleQueue = [];
       b1c.bubbleDone = null;
       b1c.bubbleActive = false;
@@ -27177,6 +27796,7 @@ ${navList}
       b1c.bubbleTyping = true;
       b.classList.add('is-typing');
       b.innerHTML = `<b>${escapeHtml(B1_BARISTA_NAME)}</b> · <span class="b1-dots" aria-label="말하는 중"><i>·</i><i>·</i><i>·</i></span>`;
+      try { if (b1c.soundOn) b1VoxBlip(430 + Math.random() * 70, 0.06, 'triangle', 0.10, 0.01); } catch (err) {}
       b1c.bubbleTimer = setTimeout(() => {
         b1c.bubbleTyping = false;
         b1c.bubbleTimer = 0;
@@ -27356,63 +27976,26 @@ ${navList}
       if (v === 'cancel') return b1CancelPick();
       return false;
     }
-    /* ---------- B1 자리(바 스툴) — 주문 없이도 앉아 있기 ---------- */
+    /* ---------- B1 자리(바 스툴) — 2026-12-29 개편: 클로즈업은 모카와 1:1 대면, 라운지는 20석 힐링 카페 ---------- */
     const B1_SEATS = {
       left:  { cx: 112, dock: 'right' },
       mid:   { cx: 160, dock: 'right' },
       right: { cx: 208, dock: 'left' },
       off:   { cx: 284, dock: 'left', standing: true }
     };
-    function b1LayoutSeat() {
-      const seat = B1_SEATS[b1c.seat] ? b1c.seat : 'mid';
-      const cfg = B1_SEATS[seat];
-      const xPct = cfg.cx / 320 * 100;
-      const user = b1El('b1-user');
-      if (user) {
-        user.classList.toggle('is-standing', Boolean(cfg.standing));
-        user.style.left = xPct + '%';
-      }
-      const dockEl = b1El('b1-dock');
-      if (dockEl) dockEl.style.setProperty('--b1-seat-x', xPct + '%');
-      const ub = b1El('b1-user-bubble');
-      if (ub) {
-        ub.classList.toggle('is-left', cfg.dock === 'left');
-        if (cfg.dock === 'left') { ub.style.left = 'auto'; ub.style.right = (100 - xPct + 5) + 'cqw'; }
-        else { ub.style.right = 'auto'; ub.style.left = (xPct + 5) + 'cqw'; }
-      }
-      const spots = document.querySelectorAll('#b1-seat-spots .b1-seat-spot');
-      Array.prototype.forEach.call(spots, btn => {
-        const taken = btn.dataset.b1Seat === seat;
-        btn.classList.toggle('is-taken', taken);
-        btn.setAttribute('aria-pressed', taken ? 'true' : 'false');
-      });
-      const fg = b1El('b1-stool-fg');
-      if (fg) {
-        const fx = fg.getContext('2d');
-        if (fx) {
-          fx.imageSmoothingEnabled = false;
-          fx.clearRect(0, 0, fg.width, fg.height);
-          if (!cfg.standing) fx.drawImage(b1BuildStoolFront(cfg.cx), 0, 0);
-        }
-      }
-    }
+    function b1LayoutSeat() { b1LayoutBubbles(); }
     function b1Sit(key) {
       const k = B1_SEATS[key] ? key : 'mid';
       if (b1c.seat === k) return false;
       b1c.seat = k; b1c.store.seat = k; b1StoreSave();
-      b1LayoutSeat();
+      b1LayoutBubbles();
       b1UpdateStatusUI();
-      if (k === 'off') {
-        b1ClearUserBubble();
-        b1ShowBubble('어서 오세요 — 천천히 둘러보시고, 앉고 싶은 스툴을 눌러 주세요.');
-      } else {
-        b1PlaySound('clink');
-        b1ShowBubble('천천히 앉으세요. 음료는 주문하고 싶을 때만 하셔도 돼요.');
-      }
       return true;
     }
     function b1ClickChip(i) {
-      const c = b1c.chips[Number(i)]; if (!c || b1c.typing) return;
+      const c = b1c.chips[Number(i)]; if (!c) return;
+      if (c.secret) { b1SecretChoose(c); return; }
+      if (b1c.typing) return;
       if (c.order) {
         if (b1c.phase === 'brewing') return;
         if (b1c.phase === 'pick-temp' || b1c.phase === 'pick-place') return;
@@ -27422,6 +28005,7 @@ ${navList}
       if (c.say) b1SendUserText(c.say);
     }
     function b1SendUserText(raw) {
+      if (b1c.secret) return false;   // 비밀 대화 중에는 정해진 선택지만
       const text = String(raw || '').replace(/\s+/g, ' ').trim();
       if (!text) return false;
       clearTimeout(b1c.typingTimer);
@@ -27460,22 +28044,30 @@ ${navList}
       const tod = CAFE_SKY.tod || cafeKstTod();
       return { dawn: '새벽 공기가 차가워요. 조용히 한 잔 내려 드릴게요.', morning: '아침 공기가 상쾌하네요. 첫 잔으로 뭘 드려요?', day: '나른한 오후예요. 향 좋은 한 잔 어때요?', sunset: '해가 지는 시간이에요. 램프 불을 조금 더 밝혔어요.', night: '밤이 깊었네요. 오늘 하루도 수고 많으셨어요.' }[tod] || '오늘도 좋은 향이 나요.';
     }
+    function b1MenuWhere() {
+      // 모바일(≤767px)에서는 메뉴판이 무대 '아래'에 있어요 — 모바일에서 "왼쪽"이라는 말은 절대 쓰지 않습니다
+      try { if (typeof window !== 'undefined' && window.innerWidth <= 767) return '아래'; } catch (err) {}
+      return '왼쪽';
+    }
     function b1Greet() {
       const st = b1c.store;
       const tod = b1TimeOfDay();
       const nick = b1CallName();
       let hi;
-      if (st.visits <= 1 && st.cups === 0) hi = `어서 오세요, ${nick}! 지하 1층 '더 루스트'에 처음 오셨네요. 저는 바리스타 ${B1_BARISTA_NAME}예요.`;
+      if (st.visits <= 1 && st.cups === 0) hi = `어서 오세요, ${nick}! 지하 1층 힐링 카페 '더 루스트'에 처음 오셨네요. 저는 바리스타 ${B1_BARISTA_NAME}예요.`;
       else if (st.todayVisits >= 2) hi = `또 오셨네요, ${nick}. 오늘 두 번째 발걸음이에요. 반가워요!`;
-      else if (st.visits >= 4 || st.cups >= 4) hi = `어서 오세요, ${nick}. 이젠 단골이시네요. 오늘도 자리 비워 뒀어요.`;
+      else if (st.visits >= 4 || st.cups >= 4) hi = `어서 오세요, ${nick}. 이젠 단골이시네요. 오늘도 소파 자리 비워 뒀어요.`;
       else hi = `${b1TodGreeting(tod)}, ${nick}.`;
       b1c.messages = [];
+      b1ClearUserBubble();
       b1PushMsg('barista', hi);
       b1PushMsg('barista', b1WeatherLine());
       const stamped = b1StampedCount(st);
-      if (stamped >= B1_DRINKS.length) b1PushMsg('barista', '여덟 종을 다 드셔 보셨네요! 우리 가게 명예 손님이에요.');
+      if (stamped >= B1_PUBLIC_DRINKS.length) b1PushMsg('barista', '여덟 종을 다 드셔 보셨네요! 우리 가게 명예 손님이에요.');
       else if (st.todayCups >= 1) b1PushMsg('barista', `오늘 벌써 ${st.todayCups + 1}번째 잔이 될 것 같아요.`);
-      if (st.cups === 0) b1PushMsg('barista', '메뉴는 커피 4종, 차 4종이에요. 왼쪽 메뉴판에서 이름을 누르면 돼요. 천천히 골라 주세요.');
+      if (st.cups === 0) b1PushMsg('barista', `메뉴는 커피 4종, 차 4종이에요. ${b1MenuWhere()} 메뉴판에서 이름을 누르면 돼요. 천천히 골라 주세요.`);
+      if (b1LuwakUnlocked(st)) b1PushMsg('barista', `그리고 단골 10잔을 채우셨으니 시크릿 메뉴 '코피 루왁'도 열렸어요. 후후.`);
+      else b1PushMsg('barista', `커피를 10잔 드시면 단골이 되어서 시크릿 메뉴를 하나 살짝 보여 드릴게요.`);
       const rec = b1Recommend();
       b1c.recommended = rec.id;
       b1SyncMenuState();
@@ -27570,16 +28162,19 @@ ${navList}
       const st = b1c.store;
       b1RollToday(st);
       const before = (st.stamps[d.id] && st.stamps[d.id].count) || 0;
+      const coffeeBefore = b1CoffeeCups(st);
       st.stamps[d.id] = { count: before + 1, firstAt: before ? (st.stamps[d.id].firstAt || Date.now()) : Date.now(), lastAt: Date.now() };
       st.cups += 1; st.todayCups += 1; st.lastDrink = d.id;
       if (takeout) st.takeoutCup = { drinkId: d.id, label: label, cat: d.cat, temp: temp, ts: Date.now() };
       b1StoreSave();
+      const coffeeAfter = b1CoffeeCups(st);
       let line = (temp === 'ice') ? (d.serveIce || d.serve) : d.serve;
       if (takeout) line += ' 테이크아웃 컵에 담아 뚜껑까지 닫아 드렸어요. 1층이나 2층에서 천천히 드세요.';
       if (!before) {
         const cnt = b1StampedCount(st);
-        line += cnt >= B1_DRINKS.length ? ` 새 도장이에요! 드디어 ${B1_DRINKS.length}종을 다 모으셨어요 🏆` : ` 새 도장이에요 — ${cnt}/${B1_DRINKS.length}종을 모으셨어요.`;
+        line += cnt >= B1_PUBLIC_DRINKS.length ? ` 새 도장이에요! 드디어 ${B1_PUBLIC_DRINKS.length}종을 다 모으셨어요 🏆` : ` 새 도장이에요 — ${cnt}/${B1_PUBLIC_DRINKS.length}종을 모으셨어요.`;
       }
+      if (coffeeBefore < B1_LOYAL_TARGET && coffeeAfter >= B1_LOYAL_TARGET) line += ` 👑 커피 ${B1_LOYAL_TARGET}잔을 채우셨어요! 오늘부터 단골이에요 — 시크릿 메뉴 '코피 루왁'이 열렸답니다.`;
       if (st.todayCups >= 2) line += ` 오늘 벌써 ${st.todayCups}번째 잔이네요.`;
       b1PushMsg('barista', line);
       const cup = b1El('b1-served-cup');
@@ -27628,7 +28223,7 @@ ${navList}
           b1c.sipBusy = false;
           b1PushMsg('barista', (temp === 'ice' && d.afterIce) ? d.afterIce : d.after);
           const st = b1c.store;
-          if (b1StampedCount(st) >= B1_DRINKS.length) b1PushMsg('barista', '여덟 종 컬렉션 완성이에요. 이제 우리 가게의 자랑스러운 명예 손님이세요 🏆');
+          if (b1StampedCount(st) >= B1_PUBLIC_DRINKS.length) b1PushMsg('barista', '여덟 종 컬렉션 완성이에요. 이제 우리 가게의 자랑스러운 명예 손님이세요 🏆');
           b1SetChips(b1DefaultChips());
           b1SyncMenuState(); b1UpdateStatusUI();
         }, 640);
@@ -27682,9 +28277,45 @@ ${navList}
       return `<img class="${cls || 'fp-takeout-cup'}" src="${src}" alt="" aria-hidden="true" draggable="false" data-cup-temp="${cup.temp}" data-cup-drink="${cup.drinkId}" />`;
     }
     function b1RefreshHeldCupUI() {
+      if (b1c.refreshingCupUI) return;
+      b1c.refreshingCupUI = true;
+      b1c.loungeCupDirty = false;   // 먼저 지워야 renderCafeLounge → applyCafeFloorView → b1OnFloorChange 재진입이 끊깁니다
       try { if (typeof renderCafeLounge === 'function' && state.viewMode === 'cafe') renderCafeLounge(); } catch (err) {}
       try { b1UpdateStatusUI(); } catch (err) {}
-      b1c.loungeCupDirty = false;
+      b1c.refreshingCupUI = false;
+    }
+    /* 컵을 들고 1·2층으로 나갈 때: 무거운 renderCafeLounge() 전체 재렌더 대신
+       내 좌석의 컵 그림과 프로필 카드의 '들고 있음' 칩만 즉시 갈아 끼웁니다 (전환 수십 ms). */
+    function b1PatchHeldCupInLounge() {
+      try {
+        const roomData = state.cafe && state.cafe.rooms ? state.cafe.rooms['room-1'] : null;
+        if (!roomData || !Array.isArray(roomData.seats)) return false;
+        const held = b1HeldCup();
+        // 프로필 카드의 '들고 있음' 칩
+        const hcWrap = document.getElementById('cafe-held-cup');
+        if (hcWrap) {
+          hcWrap.classList.toggle('hidden', !held);
+          if (held) {
+            hcWrap.dataset.temp = held.temp;
+            const ic = document.getElementById('cafe-held-cup-ico'), lb = document.getElementById('cafe-held-cup-label');
+            if (ic) ic.textContent = held.temp === 'ice' ? '🧊' : '🔥';
+            if (lb) lb.textContent = `${held.label} 들고 있음`;
+          }
+        }
+        const mySeat = roomData.seats.find(s => s.occupant && s.occupant.isUser);
+        if (!mySeat) return true;
+        const btns = document.querySelectorAll(`.fp-seat-btn[data-seat-num="${mySeat.seatNumber}"]`);
+        let patched = 0;
+        btns.forEach(btn => {
+          const av = btn.querySelector('.fp-seat-avatar, .msr-ava');
+          if (!av) return;
+          const cls = av.classList.contains('msr-ava') ? 'msr-takeout-cup' : 'fp-takeout-cup';
+          av.querySelectorAll('img.fp-takeout-cup, img.msr-takeout-cup').forEach(el => el.remove());
+          if (held) { const html = b1HeldCupImgHtml(cls); if (html) av.insertAdjacentHTML('beforeend', html); }
+          patched++;
+        });
+        return patched > 0;
+      } catch (err) { return false; }
     }
     function b1DropTakeoutCup() {
       const had = b1HeldCup();
@@ -27707,14 +28338,9 @@ ${navList}
       bar.dataset.phase = phase;
       const ico = b1El('b1-status-ico'), title = b1El('b1-status-title'), sub = b1El('b1-status-sub');
       const prog = b1El('b1-progress'), skip = b1El('b1-skip-btn'), sipBtn = b1El('b1-sip-btn');
-      const again = b1El('b1-again-btn'), dots = b1El('b1-sip-dots'), leaveBtn = b1El('b1-leave-btn');
+      const again = b1El('b1-again-btn'), dots = b1El('b1-sip-dots');
       const go1 = b1El('b1-go1f-btn'), go2 = b1El('b1-go2f-btn'), drop = b1El('b1-dropcup-btn');
       const held = b1HeldCup();
-      if (leaveBtn) {
-        leaveBtn.hidden = false;
-        leaveBtn.textContent = b1c.seat === 'off' ? '🪑 가운데 자리에 앉기' : '자리 비우기';
-        leaveBtn.setAttribute('aria-pressed', b1c.seat === 'off' ? 'true' : 'false');
-      }
       const temp = b1c.temp === 'ice' ? 'ice' : 'hot';
       const label = d ? b1TempLabel(d.name, temp) : '';
       if (ico) ico.textContent = d ? (temp === 'ice' ? '🧊' : (d.cat === 'tea' ? '🍵' : '☕')) : '☕';
@@ -27759,13 +28385,8 @@ ${navList}
         if (again) { again.hidden = false; again.textContent = '다른 음료 주문'; }
         if (dots) { dots.hidden = false; Array.from(dots.children).forEach((el, i) => el.classList.toggle('is-on', i < 3)); }
       } else {
-        if (b1c.seat === 'off') {
-          if (title) title.textContent = '자리를 비웠어요';
-          if (sub) sub.textContent = '빈 바 스툴을 누르면 주문 없이도 앉아 있을 수 있어요. 앉아서 스몰 톡만 나눠도 좋아요.';
-        } else {
-          if (title) title.textContent = '오늘의 한 잔을 골라 보세요';
-          if (sub) sub.textContent = `음료 주문은 선택이에요 — 앉아서 스몰 톡만 나눠도 좋아요. 메뉴에서 주문하면 바리스타 ${B1_BARISTA_NAME}가 직접 내려 드려요.`;
-        }
+        if (title) title.textContent = '오늘의 한 잔을 골라 보세요';
+        if (sub) sub.textContent = `음료 주문은 선택이에요 — 모카와 스몰 톡만 나눠도 좋아요. 메뉴판에서 이름을 누르면 바리스타 ${B1_BARISTA_NAME}가 직접 내려 드려요.`;
       }
     }
 
@@ -27787,8 +28408,12 @@ ${navList}
       if (now > b1c.nextBlinkAt) { b1c.blinkUntil = now + 130; b1c.nextBlinkAt = now + 2300 + Math.random() * 3200; }
       if (now - b1c.skyChipAt > 15000) { b1c.skyChipAt = now; b1UpdateSkyChip(); }
       try { b1BrewTick(now); } catch (err) {}
-      b1DrawMainFrame(now, t, dt);
-      b1DrawBaristaNow(now, t);
+      if (b1c.view === 'lounge') {
+        b1DrawLoungeFrame(now, t, dt);
+      } else {
+        b1DrawMainFrame(now, t, dt);
+        b1DrawBaristaNow(now, t);
+      }
       b1c.raf = requestAnimationFrame(b1Tick);
     }
     function b1Activate() {
@@ -27799,14 +28424,22 @@ ${navList}
       b1RenderStamps();
       b1UpdateStatusUI();
       b1UpdateSoundBtn();
+      b1UpdateLoungeInfo();
+      b1UpdateLoungePeople(true);
       if (!b1c.sessionGreeted) {
         b1c.sessionGreeted = true;
         const st = b1c.store;
         b1RollToday(st);
         st.visits += 1; st.todayVisits += 1;
         b1StoreSave();
-        b1Greet();
+        // 인사는 1:1 대면(클로즈업)에서 — 비밀(21·31·41·51)이 열린 방문이면 모카가 비밀부터 먼저 꺼냅니다
+        b1c.greetDone = false;
+        b1UpdateLoungeInfo();
         b1RenderStamps();
+        if (b1c.view === 'closeup') b1OnEnterCloseup();
+      } else if (b1c.view === 'closeup' && !b1c.greetDone && !b1c.secret) {
+        b1c.greetDone = true;
+        b1Greet();
       }
       if (!b1c.raf) { b1c.lastT = performance.now(); b1c.raf = requestAnimationFrame(b1Tick); }
     }
@@ -27815,16 +28448,25 @@ ${navList}
       if (b1c.raf) { cancelAnimationFrame(b1c.raf); b1c.raf = 0; }
     }
     function b1OnFloorChange(floor) {
-      if (floor === 0) b1Activate();
-      else {
-        b1Deactivate();
-        // 1·2층으로 나갈 때: 방금 받은 컵(또는 만료된 컵)을 한 번만 다시 그려 넣습니다
-        try {
-          const before = b1c.store.takeoutCup;
-          const now = b1HeldCup();
-          if (b1c.loungeCupDirty || (before && !now)) b1RefreshHeldCupUI();
-        } catch (err) {}
-      }
+      if (b1c.inFloorChange) return;
+      b1c.inFloorChange = true;
+      try {
+        if (floor === 0) b1Activate();
+        else {
+          try { if (b1c.view === 'closeup') b1LeaveCloseup(); } catch (err) {}
+          b1Deactivate();
+          // 1·2층으로 나갈 때: 방금 받은 컵(또는 만료된 컵)을 내 좌석 자리에만 즉시 갈아 끼웁니다
+          try {
+            const before = b1c.store.takeoutCup;
+            const now = b1HeldCup();
+            if (b1c.loungeCupDirty || (before && !now)) {
+              if (!b1PatchHeldCupInLounge()) b1RefreshHeldCupUI();
+              b1c.loungeCupDirty = false;
+              try { b1UpdateStatusUI(); } catch (err) {}
+            }
+          } catch (err) {}
+        }
+      } finally { b1c.inFloorChange = false; }
     }
 
     /* ---------- B1 초기화 · 이벤트 ---------- */
@@ -27841,21 +28483,23 @@ ${navList}
         const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
         b1c.dust = Array.from({ length: 18 }, () => ({ x: 24 + rnd() * 270, y: 26 + rnd() * 104, ph: rnd() * 6.28, sp: 0.25 + rnd() * 0.5, amp: 3 + rnd() * 7 }));
         b1c.wxParticles = Array.from({ length: 22 }, () => ({ x: rnd(), y: rnd(), sp: 0.5 + rnd() * 0.8, ph: rnd() * 6.28 }));
-        b1c.bgCanvas = b1BuildBackground();
+        // 20석 힐링 카페 라운지 배경 + 1:1 대면 클로즈업 배경
+        b1c.stoveBurning = b1StoveBurning();
+        b1c.loungeLayer = b1BuildLoungeBackground(b1c.stoveBurning);
+        b1c.closeupBg = b1BuildCloseupBackground();
         b1c.bgReady = true;
         b1c.seat = B1_SEATS[b1c.store.seat] ? b1c.store.seat : 'mid';
-        try { b1LayoutSeat(); } catch (err) {}
-        try {
-          const im = new Image();
-          im.onload = () => { b1c.catImg = im; if (b1c.bgReady) { try { b1c.bgCanvas = b1BuildBackground(); } catch (err) {} } };
-          im.src = 'images/cat2_lie.png';
-        } catch (err) {}
+        b1SetView(b1c.view === 'closeup' ? 'closeup' : 'lounge');
+        try { b1LayoutBubbles(); } catch (err) {}
         b1RenderMenu();
         b1RenderStamps();
         b1RefreshUserSprite(true);
         b1UpdateSkyChip();
         b1UpdateStatusUI();
         b1UpdateSoundBtn();
+        b1UpdateLoungeInfo();
+        b1UpdateLoungePeople(true);
+        b1RenderSecretReplay();
         b1BindEvents();
         b1c.inited = true;
         return true;
@@ -27872,9 +28516,11 @@ ${navList}
         if (!btn || btn.disabled) return;
         const id = btn.dataset.b1Drink;
         if (b1c.phase === 'brewing') return;
-        if (!B1_DRINK_MAP[id]) return;
+        const d = B1_DRINK_MAP[id]; if (!d) return;
+        // 시크릿 메뉴(코피 루왁)는 단골 커피 10잔 전에는 잠겨 있어요 — 누르면 모카가 진행률과 함께 안내
+        if (d.secret && !b1LuwakUnlocked(b1c.store)) { b1LuwakLockedSay(); return; }
         // 메뉴를 누르면 먼저 온도(아이스/핫) → 먹고 가기/가져가기를 묻습니다
-        b1AskTemp(id, `${B1_DRINK_MAP[id].name} 한 잔 주세요!`);
+        b1AskTemp(id, `${d.name} 한 잔 주세요!`);
       });
       const choose = b1El('b1-choose-btns');
       if (choose) choose.addEventListener('click', (e) => {
@@ -27895,13 +28541,27 @@ ${navList}
       const hcDrop = b1El('cafe-held-cup-drop'); if (hcDrop) hcDrop.addEventListener('click', () => b1DropTakeoutCup());
       const skip = b1El('b1-skip-btn'); if (skip) skip.addEventListener('click', () => b1SkipBrew());
       const snd = b1El('b1-sound-btn'); if (snd) snd.addEventListener('click', () => b1ToggleSound());
-      const spots = b1El('b1-seat-spots');
-      if (spots) spots.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-b1-seat]');
-        if (btn) b1Sit(btn.dataset.b1Seat);
+      const snd2 = b1El('b1-sound-btn-lounge'); if (snd2) snd2.addEventListener('click', () => b1ToggleSound());
+      // 20석 힐링 카페 라운지 ↔ 모카 1:1 대면 클로즈업 전환
+      const cta = b1El('b1-lounge-cta'); if (cta) cta.addEventListener('click', () => b1EnterCloseup());
+      const mokaHit = b1El('b1-lounge-moka'); if (mokaHit) mokaHit.addEventListener('click', () => b1EnterCloseup());
+      const backBtn = b1El('b1-back-lounge'); if (backBtn) backBtn.addEventListener('click', () => b1LeaveCloseup());
+      const replayWrap = b1El('b1-secret-replay');
+      if (replayWrap) replayWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-b1-secret]');
+        if (btn) b1StartSecret(btn.dataset.b1Secret);
       });
-      const leaveBtn = b1El('b1-leave-btn');
-      if (leaveBtn) leaveBtn.addEventListener('click', () => b1Sit(b1c.seat === 'off' ? 'mid' : 'off'));
+      window.addEventListener('resize', () => { try { b1UpdateLoungePeople(true); } catch (err) {} });
+      // 🎟️ 쿠폰 팝업 — 아이콘 클릭으로 열고, 백드롭 · ✕ · Esc 로 닫기
+      const couponBtn = b1El('b1-coupon-btn'); if (couponBtn) couponBtn.addEventListener('click', () => b1CouponOpen());
+      const couponModal = b1El('b1-coupon-modal');
+      if (couponModal) couponModal.addEventListener('click', (e) => { if (e.target === couponModal) b1CouponClose(); });
+      const couponClose = b1El('b1-coupon-close'); if (couponClose) couponClose.addEventListener('click', () => b1CouponClose());
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const m = b1El('b1-coupon-modal');
+        if (m && !m.classList.contains('hidden')) b1CouponClose();
+      });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && b1c.active && state.viewMode === 'cafe' && activeCafeFloor() === 0 && !b1c.raf) {
           b1c.lastT = performance.now(); b1c.raf = requestAnimationFrame(b1Tick);
@@ -27919,6 +28579,950 @@ ${navList}
       b1c.skyHooked = true;
     }
 
+
+    /* ========================================================================
+       B1 2차 개편 (2026-12-29)
+       ① 20석 힐링 카페 라운지(평소 화면) ↔ 모카 1:1 대면 클로즈업 무대
+       ② 실시간 동시 착석 인원 (기존 좌석표(cafe_seats) 구독 데이터만 사용 — 추가 읽기·규칙 변경 없음)
+       ③ 계절 연동 난로 (기온 ≤ 12°C 또는 10~4월 → 타닥타닥 불꽃 / 따뜻할 땐 빈티지 난로 소품)
+       ④ 모카 도트 게임 음성 '도도도도도 / 뾱뾱뾱' (말풍선 글자 타이밍 · 소리 토글 연동)
+       ⑤ 방문 비밀 이벤트 1~4 (21·31·41·51번째 방문, 비밀 2는 탈 벗는 모션 + 세로 동공 반전 얼굴)
+       ⑥ 단골 커피 10잔 → 시크릿 메뉴 '코피 루왁' 해금
+       ======================================================================== */
+
+    /* ---------- 20석 라운지 좌석 배치 (논리 320×180 격자) — 바 스툴 4 · 쇼파 8 · 1인 쇼파 4 · 카페 테이블 4 = 20석 ---------- */
+    const B1_LOUNGE_SEATS = [
+      { id: 'sofaA2', x: 205, y: 122, kind: 'sofa' }, { id: 'bar2', x: 58, y: 104, kind: 'stool' },
+      { id: 'arm1', x: 145, y: 142, kind: 'arm' }, { id: 'tbl1a', x: 68, y: 140, kind: 'table' },
+      { id: 'sofaB2', x: 220, y: 166, kind: 'sofa' },
+      { id: 'bar1', x: 30, y: 104, kind: 'stool' }, { id: 'bar3', x: 86, y: 104, kind: 'stool' }, { id: 'bar4', x: 114, y: 104, kind: 'stool' },
+      { id: 'sofaA1', x: 182, y: 122, kind: 'sofa' }, { id: 'sofaA3', x: 228, y: 122, kind: 'sofa' }, { id: 'sofaA4', x: 251, y: 122, kind: 'sofa' },
+      { id: 'arm2', x: 307, y: 128, kind: 'arm' }, { id: 'arm3', x: 53, y: 128, kind: 'arm' }, { id: 'arm4', x: 123, y: 166, kind: 'arm' },
+      { id: 'tbl1b', x: 100, y: 140, kind: 'table' }, { id: 'tbl2a', x: 46, y: 160, kind: 'table' }, { id: 'tbl2b', x: 72, y: 160, kind: 'table' },
+      { id: 'sofaB1', x: 195, y: 166, kind: 'sofa' }, { id: 'sofaB3', x: 245, y: 166, kind: 'sofa' }, { id: 'sofaB4', x: 270, y: 166, kind: 'sofa' }
+    ];
+    const B1_LOUNGE_TOTAL_SEATS = B1_LOUNGE_SEATS.length;
+
+    /* ---------- 계절 난로: 지금 서울 기온 ≤ 12°C (또는 날씨를 못 받았으면 10~4월) → 활활 / 아니면 빈티지 난로 소품 ---------- */
+    function b1StoveBurning() {
+      if (b1c.seasonOverride === 'burn') return true;
+      if (b1c.seasonOverride === 'off') return false;
+      try {
+        const t = CAFE_SKY.temp, src = CAFE_SKY.source;
+        if (src === 'open-meteo' && t != null && Number.isFinite(Number(t))) return Number(t) <= 12;
+      } catch (err) {}
+      const k = new Date(Date.now() + 9 * 3600000);
+      const m = k.getUTCMonth() + 1;
+      return m >= 10 || m <= 4;
+    }
+    function b1OnSkyApplied() {
+      try {
+        if (!b1c || !b1c.inited) return;
+        const burn = b1StoveBurning();
+        if (burn !== b1c.stoveBurning) { b1c.stoveBurning = burn; b1c.loungeLayer = b1BuildLoungeBackground(burn); }
+      } catch (err) {}
+    }
+
+    /* ---------- 실시간 동시 착석 인원 — 이미 구독 중인 cafeLobbyPeople(실시간 좌석표)만 사용 ---------- */
+    function b1LiveCap() {
+      try { return (window.matchMedia && window.matchMedia('(max-width: 880px)').matches) ? 5 : 20; } catch (err) { return 20; }
+    }
+    function b1LivePeople() {
+      if (b1c.liveOverride != null) {
+        const n = Math.max(0, Math.floor(Number(b1c.liveOverride) || 0));
+        const emojis = ['🦊', '🐱', '🐻', '🐰', '🦉', '🐧'];
+        return Array.from({ length: n }, (_, i) => ({ uid: 'sim' + i, isMe: false, fresh: true, nickname: '손님' + (i + 1), avatarEmoji: emojis[i % emojis.length], photoDataUrl: '', avatarConfig: null, avatarMode: 'default', avatarUpdatedAt: 0 }));
+      }
+      const out = [];
+      try {
+        if (cafeLobbyPeople && typeof cafeLobbyPeople.forEach === 'function') {
+          cafeLobbyPeople.forEach(p => { if (p && p.fresh) out.push(p); });
+        }
+      } catch (err) {}
+      return out;
+    }
+    function b1OnLivePeopleChanged() {
+      if (!b1c || !b1c.inited) return;
+      try { b1UpdateLoungePeople(false); } catch (err) {}
+    }
+    function b1LoungeCharHtml(p) {
+      let kind = 'default';
+      try { kind = (typeof cafeAvatarKindOf === 'function') ? cafeAvatarKindOf(p) : 'default'; } catch (err) {}
+      const cfg = kind === 'custom' ? cafeSanitizeAvatarConfig(p.avatarConfig) : null;
+      const photo = kind === 'photo' ? String(p.photoDataUrl || '') : '';
+      const key = PX_CHARS[p.avatarEmoji] || 'fox';
+      if (cfg) {
+        let src = '';
+        try { src = avatarPngDataUrl(cfg, { dir: 'front', pose: 'stand' }); } catch (err) { src = ''; }
+        if (src) return `<img class="b1-char-sprite" src="${src}" alt="" draggable="false" />`;
+      }
+      if (photo) {
+        return `<span class="b1-char-photo"><img class="b1-char-body" src="images/char_body_${key}.png" alt="" draggable="false" /><img class="b1-char-face" src="${photo}" alt="" draggable="false" /></span>`;
+      }
+      return `<img class="b1-char-sprite is-default" src="images/char_${key}.png" alt="" draggable="false" />`;
+    }
+    function b1UpdateLoungePeople(force) {
+      const wrap = b1El('b1-lounge-people'), badge = b1El('b1-live-badge');
+      const list = b1LivePeople();
+      const n = list.length;
+      const cap = b1LiveCap();
+      // PC 최대 20명 · 모바일 최대 5명까지 자리에 캐릭터 표시, 넘으면 '실시간 접속 N명' 배지로만 표시
+      const show = n <= cap ? Math.min(n, B1_LOUNGE_TOTAL_SEATS) : 0;
+      const shown = list.slice(0, show);
+      const sig = [cap, show, n].concat(shown.map(p => [p.uid || '', p.nickname || '', p.avatarEmoji || '', (p.photoDataUrl || '').length, avatarConfigSig(p.avatarConfig), p.avatarUpdatedAt || 0].join(':'))).join('|');
+      if (!force && sig === b1c.liveSig) return;
+      b1c.liveSig = sig;
+      b1c.liveShown = shown.length;
+      b1c.liveCount = n;
+      if (badge) {
+        badge.hidden = false;
+        badge.textContent = `🟢 실시간 접속 ${n}명` + (n > cap ? ' · 자리가 꽉 찼어요' : '');
+        badge.classList.toggle('is-crowded', n > cap);
+      }
+      if (!wrap) return;
+      wrap.innerHTML = shown.map((p, i) => {
+        const seat = B1_LOUNGE_SEATS[i]; if (!seat) return '';
+        const left = (seat.x / 320 * 100).toFixed(2);
+        const bottom = ((180 - seat.y) / 180 * 100).toFixed(2);
+        return `<div class="b1-char" style="left:${left}%;bottom:${bottom}%;" title="${escapeHtml(p.nickname || '손님')}">${b1LoungeCharHtml(p)}<span class="b1-char-name">${escapeHtml(p.nickname || '손님')}</span></div>`;
+      }).join('');
+    }
+    function b1UpdateLoungeInfo() {
+      const st = b1c.store || b1StoreDefault();
+      const coffee = b1CoffeeCups(st), unlocked = coffee >= B1_LOYAL_TARGET;
+      const v = b1El('b1-lounge-visits'); if (v) v.textContent = st.visits > 1 ? `👣 ${st.visits}번째 방문` : '👣 첫 방문';
+      const cu = b1El('b1-lounge-cups'); if (cu) cu.textContent = `☕ 마신 잔 ${st.cups}잔`;
+      const lo = b1El('b1-lounge-loyal'); if (lo) lo.textContent = unlocked ? '👑 단골 달성 · 🗝️ 코피 루왁 해금' : `👑 단골까지 ${coffee}/${B1_LOYAL_TARGET}잔`;
+    }
+
+    /* ---------- 라운지 픽셀아트 빌더 (320×180 논리 격자 · 2배 캔버스) ---------- */
+    function b1BuildLoungeBackground(burning) {
+      const back = document.createElement('canvas'); back.width = B1_W * B1_S; back.height = B1_H * B1_S;
+      const c = back.getContext('2d'); c.imageSmoothingEnabled = false; c.setTransform(B1_S, 0, 0, B1_S, 0, 0);
+      const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+      const H = (y, x, w, col) => R(x, y, w, 1, col);
+      const V = (x, y, h, col) => R(x, y, 1, h, col);
+      const ellipse = (cx, cy, rx, ry, col) => {
+        c.fillStyle = col;
+        for (let y = Math.ceil(cy - ry); y <= Math.floor(cy + ry); y++) {
+          const dy = (y + 0.5 - cy) / ry;
+          if (Math.abs(dy) >= 1) continue;
+          const half = rx * Math.sqrt(Math.max(0, 1 - dy * dy));
+          const x0 = Math.round(cx - half), x1 = Math.round(cx + half);
+          if (x1 > x0) c.fillRect(x0, y, x1 - x0, 1);
+        }
+      };
+      const circ = (cx, cy, r, col) => {
+        c.fillStyle = col;
+        for (let y = Math.ceil(cy - r); y <= Math.floor(cy + r); y++) for (let x = Math.ceil(cx - r); x <= Math.floor(cx + r); x++)
+          if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r) c.fillRect(x, y, 1, 1);
+      };
+      let sd = 20261229;
+      const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+
+      /* ===== 벽 & 천장 ===== */
+      R(0, 0, 320, 180, '#33201a');
+      R(0, 0, 320, 7, '#2a1711'); H(0, 0, 320, '#4f3022'); H(5, 0, 320, '#1d100b'); H(6, 0, 320, 'rgba(0,0,0,.3)');
+      [32, 104, 176, 248].forEach(bx => { R(bx, 0, 9, 7, '#3c2419'); H(1, bx, 9, '#5e3a27'); });
+      // 왼쪽 벽돌 (x 0..136)
+      R(0, 7, 136, 88, '#4c2f24');
+      const bricks = ['#7b4a37', '#84523b', '#6f3f2e', '#8b563e', '#744430', '#683f2e'];
+      for (let row = 0, y = 9; y < 94; y += 7, row++) {
+        const off = (row % 2) ? -7 : 0;
+        for (let x = off; x < 136; x += 15) {
+          const bx = Math.max(0, x), bw = Math.min(136, x + 13) - bx;
+          if (bw <= 0) continue;
+          R(bx, y, bw, 5, bricks[Math.floor(rnd() * bricks.length)]);
+          if (bw > 4) { H(y, bx + 1, bw - 2, 'rgba(255,214,170,.14)'); H(y + 4, bx + 1, bw - 2, 'rgba(20,10,5,.26)'); }
+        }
+      }
+      R(0, 7, 136, 4, 'rgba(16,8,4,.34)'); R(0, 93, 136, 3, 'rgba(16,8,4,.30)');
+      // 오른쪽 나무 벽판 (x 136..320)
+      for (let px = 136, i = 0; px < 320; px += 12, i++) {
+        R(px, 7, 12, 88, (i % 2) ? '#633f2a' : '#69432d');
+        V(px + 11, 7, 88, '#47301f'); V(px, 7, 88, 'rgba(156,104,66,.40)');
+        for (let g = 0; g < 4; g++) { const gx = px + 2 + Math.floor(rnd() * 7), gy = 12 + Math.floor(rnd() * 76), gw = 2 + Math.floor(rnd() * 4); H(gy, gx, gw, rnd() < .5 ? 'rgba(40,24,14,.28)' : 'rgba(190,132,84,.18)'); }
+      }
+      R(136, 7, 4, 88, 'rgba(16,8,4,.30)'); R(136, 7, 184, 4, 'rgba(16,8,4,.32)');
+      // 벽 하단 몰딩
+      R(0, 92, 320, 5, '#4b2f1f'); H(92, 0, 320, '#7f5538'); H(96, 0, 320, 'rgba(10,5,2,.35)');
+
+      /* ===== 바닥 (y 95..180) ===== */
+      R(0, 97, 320, 83, '#3c261a');
+      for (let y = 99; y < 180; y += 8) { H(y, 0, 320, '#503222'); H(y + 1, 0, 320, '#442b1d'); }
+      for (let i = 0; i < 24; i++) { const gx = Math.floor(rnd() * 296), gy = 104 + Math.floor(rnd() * 72); H(gy, gx, 4 + Math.floor(rnd() * 8), 'rgba(120,80,50,.32)'); }
+      R(0, 97, 320, 4, 'rgba(10,5,2,.35)');
+
+      /* ===== 러그 ===== */
+      // 왼쪽 작은 러그 (카페 테이블 아래)
+      ellipse(84, 144, 64, 19, 'rgba(30,16,10,.35)');
+      ellipse(84, 143, 62, 18, '#6f5a3a');
+      ellipse(84, 143, 58, 16.5, '#c9a26a');
+      ellipse(84, 143, 55, 15.5, '#7a6440');
+      ellipse(84, 143, 42, 11, '#8a7048');
+      // 오른쪽 큰 러그 (쇼파 · 낮은 원목 테이블 아래)
+      ellipse(230, 150, 92, 24, 'rgba(30,16,10,.35)');
+      ellipse(230, 149, 90, 23, '#9a4b3b');
+      ellipse(230, 149, 85, 21.5, '#d9b47c');
+      ellipse(230, 149, 82, 20.5, '#9a4b3b');
+      ellipse(230, 149, 64, 15.5, '#7c3b31');
+      ellipse(230, 149, 61, 14.5, '#d9b47c');
+      ellipse(230, 149, 58, 13.5, '#8a4336');
+
+      /* ===== 창문 (오른쪽 벽: 유리·하늘은 매 프레임 b1DrawWindowScene 이 그립니다) ===== */
+      R(244, 8, 56, 38, '#523528'); H(8, 244, 56, '#7a5540'); V(244, 8, 38, '#3d261c'); V(299, 8, 38, '#3d261c');
+      R(247, 11, 50, 32, '#2f1d16');
+      R(246, 12, 2, 30, '#452c20'); R(296, 12, 2, 30, '#452c20');
+      R(248, 10, 48, 2, '#452c20'); R(248, 42, 48, 2, '#452c20');
+      // 창턱 + 작은 화분 두 개
+      R(240, 46, 64, 4, '#a8764a'); H(46, 240, 64, '#d39c63'); H(49, 240, 64, '#5c3a22');
+      R(250, 40, 9, 6, '#b9653a'); H(40, 250, 9, '#d98a55'); H(45, 250, 9, '#7a3f24');
+      [[252, 37, '#6a9a58', 3, 3], [255, 35, '#7aa865', 3, 3], [258, 38, '#5f8a52', 2, 3], [254, 34, '#4f7a46', 2, 2]].forEach(p => R(p[0], p[1], p[3], p[4], p[2]));
+      [[251, 47], [252, 51], [252, 55], [253, 59]].forEach(p => R(p[0], p[1], 2, 2, '#4f7a46'));
+      [[253, 49], [253, 57]].forEach(p => R(p[0], p[1], 1, 2, '#7aa865'));
+      R(282, 41, 9, 5, '#d9a441'); H(41, 282, 9, '#f0c66a'); H(45, 282, 9, '#8a6a2c');
+      [[284, 38, '#5f8a52', 2, 3], [287, 36, '#7aa865', 3, 3], [286, 38, '#4f7a46', 2, 3]].forEach(p => R(p[0], p[1], p[3], p[4], p[2]));
+      [[283, 47], [284, 51], [283, 55], [285, 58]].forEach(p => R(p[0], p[1], 2, 2, '#4f7a46'));
+
+      /* ===== 뒤쪽 벽 선반 (x 146..234, y 30) ===== */
+      R(146, 30, 92, 3, '#a06d40'); H(30, 146, 92, '#d39c63'); H(32, 146, 92, '#5c3a22'); R(146, 33, 92, 1, 'rgba(0,0,0,.32)');
+      R(152, 33, 2, 5, '#5c3a22'); R(230, 33, 2, 5, '#5c3a22');
+      // 유리병 · 컵 · 작은 화분
+      R(152, 21, 8, 9, 'rgba(214,196,160,.78)'); V(152, 21, 9, '#8a6a44'); V(159, 21, 9, '#8a6a44'); H(21, 152, 8, '#e9dcc0'); R(154, 22, 5, 7, '#6b3f23'); [[155, 24], [157, 26]].forEach(p => R(p[0], p[1], 2, 1, '#9a6238')); R(154, 18, 5, 3, '#7a4d2c');
+      R(166, 22, 10, 8, '#5d7a52'); H(22, 166, 10, '#84a174'); H(29, 166, 10, '#3f5637'); R(168, 24, 6, 4, '#fff3dc'); R(167, 20, 8, 2, '#c99a4a');
+      R(182, 21, 4, 9, '#5d7a52'); V(182, 21, 9, '#84a174'); R(187, 22, 4, 8, '#a8402f'); R(192, 23, 4, 7, '#c9a26a'); R(183, 18, 2, 3, '#3f5637');
+      R(200, 24, 9, 6, '#b9653a'); H(24, 200, 9, '#d98a55'); H(29, 200, 9, '#7a3f24'); [[202, 20, '#6a9a58', 3, 4], [205, 18, '#7aa865', 3, 6], [208, 21, '#5f8a52', 2, 4]].forEach(p => R(p[0], p[1], p[3], p[4], p[2]));
+      R(214, 23, 9, 7, '#b5583e'); H(23, 214, 9, '#d97a5e'); H(29, 214, 9, '#7a3324'); R(216, 25, 5, 3, '#ffe9c4');
+      R(226, 21, 7, 9, 'rgba(200,220,196,.72)'); V(226, 21, 9, '#6f8a5a'); V(232, 21, 9, '#6f8a5a'); R(228, 23, 4, 6, '#5d7448');
+
+      /* ===== 뒤쪽 바 선반장 (x 22..128, y 16..58) — 모카 뒤 ===== */
+      R(22, 16, 106, 44, '#4a2c1c');
+      R(25, 19, 100, 37, '#38211a');
+      R(20, 13, 110, 3, '#8a5a33'); H(13, 20, 110, '#c08a54'); H(15, 20, 110, '#5c3a22');
+      R(25, 29, 100, 2, '#8a5a33'); H(29, 25, 100, '#b98052');
+      R(25, 41, 100, 2, '#8a5a33'); H(41, 25, 100, '#b98052');
+      R(25, 53, 100, 2, '#8a5a33'); H(53, 25, 100, '#b98052');
+      // 선반 위 1 (y 20..29)
+      R(28, 21, 8, 8, 'rgba(214,196,160,.8)'); V(28, 21, 8, '#8a6a44'); V(35, 21, 8, '#8a6a44'); H(21, 28, 8, '#e9dcc0'); R(30, 23, 4, 5, '#6b3f23'); R(30, 19, 4, 2, '#b98052');
+      R(40, 24, 8, 5, '#b9653a'); H(24, 40, 8, '#e89a63'); H(28, 40, 8, '#7a3f24'); R(41, 22, 6, 2, '#8a4a28'); R(39, 25, 2, 2, '#b9653a'); R(48, 25, 2, 2, '#b9653a');
+      V(52, 21, 8, '#5d7a52'); V(54, 20, 9, '#a8402f'); V(56, 22, 7, '#c9a26a'); V(58, 21, 8, '#6f8a5a');
+      R(63, 25, 8, 3, '#fff6e4'); H(25, 63, 8, '#ffffff'); H(27, 63, 8, '#cdbb9c'); R(64, 22, 6, 3, '#f7ebd4'); H(22, 64, 6, '#ffffff');
+      R(76, 25, 7, 4, '#b9653a'); H(25, 76, 7, '#d98a55'); [[78, 21, '#6a9a58', 3, 4], [79, 19, '#7aa865', 2, 6], [76, 22, '#5f8a52', 2, 3]].forEach(p => R(p[0], p[1], p[3], p[4], p[2]));
+      R(88, 20, 4, 9, '#5d7a52'); V(88, 20, 9, '#84a174'); R(89, 17, 2, 3, '#3f5637'); R(93, 23, 4, 6, '#d9c19a');
+      R(100, 22, 6, 7, '#a8402f'); H(22, 100, 6, '#cf6a55'); H(28, 100, 6, '#7a2a22'); R(102, 24, 2, 3, '#ffe9c4');
+      R(109, 24, 8, 5, '#b9653a'); H(24, 109, 8, '#d98a55'); [[111, 20, '#6a9a58', 3, 4], [114, 19, '#7aa865', 3, 5], [117, 22, '#5f8a52', 2, 3]].forEach(p => R(p[0], p[1], p[3], p[4], p[2]));
+      // 선반 위 2 (y 31..41)
+      R(28, 34, 7, 7, 'rgba(200,220,196,.72)'); V(28, 34, 7, '#6f8a5a'); V(34, 34, 7, '#6f8a5a'); R(30, 36, 3, 4, '#5d7448'); R(30, 32, 3, 2, '#c99a4a');
+      R(40, 36, 8, 5, '#5d7a52'); H(36, 40, 8, '#84a174'); H(40, 40, 8, '#3f5637');
+      R(52, 34, 8, 7, '#b5583e'); H(34, 52, 8, '#d97a5e'); H(40, 52, 8, '#7a3324'); R(54, 36, 4, 3, '#ffe9c4');
+      R(64, 37, 8, 4, '#fff6e4'); H(37, 64, 8, '#ffffff'); H(40, 64, 8, '#cdbb9c'); R(65, 34, 6, 3, '#f7ebd4');
+      R(76, 34, 6, 7, '#c9a26a'); H(34, 76, 6, '#e6c48e'); R(78, 36, 2, 4, '#8a6a48');
+      R(86, 35, 8, 6, '#6f8a5a'); H(35, 86, 8, '#8fa86a'); R(88, 37, 4, 3, '#fff3dc');
+      R(98, 34, 7, 7, '#d9a441'); H(34, 98, 7, '#f0c66a'); R(100, 36, 3, 3, '#8a6a2c');
+      R(108, 36, 9, 5, '#b9653a'); H(36, 108, 9, '#d98a55'); [[110, 32, '#6a9a58', 3, 4], [113, 31, '#7aa865', 2, 5], [116, 33, '#5f8a52', 2, 3]].forEach(p => R(p[0], p[1], p[3], p[4], p[2]));
+      R(120, 34, 5, 7, 'rgba(214,196,160,.78)'); V(120, 34, 7, '#8a6a44'); V(124, 34, 7, '#8a6a44'); R(121, 36, 3, 4, '#6b3f23');
+      // 선반 위 3 (y 43..53) — 모카 머리 양옆으로 보임
+      R(28, 45, 9, 8, '#c9a26a'); H(45, 28, 9, '#e6c48e'); H(52, 28, 9, '#8a6a48'); R(30, 47, 5, 3, '#8a5a33');
+      R(40, 46, 8, 7, '#b5583e'); H(46, 40, 8, '#d97a5e'); R(42, 48, 4, 3, '#ffe9c4');
+      R(50, 47, 7, 6, '#5d7a52'); H(47, 50, 7, '#84a174');
+      R(100, 44, 5, 9, '#8a5a33'); H(44, 100, 5, '#b98052'); R(108, 46, 8, 7, '#5d7a52'); H(46, 108, 8, '#84a174'); R(110, 48, 4, 3, '#fff3dc');
+      R(119, 45, 7, 8, '#d9c19a'); H(45, 119, 7, '#f0dcb8'); R(121, 47, 3, 4, '#a8562e');
+      // 선반장 위쪽 화분
+      R(34, 8, 9, 6, '#b9653a'); H(8, 34, 9, '#d98a55'); [[36, 5, '#6a9a58', 3, 4], [39, 3, '#7aa865', 3, 6], [42, 6, '#4f7a46', 2, 3], [37, 2, '#5f8a52', 2, 4]].forEach(p => R(p[0], p[1], p[3], p[4], p[2]));
+
+      /* ===== 펜던트 램프 4개 (줄 + 갓 + 전구) ===== */
+      const pendant = (cx, top) => {
+        V(cx, 7, top - 7, '#2a1a12');
+        // 어두운 테두리 + 호박빛 갓 (선반 앞에서도 또렷하게 램프로 보이도록)
+        R(cx - 3, top - 1, 7, 1, '#2a1a12');
+        R(cx - 3, top, 7, 1, '#f6cf6a'); R(cx - 5, top + 1, 11, 1, '#f2c84b'); R(cx - 7, top + 2, 15, 1, '#e8a93f');
+        R(cx - 9, top + 3, 19, 1, '#c9793f'); R(cx - 11, top + 4, 23, 1, '#2a1a12'); R(cx - 10, top + 4, 21, 1, '#a8542e'); R(cx - 9, top + 5, 19, 1, '#f6cf7a');
+        R(cx - 7, top + 2, 3, 1, 'rgba(255,244,210,.75)');
+        R(cx - 1, top + 6, 3, 2, '#fff0b8'); R(cx, top + 8, 1, 2, '#ffd27a');
+      };
+      pendant(52, 26); pendant(116, 22); pendant(206, 26); pendant(268, 22);
+
+      /* ===== 벽등 (창문 아래 오른쪽 벽) ===== */
+      R(279, 56, 8, 2, '#5c3a22'); R(281, 58, 4, 5, '#b9653a'); H(58, 281, 4, '#e89a63'); R(282, 63, 2, 2, '#ffe6a6');
+
+      /* ===== 플로어 램프 (오른쪽, x 300..318) ===== */
+      ellipse(309, 103, 10, 2.5, 'rgba(10,5,2,.4)');
+      R(300, 100, 18, 4, '#2f2a28'); H(100, 300, 18, '#5e5551'); H(103, 300, 18, '#1c1817');
+      V(308, 54, 47, '#3a3330'); V(309, 54, 47, '#5e5551'); V(310, 54, 47, '#241f1e');
+      R(303, 46, 12, 2, '#d9a441'); R(301, 48, 16, 2, '#e6b95c'); R(299, 50, 20, 5, '#c99a3f'); H(50, 299, 20, '#e6b95c'); H(54, 299, 20, '#8a6a2c'); H(55, 303, 12, 'rgba(255, 230, 170, .55)');
+
+      /* ===== 행잉 플랜트 (천장에 매달린 화분 + 늘어진 덩굴) ===== */
+      const hanging = (cx, potY, len) => {
+        V(cx, 7, potY - 7, '#3a2a20');
+        R(cx - 4, potY, 9, 6, '#b9653a'); H(potY, cx - 4, 9, '#d98a55'); H(potY + 5, cx - 4, 9, '#7a3f24');
+        [[cx - 3, potY - 2, '#6a9a58', 3, 3], [cx, potY - 4, '#7aa865', 3, 4], [cx + 2, potY - 1, '#5f8a52', 2, 3], [cx - 5, potY - 1, '#4f7a46', 2, 3]].forEach(p => R(p[0], p[1], p[3], p[4], p[2]));
+        for (let i = 0; i < len; i += 4) {
+          const side = (i / 4) % 2 ? 1 : -1;
+          const vx = cx + side * (5 + (i % 3));
+          R(vx, potY + 5 + i, 2, 3, (i % 8) ? '#4f7a46' : '#6a9a58');
+          if (i % 8 === 0) R(vx + (side > 0 ? -2 : 2), potY + 7 + i, 2, 2, '#7aa865');
+        }
+      };
+      hanging(146, 20, 22); hanging(186, 17, 18); hanging(222, 23, 24);
+
+      /* ===== 화롯불/난로 (x 144..190, y 60..104) ===== */
+      // 굴뚝 파이프
+      R(163, 8, 6, 54, '#3a3330'); V(163, 8, 54, '#5e5551'); V(168, 8, 54, '#241f1e');
+      R(161, 20, 10, 2, '#2a2422'); H(20, 161, 10, '#5e5551'); R(161, 38, 10, 2, '#2a2422'); H(38, 161, 10, '#5e5551');
+      // 상판
+      R(144, 60, 46, 4, '#4a4240'); H(60, 144, 46, '#6e6663'); H(63, 144, 46, '#2a2422');
+      // 몸통
+      R(147, 64, 40, 34, '#3a3330'); V(147, 64, 34, '#565049'); V(186, 64, 34, '#241f1e'); H(64, 147, 40, '#565049');
+      // 불구멍 테두리 (황동)
+      R(151, 72, 32, 24, '#2a2422'); H(72, 151, 32, '#c99a4a'); H(95, 151, 32, '#c99a4a'); V(151, 72, 24, '#c99a4a'); V(182, 72, 24, '#c99a4a');
+      R(153, 74, 28, 20, '#1a0f0b');
+      // 받침 · 다리
+      R(150, 97, 4, 3, '#2a2422'); R(180, 97, 4, 3, '#2a2422');
+      R(142, 100, 50, 3, '#3a2a20'); H(100, 142, 50, '#5a4030');
+      if (burning) {
+        // 불타는 난로 위: 구리 주전자 + 컵
+        R(157, 52, 14, 8, '#b9653a'); H(52, 157, 14, '#e89a63'); H(59, 157, 14, '#7a3f24'); V(170, 53, 6, '#8a4a28');
+        R(159, 50, 10, 2, '#8a4a28'); H(50, 160, 8, '#e89a63'); R(163, 48, 2, 2, '#e9c05c');
+        R(154, 54, 3, 2, '#b9653a'); V(153, 53, 2, '#e89a63'); H(54, 155, 2, '#e89a63');
+        R(172, 54, 5, 3, '#fff6e4'); H(54, 172, 5, '#ffffff'); H(56, 172, 5, '#cdbb9c');
+        // 장작 더미 옆에 정돈해서 쌓아 두기
+        R(190, 95, 14, 4, '#5c3a20'); H(95, 190, 14, '#8a5a33'); R(191, 91, 13, 4, '#6a4526'); H(91, 191, 13, '#9a6a3c'); R(192, 87, 11, 4, '#5c3a20'); H(87, 192, 11, '#8a5a33');
+        R(190, 95, 2, 4, '#c9a26a'); R(191, 91, 2, 4, '#c9a26a'); R(192, 87, 2, 4, '#c9a26a');
+      } else {
+        // 불 꺼진 빈티지 난로: 유리문 + 촛불(안 켠 양초) + 화분 + 정돈된 장작
+        R(153, 74, 28, 20, '#2c2521'); R(155, 76, 24, 16, '#1f1a17');
+        R(157, 78, 3, 8, 'rgba(255,255,255,.10)'); R(158, 79, 1, 6, 'rgba(255,255,255,.16)');
+        R(178, 84, 2, 4, '#c99a4a');
+        // 난로 위: 작은 화분 + 양초 두 자루
+        R(154, 54, 9, 6, '#b9653a'); H(54, 154, 9, '#d98a55'); H(59, 154, 9, '#7a3f24');
+        [[156, 50, '#6a9a58', 3, 4], [159, 48, '#7aa865', 3, 6], [162, 51, '#5f8a52', 2, 3]].forEach(p => R(p[0], p[1], p[3], p[4], p[2]));
+        R(168, 54, 3, 6, '#f1e4c8'); H(54, 168, 3, '#fff8e8'); H(59, 168, 3, '#c8b38c'); V(169, 52, 2, '#3a2418');
+        R(173, 56, 3, 4, '#e8d2a8'); H(56, 173, 3, '#fff5dc'); V(174, 54, 2, '#3a2418');
+        // 정돈된 장작 (옆에 나란히)
+        R(190, 96, 16, 4, '#6a4526'); H(96, 190, 16, '#9a6a3c'); R(192, 92, 15, 4, '#5c3a20'); H(92, 192, 15, '#8a5a33'); R(193, 88, 13, 4, '#6a4526'); H(88, 193, 13, '#9a6a3c');
+        R(190, 96, 2, 4, '#c9a26a'); R(192, 92, 2, 4, '#c9a26a'); R(193, 88, 2, 4, '#c9a26a');
+      }
+
+      /* ===== 식물: 바닥 몬스테라 (오른쪽 아래) ===== */
+      R(296, 162, 22, 18, '#b9653a'); H(162, 296, 22, '#d98a55'); H(179, 296, 22, '#7a3f24'); V(316, 163, 17, '#8a4a28'); H(168, 296, 22, '#c98a55');
+      // 큰 몬스테라 잎 (갈라진 잎)
+      const leaf = (x, y, w, h, col) => { R(x, y, w, h, col); R(x + w, y + 2, 2, h - 4, col); R(x - 2, y + 2, 2, h - 4, col); };
+      V(305, 144, 18, '#3f5637'); V(311, 140, 22, '#4f7a46');
+      [[294, 134, 12, 10, '#4f7a46'], [306, 128, 13, 12, '#5f8a52'], [300, 140, 14, 10, '#6a9a58'], [310, 144, 10, 9, '#4f7a46'], [290, 146, 10, 9, '#5f8a52'], [312, 164, 8, 8, '#3f5637'], [288, 166, 8, 7, '#4f7a46']].forEach(p => leaf(p[0], p[1], p[2], p[3], p[4]));
+      [[298, 137], [309, 132], [304, 144], [314, 148], [293, 150]].forEach(p => R(p[0], p[1], 1, 4, '#2f4430'));
+
+      /* ===== 식물: 왼쪽 아래 중형 화분 ===== */
+      R(2, 164, 14, 15, '#b9653a'); H(164, 2, 14, '#d98a55'); H(178, 2, 14, '#7a3f24'); V(14, 165, 14, '#8a4a28');
+      V(8, 150, 15, '#3f5637'); V(11, 148, 17, '#4f7a46');
+      [[0, 144, 9, 8, '#4f7a46'], [8, 140, 10, 9, '#5f8a52'], [5, 150, 10, 8, '#6a9a58'], [12, 152, 7, 7, '#3f5637'], [2, 154, 7, 7, '#5f8a52']].forEach(p => leaf(p[0], p[1], p[2], p[3], p[4]));
+
+      /* ===== 큰 쇼파 A (4인 · 뒤쪽, x 162..270, y 104..137) ===== */
+      const sofaCols = ['#5f7d5d', '#86a480', '#3f5743', '#769873', '#98b794'];
+      const drawSofa = (x, y, w, n) => {
+        const base = sofaCols[0], hi = sofaCols[1], sh = sofaCols[2], cush = sofaCols[3], cushHi = sofaCols[4];
+        ellipse(x + w / 2, y + 31, w / 2 + 2, 4, 'rgba(10,5,2,.32)');
+        // 등받이
+        R(x + 4, y, w - 8, 10, base); H(y, x + 8, w - 16, hi); H(y + 9, x + 4, w - 8, sh);
+        for (let bx = x + 18; bx < x + w - 12; bx += 15) { R(bx, y + 4, 2, 2, sh); }
+        // 팔걸이
+        R(x, y + 4, 8, 22, base); H(y + 4, x + 1, 6, hi); V(x, y + 4, 22, sh); H(y + 25, x, 8, sh);
+        R(x + w - 8, y + 4, 8, 22, base); H(y + 4, x + w - 7, 6, hi); V(x + w - 1, y + 4, 22, sh); H(y + 25, x + w - 8, 8, sh);
+        // 좌석 쿠션
+        const cw = (w - 16) / n;
+        for (let i = 0; i < n; i++) {
+          const cx = Math.floor(x + 8 + i * cw);
+          const cwi = Math.floor(cw) - 1;
+          R(cx, y + 10, cwi, 12, cush); H(y + 10, cx, cwi, cushHi); H(y + 11, cx + 1, cwi - 2, cushHi); H(y + 21, cx, cwi, sh); V(cx, y + 10, 12, cushHi); V(cx + cwi - 1, y + 10, 12, sh);
+          R(cx + Math.floor(cwi / 2) - 1, y + 15, 2, 2, sh);
+        }
+        // 앞판 · 다리
+        R(x + 6, y + 22, w - 12, 7, base); H(y + 22, x + 8, w - 16, hi); H(y + 28, x + 6, w - 12, sh);
+        R(x + 10, y + 29, 3, 4, '#4a2d1a'); R(x + w - 13, y + 29, 3, 4, '#4a2d1a');
+      };
+      drawSofa(162, 104, 108, 4);
+      // 쿠션 (버터 옐로 · 테라코타)
+      R(168, 106, 9, 9, '#d9a441'); H(106, 169, 7, '#f0c66a'); V(176, 107, 8, '#a67627'); H(114, 169, 7, '#a67627');
+      R(248, 106, 9, 9, '#b5583e'); H(106, 249, 7, '#d97a5e'); V(256, 107, 8, '#7a3324'); H(114, 249, 7, '#7a3324');
+
+      /* ===== 낮은 원목 테이블 (x 188..246, y 132..149) ===== */
+      ellipse(217, 149, 34, 4, 'rgba(10,5,2,.35)');
+      R(194, 140, 3, 9, '#4a2d1a'); V(194, 140, 9, '#6a4226'); R(238, 140, 3, 9, '#4a2d1a');
+      R(188, 132, 58, 8, '#b98052'); H(132, 188, 58, '#dcab76'); H(133, 190, 54, '#c8935a'); H(138, 189, 56, '#8a5a33'); H(139, 190, 54, 'rgba(40,24,14,.4)');
+      // 테이블 위: 책 두 권 · 컵 · 캔들
+      R(197, 128, 15, 2, '#5d7a52'); H(128, 197, 15, '#84a174'); R(199, 126, 12, 2, '#b5583e'); H(126, 199, 12, '#d97a5e');
+      R(216, 127, 6, 5, '#fff6e4'); H(127, 216, 6, '#ffffff'); H(131, 216, 6, '#cdbb9c'); R(222, 129, 2, 1, '#fff6e4'); R(222, 130, 2, 1, '#cdbb9c');
+      R(228, 124, 6, 8, '#d9a441'); H(124, 228, 6, '#f0c66a'); H(131, 228, 6, '#8a6a2c'); R(230, 125, 2, 5, '#fff3c4');
+
+      /* ===== 큰 쇼파 B (4인 · 앞쪽, x 174..290, y 148..180) ===== */
+      drawSofa(174, 148, 116, 4);
+
+      /* ===== 1인 쇼파 (암체어) 4개 ===== */
+      const armCols = ['#c7943c', '#e6b95c', '#96702a', '#d9a441', '#f0c66a'];
+      const drawArmchair = (x, y) => {
+        const base = armCols[0], hi = armCols[1], sh = armCols[2], cush = armCols[3];
+        ellipse(x + 13, y + 23, 15, 3, 'rgba(10,5,2,.32)');
+        R(x + 3, y, 20, 8, base); H(y, x + 5, 16, hi); H(y + 7, x + 3, 20, sh);
+        R(x, y + 4, 4, 15, base); H(y + 4, x, 4, hi); V(x, y + 4, 15, sh);
+        R(x + 22, y + 4, 4, 15, base); H(y + 4, x + 22, 4, hi); V(x + 25, y + 4, 15, sh);
+        R(x + 4, y + 8, 18, 10, cush); H(y + 8, x + 4, 18, hi); H(y + 17, x + 4, 18, sh); V(x + 4, y + 8, 10, hi); V(x + 21, y + 8, 10, sh);
+        R(x + 13, y + 12, 2, 2, sh);
+        R(x + 4, y + 18, 18, 4, base); H(y + 18, x + 5, 16, hi); H(y + 21, x + 4, 18, sh);
+        R(x + 6, y + 22, 2, 3, '#4a2d1a'); R(x + 18, y + 22, 2, 3, '#4a2d1a');
+      };
+      drawArmchair(132, 126); drawArmchair(294, 112); drawArmchair(40, 112); drawArmchair(110, 150);
+      // 암체어 위 작은 쿠션
+      R(296, 114, 7, 6, '#f1e4c8'); H(114, 296, 7, '#fff8e8'); H(119, 296, 7, '#c8b38c');
+      R(43, 114, 7, 6, '#b5583e'); H(114, 43, 7, '#d97a5e'); H(119, 43, 7, '#7a3324');
+
+      /* ===== 카페 의자 · 라운드 테이블 2세트 (2석 × 2 = 4석) ===== */
+      const drawChair = (cx, seatY) => {
+        ellipse(cx, seatY + 9, 8, 2, 'rgba(10,5,2,.3)');
+        R(cx - 7, seatY - 13, 14, 11, '#8a5a33'); H(seatY - 13, cx - 6, 12, '#b98052'); V(cx - 7, seatY - 13, 11, '#5c3a20'); V(cx + 6, seatY - 13, 11, '#5c3a20');
+        V(cx - 2, seatY - 10, 7, '#6a4226'); V(cx + 1, seatY - 10, 7, '#6a4226');
+        R(cx - 8, seatY - 2, 16, 3, '#a06a3d'); H(seatY - 2, cx - 8, 16, '#c8935a'); H(seatY, cx - 8, 16, '#5c3a20');
+        R(cx - 7, seatY + 1, 2, 8, '#4a2d1a'); R(cx + 5, seatY + 1, 2, 8, '#4a2d1a'); H(seatY + 5, cx - 5, 11, '#4a2d1a');
+      };
+      const drawRoundTable = (cx, cy, rx) => {
+        ellipse(cx, cy + 13, rx * 0.6, 2.2, 'rgba(10,5,2,.32)');
+        R(cx - 2, cy + 2, 4, 9, '#4a2d1a'); V(cx - 2, cy + 2, 9, '#6a4226');
+        ellipse(cx, cy + 11, rx * 0.5, 1.8, '#3a2418');
+        ellipse(cx, cy, rx, 5, '#8a5a33');
+        ellipse(cx, cy - 1, rx - 1, 4, '#b98052');
+        ellipse(cx, cy - 2, rx - 4, 2.4, '#d9a469');
+      };
+      drawChair(68, 140); drawChair(100, 140);
+      drawRoundTable(84, 146, 15);
+      R(80, 139, 6, 4, '#fff6e4'); H(139, 80, 6, '#ffffff'); H(142, 80, 6, '#cdbb9c'); R(86, 140, 2, 1, '#fff6e4');
+      R(90, 141, 6, 2, '#5d7a52'); H(141, 90, 6, '#84a174');
+      drawChair(46, 160); drawChair(72, 160);
+      drawRoundTable(58, 168, 13);
+      R(55, 161, 6, 4, '#fff6e4'); H(161, 55, 6, '#ffffff'); H(164, 55, 6, '#cdbb9c');
+      R(61, 162, 5, 2, '#c9a26a');
+
+      /* ===== 바 스툴 4개 (x 30 · 58 · 86 · 114 — 카운터 앞) ===== */
+      const drawStool = (cx) => {
+        ellipse(cx, 121, 11, 3, 'rgba(10,5,2,.4)');
+        R(cx - 2, 106, 4, 14, '#3a3330'); V(cx - 2, 106, 14, '#5e5551'); V(cx + 1, 106, 14, '#241f1e');
+        R(cx - 8, 112, 16, 1, '#4a4240'); R(cx - 8, 113, 16, 1, '#241f1e');
+        R(cx - 8, 119, 16, 3, '#2f2a28'); H(119, cx - 8, 16, '#5e5551'); H(121, cx - 8, 16, '#1c1817');
+        ellipse(cx, 103, 11, 3, '#e7b174');
+        R(cx - 11, 103, 22, 4, '#c07f48'); H(103, cx - 11, 22, '#d99a5c'); H(106, cx - 11, 22, '#8a5a33');
+        R(cx - 9, 104, 2, 1, '#fff0c8');
+      };
+      drawStool(30); drawStool(58); drawStool(86); drawStool(114);
+
+      /* ===== 라운지 뒤쪽 어둠·비네트 ===== */
+      const vg = c.createLinearGradient(0, 0, 0, 180);
+      vg.addColorStop(0, 'rgba(10,5,2,.16)'); vg.addColorStop(.28, 'rgba(10,5,2,0)'); vg.addColorStop(.8, 'rgba(10,5,2,0)'); vg.addColorStop(1, 'rgba(10,5,2,.26)');
+      c.fillStyle = vg; c.fillRect(0, 0, 320, 180);
+
+      /* ===== 카운터 앞 레이어 (모카 몸통 앞을 가리는 상판 · 앞판 · 위 소품) ===== */
+      const counter = document.createElement('canvas'); counter.width = B1_W * B1_S; counter.height = B1_H * B1_S;
+      const k = counter.getContext('2d'); k.imageSmoothingEnabled = false; k.setTransform(B1_S, 0, 0, B1_S, 0, 0);
+      const KR = (x, y, w, h, col) => { k.fillStyle = col; k.fillRect(x, y, w, h); };
+      const KH = (y, x, w, col) => KR(x, y, w, 1, col);
+      const KV = (x, y, h, col) => KR(x, y, 1, h, col);
+      // 카운터 상판 (y 64..71) — 모카 몸통 아래를 가림
+      KR(10, 64, 126, 7, '#a06a3d'); KH(64, 10, 126, '#d9a469'); KH(65, 12, 122, '#c8935a'); KH(70, 10, 126, '#8a5a33');
+      // 카운터 앞판 (y 71..96)
+      KR(10, 71, 126, 25, '#6f4529'); KH(71, 10, 126, 'rgba(20,10,5,.38)');
+      for (let px = 10; px < 136; px += 14) { KV(px + 13, 72, 23, '#553420'); KV(px, 72, 23, 'rgba(150,100,62,.45)'); }
+      KH(93, 10, 126, '#4d3020'); KH(94, 10, 126, '#2e1c12');
+      // 황동 발받침 바
+      KH(85, 12, 122, '#e9c05c'); KH(86, 12, 122, '#8a6a2c'); [20, 52, 84, 116].forEach(bx => { KR(bx, 82, 2, 4, '#b9903f'); KH(82, bx, 2, '#f3d17a'); });
+      // 바닥 그림자
+      KR(8, 96, 130, 3, 'rgba(10,5,2,.35)');
+      // 카운터 위: 케이크 돔 (왼쪽)
+      KR(22, 61, 28, 3, '#efe8d8'); KH(61, 22, 28, '#ffffff'); KH(63, 22, 28, '#a99a7c');
+      KR(32, 54, 10, 7, '#8a5634'); KH(54, 32, 10, '#b97a4c'); KH(56, 32, 10, '#fff3dc'); KH(58, 32, 10, '#fff3dc'); KR(34, 51, 4, 3, '#c9584a');
+      for (let y = 44; y <= 61; y++) { const dy = (y - 53) / 9.5, half = Math.sqrt(Math.max(0, 1 - dy * dy)) * 14; if (y < 54) { k.fillStyle = 'rgba(205,232,238,.16)'; k.fillRect(Math.round(37 - half), y, Math.round(half * 2), 1); } }
+      for (let a = 180; a <= 360; a += 8) { const rad = a * Math.PI / 180; k.fillStyle = '#dceef0'; k.fillRect(Math.round(37 + Math.cos(rad) * 14), Math.round(54 + Math.sin(rad) * 9.5), 1, 1); }
+      KR(23, 54, 1, 8, '#bfe0e4'); KR(50, 54, 1, 8, '#bfe0e4'); KR(36, 42, 2, 3, '#e9e2d2');
+      // 카운터 위: 작은 화분 (왼쪽 끝)
+      KR(12, 57, 9, 7, '#b9653a'); KH(57, 12, 9, '#d98a55'); KH(63, 12, 9, '#7a3f24'); [[14, 53, '#6a9a58', 3, 4], [17, 51, '#7aa865', 3, 5], [20, 54, '#5f8a52', 2, 3]].forEach(p => KR(p[0], p[1], p[3], p[4], p[2]));
+      // 컵 포개기 (Moka 오른쪽)
+      KR(89, 59, 9, 3, '#fff6e4'); KH(59, 89, 9, '#ffffff'); KH(61, 89, 9, '#cdbb9c');
+      KR(89, 56, 9, 3, '#f7ebd4'); KH(56, 89, 9, '#ffffff'); KH(58, 89, 9, '#cdbb9c');
+      // 에스프레소 머신 (오른쪽 끝, x 100..134)
+      KR(104, 50, 28, 14, '#e7d9bc'); KH(50, 104, 28, '#f7ecd2'); KH(52, 104, 28, '#d4c19e');
+      KR(104, 48, 28, 3, '#b9b0a0'); KH(48, 104, 28, '#efe8d8'); KH(51, 104, 28, '#8d8678');
+      KR(104, 50, 1, 14, '#a8a091'); KR(131, 50, 1, 14, '#8b8374');
+      KR(110, 55, 8, 7, '#9c9484'); KH(55, 110, 8, '#d5cec0'); KV(110, 55, 7, '#777163'); KV(117, 55, 7, '#777163'); KR(112, 62, 2, 2, '#5c3a20'); KR(115, 62, 2, 2, '#5c3a20');
+      KR(118, 54, 3, 3, '#c99a4a'); KR(126, 52, 2, 10, '#c9c4b6'); KV(126, 52, 10, '#e9e4d8');
+      KR(106, 58, 5, 4, '#f7ecd4'); KR(106, 61, 5, 1, '#c99a4a'); KR(122, 48, 3, 2, '#e8a33a');
+      KR(102, 44, 26, 4, '#e9c05c'); KH(44, 102, 26, '#fff0b0'); [[106, 40, 7], [116, 40, 7]].forEach(cp => { KR(cp[0], cp[1], cp[2], 4, '#fff6e4'); KH(cp[1], cp[0], cp[2], '#ffffff'); KH(cp[1] + 3, cp[0], cp[2], '#cdbb9c'); });
+
+      return { burning: !!burning, back: back, counter: counter };
+    }
+
+    /* 56×40 격자 → 논리 좌표에 축소(또는 확대)해 그립니다 */
+    let b1SpriteCv = null;
+    function b1DrawGridScaled(ctx, grid, dw, dh, lx, ly) {
+      if (!b1SpriteCv) { b1SpriteCv = document.createElement('canvas'); b1SpriteCv.width = 56; b1SpriteCv.height = 40; }
+      b1GRender(grid, b1SpriteCv);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(b1SpriteCv, lx, ly, dw, dh);
+    }
+
+    /* 난로 불꽃 (불구멍 안 + 은은한 주황빛 번짐) — 겨울/추위일 때만 */
+    const B1_STOVE_BOX = { x: 153, y: 74, w: 28, h: 20 };
+    function b1DrawStoveFire(ctx, t) {
+      const b = B1_STOVE_BOX;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip();
+      ctx.fillStyle = 'rgba(120, 32, 8, .55)'; ctx.fillRect(b.x, b.y + b.h - 5, b.w, 5);
+      ctx.fillStyle = '#2a1610'; ctx.fillRect(b.x, b.y + b.h - 2, b.w, 2);
+      const tongues = [[158, 11, 5, 0.0], [164, 15, 6, 1.3], [170, 13, 5, 2.4], [176, 9, 4, 3.1], [167, 9, 4, 4.0]];
+      tongues.forEach((f, i) => {
+        const cx = f[0] + Math.sin(t * 3.1 + f[3]) * 1.2;
+        const hgt = Math.min(19, f[1] + Math.sin(t * 6.3 + f[3] * 1.7) * 1.6 + Math.sin(t * 9.7 + i) * 0.8);
+        for (let dy = 0; dy < hgt; dy++) {
+          const yy = b.y + b.h - 3 - dy;
+          if (yy < b.y) break;
+          const kk = dy / hgt;
+          const wd = Math.max(1, Math.round(f[2] * (1 - kk * 0.85) * (0.78 + 0.22 * Math.sin(t * 8 + i + dy * 0.6))));
+          ctx.fillStyle = kk < 0.26 ? '#ff7a1a' : (kk < 0.52 ? '#ffb347' : (kk < 0.8 ? '#ffe07a' : '#fff6c8'));
+          ctx.fillRect(Math.round(cx - wd / 2), yy, wd, 1);
+        }
+      });
+      for (let i = 0; i < 5; i++) {
+        const ph = (t * 0.55 + i * 0.21) % 1;
+        const sx = b.x + 4 + ((i * 7) % (b.w - 8)) + Math.sin(t * 2 + i) * 1.2;
+        const sy = b.y + b.h - 4 - ph * (b.h + 10);
+        ctx.fillStyle = `rgba(255, 200, 110, ${(1 - ph) * 0.85})`;
+        ctx.fillRect(Math.round(sx), Math.round(sy), 1, 1);
+      }
+      ctx.restore();
+      const fl = 0.20 + 0.045 * Math.sin(t * 5.1) + 0.02 * Math.sin(t * 12.7);
+      const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+      const g = ctx.createRadialGradient(cx, cy, 3, cx, cy, 46);
+      g.addColorStop(0, `rgba(255, 168, 84, ${fl})`); g.addColorStop(0.5, `rgba(255, 140, 60, ${fl * 0.42})`); g.addColorStop(1, 'rgba(255, 120, 40, 0)');
+      ctx.fillStyle = g; ctx.fillRect(cx - 48, cy - 48, 96, 96);
+    }
+
+    /* 라운지 은은한 조명 빛 번짐 (펜던트 · 플로어 램프 · 벽등) */
+    function b1DrawLoungeLamps(ctx, t) {
+      const lights = [
+        { x: 52, y: 32, r: 40, a: .20, ph: 0.0 }, { x: 116, y: 29, r: 34, a: .17, ph: 1.7 },
+        { x: 206, y: 34, r: 40, a: .18, ph: 3.1 }, { x: 268, y: 29, r: 36, a: .16, ph: 4.4 },
+        { x: 309, y: 54, r: 40, a: .19, ph: 2.2 }, { x: 283, y: 62, r: 24, a: .16, ph: 5.0 }
+      ];
+      lights.forEach((l, i) => {
+        const fl = l.a + 0.035 * Math.sin(t * 4.2 + l.ph) + 0.015 * Math.sin(t * 10.3 + i);
+        const g = ctx.createRadialGradient(l.x, l.y, 1, l.x, l.y, l.r);
+        g.addColorStop(0, `rgba(255, 206, 122, ${fl})`);
+        g.addColorStop(0.5, `rgba(255, 180, 96, ${fl * 0.45})`);
+        g.addColorStop(1, 'rgba(255, 170, 90, 0)');
+        ctx.fillStyle = g; ctx.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
+      });
+    }
+
+    /* 라운지 프레임 (매 프레임) */
+    function b1DrawLoungeFrame(now, t, dt) {
+      const cv = b1El('b1-lounge-canvas'); if (!cv) return;
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#2b1a12'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(B1_S, 0, 0, B1_S, 0, 0); ctx.imageSmoothingEnabled = false;
+      const L = b1c.loungeLayer;
+      if (L) {
+        if (L.back) ctx.drawImage(L.back, 0, 0, B1_W, B1_H);
+        b1DrawWindowScene(ctx, t);                       // 창밖 하늘·비·눈·행인 (B1_GLASS = 라운지 창문)
+        if (b1c.stoveBurning) b1DrawStoveFire(ctx, t);   // 타닥타닥 일렁이는 불꽃 + 주황빛 번짐
+        b1DrawLoungeLamps(ctx, t);                       // 은은하고 따뜻한 조명 빛 번짐
+        // 모카 — 바 안쪽 멀리 (28×20 논리px)
+        const eye = now < b1c.blinkUntil ? 'blink' : 'open';
+        b1DrawGridScaled(ctx, b1BaristaGrid('idle', { t: t, eye: eye }), 28, 20, 57, 47);
+        if (L.counter) ctx.drawImage(L.counter, 0, 0, B1_W, B1_H);   // 카운터 앞판·소품이 모카 몸통을 가림
+      }
+      b1DrawDust(ctx, t);
+      const vg = ctx.createLinearGradient(0, 0, 0, 180);
+      vg.addColorStop(0, 'rgba(10,5,2,.14)'); vg.addColorStop(.3, 'rgba(10,5,2,0)'); vg.addColorStop(.8, 'rgba(10,5,2,0)'); vg.addColorStop(1, 'rgba(10,5,2,.26)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, 320, 180);
+    }
+
+    /* ---------- 1:1 대면 클로즈업 배경 (320×180) = ---------- */
+    function b1BuildCloseupBackground() {
+      const cv = document.createElement('canvas'); cv.width = B1_W * B1_S; cv.height = B1_H * B1_S;
+      const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.setTransform(B1_S, 0, 0, B1_S, 0, 0);
+      const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+      const H = (y, x, w, col) => R(x, y, w, 1, col);
+      const V = (x, y, h, col) => R(x, y, 1, h, col);
+      const circ = (cx, cy, r, col) => {
+        c.fillStyle = col;
+        for (let y = Math.ceil(cy - r); y <= Math.floor(cy + r); y++) for (let x = Math.ceil(cx - r); x <= Math.floor(cx + r); x++)
+          if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r) c.fillRect(x, y, 1, 1);
+      };
+      let sd = 7731;
+      const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+
+      /* 벽: 따뜻한 세로 나무 판 (y 8..131) */
+      R(0, 0, 320, 131, '#3a2318');
+      for (let px = 0, i = 0; px < 320; px += 16, i++) {
+        R(px, 8, 16, 123, (i % 2) ? '#5a3826' : '#5f3b28');
+        V(px + 15, 8, 123, '#40281b'); V(px, 8, 123, 'rgba(150,100,64,.35)');
+        for (let g = 0; g < 4; g++) { const gx = px + 2 + Math.floor(rnd() * 9), gy = 14 + Math.floor(rnd() * 104), gw = 2 + Math.floor(rnd() * 4); H(gy, gx, gw, rnd() < .5 ? 'rgba(40,24,14,.25)' : 'rgba(190,132,84,.16)'); }
+      }
+      /* 천장 들보 */
+      R(0, 0, 320, 8, '#2a1711'); H(0, 0, 320, '#4f3022'); H(6, 0, 320, '#1d100b'); H(7, 0, 320, 'rgba(0,0,0,.35)');
+      [24, 96, 168, 240].forEach(bx => { R(bx, 0, 9, 8, '#3c2419'); H(1, bx, 9, '#5e3a27'); });
+      /* 아웃포커스 보케 불빛 */
+      [[30, 28, 15, 'rgba(255,196,110,.11)'], [66, 16, 10, 'rgba(255,210,130,.13)'], [124, 22, 8, 'rgba(255,186,100,.09)'],
+       [262, 22, 13, 'rgba(255,206,124,.11)'], [298, 34, 17, 'rgba(255,190,104,.12)'], [16, 70, 11, 'rgba(255,180,96,.08)'],
+       [306, 82, 9, 'rgba(255,200,116,.09)'], [150, 12, 7, 'rgba(255,210,140,.08)'], [206, 18, 9, 'rgba(255,196,120,.08)']].forEach(b => circ(b[0], b[1], b[2], b[3]));
+
+      /* 왼쪽 펜던트 램프 (x 40) */
+      const cpLamp = (cx, top) => {
+        V(cx, 8, top - 8, '#2a1a12');
+        R(cx - 3, top - 1, 7, 1, '#2a1a12'); R(cx - 3, top, 7, 1, '#f6cf6a'); R(cx - 5, top + 1, 11, 1, '#f2c84b'); R(cx - 7, top + 2, 15, 1, '#e8a93f');
+        R(cx - 9, top + 3, 19, 1, '#c9793f'); R(cx - 11, top + 4, 23, 1, '#2a1a12'); R(cx - 10, top + 4, 21, 1, '#a8542e'); R(cx - 9, top + 5, 19, 1, '#f6cf7a');
+        R(cx - 7, top + 2, 3, 1, 'rgba(255,244,210,.75)'); R(cx - 1, top + 6, 3, 2, '#fff0b8'); R(cx, top + 8, 1, 2, '#ffd27a');
+      };
+      cpLamp(40, 22); cpLamp(280, 22);
+
+      /* 왼쪽 벽 선반 (x 6..92, y 52) */
+      R(6, 52, 86, 3, '#a06d40'); H(52, 6, 86, '#d39c63'); H(54, 6, 86, '#5c3a22'); R(6, 55, 86, 1, 'rgba(0,0,0,.32)');
+      R(14, 55, 2, 5, '#5c3a22'); R(82, 55, 2, 5, '#5c3a22');
+      R(12, 43, 9, 9, 'rgba(214,196,160,.78)'); V(12, 43, 9, '#8a6a44'); V(20, 43, 9, '#8a6a44'); R(14, 45, 5, 6, '#6b3f23'); R(14, 40, 5, 3, '#7a4d2c');
+      R(26, 44, 10, 8, '#5d7a52'); H(44, 26, 10, '#84a174'); R(28, 46, 6, 4, '#fff3dc'); R(27, 42, 8, 2, '#c99a4a');
+      R(42, 46, 9, 6, '#fff6e4'); H(46, 42, 9, '#ffffff'); H(51, 42, 9, '#cdbb9c'); R(43, 43, 7, 3, '#f7ebd4'); H(43, 43, 7, '#ffffff');
+      R(56, 43, 8, 9, '#b9653a'); H(43, 56, 8, '#e89a63'); H(51, 56, 8, '#7a3f24'); R(57, 41, 6, 2, '#8a4a28'); R(55, 45, 3, 2, '#b9653a'); R(64, 44, 3, 1, '#b9653a'); V(66, 45, 4, '#b9653a');
+      R(72, 44, 8, 8, '#b5583e'); H(44, 72, 8, '#d97a5e'); R(74, 46, 4, 4, '#ffe9c4');
+      R(84, 42, 7, 10, 'rgba(200,220,196,.72)'); V(84, 42, 10, '#6f8a5a'); V(90, 42, 10, '#6f8a5a'); R(86, 44, 4, 7, '#5d7448');
+      /* 선반 위 늘어진 화분 (왼쪽) */
+      R(28, 34, 12, 8, '#b9653a'); H(34, 28, 12, '#d98a55'); [[31, 30, '#6a9a58', 3, 4], [35, 28, '#7aa865', 3, 6], [38, 31, '#5f8a52', 2, 3]].forEach(p => R(p[0], p[1], p[3], p[4], p[2]));
+      [[26, 54], [27, 58], [27, 62], [28, 66]].forEach(p => R(p[0], p[1], 2, 3, '#4f7a46'));
+      [[29, 56], [28, 64]].forEach(p => R(p[0], p[1], 1, 2, '#7aa865'));
+
+      /* 오른쪽 벽 선반 (x 232..314, y 44) */
+      R(232, 44, 82, 3, '#a06d40'); H(44, 232, 82, '#d39c63'); H(46, 232, 82, '#5c3a22'); R(232, 47, 82, 1, 'rgba(0,0,0,.32)');
+      R(240, 47, 2, 5, '#5c3a22'); R(304, 47, 2, 5, '#5c3a22');
+      R(236, 36, 9, 8, '#a8402f'); H(36, 236, 9, '#cf6a55'); R(238, 38, 5, 4, '#ffe9c4');
+      R(250, 38, 10, 6, '#b9653a'); H(38, 250, 10, '#d98a55'); [[253, 34, '#6a9a58', 3, 4], [256, 32, '#7aa865', 3, 6], [259, 35, '#5f8a52', 2, 3]].forEach(p => R(p[0], p[1], p[3], p[4], p[2]));
+      R(266, 37, 9, 7, '#5d7a52'); H(37, 266, 9, '#84a174'); R(268, 39, 5, 3, '#fff3dc');
+      R(280, 36, 10, 8, '#c9a26a'); H(36, 280, 10, '#e6c48e'); H(43, 280, 10, '#8a6a48'); R(282, 38, 6, 4, '#8a5a33');
+      R(294, 35, 9, 9, '#d9a441'); H(35, 294, 9, '#f0c66a'); R(296, 38, 5, 4, '#8a6a2c');
+      R(305, 38, 7, 6, 'rgba(214,196,160,.78)'); V(305, 38, 6, '#8a6a44'); V(311, 38, 6, '#8a6a44');
+      /* 오른쪽 선반 늘어진 식물 */
+      [[296, 51], [297, 55], [296, 59], [298, 63], [297, 67], [296, 71]].forEach(p => R(p[0], p[1], 2, 3, '#4f7a46'));
+      [[299, 53], [298, 61], [299, 69]].forEach(p => R(p[0], p[1], 1, 2, '#7aa865'));
+
+      /* 카운터: 상판 (y 131..143) · 앞판 (143..180) */
+      R(0, 131, 320, 12, '#9a6438'); H(131, 0, 320, '#d9a469'); H(132, 0, 320, '#c08a54'); H(136, 0, 320, '#a8703f'); H(140, 0, 320, '#8a5630'); H(142, 0, 320, '#5c3a22');
+      for (let gx = 10; gx < 320; gx += 44) H(134, gx, 12 + (gx % 7), 'rgba(80,45,25,.35)');
+      R(0, 143, 320, 37, '#6f4529');
+      for (let px = 0; px < 320; px += 18) { V(px + 17, 143, 37, '#553420'); V(px, 143, 37, 'rgba(150,100,62,.42)'); }
+      R(0, 143, 320, 3, 'rgba(20,10,5,.38)'); H(176, 0, 320, '#4d3020'); H(178, 0, 320, '#2e1c12');
+      /* 황동 발받침 바 */
+      H(163, 0, 320, '#e9c05c'); H(164, 0, 320, '#8a6a2c');
+      [30, 108, 190, 268].forEach(bx => { R(bx, 159, 2, 6, '#b9903f'); H(159, bx, 2, '#f3d17a'); });
+
+      /* 카운터 위 소품: 왼쪽 냅킨 + 숟가락 통 */
+      R(36, 126, 22, 5, '#fff3dc'); H(126, 36, 22, '#ffffff'); H(128, 36, 22, '#d9c7a4'); H(130, 36, 22, '#b9a480'); R(46, 124, 2, 3, '#a8562e');
+      R(62, 122, 6, 9, '#5d7a52'); H(122, 62, 6, '#84a174'); H(130, 62, 6, '#3f5637'); V(63, 116, 6, '#c9c4b6'); V(65, 117, 5, '#e9e4d8'); V(67, 116, 6, '#c9c4b6');
+      /* 카운터 위 소품: 오른쪽 케이크 돔 + 설탕병 */
+      R(258, 128, 30, 3, '#efe8d8'); H(128, 258, 30, '#ffffff'); H(130, 258, 30, '#a99a7c');
+      R(268, 121, 10, 7, '#8a5634'); H(121, 268, 10, '#b97a4c'); H(123, 268, 10, '#fff3dc'); H(125, 268, 10, '#fff3dc'); R(270, 118, 4, 3, '#c9584a');
+      for (let y = 111; y <= 128; y++) { const dy = (y - 120) / 9.5, half = Math.sqrt(Math.max(0, 1 - dy * dy)) * 15; if (y < 121) { c.fillStyle = 'rgba(205,232,238,.16)'; c.fillRect(Math.round(273 - half), y, Math.round(half * 2), 1); } }
+      for (let a = 180; a <= 360; a += 8) { const rad = a * Math.PI / 180; c.fillStyle = '#dceef0'; c.fillRect(Math.round(273 + Math.cos(rad) * 15), Math.round(121 + Math.sin(rad) * 9.5), 1, 1); }
+      R(258, 121, 1, 8, '#bfe0e4'); R(288, 121, 1, 8, '#bfe0e4'); R(272, 109, 2, 3, '#e9e2d2');
+      R(234, 122, 8, 9, 'rgba(214,196,160,.8)'); V(234, 122, 9, '#8a6a44'); V(241, 122, 9, '#8a6a44'); H(122, 234, 8, '#e9dcc0'); R(236, 124, 4, 5, '#fff3dc'); R(236, 119, 4, 3, '#b98052');
+
+      /* 카운터 아래쪽 어둠 */
+      const vg = c.createLinearGradient(0, 0, 0, 180);
+      vg.addColorStop(0, 'rgba(10,5,2,.22)'); vg.addColorStop(.3, 'rgba(10,5,2,0)'); vg.addColorStop(.85, 'rgba(10,5,2,.12)'); vg.addColorStop(1, 'rgba(10,5,2,.30)');
+      c.fillStyle = vg; c.fillRect(0, 0, 320, 180);
+      return cv;
+    }
+    function b1DrawCloseupLights(ctx, t) {
+      const lights = [[40, 32, 46, .20, 0], [280, 32, 46, .19, 1.4], [276, 72, 26, .14, 2.8], [160, 6, 76, .06, 4.1]];
+      lights.forEach((l, i) => {
+        const fl = l[3] + 0.03 * Math.sin(t * 4.4 + l[4]) + 0.012 * Math.sin(t * 10.7 + i);
+        const g = ctx.createRadialGradient(l[0], l[1], 1, l[0], l[1], l[2]);
+        g.addColorStop(0, `rgba(255, 208, 126, ${fl})`);
+        g.addColorStop(.5, `rgba(255, 182, 98, ${fl * .45})`);
+        g.addColorStop(1, 'rgba(255, 170, 90, 0)');
+        ctx.fillStyle = g; ctx.fillRect(l[0] - l[2], l[1] - l[2], l[2] * 2, l[2] * 2);
+      });
+    }
+
+    /* ---------- 1:1 대면 전환 ---------- */
+    function b1SetView(view) {
+      const v = view === 'closeup' ? 'closeup' : 'lounge';
+      b1c.view = v;
+      const wrap = b1El('b1-wrap') || document.querySelector('#cafe-floor-b1 .b1-wrap');
+      if (wrap) { wrap.classList.toggle('b1-mode-closeup', v === 'closeup'); wrap.classList.toggle('b1-mode-lounge', v !== 'closeup'); }
+    }
+    function b1EnterCloseup(opts) {
+      if (!b1EnsureInit()) return false;
+      const was = b1c.view;
+      b1SetView('closeup');
+      try { b1LayoutBubbles(); } catch (err) {}
+      b1UpdateSoundBtn();
+      b1UpdateStatusUI();
+      if (was !== 'closeup' && !(opts && opts.silent)) b1OnEnterCloseup();
+      return true;
+    }
+    function b1LeaveCloseup() {
+      if (b1c.view !== 'closeup') return false;
+      clearTimeout(b1c.typingTimer); clearTimeout(b1c.maskAnimTimer); clearTimeout(b1c.maskOnTimer);
+      try { b1VoiceStop(); } catch (err) {}
+      b1CancelBubbles(true);
+      b1ClearUserBubble();
+      b1HideChoose();
+      b1c.secret = null; b1c.secretAnim = false; b1c.maskOff = false; b1c.typing = false;
+      if (b1c.phase === 'pick-temp' || b1c.phase === 'pick-place') { b1c.pending = null; b1c.phase = 'idle'; b1c.drinkId = ''; }
+      b1SetView('lounge');
+      try { b1SyncMenuState(); } catch (err) {}
+      try { b1UpdateLoungeInfo(); } catch (err) {}
+      try { b1UpdateLoungePeople(true); } catch (err) {}
+      return true;
+    }
+    function b1OnEnterCloseup() {
+      if (b1c.secret || b1c.secretAnim) return;
+      // 방문 비밀(21·31·41·51)이 열려 있으면 모카가 먼저 말을 겁니다
+      const sp = b1SecretPending();
+      if (sp) { b1StartSecret(sp.id); return; }
+      if (!b1c.greetDone) { b1c.greetDone = true; b1Greet(); }
+    }
+    function b1LayoutBubbles() {
+      const ub = b1El('b1-user-bubble');
+      if (ub) { ub.classList.remove('is-left'); ub.style.left = ''; ub.style.right = ''; }
+      const dockEl = b1El('b1-dock');
+      if (dockEl) dockEl.style.setProperty('--b1-seat-x', '50%');
+    }
+
+    /* ---------- 모카 도트 게임 음성 — '도도도도도 / 뾱뾱뾱' (말풍선 글자 타이밍 · 소리 토글 연동) ---------- */
+    function b1VoiceStop() {
+      (b1c.voiceTimers || []).forEach(id => clearTimeout(id));
+      b1c.voiceTimers = [];
+    }
+    function b1VoxBlip(hz, dur, type, vol, when) {
+      const ac = b1AudioCtx(); if (!ac || !b1c.master) return;
+      try {
+        if (ac.state === 'suspended') ac.resume();
+        const t0 = ac.currentTime + (when || 0.01);
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = type || 'triangle';
+        o.frequency.setValueAtTime(hz, t0);
+        o.frequency.exponentialRampToValueAtTime(Math.max(80, hz * 0.84), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol || 0.14, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(b1c.master);
+        o.start(t0); o.stop(t0 + dur + 0.02);
+        b1c.voiceCount = (b1c.voiceCount || 0) + 1;
+      } catch (err) {}
+    }
+    function b1SpeakVoice(text) {
+      if (!b1c.soundOn) return;
+      b1VoiceStop();
+      const s = String(text || '').replace(/\s+/g, '');
+      const n = Math.min(36, Math.max(2, Math.round(s.length / 2.2)));
+      const stepMs = 52;
+      const timers = [];
+      for (let i = 0; i < n; i++) {
+        const id = setTimeout(() => {
+          if (!b1c.soundOn) return;
+          const isBlep = (i % 7) === 5;               // 가끔 '뾱' 하고 톤이 튀는 귀여운 블립
+          const base = isBlep ? (720 + Math.random() * 150) : (440 + Math.random() * 130);
+          const hz = base * (1 + ((i % 3) - 1) * 0.045);
+          b1VoxBlip(hz, isBlep ? 0.085 : 0.05, isBlep ? 'sine' : 'triangle', isBlep ? 0.12 : 0.15, 0.01);
+        }, i * stepMs);
+        timers.push(id);
+      }
+      b1c.voiceTimers = timers;
+    }
+
+    /* ---------- 방문 비밀 이벤트 1·2·3·4 (10회 단위 — 21 · 31 · 41 · 51번째 방문) ---------- */
+    const B1_SECRETS = [
+      { id: 's1', visit: 21, title: '비밀 1 · 층층마다 고양이', nodes: {
+        start: { say: ['왜 이 카페에 층층마다 고양이가 있는지 알아요?'], choices: [{ label: '아니요', next: 'n1' }] },
+        n1: { say: ['그 고양이들은 사실 저의 또 다른 눈이랍니다.'], choices: [{ label: '헉', next: 'n2' }, { label: '왜죠', next: 'n2' }] },
+        n2: { say: ['저는 고양이들이 보는 시선을 CCTV 화면 처럼 선택해서 볼 수 있어요', '다른 분들께는 비밀이에요~'], end: true }
+      } },
+      { id: 's2', visit: 31, title: '비밀 2 · 고양이 행성', nodes: {
+        start: { say: ['저가 왜 고양이 탈을 쓰고 있는지 아시나요'], choices: [{ label: '아니요', next: 'no1' }, { label: '네', next: 'yes1' }] },
+        no1: { say: ['저는 고양이 행성에서 왔는데 정체를 숨기려고 오히려 탈을 쓰고 있답니다'], reveal: true },
+        yes1: { say: ['오 흥미롭네요 왜 일거 같아요?'], choices: [{ label: '혹시 고양이 아니예요?', next: 'yes2' }] },
+        yes2: { say: ['후후 역시 잘 아시는 군요 저는 고양이 행성에서 왔답니다'], reveal: true },
+        revealDone: { choices: [{ label: '!!!', next: 'after' }] },
+        after: { say: ['손님 앞에서는 자유롭게 있어도 되죠?'], end: true }
+      } },
+      { id: 's3', visit: 41, title: '비밀 3 · 서재의 떡밥', nodes: {
+        start: { say: ['저가 여기 있는 이유요?', '흐음..1층에 힌트가 있는데...'], choices: [{ label: '뭔데요', next: 'n1' }, { label: '혹시..', next: 'n1' }] },
+        n1: { say: ['인간을 관찰하기 위해 왔어요'], choices: [{ label: '앗 그러면..', next: 'n2' }] },
+        n2: { say: ['잡지와 신문들도 고양이가 물어온 거랍니다(웃음)'], choices: [{ label: '호오..', next: 'end' }] },
+        end: { say: [], end: true }
+      } },
+      { id: 's4', visit: 51, title: '비밀 4 · 고양이들의 신', nodes: {
+        start: { say: ['아 저는 왜 다른 고양이들 하고 모습이 다르냐고요?', '음,,이걸 말해야하나'], choices: [{ label: '네 듣고 싶어요', next: 'n1' }] },
+        n1: { say: ['단골이시니까 말해드릴게요 저는 고양이들의 신이에요(소근)'], choices: [{ label: '!!!!', next: 'n2' }] },
+        n2: { say: ['후후후'], end: true }
+      } }
+    ];
+    function b1SecretById(id) { return B1_SECRETS.find(s => s.id === id) || null; }
+    function b1SecretPending() {
+      const st = b1c.store || {};
+      const seen = Array.isArray(st.seenSecrets) ? st.seenSecrets : [];
+      for (let i = 0; i < B1_SECRETS.length; i++) {
+        const sec = B1_SECRETS[i];
+        if ((Number(st.visits) || 0) >= sec.visit && seen.indexOf(sec.id) < 0) return sec;
+      }
+      return null;
+    }
+    function b1SecretMarkSeen(id) {
+      const st = b1c.store;
+      if (!Array.isArray(st.seenSecrets)) st.seenSecrets = [];
+      if (st.seenSecrets.indexOf(id) < 0) { st.seenSecrets.push(id); b1StoreSave(); }
+      try { b1RenderStamps(); } catch (err) {}
+      try { b1RenderSecretReplay(); } catch (err) {}
+    }
+    function b1SecretSay(lines, onDone) {
+      const arr = (Array.isArray(lines) ? lines : [lines]).filter(Boolean);
+      b1CancelBubbles(true);
+      const b = b1El('b1-bubble'); if (!b) { if (onDone) { try { onDone(); } catch (err) {} } return; }
+      const chunks = [];
+      arr.forEach(l => {
+        b1c.messages.push({ role: 'barista', text: l });
+        b1BubbleSplit(l).forEach(ch => chunks.push(ch));
+      });
+      if (b1c.messages.length > 70) b1c.messages = b1c.messages.slice(-60);
+      b1ClearUserBubble();
+      if (!chunks.length) { if (onDone) { try { onDone(); } catch (err) {} } return; }
+      b1c.bubbleActive = true;
+      b1c.bubbleQueue = chunks.slice(1);
+      b1c.bubbleDone = onDone || null;
+      b.classList.remove('is-typing');
+      b1BubbleWrite(chunks[0]);
+      b.classList.add('is-on');
+      if (b1c.bubbleTimer) clearTimeout(b1c.bubbleTimer);
+      b1c.bubbleTimer = setTimeout(b1BubbleStep, b1BubbleDur(chunks[0]));
+    }
+    function b1MaskOffAnim(done) {
+      const stage = b1El('b1-stage');
+      if (!stage) { b1c.maskOff = true; if (done) { try { done(); } catch (err) {} } return; }
+      b1c.secretAnim = true;
+      b1SetChips([]);
+      b1PlaySound('maskoff');
+      stage.classList.remove('is-maskoff-in');
+      void stage.offsetWidth;
+      stage.classList.add('is-maskoff-shake');
+      const old = stage.querySelector('.b1-mask-ghost'); if (old) old.remove();
+      const ghost = document.createElement('img');
+      ghost.className = 'b1-mask-ghost'; ghost.alt = ''; ghost.draggable = false; ghost.setAttribute('aria-hidden', 'true');
+      try { ghost.src = b1BaristaPortrait(); } catch (err) { ghost.src = ''; }
+      stage.appendChild(ghost);
+      clearTimeout(b1c.maskAnimTimer);
+      setTimeout(() => {
+        b1c.maskOff = true;
+        stage.classList.remove('is-maskoff-shake');
+        stage.classList.add('is-maskoff-in');
+        ghost.classList.add('is-fly');
+        const fx = b1El('b1-maskoff-fx');
+        if (fx) { fx.classList.remove('is-on'); void fx.offsetWidth; fx.classList.add('is-on'); }
+      }, 430);
+      b1c.maskAnimTimer = setTimeout(() => {
+        stage.classList.remove('is-maskoff-in');
+        if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+        const fx = b1El('b1-maskoff-fx'); if (fx) fx.classList.remove('is-on');
+        b1c.secretAnim = false;
+        if (done) { try { done(); } catch (err) {} }
+      }, 1180);
+    }
+    function b1StartSecret(id) {
+      const sec = b1SecretById(id); if (!sec) return false;
+      if (b1c.secretAnim) return false;
+      if (!b1EnsureInit()) return false;
+      if (b1c.view !== 'closeup') b1EnterCloseup({ silent: true });
+      clearTimeout(b1c.maskOnTimer);
+      b1c.secret = { id: sec.id, node: 'start' };
+      b1c.maskOff = false; b1c.greetDone = true;
+      b1c.typing = false;
+      clearTimeout(b1c.typingTimer);
+      b1HideChoose();
+      b1SetChips([]);
+      b1ClearUserBubble();
+      if (b1c.phase === 'pick-temp' || b1c.phase === 'pick-place') { b1c.pending = null; b1c.phase = 'idle'; b1c.drinkId = ''; b1SyncMenuState(); b1UpdateStatusUI(); }
+      b1SecretEnterNode('start');
+      return true;
+    }
+    function b1SecretEnterNode(nodeId) {
+      const cur = b1c.secret; if (!cur) return;
+      const sec = b1SecretById(cur.id); if (!sec) { b1c.secret = null; return; }
+      const node = sec.nodes[nodeId];
+      if (!node) { b1SecretFinish(); return; }
+      cur.node = nodeId;
+      if (node.reveal) {
+        // 대사 → [탈 벗는 모션 → 09e5a98 세로 동공 반전 얼굴] → 사용자 '!!!' 선택지
+        b1SecretSay(node.say, () => { b1MaskOffAnim(() => { b1SecretEnterNode('revealDone'); }); });
+        return;
+      }
+      if (node.choices && (!node.say || !node.say.length)) {
+        b1SetChips(node.choices.map(ch => ({ label: ch.label, secret: true, next: ch.next })));
+        return;
+      }
+      b1SecretSay(node.say || [], () => {
+        if (node.end) { b1SecretFinish(); return; }
+        if (node.choices && node.choices.length) b1SetChips(node.choices.map(ch => ({ label: ch.label, secret: true, next: ch.next })));
+        else b1SecretFinish();
+      });
+    }
+    function b1SecretChoose(chip) {
+      if (!b1c.secret) return false;
+      b1SetChips([]);
+      clearTimeout(b1c.typingTimer);
+      b1PushMsg('user', chip.label);
+      b1ShowUserBubble(chip.label);
+      b1c.typingTimer = setTimeout(() => { b1c.typingTimer = 0; b1SecretEnterNode(chip.next); }, 420);
+      return true;
+    }
+    function b1SecretFinish() {
+      const cur = b1c.secret; if (!cur) return;
+      const wasMask = cur.id === 's2';
+      b1c.secret = null;
+      b1SecretMarkSeen(cur.id);
+      b1SetChips(b1DefaultChips());
+      b1UpdateLoungeInfo();
+      if (wasMask) {
+        // 비밀 2 전용 반전 얼굴 — 잠시 뒤 탈을 다시 씁니다
+        clearTimeout(b1c.maskOnTimer);
+        b1c.maskOnTimer = setTimeout(() => { if (b1c.view === 'closeup' && !b1c.secret) b1c.maskOff = false; }, 3800);
+      }
+    }
+    function b1RenderSecretReplay() {
+      const wrap = b1El('b1-secret-replay'); if (!wrap) return;
+      const seen = (b1c.store && Array.isArray(b1c.store.seenSecrets)) ? b1c.store.seenSecrets : [];
+      const items = B1_SECRETS.filter(sec => seen.indexOf(sec.id) >= 0);
+      wrap.hidden = !items.length;
+      wrap.innerHTML = items.map(sec => `<button type="button" class="b1-secret-btn" data-b1-secret="${sec.id}" title="${escapeHtml(sec.title)} 다시 보기">🗝️ ${escapeHtml(sec.title.split(' · ')[0])} 다시 보기</button>`).join('');
+    }
+
+    /* ---------- 🎟️ 쿠폰 팝업 (방문 도장 · 마신 음료) ---------- */
+    function b1CouponOpen() {
+      const m = b1El('b1-coupon-modal'); if (!m) return false;
+      try { b1RenderStamps(); } catch (err) {}
+      m.classList.remove('hidden');
+      return true;
+    }
+    function b1CouponClose() {
+      const m = b1El('b1-coupon-modal'); if (!m) return false;
+      m.classList.add('hidden');
+      return true;
+    }
+
+    /* 시크릿 메뉴 잠김 안내 */
+    function b1LuwakLockedSay() {
+      if (!b1EnsureInit()) return false;
+      if (b1c.view !== 'closeup') b1EnterCloseup({ silent: true });
+      const coffee = b1CoffeeCups(b1c.store);
+      b1c.greetDone = true;
+      b1CancelBubbles(true); b1ClearUserBubble();
+      b1PushMsg('barista', `코피 루왁은 단골 10잔을 드셔 보신 분께만 드리는 시크릿 메뉴예요. 지금 ${coffee}/${B1_LOYAL_TARGET}잔이시니까, 조금만 더 오시면 제가 살짝 내려 드릴게요. 🔒`);
+      b1SetChips(b1DefaultChips());
+      return true;
+    }
+
     window.__seojaeB1 = {
       get state() {
         return {
@@ -27928,7 +29532,12 @@ ${navList}
           sips: b1c.sips, sipBusy: b1c.sipBusy, pose: b1c.pose, recommended: b1c.recommended, typing: b1c.typing,
           soundOn: b1c.soundOn, seat: b1c.seat, messages: b1c.messages.map(m => ({ role: m.role, text: m.text })), chips: b1c.chips.map(c => c.label),
           bubbleText: (b1El('b1-bubble') && b1El('b1-bubble').dataset.text) || '', bubbleActive: b1c.bubbleActive, bubbleTyping: b1c.bubbleTyping,
-          bubbleQueue: (b1c.bubbleQueue || []).slice(), sipNote: b1c.sipNote, steamCount: b1c.steam ? b1c.steam.length : 0, cupSteam: b1c.cupSteam || 0
+          bubbleQueue: (b1c.bubbleQueue || []).slice(), sipNote: b1c.sipNote, steamCount: b1c.steam ? b1c.steam.length : 0, cupSteam: b1c.cupSteam || 0,
+          view: b1c.view, maskOff: !!b1c.maskOff, secret: b1c.secret ? b1c.secret.id : '', secretNode: b1c.secret ? b1c.secret.node : '',
+          secretAnim: !!b1c.secretAnim, seenSecrets: (b1c.store.seenSecrets || []).slice(),
+          coffeeCups: b1CoffeeCups(b1c.store), luwakUnlocked: b1LuwakUnlocked(b1c.store), loyalTarget: B1_LOYAL_TARGET,
+          stoveBurning: !!b1c.stoveBurning, liveCount: b1LivePeople().length, liveShown: b1c.liveShown || 0, liveCap: b1LiveCap(),
+          voiceCount: b1c.voiceCount || 0
         };
       },
       get store() { return JSON.parse(JSON.stringify(b1c.store)); },
@@ -27953,7 +29562,58 @@ ${navList}
       resetStore() { try { localStorage.removeItem(B1_STORE_KEY); } catch (err) {} b1c.store = b1StoreDefault(); b1RollToday(b1c.store); b1c.sessionGreeted = false; b1RenderStamps(); b1UpdateStatusUI(); return b1c.store; },
       tickOnce() { try { b1BrewTick(performance.now()); } catch (err) {} return b1c.phase; },
       splitBubble(text) { return b1BubbleSplit(text); },
-      bubbleInfo(text) { const lay = b1BubbleLayout(); return { lay: { innerW: lay.innerW, fs: lay.fs, narrow: lay.narrow }, chunks: b1BubbleSplit(text).map(c => ({ text: c, lines: b1BubbleWrapInfo(c, lay).lines })) }; }
+      bubbleInfo(text) { const lay = b1BubbleLayout(); return { lay: { innerW: lay.innerW, fs: lay.fs, narrow: lay.narrow }, maxW: lay.maxW, chunks: b1BubbleSplit(text).map(c => ({ text: c, lines: b1BubbleWrapInfo(c, lay).lines })) }; },
+      /* ---- 2026-12-29 2차 개편 검증용 안전 훅 ---- */
+      enterCloseup() { return b1EnterCloseup(); },
+      leaveCloseup() { return b1LeaveCloseup(); },
+      setVisits(n) {
+        const v = Math.max(0, Math.floor(Number(n) || 0));
+        b1EnsureInit();
+        b1c.store.visits = v;
+        // 방문 횟수를 직접 맞출 때는 그 이전 회차(10회 단위)의 비밀은 이미 본 것으로 둡니다 — 예: 31 → 비밀 2가 기다림
+        b1c.store.seenSecrets = B1_SECRETS.filter(sec => sec.visit < v).map(sec => sec.id);
+        b1StoreSave();
+        b1c.sessionGreeted = true; b1c.greetDone = false;
+        b1c.secret = null; b1c.secretAnim = false; b1c.maskOff = false;
+        clearTimeout(b1c.maskAnimTimer); clearTimeout(b1c.maskOnTimer); clearTimeout(b1c.typingTimer);
+        b1CancelBubbles(true); b1ClearUserBubble(); b1SetChips([]);
+        b1SetView('lounge');
+        b1RenderStamps(); b1UpdateLoungeInfo();
+        return b1c.store.visits;
+      },
+      setLivePeople(n) {
+        b1c.liveOverride = (n === null || n === undefined) ? null : Math.max(0, Math.floor(Number(n) || 0));
+        b1UpdateLoungePeople(true);
+        return b1c.liveOverride;
+      },
+      setSeason(mode) {
+        b1c.seasonOverride = (mode === 'burn' || mode === 'off') ? mode : null;
+        const burn = b1StoveBurning();
+        if (burn !== b1c.stoveBurning) { b1c.stoveBurning = burn; b1c.loungeLayer = b1BuildLoungeBackground(burn); }
+        return b1c.stoveBurning;
+      },
+      seedCoffeeCups(n) {
+        b1EnsureInit();
+        const v = Math.max(0, Math.floor(Number(n) || 0));
+        const st = b1c.store;
+        const ids = ['americano', 'handdrip', 'latte', 'special'];
+        ids.forEach(id => { delete st.stamps[id]; });
+        let left = v;
+        ids.forEach(id => { if (left > 0) { const k = Math.min(left, 20); st.stamps[id] = { count: k, firstAt: Date.now(), lastAt: Date.now() }; left -= k; } });
+        b1StoreSave(); b1RenderStamps(); b1SyncMenuState();
+        return b1CoffeeCups(st);
+      },
+      secretInfo() {
+        const s = b1c.secret;
+        return { active: !!s, id: s ? s.id : '', node: s ? s.node : '', pending: (b1SecretPending() || {}).id || '', seen: (b1c.store.seenSecrets || []).slice(), maskOff: !!b1c.maskOff, anim: !!b1c.secretAnim };
+      },
+      startSecret(id) { return b1StartSecret(id || ((b1SecretPending() || {}).id || 's1')); },
+      stoveBurning() { return !!b1c.stoveBurning; },
+      liveInfo() { const list = b1LivePeople(); return { count: list.length, cap: b1LiveCap(), shown: b1c.liveShown || 0, override: b1c.liveOverride, badge: (b1El('b1-live-badge') || {}).textContent || '' }; },
+      luwakLockedSay() { return b1LuwakLockedSay(); },
+      couponOpen() { return b1CouponOpen(); },
+      couponClose() { return b1CouponClose(); },
+      setSound(on) { const want = !!on; if (b1c.soundOn !== want) { b1c.soundOn = want; b1c.store.sound = want; b1StoreSave(); b1UpdateSoundBtn(); if (want) b1PlaySound('chime'); } return b1c.soundOn; }
     };
 
     /* B1-MODULE-END */
