@@ -7051,6 +7051,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
         </button>
       </div>
       <p class="mt-3 text-[10px] leading-relaxed" style="color:var(--text-muted);">캐릭터 꾸미기 · 사진 · 닉네임 · 상태 메시지는 카페 프로필 사진을 눌러서 바꿀 수 있어요.</p>
+      <p id="cafe-settings-audio-status" class="mt-1.5 text-[10px] leading-relaxed" style="color:var(--text-muted);">🔈 오디오 상태 확인 중…</p>
     </div>
   </div>
 
@@ -8073,6 +8074,122 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
     }
 
     const IS_MOBILE_ENV = detectIsMobileDevice();
+
+    /* ========================================================================
+       2026-12-31 · 앱 공용 오디오 세션 — iPhone Safari/PWA 무음·잠금·중단(interrupted) 대응
+       ------------------------------------------------------------------------
+       · iOS 17+ `navigator.audioSession.type = 'playback'` → 무음 스위치와 무관하게 media 채널로 출력
+       · 앱 전체가 AudioContext **하나**를 공유 (iOS Safari 의 동시 컨텍스트 제한·개별 잠금 문제 회피)
+       · 첫 사용자 제스처(pointerdown·touchstart·touchend·click·keydown)의 동기 콜스택 안에서
+         resume + 1샘플 무음 버퍼 재생 + 무음 <audio> 1회 재생으로 하드웨어 오디오 세션을 깨움
+       · 백그라운드·통화·다른 앱 소리 뒤 iOS 가 상태를 'interrupted' 로 두면 state !== 'running'
+         일 때마다 다시 resume (기존 코드는 'suspended' 만 확인해서 멈춘 채로 남았음)
+       · 검증용 창구: window.__seojaeAudio.info() / wake() / playChime() / measureEngine(which, ms)
+       ======================================================================== */
+    const SEOJAE_SILENT_WAV_B64 = 'UklGRiQKAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+    const SEOJAE_CHIME_WAV_B64 = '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';
+    const SEOJAE_AUDIO = { ctx: null, sessionSet: false, unlocked: false, htmlWoke: false, wakeCount: 0, silentEl: null, silentBuf: null, chimeEl: null, lastError: '' };
+    function seojaeAudioSession() {
+      try {
+        const as = navigator.audioSession;
+        if (as && as.type !== 'playback') as.type = 'playback';
+        SEOJAE_AUDIO.sessionSet = !!(as && as.type === 'playback');
+      } catch (err) { SEOJAE_AUDIO.lastError = 'audioSession: ' + err; }
+      return SEOJAE_AUDIO.sessionSet;
+    }
+    function seojaeAudioCtx() {
+      if (SEOJAE_AUDIO.ctx) return SEOJAE_AUDIO.ctx;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) { SEOJAE_AUDIO.lastError = 'no AudioContext'; return null; }
+        const ac = new AC();
+        SEOJAE_AUDIO.ctx = ac;
+        seojaeAudioSession();
+        try {
+          ac.onstatechange = function () {
+            try { if (ac.state !== 'running' && ac.state !== 'closed') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } } catch (err) {}
+          };
+        } catch (err) {}
+        return ac;
+      } catch (err) { SEOJAE_AUDIO.lastError = 'new AudioContext: ' + err; SEOJAE_AUDIO.ctx = null; return null; }
+    }
+    function seojaeAudioResume() {
+      const ac = SEOJAE_AUDIO.ctx; if (!ac) return false;
+      try { if (ac.state !== 'running' && ac.state !== 'closed') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } } catch (err) {}
+      return ac.state === 'running';
+    }
+    /* 사용자 제스처의 동기 콜스택에서만 호출되도록 window 캡처 리스너에 연결 */
+    function seojaeAudioWake() {
+      seojaeAudioSession();
+      SEOJAE_AUDIO.wakeCount++;
+      const ac = SEOJAE_AUDIO.ctx;
+      if (ac) {
+        try {
+          if (ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
+          if (ac.state !== 'running' || !SEOJAE_AUDIO.unlocked) {
+            if (!SEOJAE_AUDIO.silentBuf) SEOJAE_AUDIO.silentBuf = ac.createBuffer(1, Math.max(1, Math.floor((ac.sampleRate || 44100) * 0.02)), ac.sampleRate || 44100);
+            const src = ac.createBufferSource(); src.buffer = SEOJAE_AUDIO.silentBuf; src.connect(ac.destination); src.start(0);
+          }
+        } catch (err) {}
+        if (ac.state === 'running') SEOJAE_AUDIO.unlocked = true;
+      }
+      // HTML <audio> 로 iOS 하드웨어 오디오 세션(media 채널)을 깨웁니다 — 성공할 때까지 첫 몇 번의 제스처에서 시도
+      if (!SEOJAE_AUDIO.htmlWoke && SEOJAE_AUDIO.wakeCount <= 12) {
+        try {
+          if (!SEOJAE_AUDIO.silentEl) {
+            const a = document.createElement('audio');
+            a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
+            a.preload = 'auto'; a.src = 'data:audio/wav;base64,' + SEOJAE_SILENT_WAV_B64;
+            a.style.display = 'none';
+            if (document.body) document.body.appendChild(a);
+            SEOJAE_AUDIO.silentEl = a;
+          }
+          try { SEOJAE_AUDIO.silentEl.currentTime = 0; } catch (err) {}
+          const p = SEOJAE_AUDIO.silentEl.play();
+          if (p && typeof p.then === 'function') p.then(() => { SEOJAE_AUDIO.htmlWoke = true; }).catch(() => {});
+          else SEOJAE_AUDIO.htmlWoke = true;
+        } catch (err) {}
+      }
+      return ac ? ac.state : 'none';
+    }
+    /* 즉시 들리는 표준 <audio> 테스트 차임 (Web Audio 가 막혀 있어도 이 경로는 소리가 납니다) */
+    function seojaePlayHtmlChime(vol, onFail) {
+      try {
+        if (!SEOJAE_AUDIO.chimeEl) {
+          const a = new Audio('data:audio/wav;base64,' + SEOJAE_CHIME_WAV_B64);
+          a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', ''); a.preload = 'auto';
+          SEOJAE_AUDIO.chimeEl = a;
+        }
+        const el = SEOJAE_AUDIO.chimeEl;
+        el.volume = Math.max(0, Math.min(1, vol == null ? 0.7 : Number(vol)));
+        try { el.currentTime = 0; } catch (err) {}
+        const p = el.play();
+        if (p && typeof p.catch === 'function') p.catch(() => { try { if (onFail) onFail(); } catch (e) {} });
+        return true;
+      } catch (err) { if (onFail) { try { onFail(); } catch (e) {} } return false; }
+    }
+    function seojaeAudioInfo() {
+      const ac = SEOJAE_AUDIO.ctx;
+      let as = null; try { as = navigator.audioSession ? navigator.audioSession.type : null; } catch (err) {}
+      return { hasCtx: !!ac, state: ac ? ac.state : 'none', sampleRate: ac ? ac.sampleRate : 0, audioSession: as, sessionSet: SEOJAE_AUDIO.sessionSet, unlocked: SEOJAE_AUDIO.unlocked, htmlWoke: SEOJAE_AUDIO.htmlWoke, wakeCount: SEOJAE_AUDIO.wakeCount, lastError: SEOJAE_AUDIO.lastError };
+    }
+    function seojaeAudioStatusText() {
+      const info = seojaeAudioInfo();
+      if (info.state === 'running') return '🔊 오디오 정상 (running)' + (info.audioSession === 'playback' ? ' · 무음 스위치 우회(playback)' : '');
+      if (info.state === 'suspended' || info.state === 'interrupted') return '🔈 오디오가 잠겨 있어요 (' + info.state + ') — 화면을 한 번 탭하거나 소리를 다시 눌러 주세요';
+      if (!info.hasCtx) return '🔈 아직 소리를 켠 적이 없어요';
+      return '⚠️ 오디오 오류: ' + (info.lastError || info.state);
+    }
+    try {
+      window.__seojaeAudio = { info: seojaeAudioInfo, statusText: seojaeAudioStatusText, wake: seojaeAudioWake, resume: seojaeAudioResume, session: seojaeAudioSession, ctx: () => SEOJAE_AUDIO.ctx, playChime: (vol) => seojaePlayHtmlChime(vol) };
+    } catch (err) {}
+    try {
+      seojaeAudioSession();
+      ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => {
+        window.addEventListener(ev, () => { try { seojaeAudioWake(); } catch (err) {} }, { capture: true, passive: true });
+      });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) { seojaeAudioSession(); seojaeAudioResume(); } });
+    } catch (err) {}
     const IDB_NAME = 'SeojaeStudioDB';
     const IDB_STORE = 'workspace';
 
@@ -8653,8 +8770,9 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
         if (!cafeVoiceLocalStream) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        if (!cafeVoiceAudioCtx) cafeVoiceAudioCtx = new AC();
-        if (cafeVoiceAudioCtx.state === 'suspended') cafeVoiceAudioCtx.resume().catch(() => {});
+        if (!cafeVoiceAudioCtx) cafeVoiceAudioCtx = seojaeAudioCtx();
+        if (!cafeVoiceAudioCtx) return;
+        if (cafeVoiceAudioCtx.state !== 'running' && cafeVoiceAudioCtx.state !== 'closed') { try { cafeVoiceAudioCtx.resume().catch(() => {}); } catch (err) {} }
         try { if (cafeVoiceMicSource) cafeVoiceMicSource.disconnect(); } catch (err) {}
         try { if (cafeVoiceMicSink) cafeVoiceMicSink.disconnect(); } catch (err) {}
         const src = cafeVoiceAudioCtx.createMediaStreamSource(cafeVoiceLocalStream);
@@ -8827,10 +8945,10 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
         if (p && typeof p.catch === 'function') p.catch(() => {});
       } catch (err) {}
       try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) {
-          if (!cafeVoiceAudioCtx) cafeVoiceAudioCtx = new AC();
-          if (cafeVoiceAudioCtx.state === 'suspended') cafeVoiceAudioCtx.resume().catch(() => {});
+        const ac = seojaeAudioCtx();
+        if (ac) {
+          if (!cafeVoiceAudioCtx) cafeVoiceAudioCtx = ac;
+          if (cafeVoiceAudioCtx.state !== 'running' && cafeVoiceAudioCtx.state !== 'closed') { try { cafeVoiceAudioCtx.resume().catch(() => {}); } catch (err) {} }
         }
       } catch (err) {}
     }
@@ -15865,14 +15983,14 @@ const AV_HAIR_BEHIND = {};
       // 아이폰 사파리는 <audio>.volume 변경을 무시하므로 GainNode로 음량을 조절합니다.
       ensureAudioGraph() {
         if (!this.el || this.gain) return;
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
+        const ac = seojaeAudioCtx();   // 2026-12-31: 앱 공용 AudioContext
+        if (!ac) return;
         try {
-          this.ctx = new AudioCtx();
-          this.source = this.ctx.createMediaElementSource(this.el);
-          this.gain = this.ctx.createGain();
+          this.ctx = ac;
+          this.source = ac.createMediaElementSource(this.el);
+          this.gain = ac.createGain();
           this.source.connect(this.gain);
-          this.gain.connect(this.ctx.destination);
+          this.gain.connect(ac.destination);
           this.el.volume = 1;
         } catch (err) {
           this.ctx = null;
@@ -15901,8 +16019,9 @@ const AV_HAIR_BEHIND = {};
         if (!el) return;
         if (!this.isTrack(track)) { this.stop(); return; }
         this.ensureAudioGraph();
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
+        seojaeAudioSession();
+        if (this.ctx && this.ctx.state !== 'running') {
+          try { const p = this.ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (err) {}
         }
         if (this.track !== track) {
           el.pause();
@@ -15938,16 +16057,17 @@ const AV_HAIR_BEHIND = {};
       stepIndex: 0,
 
       ensureContext() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return false;
-          this.ctx = new AudioCtx();
-          this.masterGain = this.ctx.createGain();
-          this.masterGain.gain.value = (state.cafe.musicVolume / 100) * 0.25;
-          this.masterGain.connect(this.ctx.destination);
+        const ac = seojaeAudioCtx();   // 2026-12-31: 앱 공용 AudioContext
+        if (!ac) return false;
+        if (!this.ctx || this.ctx !== ac) {
+          this.ctx = ac;
+          this.masterGain = ac.createGain();
+          this.masterGain.gain.value = (state.cafe.musicVolume / 100) * 0.45;   // 휴대폰 스피커에서도 들리도록 0.25→0.45
+          this.masterGain.connect(ac.destination);
         }
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
+        seojaeAudioSession();
+        if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
+          try { const p = this.ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (err) {}
         }
         return true;
       },
@@ -15955,7 +16075,7 @@ const AV_HAIR_BEHIND = {};
       setVolume(pct) {
         state.cafe.musicVolume = Math.max(0, Math.min(100, Number(pct) || 0));
         if (this.masterGain && this.ctx) {
-          this.masterGain.gain.setTargetAtTime((state.cafe.musicVolume / 100) * 0.25, this.ctx.currentTime, 0.05);
+          this.masterGain.gain.setTargetAtTime((state.cafe.musicVolume / 100) * 0.45, this.ctx.currentTime, 0.05);
         }
         cafeMp3Player.setVolume();
         document.getElementById('music-volume-val').textContent = `${state.cafe.musicVolume}%`;
@@ -16007,6 +16127,9 @@ const AV_HAIR_BEHIND = {};
 
       tickPattern() {
         if (!state.cafe.musicPlaying) return;
+        if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
+          try { const p = this.ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (err) {}
+        }
         const track = state.cafe.musicTrack || 'lofi';
 
         const chords = {
@@ -16116,6 +16239,35 @@ const AV_HAIR_BEHIND = {};
         cafeMp3Player.stop();
         state.cafe.musicPlaying = false;
         syncMusicUI();
+      }
+    };
+
+    /* 2026-12-31 · 음악(로파이 Web Audio · MP3) 오디오 진단/레벨 측정 창구 — 검증·기기 점검용 */
+    window.__seojaeMusic = {
+      state() {
+        const ac = seojaeAudioCtx();
+        return { playing: !!state.cafe.musicPlaying, track: state.cafe.musicTrack, volume: state.cafe.musicVolume,
+          ctxState: ac ? ac.state : 'none', wlGain: cafeMusicEngine.masterGain ? cafeMusicEngine.masterGain.gain.value : 0,
+          mp3: { track: cafeMp3Player.track, paused: cafeMp3Player.el ? cafeMp3Player.el.paused : null, currentTime: cafeMp3Player.el ? Number(cafeMp3Player.el.currentTime.toFixed(2)) : 0, gain: cafeMp3Player.gain ? cafeMp3Player.gain.gain.value : 0 } };
+      },
+      async measure(ms) {
+        try {
+          const ac = seojaeAudioCtx(); if (!ac) return { error: 'no_ctx' };
+          const an = ac.createAnalyser(); an.fftSize = 2048;
+          const nodes = [];
+          if (cafeMusicEngine.masterGain) { cafeMusicEngine.masterGain.connect(an); nodes.push(cafeMusicEngine.masterGain); }
+          if (cafeMp3Player.gain) { cafeMp3Player.gain.connect(an); nodes.push(cafeMp3Player.gain); }
+          const buf = new Float32Array(an.fftSize); let rms = 0, peak = 0;
+          const end = performance.now() + (Number(ms) || 900);
+          while (performance.now() < end) {
+            await new Promise(r => setTimeout(r, 40));
+            an.getFloatTimeDomainData(buf);
+            let s = 0, p = 0; for (let i = 0; i < buf.length; i++) { const v = buf[i]; s += v * v; if (Math.abs(v) > p) p = Math.abs(v); }
+            const r0 = Math.sqrt(s / buf.length); if (r0 > rms) rms = r0; if (p > peak) peak = p;
+          }
+          nodes.forEach(n => { try { n.disconnect(an); } catch (err) {} });
+          return { rms: Number(rms.toFixed(4)), peak: Number(peak.toFixed(4)), ctxState: ac.state };
+        } catch (err) { return { error: String(err) }; }
       }
     };
 
@@ -18727,7 +18879,10 @@ const AV_HAIR_BEHIND = {};
       // ⚙️ 설정 팝업 — 로그인·친구·미래 우체국·알림·앱 설치·로그아웃을 여기서 엽니다 (2026-12-30 상단 바 미니멀 개편)
       (function bindCafeMobileSettings() {
         const modal = document.getElementById('modal-cafe-settings');
-        const open = () => { if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); } };
+        const open = () => {
+          if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+          try { const aEl = document.getElementById('cafe-settings-audio-status'); if (aEl) aEl.textContent = seojaeAudioStatusText(); } catch (err) {}
+        };
         const close = () => { if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } };
         const btn = document.getElementById('btn-mobile-cafe-settings');
         if (btn) btn.onclick = open;
@@ -23154,7 +23309,7 @@ ${navList}
       if (box) box.classList.toggle('hidden', !opened);
       if (links) links.classList.toggle('hidden', opened || accountIsMember());
       if (form) form.classList.toggle('hidden', opened || accountIsMember());
-      if (tabs) tabs.classList.toggle('hidden', opened);
+      if (tabs) tabs.classList.toggle('hidden', opened || accountIsMember());   // 2026-12-31: 회원 로그인 상태에서는 로그인·회원가입 탭을 절대 다시 보이지 않게
       if (msg) msg.textContent = '';
       if (ok) ok.textContent = '';
       if (!opened) return;
@@ -23288,6 +23443,8 @@ ${navList}
       if (sAccSub) sAccSub.textContent = member ? `${accountEmailOf()} · 로그아웃 · 회원 탈퇴` : '카페회원 등록 · 다른 기기와 원고 이어쓰기';
       if (member) setAccountTab(accountTab, false);
       if (!member) accountSignOutResetConfirm();
+      // 2026-12-31 · 로그인·로그아웃·늦은 세션 복원 때 B1 카페 누적 데이터를 서버와 병합
+      try { if (typeof b1CloudOnAccountChange === 'function') b1CloudOnAccountChange(); } catch (err) {}
     }
 
     function setAccountTab(tab, resetError = true) {
@@ -23861,6 +24018,7 @@ ${navList}
         for (const d of snap.docs) { try { await deleteDoc(d.ref); } catch (err) {} }
       } catch (err) {}
       try { await deleteDoc(doc(fbDb, 'artifacts', appId, 'users', uid, 'seojae_meta', 'workspace')); } catch (err) {}
+      try { await deleteDoc(doc(fbDb, 'artifacts', appId, 'users', uid, 'seojae_meta', 'b1cafe')); } catch (err) {}   // 2026-12-31 · B1 카페 누적 데이터도 함께 삭제
     }
 
     async function accountDeleteRun() {
@@ -24392,7 +24550,22 @@ ${navList}
       farmBasketCache = st;
       return st;
     }
-    function farmBasketSave() { try { localStorage.setItem(FARM_BASKET_KEY, JSON.stringify(farmBasketLoad())); } catch (err) {} }
+    function farmBasketSave() { try { localStorage.setItem(FARM_BASKET_KEY, JSON.stringify(farmBasketLoad())); } catch (err) {} try { if (typeof b1CloudSchedule === 'function') b1CloudSchedule(); } catch (err) {} }
+    /* 2026-12-31 · 옥상 바구니도 계정 클라우드(b1cafe 문서의 basket)와 병합 — 기기 바뀌어도 납품·허브 해금이 이어집니다 */
+    function farmBasketMergeRemote(rb) {
+      if (!rb || typeof rb !== 'object') return false;
+      const b = farmBasketLoad();
+      let changed = false;
+      if (rb.items && typeof rb.items === 'object') Object.keys(rb.items).forEach(k => { const n = Math.floor(Number(rb.items[k]) || 0); if (n > (Number(b.items[k]) || 0)) { b.items[k] = n; changed = true; } });
+      if (rb.deliveredKinds && typeof rb.deliveredKinds === 'object') Object.keys(rb.deliveredKinds).forEach(k => { const n = Math.floor(Number(rb.deliveredKinds[k]) || 0); if (n > (Number(b.deliveredKinds[k]) || 0)) { b.deliveredKinds[k] = n; changed = true; } });
+      if (Array.isArray(rb.unlockedHerbs)) rb.unlockedHerbs.forEach(k => { if (FARM_HERBS.indexOf(k) >= 0 && b.unlockedHerbs.indexOf(k) < 0) { b.unlockedHerbs.push(k); changed = true; } });
+      Object.keys(b.deliveredKinds).forEach(k => { if (FARM_HERBS.indexOf(k) >= 0 && b.unlockedHerbs.indexOf(k) < 0) { b.unlockedHerbs.push(k); changed = true; } });
+      const d = Math.floor(Number(rb.deliveries) || 0); if (d > (Number(b.deliveries) || 0)) { b.deliveries = d; changed = true; }
+      const t = Math.floor(Number(rb.deliveredTotal) || 0); if (t > (Number(b.deliveredTotal) || 0)) { b.deliveredTotal = t; changed = true; }
+      const la = Number(rb.lastDeliveryAt) || 0; if (la > (Number(b.lastDeliveryAt) || 0)) { b.lastDeliveryAt = la; changed = true; }
+      if (changed) { try { localStorage.setItem(FARM_BASKET_KEY, JSON.stringify(b)); } catch (err) {} try { farmUpdateChips(); } catch (err) {} }
+      return changed;
+    }
     function farmBasketCount() { const b = farmBasketLoad(); return Object.keys(b.items).reduce((a, k) => a + (Number(b.items[k]) || 0), 0); }
     function farmBasketAdd(kind) {
       const k = String(kind || '').trim(); if (!k) return 0;
@@ -25680,8 +25853,9 @@ ${navList}
     /* ---------- S티어 축하 ---------- */
     function farmFanfare() {
       try {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-        farmSounds = farmSounds || new AC(); farmSounds.resume();
+        const ac = seojaeAudioCtx(); if (!ac) return;
+        farmSounds = ac; seojaeAudioSession();
+        if (ac.state !== 'running' && ac.state !== 'closed') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (err) {} }
         [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => {
           const o = farmSounds.createOscillator(), v = farmSounds.createGain(), t = farmSounds.currentTime + i * 0.13;
           o.type = 'square'; o.frequency.value = f;
@@ -27724,6 +27898,9 @@ ${navList}
        (스타듀밸리 + 비둘기 둥지 감성. 좌석/Firestore 없이 게스트·회원 모두 이용)
        ======================================================================== */
     const B1_STORE_KEY = 'seojae.b1cafe.v1';
+    /* 2026-12-31 · B1 모카 카페 누적 데이터 클라우드 동기화 상태 (기기 간 유지)
+       저장 위치: 기존에 허용된 개인 경로 artifacts/{appId}/users/{uid}/seojae_meta/b1cafe (보안 규칙 변경 없음) */
+    const B1_CLOUD = { pulledFor: '', timer: 0, busy: false, pulled: false, lastPushAt: 0, lastPullAt: 0, status: 'idle', lastError: '', lastRemoteExisted: null };
     const B1_BARISTA_NAME = '모카';
     const B1_DRINKS = [
       {
@@ -28810,6 +28987,148 @@ ${navList}
     }
     function b1StoreSave() {
       try { localStorage.setItem(B1_STORE_KEY, JSON.stringify(b1c.store)); } catch (err) {}
+      try { b1CloudSchedule(); } catch (err) {}   // 회원이면 클라우드에도 잠시 뒤 자동 저장
+    }
+    /* ========================================================================
+       2026-12-31 · B1 카페 누적 데이터 클라우드 동기화 (기기 바뀌어도 이어지게)
+       ------------------------------------------------------------------------
+       · 저장: 개인 경로 artifacts/{appId}/users/{uid}/seojae_meta/b1cafe 한 문서에
+           b1: { visits, cups, stamps, lastDrink, seenSecrets }
+           basket: { items, deliveredKinds, unlockedHerbs, deliveries, deliveredTotal, lastDeliveryAt }
+         (기기 설정인 sound · seat · loungeSeat · takeoutCup · 오늘 하루 카운터는 기기 localStorage 에만 둡니다)
+       · 병합(손실 없음): visits·cups·도장 개수는 max, stamps·seenSecrets·unlockedHerbs·deliveredKinds 는 합집합,
+         단골 루왁 해금(커피 잔 수)·비밀 해금·탈 벗은 진짜 모습(s2/방문 32회↑)은 합집합·max 라서 한 기기에서 모은 진행이 덮이지 않음
+       · 회원(!isAnonymous && email)만 서버에 쓰고, 게스트는 기존처럼 localStorage 만 →
+         로그인·회원가입·B1 입장 때 서버 값을 내려받아 로컬과 병합한 뒤 다시 올립니다.
+       ======================================================================== */
+    function b1CloudEligible() {
+      try { return !!(serverReady && fbDb && fbUser && fbUser.isAnonymous !== true && fbUser.email); } catch (err) { return false; }
+    }
+    function b1CloudRef() { return doc(fbDb, 'artifacts', appId, 'users', fbUser.uid, 'seojae_meta', 'b1cafe'); }
+    function b1CloudSnapshot() {
+      const st = b1c.store || b1StoreDefault();
+      const stamps = {};
+      Object.keys(st.stamps || {}).forEach(id => {
+        const x = st.stamps[id]; const n = Math.floor(Number(x && x.count) || 0);
+        if (n > 0) stamps[id] = { count: n, firstAt: Number(x.firstAt) || 0, lastAt: Number(x.lastAt) || 0 };
+      });
+      const out = {
+        v: 1,
+        b1: {
+          visits: Math.max(0, Math.floor(Number(st.visits) || 0)),
+          cups: Math.max(0, Math.floor(Number(st.cups) || 0)),
+          stamps: stamps,
+          lastDrink: B1_DRINK_MAP[st.lastDrink] ? st.lastDrink : '',
+          seenSecrets: (Array.isArray(st.seenSecrets) ? st.seenSecrets : []).filter(id => B1_SECRET_IDS.indexOf(id) >= 0)
+        },
+        updatedAt: Date.now()
+      };
+      try {
+        const b = farmBasketLoad();
+        out.basket = {
+          items: Object.assign({}, b.items || {}),
+          deliveredKinds: Object.assign({}, b.deliveredKinds || {}),
+          unlockedHerbs: (Array.isArray(b.unlockedHerbs) ? b.unlockedHerbs : []).filter(k => FARM_HERBS.indexOf(k) >= 0),
+          deliveries: Math.max(0, Math.floor(Number(b.deliveries) || 0)),
+          deliveredTotal: Math.max(0, Math.floor(Number(b.deliveredTotal) || 0)),
+          lastDeliveryAt: Number(b.lastDeliveryAt) || 0
+        };
+      } catch (err) {}
+      return out;
+    }
+    function b1CloudSchedule(delay) {
+      try {
+        if (!b1CloudEligible()) return;
+        if (B1_CLOUD.timer) clearTimeout(B1_CLOUD.timer);
+        B1_CLOUD.timer = setTimeout(() => { B1_CLOUD.timer = 0; try { b1CloudPush(); } catch (err) {} }, delay == null ? 1200 : delay);
+      } catch (err) {}
+    }
+    async function b1CloudPush() {
+      if (!b1CloudEligible()) return false;
+      if (B1_CLOUD.busy) { b1CloudSchedule(600); return false; }
+      B1_CLOUD.busy = true;
+      try {
+        await setDoc(b1CloudRef(), b1CloudSnapshot());
+        B1_CLOUD.lastPushAt = Date.now(); B1_CLOUD.status = 'saved'; B1_CLOUD.lastError = '';
+        return true;
+      } catch (err) {
+        B1_CLOUD.status = 'error'; B1_CLOUD.lastError = String((err && (err.code || err.message)) || err);
+        return false;
+      } finally { B1_CLOUD.busy = false; }
+    }
+    function b1CloudApplyRemote(remote) {
+      if (!remote || typeof remote !== 'object') return false;
+      const st = b1c.store || (b1c.store = b1StoreDefault());
+      let changed = false;
+      const r = (remote.b1 && typeof remote.b1 === 'object') ? remote.b1 : remote;
+      const rv = Math.max(0, Math.floor(Number(r.visits) || 0));
+      if (rv > (Number(st.visits) || 0)) { st.visits = rv; changed = true; }
+      const rc = Math.max(0, Math.floor(Number(r.cups) || 0));
+      if (rc > (Number(st.cups) || 0)) { st.cups = rc; changed = true; }
+      if (r.stamps && typeof r.stamps === 'object') {
+        Object.keys(r.stamps).forEach(id => {
+          if (!B1_DRINK_MAP[id]) return;
+          const rs = r.stamps[id] || {}; const rn = Math.floor(Number(rs.count) || 0);
+          if (rn <= 0) return;
+          const ls = st.stamps[id] || null;
+          const ln = ls ? Math.floor(Number(ls.count) || 0) : 0;
+          const rf = Number(rs.firstAt) || 0, rl = Number(rs.lastAt) || 0;
+          const lf = ls ? (Number(ls.firstAt) || 0) : 0, ll = ls ? (Number(ls.lastAt) || 0) : 0;
+          const firstAt = (lf && rf) ? Math.min(lf, rf) : (lf || rf);
+          const lastAt = Math.max(ll, rl);
+          const cnt = Math.max(ln, rn);                                   // 도장은 합집합 — 같은 음료는 더 큰 횟수를 유지
+          if (!ls || cnt !== ln || firstAt !== lf || lastAt !== ll) {
+            st.stamps[id] = { count: cnt, firstAt: firstAt, lastAt: lastAt };
+            changed = true;
+          }
+        });
+      }
+      if (!st.lastDrink && B1_DRINK_MAP[r.lastDrink]) { st.lastDrink = r.lastDrink; changed = true; }
+      if (Array.isArray(r.seenSecrets)) r.seenSecrets.forEach(id => { if (B1_SECRET_IDS.indexOf(id) >= 0 && st.seenSecrets.indexOf(id) < 0) { st.seenSecrets.push(id); changed = true; } });
+      if (remote.basket) { try { if (farmBasketMergeRemote(remote.basket)) changed = true; } catch (err) {} }
+      if (changed) {
+        try { localStorage.setItem(B1_STORE_KEY, JSON.stringify(st)); } catch (err) {}
+        try { b1RenderStamps(); } catch (err) {}
+        try { b1RenderBarStamps(); } catch (err) {}
+        try { b1UpdateStatusUI(); } catch (err) {}
+        try { b1RenderMenu(); } catch (err) {}
+        try { b1RenderSecretReplay(); } catch (err) {}
+        try { b1UpdateLoungeInfo(); } catch (err) {}
+        try { b1UpdateBasketChip(); } catch (err) {}
+      }
+      return changed;
+    }
+    async function b1CloudPullAndMerge() {
+      if (!b1CloudEligible()) return { ok: false, reason: 'not_member' };
+      try {
+        const snap = await getDoc(b1CloudRef());
+        const existed = snap.exists();
+        if (existed) b1CloudApplyRemote(snap.data());
+        B1_CLOUD.lastRemoteExisted = existed;
+        const pushed = await b1CloudPush();
+        B1_CLOUD.pulled = true; B1_CLOUD.lastPullAt = Date.now();
+        return { ok: true, existed: existed, pushed: pushed };
+      } catch (err) {
+        B1_CLOUD.status = 'error'; B1_CLOUD.lastError = String((err && (err.code || err.message)) || err);
+        return { ok: false, reason: B1_CLOUD.lastError };
+      }
+    }
+    function b1CloudMaybeSync(force) {
+      if (!b1CloudEligible()) return false;
+      const key = String(fbUser.uid || '');
+      if (!force && B1_CLOUD.pulledFor === key) return false;
+      B1_CLOUD.pulledFor = key;
+      // 기기 localStorage 의 b1c.store 를 먼저 읽어야 — 빈 기본값으로 서버·기기 값을 덮지 않습니다.
+      if (!b1c.inited) { try { b1EnsureInit(); } catch (err) {} }
+      b1CloudPullAndMerge();
+      return true;
+    }
+    /* 계정 상태가 바뀔 때(로그인·회원가입·로그아웃·늦은 세션 복원) — renderAccountUI 에서 호출 */
+    function b1CloudOnAccountChange() {
+      try {
+        if (b1CloudEligible()) b1CloudMaybeSync(false);
+        else B1_CLOUD.pulledFor = '';
+      } catch (err) {}
     }
     function b1StampedIds(st) { return B1_PUBLIC_DRINKS.filter(d => st.stamps[d.id] && st.stamps[d.id].count > 0).map(d => d.id); }
     function b1StampedCount(st) { return b1StampedIds(st || b1c.store).length; }
@@ -30677,12 +30996,12 @@ ${navList}
     function b1AudioCtx() {
       if (b1c.audio) return b1c.audio;
       try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        b1c.audio = new AC();
-        b1c.master = b1c.audio.createGain();
-        b1c.master.gain.value = 0.42;
-        b1c.master.connect(b1c.audio.destination);
+        const ac = seojaeAudioCtx();   // 2026-12-31: 앱 공용 AudioContext (iOS 무음 스위치 우회·동시 컨텍스트 제한 회피)
+        if (!ac) return null;
+        b1c.audio = ac;
+        b1c.master = ac.createGain();
+        b1c.master.gain.value = 0.55;
+        b1c.master.connect(ac.destination);
       } catch (err) { b1c.audio = null; }
       return b1c.audio;
     }
@@ -30692,7 +31011,8 @@ ${navList}
     function b1AudioUnlock() {
       const ac = b1AudioCtx(); if (!ac) return false;
       try {
-        if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
+        seojaeAudioSession();
+        if (ac.state !== 'running' && ac.state !== 'closed') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
         if (ac.state !== 'running') {
           const src = ac.createBufferSource();
           const buf = ac.createBuffer(1, 1, ac.sampleRate || 44100);
@@ -30707,7 +31027,7 @@ ${navList}
     function b1PlaySound(kind) {
       if (!b1c.soundOn) return;
       const ac = b1AudioCtx(); if (!ac || !b1c.master) return;
-      try { if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } } catch (err) {}
+      try { if (ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } } catch (err) {}
       const now = ac.currentTime;
       const tone = (freq, t0, dur, type, vol) => {
         try {
@@ -30735,17 +31055,20 @@ ${navList}
       else if (kind === 'pour' || kind === 'stir') { noise(0, 1.5, 950, 0.7, 0.26); noise(0.45, 1.0, 1400, 1.0, 0.15); }
       else if (kind === 'steam') { noise(0, 1.3, 2200, 0.6, 0.24); tone(180, 0, 1.1, 'sine', 0.05); }
       else if (kind === 'clink') { tone(1040, 0, 0.16, 'triangle', 0.2); tone(1560, 0.05, 0.2, 'triangle', 0.14); }
-      else if (kind === 'chime') { tone(659, 0, 0.35, 'sine', 0.2); tone(880, 0.14, 0.4, 'sine', 0.18); tone(1046, 0.28, 0.6, 'sine', 0.14); }
+      else if (kind === 'chime') { tone(659, 0, 0.35, 'sine', 0.3); tone(880, 0.14, 0.4, 'sine', 0.26); tone(1046, 0.28, 0.6, 'sine', 0.2); }
       else if (kind === 'sip') { noise(0, 0.22, 1300, 1.2, 0.14); }
       else if (kind === 'maskoff') { noise(0, 0.45, 1400, 0.7, 0.26); tone(520, 0.05, 0.5, 'sine', 0.16); tone(780, 0.22, 0.5, 'sine', 0.14); tone(1175, 0.4, 0.7, 'triangle', 0.12); }
     }
     function b1UpdateSoundBtn() {
+      const running = !b1c.audio || b1c.audio.state === 'running';
       ['b1-sound-btn', 'b1-sound-btn-lounge'].forEach(id => {
         const btn = b1El(id); if (!btn) return;
         btn.classList.toggle('is-on', b1c.soundOn);
         btn.setAttribute('aria-pressed', b1c.soundOn ? 'true' : 'false');
         btn.textContent = b1c.soundOn ? '🔊 소리' : '🔇 소리';
-        btn.title = b1c.soundOn ? '카페 효과음 끄기' : '카페 효과음 켜기 (아주 작은 소리)';
+        btn.title = b1c.soundOn
+          ? (running ? '카페 소리 끄기 (장작·재즈·모카 목소리)' : '소리가 아직 잠겨 있어요 — 한 번 더 탭해 주세요')
+          : '카페 소리 켜기 (장작·재즈·모카 목소리)';
       });
     }
     function b1ToggleSound() {
@@ -30754,8 +31077,14 @@ ${navList}
       b1StoreSave();
       b1UpdateSoundBtn();
       if (b1c.soundOn) {
+        seojaeAudioSession();
+        // 2026-12-31: 즉시 들리는 표준 <audio> 테스트 차임 — Web Audio 가 막혀 있어도 이 경로는 사용자에게 바로 들립니다.
+        // 그 차임이 실패하면(자동재생 차단 등) Web Audio 차임으로 대체합니다.
+        let chimeOk = false;
+        try { chimeOk = seojaePlayHtmlChime(0.7, () => { try { b1PlaySound('chime'); } catch (err) {} }); } catch (err) {}
         b1AudioUnlock();                   // 클릭(사용자 제스처) 안에서 즉시 오디오 잠금 해제
-        b1PlaySound('chime');
+        if (!chimeOk) b1PlaySound('chime');
+        setTimeout(() => { try { b1UpdateSoundBtn(); } catch (err) {} }, 400);
       }
       try { b1AmbSync(); } catch (err) {}
     }
@@ -30788,7 +31117,7 @@ ${navList}
       if (B1_AMB.built) return true;
       const ac = b1AudioCtx(); if (!ac) return false;
       try {
-        B1_AMB.master = ac.createGain(); B1_AMB.master.gain.value = 0.9; B1_AMB.master.connect(ac.destination);
+        B1_AMB.master = ac.createGain(); B1_AMB.master.gain.value = 1.0; B1_AMB.master.connect(ac.destination);
         B1_AMB.fireGain = ac.createGain(); B1_AMB.fireGain.gain.value = 0; B1_AMB.fireGain.connect(B1_AMB.master);
         B1_AMB.jazzGain = ac.createGain(); B1_AMB.jazzGain.gain.value = 0; B1_AMB.jazzGain.connect(B1_AMB.master);
         const sr = ac.sampleRate;
@@ -30814,12 +31143,18 @@ ${navList}
         if (B1_AMB.fireSource) { try { B1_AMB.fireSource.stop(); } catch (err) {} B1_AMB.fireSource = null; }
         if (B1_AMB.fireLfo) { try { B1_AMB.fireLfo.stop(); } catch (err) {} B1_AMB.fireLfo = null; }
         const src = ac.createBufferSource(); src.buffer = B1_AMB.fireBuf; src.loop = true;
-        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260; lp.Q.value = 0.6;
-        const g = ac.createGain(); g.gain.value = 0.09;
+        // 2026-12-31 휴대폰 작은 스피커 밸런스: 저역 럼블 컷오프 260→340Hz, 게인을 올리고,
+        // 중역(620Hz 대역) 숨결을 더해 장작 타는 소리가 폰 스피커에서도 또렷이 들리게 합니다.
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 340; lp.Q.value = 0.6;
+        const g = ac.createGain(); g.gain.value = 0.125;
+        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 620; bp.Q.value = 0.55;
+        const g2 = ac.createGain(); g2.gain.value = 0.065;
         const lfo = ac.createOscillator(); lfo.frequency.value = 0.27;
-        const lg = ac.createGain(); lg.gain.value = 0.035;
-        lfo.connect(lg); lg.connect(g.gain); lfo.start();
+        const lg = ac.createGain(); lg.gain.value = 0.045;
+        const lg2 = ac.createGain(); lg2.gain.value = 0.025;
+        lfo.connect(lg); lg.connect(g.gain); lfo.connect(lg2); lg2.connect(g2.gain); lfo.start();
         src.connect(lp); lp.connect(g); g.connect(B1_AMB.fireGain);
+        src.connect(bp); bp.connect(g2); g2.connect(B1_AMB.fireGain);
         src.start();
         B1_AMB.fireSource = src; B1_AMB.fireLfo = lfo;
         B1_AMB.fireSched = true;
@@ -30836,12 +31171,12 @@ ${navList}
       const ac = b1c.audio; if (!ac || ac.state !== 'running' || !B1_AMB.fireSched) return;
       const t = ac.currentTime + 0.01;
       // 잔잔한 잔불 크랙클 (랜덤 간격·랜덤 세기)
-      if (Math.random() < 0.5) {
-        const n = 1 + (Math.random() < 0.28 ? 1 : 0);
-        for (let i = 0; i < n; i++) b1AmbCrackle(ac, t + Math.random() * 0.09, 0.018 + Math.random() * 0.055, 0.04 + Math.random() * 0.12);
+      if (Math.random() < 0.55) {
+        const n = 1 + (Math.random() < 0.3 ? 1 : 0);
+        for (let i = 0; i < n; i++) b1AmbCrackle(ac, t + Math.random() * 0.09, 0.02 + Math.random() * 0.06, 0.07 + Math.random() * 0.14);
       }
       // 가끔 톡 튀는 장작 소리
-      if (Math.random() < 0.075) b1AmbCrackle(ac, t + Math.random() * 0.05, 0.05 + Math.random() * 0.05, 0.09 + Math.random() * 0.1, 380 + Math.random() * 260);
+      if (Math.random() < 0.1) b1AmbCrackle(ac, t + Math.random() * 0.05, 0.05 + Math.random() * 0.05, 0.15 + Math.random() * 0.14, 380 + Math.random() * 260);
     }
     function b1AmbCrackle(ac, when, dur, vol, freq) {
       try {
@@ -30884,10 +31219,10 @@ ${navList}
       const chord = B1_JAZZ_CHORDS[B1_AMB.bar % B1_JAZZ_CHORDS.length];
       const t0 = ac.currentTime + 0.08;
       const barDur = 3.4;   // 4비트 · ~70 BPM
-      chord.forEach((m, i) => b1AmbJazzNote(ac, m, t0 + i * 0.045, 3.1, i === 0 ? 0.115 : 0.085));
-      b1AmbJazzNote(ac, chord[0] - 12, t0, 2.6, 0.13);   // 부드러운 베이스
+      chord.forEach((m, i) => b1AmbJazzNote(ac, m, t0 + i * 0.045, 3.1, i === 0 ? 0.16 : 0.125));
+      b1AmbJazzNote(ac, chord[0] - 12, t0, 2.6, 0.18);   // 부드러운 베이스
       const mel = B1_JAZZ_MELODY[B1_AMB.bar % B1_JAZZ_MELODY.length];
-      if (mel) b1AmbJazzNote(ac, mel, t0 + 1.7, 1.8, 0.07);
+      if (mel) b1AmbJazzNote(ac, mel, t0 + 1.7, 1.8, 0.1);
       B1_AMB.bar++; B1_AMB.jazzBars++;
       B1_AMB.jazzTimer = setTimeout(() => { try { b1AmbJazzBar(); } catch (err) {} }, barDur * 1000);
     }
@@ -30924,7 +31259,7 @@ ${navList}
       }
       if (!b1AmbBuild()) return;
       const ac = b1AudioCtx(); if (!ac) return;
-      try { if (ac.state === 'suspended') ac.resume(); } catch (err) {}
+      try { if (ac.state !== 'running') ac.resume(); } catch (err) {}
       B1_AMB.want = true;
       const fireOn = !!b1c.stoveBurning;
       const jazzOn = !(state && state.cafe && state.cafe.musicPlaying);
@@ -30942,7 +31277,7 @@ ${navList}
     function b1AmbTick() {
       if (!b1AmbWant()) { b1AmbSync(); return; }
       const ac = b1c.audio; if (!ac) return;
-      if (ac.state === 'suspended') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (err) {} }
+      if (ac.state !== 'running') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (err) {} }
       const fireOn = !!b1c.stoveBurning;
       const jazzOn = !(state && state.cafe && state.cafe.musicPlaying);
       const now = ac.currentTime;
@@ -32186,6 +32521,7 @@ ${navList}
       // 층을 잠깐 나갔다 돌아왔을 때도 비밀 4 연출 중이면 다시 보여 줍니다
       try { if (b1c.secret && b1c.secret.id === 's4' && (b1c.secret.node === 'n1' || b1c.secret.node === 'n2')) b1GodFxStart(); } catch (err) {}
       try { b1AmbSync(); } catch (err) {}   // 소리 토글 ON이면 난로 타닥타닥 + 재즈 BGM 시작
+      try { b1CloudMaybeSync(); } catch (err) {}   // 2026-12-31: 회원이면 B1 누적 데이터를 서버와 병합
     }
     function b1Deactivate() {
       b1c.active = false;
@@ -32261,6 +32597,7 @@ ${navList}
         try { b1RenderBookshelf(); } catch (err) {}
         b1BindEvents();
         b1c.inited = true;
+        try { b1CloudMaybeSync(); } catch (err) {}
         return true;
       } catch (err) {
         b1c.initFailed = true;
@@ -32717,20 +33054,24 @@ ${navList}
         load('images/b1_sofa_custom_b.png?v=2', (i) => { b1SofaCustomB = i; });
       } catch (err) {}
     })();
-    /* 2026-12-31: 사용자가 직접 그린 '보라 벨벳 + 초록 체크·흰/골드 자수' 1인용 쇼파 —
-       쇼파 라운지 존/버건디 러그 양옆 1인 쇼파 arm1·arm2 전용 스프라이트(26×25 논리px = 2배 캔버스 52×50).
-       흰 배경 제거·디프린지 후 프리멀티플라이드 LANCZOS 로 구워, 2배 캔버스에 1:1 픽셀 그대로 그립니다.
-       (arm3·arm4 와 카페 테이블 존 1인 쇼파는 기존 노란 도트 암체어 그대로) */
-    let b1ArmchairCustom = null;
-    (function b1PreloadArmchairCustomSprite() {
+    /* 2026-12-31: 사용자가 직접 그린 1인용 쇼파 2종 — 4개 1인 쇼파 전부 스프라이트로 대체(26×25 논리px = 2배 캔버스 52×50).
+       · b1_armchair_custom.png        : 보라 벨벳 + 초록 체크·흰/골드 자수 → 쇼파 라운지 존 arm1·arm2
+       · b1_armchair_yellow_custom.png : 깔끔한 노란 1인 쇼파(단추 없음) → 카페 테이블 존 arm3·arm4
+       흰 배경 제거·디프린지 후 프리멀티플라이드 LANCZOS 로 구워, 2배 캔버스에 1:1 픽셀 그대로 그립니다. */
+    let b1ArmchairCustom = null, b1ArmchairYellowCustom = null;
+    (function b1PreloadArmchairCustomSprites() {
       try {
-        const img = new Image();
-        img.onload = function () {
-          b1ArmchairCustom = img;
-          try { if (b1c && b1c.inited) b1c.loungeLayer = b1BuildLoungeBackground(b1c.stoveBurning); } catch (err) {}
+        const load = (src, set) => {
+          const img = new Image();
+          img.onload = function () {
+            set(img);
+            try { if (b1c && b1c.inited) b1c.loungeLayer = b1BuildLoungeBackground(b1c.stoveBurning); } catch (err) {}
+          };
+          img.onerror = function () { /* 못 받으면 기존 도트 암체어로 그려 집이 비지 않게 */ };
+          img.src = src;
         };
-        img.onerror = function () { /* 못 받으면 기존 도트 암체어로 그려 집이 비지 않게 */ };
-        img.src = 'images/b1_armchair_custom.png?v=1';
+        load('images/b1_armchair_custom.png?v=1', (i) => { b1ArmchairCustom = i; });
+        load('images/b1_armchair_yellow_custom.png?v=1', (i) => { b1ArmchairYellowCustom = i; });
       } catch (err) {}
     })();
     function b1BuildLoungeBackground(burning) {
@@ -33035,14 +33376,16 @@ ${navList}
         R(x + 4, y + 18, 18, 4, base); H(y + 18, x + 5, 16, hi); H(y + 21, x + 4, 18, sh);
         R(x + 6, y + 22, 2, 3, '#4a2d1a'); R(x + 18, y + 22, 2, 3, '#4a2d1a');
       };
-      /* 보라 자수 1인용 쇼파(arm1·arm2) — 바닥 그림자는 기존 노란 암체어와 같은 ellipse 유지,
+      /* 1인용 쇼파 스프라이트 공통(arm1·arm2 보라 자수 / arm3·arm4 깔끔한 노란) — 바닥 그림자는 기존 노란 암체어와 같은 ellipse 유지,
          스프라이트를 아직·끝내 못 받으면 기존 도트 암체어(drawArmchair)로 폴백 */
-      const drawArmchairCustom = (x, y) => {
-        if (!b1ArmchairCustom) { drawArmchair(x, y); return; }
+      const drawArmchairSprite = (img, x, y) => {
+        if (!img) { drawArmchair(x, y); return; }
         ellipse(x + 13, y + 23, 15, 3, 'rgba(10,5,2,.32)');
         c.imageSmoothingEnabled = false;
-        c.drawImage(b1ArmchairCustom, x, y, 26, 25);
+        c.drawImage(img, x, y, 26, 25);
       };
+      const drawArmchairCustom = (x, y) => drawArmchairSprite(b1ArmchairCustom, x, y);       // 보라 자수
+      const drawArmchairYellow = (x, y) => drawArmchairSprite(b1ArmchairYellowCustom, x, y); // 깔끔한 노란
       const drawChair = (cx, seatY) => {
         ellipse(cx, seatY + 9, 8, 2, 'rgba(10,5,2,.3)');
         R(cx - 7, seatY - 13, 14, 11, '#8a5a33'); H(seatY - 13, cx - 6, 12, '#b98052'); V(cx - 7, seatY - 13, 11, '#5c3a20'); V(cx + 6, seatY - 13, 11, '#5c3a20');
@@ -33108,7 +33451,7 @@ ${navList}
         /* --- 카페 테이블 존: 첫째 줄 (의자 2 + 테이블 1 + 1인 쇼파) --- */
         pushItem(161, () => drawChair(64, 152));
         pushItem(161, () => drawChair(96, 152));
-        pushItem(167, () => { drawArmchair(4, 142); R(7, 144, 7, 6, '#b5583e'); H(144, 7, 7, '#d97a5e'); H(149, 7, 7, '#7a3324'); });
+        pushItem(167, () => drawArmchairYellow(4, 142));   // arm3 (카페 테이블 존 위 · 깔끔한 노란 1인 쇼파 · 기존 빨간 쿠션 덧그리기 제거)
         pushItem(171, () => {
           drawRoundTable(80, 158, 15);
           R(76, 151, 6, 4, '#fff6e4'); H(151, 76, 6, '#ffffff'); H(154, 76, 6, '#cdbb9c'); R(82, 152, 2, 1, '#fff6e4');
@@ -33129,7 +33472,7 @@ ${navList}
         /* --- 카페 테이블 존: 둘째 줄 (의자 2 + 테이블 1 + 1인 쇼파) --- */
         pushItem(215, () => drawChair(64, 206));
         pushItem(215, () => drawChair(96, 206));
-        pushItem(221, () => { drawArmchair(4, 196); R(7, 198, 7, 6, '#d9a441'); H(198, 7, 7, '#f0c66a'); H(203, 7, 7, '#a67627'); });
+        pushItem(221, () => drawArmchairYellow(4, 196));   // arm4 (카페 테이블 존 아래 · 깔끔한 노란 1인 쇼파 · 기존 골드 쿠션 덧그리기 제거)
         pushItem(225, () => {
           drawRoundTable(80, 212, 15);
           R(76, 205, 6, 4, '#fff6e4'); H(205, 76, 6, '#ffffff'); H(208, 76, 6, '#cdbb9c'); R(82, 206, 2, 1, '#fff6e4');
@@ -33175,11 +33518,11 @@ ${navList}
       });
       /* --- 1인 쇼파(암체어) 4개 — 각자 자기 발밑 높이에서 --- */
       /* 2026-12-30: 우체통이 책장 오른쪽으로 이사한 빈 왼쪽 벽가 자리는 1인 쇼파가 대신 채웁니다 */
-      pushItem(137, () => { drawArmchair(12, 112); R(15, 114, 7, 6, '#b5583e'); H(114, 15, 7, '#d97a5e'); H(119, 15, 7, '#7a3324'); });   // arm3 — 기존 노란 도트 암체어 유지
+      pushItem(137, () => drawArmchairYellow(12, 112));    // arm3 (왼쪽 벽가 · 깔끔한 노란 1인 쇼파 · 기존 빨간 쿠션 덧그리기 제거)
       /* arm2(오른쪽 벽가) · arm1(쇼파 A 앞) — 보라 자수 1인 쇼파 스프라이트로 완전 대체 (기존 크림 쿠션 포함 제거) */
       pushItem(137, () => drawArmchairCustom(294, 112));   // arm2
       pushItem(151, () => drawArmchairCustom(132, 126));   // arm1
-      pushItem(175, () => drawArmchair(110, 150));         // arm4 — 기존 노란 도트 암체어 유지
+      pushItem(175, () => drawArmchairYellow(110, 150));   // arm4 (카페 테이블 존 앞 · 깔끔한 노란 1인 쇼파)
       /* --- 미래 우체통 (책장 x190..242 바로 오른쪽 벽가 · 스탠드 x299 왼쪽 · 쇼파 A 뒤) --- */
       pushItem(103, () => drawPostbox(254, 67, 23.0, 36.2));
       /* --- 낮은 원목 테이블 (쇼파 A 앞) + 책·컵·캔들 --- */
@@ -33585,7 +33928,7 @@ ${navList}
     function b1VoxBlip(hz, dur, type, vol, when) {
       const ac = b1AudioCtx(); if (!ac || !b1c.master) return;
       try {
-        if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
+        if (ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
         const t0 = ac.currentTime + (when || 0.01);
         const o = ac.createOscillator(), g = ac.createGain();
         o.type = type || 'triangle';
@@ -34291,9 +34634,12 @@ ${navList}
         };
       },
       get store() { return JSON.parse(JSON.stringify(b1c.store)); },
+      get cloudInfo() { return { pulledFor: B1_CLOUD.pulledFor, pulled: B1_CLOUD.pulled, busy: B1_CLOUD.busy, status: B1_CLOUD.status, lastError: B1_CLOUD.lastError, lastPushAt: B1_CLOUD.lastPushAt, lastPullAt: B1_CLOUD.lastPullAt, lastRemoteExisted: B1_CLOUD.lastRemoteExisted }; },
+      cloudPull() { return b1CloudPullAndMerge(); },
+      cloudPush() { return b1CloudPush(); },
       get loungeFloorOrder() { return b1LoungeFloorOrder.slice(); },   // 바닥 오브젝트 footY 정렬 순서 (검증용)
       get sofaSprites() { return { a: !!b1SofaCustomA, b: !!b1SofaCustomB }; },
-      get armchairSprites() { return { custom: !!b1ArmchairCustom }; },
+      get armchairSprites() { return { custom: !!b1ArmchairCustom, yellow: !!b1ArmchairYellowCustom }; },
       get barMode() {
         return {
           mode: b1BarModeNow(), override: b1c.barOverride || null, night: b1IsNight(), applied: b1c.barModeApplied || '',
@@ -36630,8 +36976,8 @@ ${navList}
     function focusMixAnyOn() { return FOCUS_MIX_DEFS.some(d => focusMix.state.on[d.id]); }
     function focusMixCtx() {
       if (focusMix.ctx) return focusMix.ctx;
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-      const ac = new AC(); focusMix.ctx = ac;
+      const ac = seojaeAudioCtx(); if (!ac) return null;   // 2026-12-31: 앱 공용 AudioContext
+      focusMix.ctx = ac;
       const master = ac.createGain(); master.gain.value = 0.9;
       const an = ac.createAnalyser(); an.fftSize = 2048;
       master.connect(an); an.connect(ac.destination);
@@ -36639,9 +36985,10 @@ ${navList}
       const len = Math.floor(ac.sampleRate * 2); const buf = ac.createBuffer(1, len, ac.sampleRate); const data = buf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
       focusMix.noiseBuf = buf;
+      seojaeAudioSession();
       return ac;
     }
-    function focusMixResume() { const ac = focusMix.ctx; if (!ac) return Promise.resolve(); if (ac.state === 'suspended') { try { return ac.resume().catch(() => {}); } catch (err) {} } return Promise.resolve(); }
+    function focusMixResume() { const ac = focusMix.ctx; if (!ac) return Promise.resolve(); if (ac.state !== 'running' && ac.state !== 'closed') { try { return Promise.resolve(ac.resume()).catch(() => {}); } catch (err) {} } return Promise.resolve(); }
     function focusMixGainFor(id) { const v = Math.max(0, Math.min(100, Number(focusMix.state.vol[id]) || 0)); return Math.pow(v / 100, 1.35) * 0.5; }
     function fmBuildRain(ac) {
       const out = ac.createGain(); out.gain.value = 0; out.connect(focusMix.master);
