@@ -35,7 +35,7 @@ jobs:
             label: Windows (.exe)
             artifact: observerCAFE-windows-exe
             glob: desktop/dist/*.exe
-          - os: macos-15
+          - os: macos-15-intel
             platform: mac
             label: macOS (.dmg)
             artifact: observerCAFE-macos-dmg
