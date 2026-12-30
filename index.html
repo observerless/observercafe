@@ -39154,7 +39154,19 @@ const OBSERVER_LIBRARY = {
     else if (mq && mq.addListener) mq.addListener(syncUI);
   } catch (err) {}
 
+  // 설치 가능 PWA 조건 — 서비스 워커를 앱 시작 시 항상 등록합니다(캐시·가로채기 없는 sw.js).
+  // 웹 푸시를 안 쓰는 방문자도 Chrome·Edge·Android 에서 📲 앱 설치(prompt)를 받을 수 있게 합니다.
+  function ensureServiceWorker() {
+    try {
+      if (!('serviceWorker' in navigator)) return;
+      if (isNative() || isElectron()) return;
+      if (!/^https?:$/.test(location.protocol)) return;
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+    } catch (err) {}
+  }
+
   function bind() {
+    ensureServiceWorker();
     var btn = document.getElementById('btn-install-app');
     if (btn) btn.addEventListener('click', handleInstallClick);
     var sbtn = document.getElementById('cafe-settings-install');
