@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>observerCAFE</title>
   <link rel="icon" type="image/png" href="images/char_fox.png" />
   <!-- PWA(홈 화면에 추가) · 잠금화면 웹 푸시 (2026-12-27) -->
@@ -6121,12 +6121,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
                     <canvas id="b1-god-angels" class="b1-god-fx" width="640" height="360" aria-hidden="true"></canvas>
                     <div class="b1-bubble" id="b1-bubble" aria-hidden="true"></div>
                     <div class="b1-user-bubble" id="b1-user-bubble" aria-hidden="true"></div>
-                    <div class="b1-cat-zzz" aria-hidden="true">z <i>z</i></div>
-                    <div class="b1-maskoff-fx" id="b1-maskoff-fx" aria-hidden="true"></div>
-                    <button type="button" id="b1-sound-btn" class="b1-sound-btn" aria-pressed="false" title="카페 효과음 켜기/끄기">🔇 소리</button>
-                  </div>
-                  <!-- 말 걸기 띠: 클로즈업 무대 아래 — 정해진 선택지·주문 선택 버튼만 (자유 입력 없음) -->
-                  <div class="b1-dock" id="b1-dock">
+                    <!-- 2026-12-30: 선택지는 무대 아래 띠가 아니라 내 캐릭터(사용자 말풍선 자리) 옆에 뜹니다 -->
                     <div class="b1-choice-dock is-empty" id="b1-choice-dock" aria-label="바리스타에게 할 말 고르기">
                       <div class="b1-choose" id="b1-choose" hidden role="group" aria-label="주문 선택">
                         <span class="b1-choose-q" id="b1-choose-q"></span>
@@ -6134,17 +6129,21 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
                       </div>
                       <div class="b1-choice-chips" id="b1-chips"></div>
                     </div>
-                    <div class="b1-actions" id="b1-actions" hidden>
-                      <div class="b1-progress" id="b1-progress" hidden><i id="b1-progress-fill"></i></div>
-                      <span class="b1-sip-dots" id="b1-sip-dots" hidden aria-label="한 모금 진행"><b></b><b></b><b></b></span>
-                      <button type="button" id="b1-sip-btn" class="b1-btn primary" hidden>다 마시기</button>
-                      <button type="button" id="b1-again-btn" class="b1-btn" hidden>다른 음료 주문</button>
-                      <button type="button" id="b1-go1f-btn" class="b1-btn" hidden>1층으로 가기</button>
-                      <button type="button" id="b1-go2f-btn" class="b1-btn" hidden>2층으로 가기</button>
-                      <button type="button" id="b1-deliver-btn" class="b1-btn b1-deliver-btn" hidden>🧺 옥상 작물 납품하기</button>
-                      <button type="button" id="b1-dropcup-btn" class="b1-mini-btn" hidden>컵 내려놓기</button>
-                      <button type="button" id="b1-skip-btn" class="b1-mini-btn" hidden>건너뛰기 ›</button>
-                    </div>
+                    <div class="b1-cat-zzz" aria-hidden="true">z <i>z</i></div>
+                    <div class="b1-maskoff-fx" id="b1-maskoff-fx" aria-hidden="true"></div>
+                    <button type="button" id="b1-sound-btn" class="b1-sound-btn" aria-pressed="false" title="카페 효과음 켜기/끄기">🔇 소리</button>
+                  </div>
+                  <!-- 2026-12-30: b1-dock 띠 제거 — 주문 중·제공 후 버튼만 무대 아래에 담백하게 -->
+                  <div class="b1-actions" id="b1-actions" hidden>
+                    <div class="b1-progress" id="b1-progress" hidden><i id="b1-progress-fill"></i></div>
+                    <span class="b1-sip-dots" id="b1-sip-dots" hidden aria-label="한 모금 진행"><b></b><b></b><b></b></span>
+                    <button type="button" id="b1-sip-btn" class="b1-btn primary" hidden>다 마시기</button>
+                    <button type="button" id="b1-again-btn" class="b1-btn" hidden>다른 음료 주문</button>
+                    <button type="button" id="b1-go1f-btn" class="b1-btn" hidden>1층으로 가기</button>
+                    <button type="button" id="b1-go2f-btn" class="b1-btn" hidden>2층으로 가기</button>
+                    <button type="button" id="b1-deliver-btn" class="b1-btn b1-deliver-btn" hidden>🧺 옥상 작물 납품하기</button>
+                    <button type="button" id="b1-dropcup-btn" class="b1-mini-btn" hidden>컵 내려놓기</button>
+                    <button type="button" id="b1-skip-btn" class="b1-mini-btn" hidden>건너뛰기 ›</button>
                   </div>
                 </div>
 
@@ -31578,8 +31577,10 @@ ${navList}
         user.classList.toggle('is-standing', Boolean(cfg.standing));
         user.style.left = xPct + '%';
       }
-      const dockEl = b1El('b1-dock');
-      if (dockEl) dockEl.style.setProperty('--b1-seat-x', xPct + '%');
+      const stageEl = b1El('b1-stage');
+      if (stageEl) stageEl.style.setProperty('--b1-seat-x', xPct.toFixed(2) + 'cqw');
+      const choiceEl = b1El('b1-choice-dock');
+      if (choiceEl) choiceEl.classList.toggle('is-left', cfg.dock === 'left');
       const ub = b1El('b1-user-bubble');
       if (ub) {
         ub.classList.toggle('is-left', cfg.dock === 'left');
@@ -33236,8 +33237,10 @@ ${navList}
     function b1LayoutBubbles() {
       const ub = b1El('b1-user-bubble');
       if (ub) { ub.classList.remove('is-left'); ub.style.left = ''; ub.style.right = ''; }
-      const dockEl = b1El('b1-dock');
-      if (dockEl) dockEl.style.setProperty('--b1-seat-x', '50%');
+      const stageEl = b1El('b1-stage');
+      if (stageEl) stageEl.style.setProperty('--b1-seat-x', '50cqw');
+      const choiceEl = b1El('b1-choice-dock');
+      if (choiceEl) choiceEl.classList.remove('is-left');
     }
 
     /* ---------- 모카 도트 게임 음성 — '도도도도도 / 뾱뾱뾱' (말풍선 글자 타이밍 · 소리 토글 연동) ---------- */
@@ -39210,5 +39213,269 @@ const OBSERVER_LIBRARY = {
 </script>
 
 <script>(function(){if(!window.ResizeObserver)return;document.querySelectorAll('.cafe-floorplan .fp-floor-grid').forEach(function(g){function fit(){var z=g.querySelector('.fp-zone');if(!z||z.clientWidth<50)return;g.style.setProperty('--fpz',Math.max(.6,Math.min(1,(z.clientWidth-6)/312)).toFixed(3));}fit();addEventListener('resize',fit);new ResizeObserver(fit).observe(g);});})();</script>
+  <style id="safe-area-css">
+    /* =====================================================================
+       2026-12-30 · 모바일·패드 상단바(safe-area) 대응 (iPhone 다이나믹 아일랜드 ·
+       노치 · iPad 상태바 · PWA standalone · 브라우저 상단바)
+       - --safe-* 는 env(safe-area-inset-*) 를 그대로 쓰고, 안전 영역이 0인
+         PC(1366×900)에서는 기존 여백·배치가 그대로 유지됩니다.
+       ===================================================================== */
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+    html { scroll-padding-top: calc(var(--safe-top) + 12px); }
+    body.h-screen { height: 100vh; height: 100dvh; }
+
+    /* ---- 상단 툴바: 노치·다이나믹 아일랜드·상태바만큼 내려서 버튼이 가리지 않게 ---- */
+    header.glass-bar {
+      padding-top: calc(6px + var(--safe-top));
+      padding-bottom: 6px;
+      padding-left: calc(16px + var(--safe-left));
+      padding-right: calc(16px + var(--safe-right));
+    }
+    @media (max-width: 639px) {
+      header.glass-bar { padding-left: calc(8px + var(--safe-left)); padding-right: calc(8px + var(--safe-right)); }
+    }
+    @media (max-width: 767px) {
+      header.glass-bar { padding: calc(3px + var(--safe-top)) calc(6px + var(--safe-right)) 3px calc(6px + var(--safe-left)) !important; }
+    }
+
+    /* ---- 좌측 사이드바(모바일 드로어 · 태블릿) ---- */
+    .sidebar-panel {
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+    }
+
+    /* ---- 메인 스크롤 영역: 포커스로 스크롤될 때 상단바 뒤로 숨지 않게 ---- */
+    #canvas-scroller { scroll-padding-top: calc(var(--safe-top) + 12px); scroll-padding-bottom: calc(var(--safe-bottom) + 12px); }
+    @media (max-width: 767px) {
+      #canvas-scroller {
+        padding-left: calc(6px + var(--safe-left)) !important;
+        padding-right: calc(6px + var(--safe-right)) !important;
+        padding-bottom: var(--safe-bottom) !important;
+      }
+    }
+    @media (min-width: 640px) {
+      #canvas-scroller { padding-bottom: calc(40px + var(--safe-bottom)); }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      #canvas-scroller { padding-left: calc(24px + var(--safe-left)); padding-right: calc(24px + var(--safe-right)); }
+    }
+    @media (min-width: 1024px) {
+      #canvas-scroller { padding-left: calc(40px + var(--safe-left)); padding-right: calc(40px + var(--safe-right)); }
+    }
+
+    /* ---- 하단 고정 UI ---- */
+    #studio-footer { margin-bottom: var(--safe-bottom); }
+    #toast-box { bottom: calc(48px + var(--safe-bottom)); }
+    .cafe-mini { bottom: calc(44px + var(--safe-bottom)); }
+    @media (max-width: 767px) { .cafe-mini { bottom: calc(36px + var(--safe-bottom)) !important; } }
+    .voice-hud { bottom: calc(46px + var(--safe-bottom)); }
+    #snow-cover-hint { bottom: calc(70px + var(--safe-bottom)); }
+    #friends-toast-layer { top: calc(58px + var(--safe-top)); }
+    @media (max-width: 640px) { #friends-toast-layer { top: calc(52px + var(--safe-top)); } }
+    .kakao-ext-banner { padding: calc(8px + var(--safe-top)) calc(10px + var(--safe-right)) 10px calc(10px + var(--safe-left)); }
+
+    /* ---- 전체 화면 모달·오버레이: 상단 닫기(×)·제목이 상단바에 가리지 않게 ---- */
+    div.fixed.inset-0 {
+      padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left)) !important;
+    }
+    @media (max-width: 639px) {
+      #modal-avatar-custom { padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left)) !important; }
+    }
+    .farm-modal { padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left)); }
+    .cafe-full-modal { padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left)); }
+    .chalk-modal { padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left)); }
+    .b1-coupon-modal { padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left)); }
+    .b1-shelf-modal { padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left)); }
+    @media (max-width: 700px) {
+      .b1-shelf-modal { padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left)); }
+    }
+    .lib-viewer { padding: calc(18px + var(--safe-top)) calc(18px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(18px + var(--safe-left)); }
+    @media (max-width: 859px) {
+      .lib-viewer { padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left)); }
+    }
+    .pc-overlay { padding: calc(18px + var(--safe-top)) calc(18px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(18px + var(--safe-left)); }
+    @media (max-width: 640px) {
+      .pc-overlay.is-open { padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
+      .pc-panel { height: calc(100dvh - var(--safe-top) - var(--safe-bottom)); max-height: none; }
+    }
+    body.cafe-tool-open #cafe-focus-tools {
+      padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
+    }
+    .lib-head { padding-top: calc(16px + var(--safe-top)); padding-left: calc(22px + var(--safe-left)); padding-right: calc(22px + var(--safe-right)); }
+    @media (max-width: 720px) {
+      .lib-head { padding-top: calc(11px + var(--safe-top)); padding-left: calc(14px + var(--safe-left)); padding-right: calc(14px + var(--safe-right)); }
+    }
+    .desk-studio-head { padding-top: calc(8px + var(--safe-top)); padding-left: calc(12px + var(--safe-left)); padding-right: calc(12px + var(--safe-right)); }
+    .desk-studio-shell { padding-bottom: var(--safe-bottom); }
+    .farm-party { padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); }
+
+    /* ---- 모달 카드 높이: 안전 영역을 뺀 만큼으로 제한 (safe=0 인 PC 에선 기존과 동일) ---- */
+    #modal-export .popover-panel { max-height: min(92dvh, calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))) !important; }
+    #modal-install-app .popover-panel { max-height: min(calc(100dvh - 24px), calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))); }
+    #modal-profile .popover-panel, #modal-font .popover-panel { max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; }
+    #modal-nickname .nk-card { max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; }
+    #modal-account .acct-card { max-height: min(calc(100vh - 40px), calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))); }
+    #modal-desk-notes .dnotes-card { max-height: min(88dvh, 720px, calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))); }
+    @media (max-width: 767px) {
+      #modal-desk-notes .dnotes-card { max-height: min(86dvh, calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))); }
+    }
+    .fr-card { max-height: min(calc(100dvh - 24px), calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))); }
+    .pb-card { max-height: min(calc(100dvh - 24px), calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))); }
+    .dm-card { max-height: min(calc(100dvh - 24px), calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))); }
+    @media (max-width: 640px) {
+      .fr-card { max-height: min(calc(100dvh - 18px), calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))); }
+      .pb-card { max-height: min(calc(100dvh - 18px), calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))); }
+    }
+    @media (max-width: 520px) {
+      .dm-card { max-height: min(calc(100dvh - 14px), calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))); }
+    }
+    .avc-card { max-height: min(calc(100dvh - 16px), calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom))); }
+    @media (max-width: 720px) {
+      .avc-card { max-height: min(calc(100dvh - 8px), calc(100dvh - 16px - var(--safe-top) - var(--safe-bottom))); }
+    }
+    .farm-modal-box { max-height: min(86dvh, calc(100dvh - 28px - var(--safe-top) - var(--safe-bottom))); }
+    .b1-coupon-box { max-height: min(calc(100vh - 48px), calc(100dvh - 28px - var(--safe-top) - var(--safe-bottom))); }
+    .b1-shelf-box { max-height: min(calc(100dvh - 24px), calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom))); }
+    .chalk-box { max-height: min(calc(100dvh - 40px), calc(100dvh - 28px - var(--safe-top) - var(--safe-bottom))); }
+    .pc-panel { max-height: calc(100dvh - 36px - var(--safe-top) - var(--safe-bottom)); }
+    body.cafe-tool-open #cafe-focus-tools > #cafe-music-section,
+    body.cafe-tool-open #cafe-focus-tools > #cafe-pomodoro,
+    body.cafe-tool-open #cafe-focus-tools > #cafe-music-player {
+      max-height: calc(100dvh - 96px - var(--safe-top) - var(--safe-bottom));
+    }
+
+    /* =====================================================================
+       2026-12-30 · B1 모카 1:1 — 무대 아래 b1-dock 띠 제거, 선택지는
+       내 캐릭터(사용자 말풍선 자리) 옆에 뜨는 말풍선 선택지로
+       ===================================================================== */
+    .b1-actions {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+      justify-content: center;
+    }
+    @media (max-width: 880px) { .b1-actions { order: 2; } }
+
+    #b1-stage { --b1-seat-x: 50cqw; }
+
+    #b1-stage > #b1-choice-dock {
+      position: absolute;
+      z-index: 10;
+      bottom: 2.2cqw;
+      width: max-content;
+      left: calc(var(--b1-seat-x, 50cqw) + 4.4cqw);
+      max-width: calc(100cqw - var(--b1-seat-x, 50cqw) - 6.4cqw);
+      max-height: calc(35cqw);
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1cqw;
+      pointer-events: auto;
+    }
+    #b1-stage > #b1-choice-dock::-webkit-scrollbar { display: none; }
+    #b1-stage > #b1-choice-dock.is-left {
+      left: auto;
+      right: calc(100cqw - var(--b1-seat-x, 50cqw) + 4.4cqw);
+      max-width: calc(var(--b1-seat-x, 50cqw) - 6.4cqw);
+      align-items: flex-end;
+    }
+    #b1-stage > #b1-choice-dock.is-empty { display: none; }
+    @media (max-width: 767px) {
+      /* 모바일은 무대가 낮아 선택지를 조금 더 낮게 붙여 모카 얼굴·말풍선을 비켜 둡니다 */
+      #b1-stage > #b1-choice-dock { max-height: calc(30cqw); }
+      #b1-stage #b1-chips { gap: 0.8cqw; }
+      #b1-stage #b1-chips .b1-chip-btn { padding: 1cqw 1.9cqw; }
+    }
+
+    #b1-stage #b1-chips {
+      display: flex;
+      flex-direction: column;
+      align-items: inherit;
+      gap: 1cqw;
+      max-width: 100%;
+      padding: 0;
+    }
+    #b1-stage #b1-chips .b1-chip-btn {
+      max-width: 100%;
+      padding: 1.1cqw 2.1cqw;
+      font-size: clamp(10.5px, 1.65cqw, 12px);
+      line-height: 1.3;
+      text-align: left;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    #b1-stage #b1-choose {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.9cqw;
+      max-width: 100%;
+      padding: 1.2cqw 1.5cqw;
+      border: 2px solid #b98c56;
+      border-radius: 1.4cqw;
+      background: rgba(255, 246, 226, 0.96);
+      box-shadow: 0 0.4cqw 0 rgba(20, 10, 5, 0.28);
+    }
+    #b1-stage #b1-choose[hidden] { display: none !important; }
+    #b1-stage #b1-choose-q {
+      font-size: clamp(10.5px, 1.6cqw, 12px);
+      line-height: 1.3;
+      text-align: left;
+      color: #4a2b16;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    #b1-stage #b1-choose-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 0.9cqw;
+      width: 100%;
+    }
+    #b1-stage .b1-choose-btn {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      padding: 1cqw 1.6cqw;
+      border-radius: 1.3cqw;
+      font-size: clamp(10.5px, 1.8cqw, 13px);
+      line-height: 1.2;
+      white-space: nowrap;
+      box-shadow: 0 0.4cqw 0 #b98c56;
+    }
+    #b1-stage .b1-choose-btn span { font-size: clamp(12px, 1.85cqw, 15px); }
+
+    /* 내가 한 말 말풍선은 잠깐 선택지 위에 떠도 잘 보이게 */
+    .b1-user-bubble { z-index: 11; }
+
+    /* 비밀 4 '고양이들의 신' — 황금 후광·천사 고양이(무대 중앙 29~71%)를 가리지 않도록
+       선택지를 무대 바깥쪽 모서리로 비켜 둡니다 */
+    #b1-stage.is-god-fx > #b1-choice-dock:not(.is-left) {
+      left: auto;
+      right: 1.8cqw;
+      max-width: 30cqw;
+      align-items: flex-end;
+    }
+    #b1-stage.is-god-fx > #b1-choice-dock.is-left {
+      right: auto;
+      left: 1.8cqw;
+      max-width: 30cqw;
+      align-items: flex-start;
+    }
+    #b1-stage.is-god-fx > #b1-choice-dock #b1-chips { align-items: inherit; }
+  </style>
 </body>
 </html>
