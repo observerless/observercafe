@@ -1,0 +1,237 @@
+name: iOS 클라우드 빌드 (Mac 없이)
+
+# ============================================================================
+# observerCAFE — GitHub Actions macOS 러너에서 iOS 앱을 미서명 빌드 검증합니다.
+# · 수동 실행: Actions 탭 → "iOS 클라우드 빌드 (Mac 없이)" → Run workflow
+# · 기본 실행(무료): npm ci → www 스테이징 → cap add ios → cap sync ios
+#                   → Info.plist 권한 문구 → 시뮬레이터 미서명 빌드
+#                   → 기기용 미서명 아카이브(CODE_SIGNING_ALLOWED=NO) → 아티팩트 업로드
+# · TestFlight 업로드(Apple Developer 가입 후): upload_testflight 를 체크하고
+#   저장소 Secrets 에 아래 4개를 넣으면 서명 아카이브 → App Store Connect 업로드까지 이어집니다.
+#     APP_STORE_CONNECT_API_KEY    (.p8 파일 내용 — 생 텍스트 또는 base64)
+#     APP_STORE_CONNECT_KEY_ID     (예: ABC12DEFGH)
+#     APP_STORE_CONNECT_ISSUER_ID  (App Store Connect API Issuer ID)
+#     APPLE_TEAM_ID                (Apple Developer Team ID — 10자리)
+# ============================================================================
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_testflight:
+        description: 'TestFlight 업로드까지 실행 (Apple Developer 시크릿 4개 등록 필요)'
+        required: false
+        default: false
+        type: boolean
+      bundle_id:
+        description: 'Bundle ID (기본: com.observercafe.app)'
+        required: false
+        default: 'com.observercafe.app'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: iOS 미서명 빌드 검증 (+ 선택 TestFlight)
+    runs-on: macos-15
+    timeout-minutes: 90
+
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v4
+
+      - name: Node.js 24 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Capacitor 패키지 설치 (npm ci)
+        run: npm ci --no-audit --no-fund
+
+      - name: 웹 자산 www/ 로 스테이징
+        run: node scripts/stage-www.mjs
+
+      - name: Xcode · Node 버전 확인
+        run: |
+          xcodebuild -version
+          node -v
+          npx cap --version
+
+      - name: iOS 네이티브 프로젝트 생성 (cap add ios)
+        run: |
+          if [ ! -d ios ]; then
+            npx cap add ios
+          fi
+
+      - name: 플러그인 · 웹 자산 동기화 (cap sync ios)
+        run: npx cap sync ios
+
+      - name: Info.plist 권한 문구 · 수출 규정 추가
+        run: |
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Delete :NSMicrophoneUsageDescription" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string '서재 카페의 음성 대화(같은 자리 이야기)를 위해 마이크를 사용합니다.'" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Delete :ITSAppUsesNonExemptEncryption" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName observerCAFE" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string observerCAFE" "$PLIST"
+          echo "--- Info.plist 확인 ---"
+          /usr/libexec/PlistBuddy -c "Print :NSMicrophoneUsageDescription" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" "$PLIST"
+          echo "--- SPM 플러그인 목록 ---"
+          grep -o 'name: "[^"]*"' ios/App/CapApp-SPM/Package.swift | head -20 || true
+
+      - name: 시뮬레이터용 미서명 빌드 (CODE_SIGNING_ALLOWED=NO)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build -quiet
+
+      - name: 기기용 미서명 아카이브 빌드 (CODE_SIGNING_ALLOWED=NO)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/observerCAFE.xcarchive \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive -quiet
+
+      - name: 미서명 산출물 확인
+        run: |
+          ls -la build/observerCAFE.xcarchive/Products/Applications/ || true
+          du -sh build/observerCAFE.xcarchive || true
+
+      - name: 미서명 아카이브 아티팩트 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: observerCAFE-ios-unsigned-xcarchive
+          path: build/observerCAFE.xcarchive
+          if-no-files-found: warn
+          retention-days: 14
+
+      # ----------------------------------------------------------------------
+      # 여기부터는 upload_testflight 를 체크했을 때만 실행됩니다.
+      # ----------------------------------------------------------------------
+      - name: TestFlight 시크릿 확인
+        if: ${{ inputs.upload_testflight == true }}
+        env:
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=0
+          for v in APP_STORE_CONNECT_API_KEY APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then
+              echo "::error::저장소 Secrets 에 $v 가 비어 있어요. Settings → Secrets and variables → Actions 에 등록해 주세요."
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: App Store Connect API 키 파일 준비
+        if: ${{ inputs.upload_testflight == true }}
+        env:
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+        run: |
+          KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$APP_STORE_CONNECT_API_KEY" > "$KEY_PATH"
+          if ! grep -q 'BEGIN PRIVATE KEY' "$KEY_PATH"; then
+            if base64 -D -i "$KEY_PATH" -o "$KEY_PATH.dec" 2>/dev/null; then
+              mv "$KEY_PATH.dec" "$KEY_PATH"
+            elif base64 --decode "$KEY_PATH" > "$KEY_PATH.dec" 2>/dev/null; then
+              mv "$KEY_PATH.dec" "$KEY_PATH"
+            fi
+          fi
+          chmod 600 "$KEY_PATH"
+          echo "KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+          echo "API 키 파일을 준비했어요 ($(wc -c < "$KEY_PATH") bytes)"
+
+      - name: 서명된 아카이브 빌드 (Xcode 자동 서명 + API 키)
+        if: ${{ inputs.upload_testflight == true }}
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/observerCAFE-signed.xcarchive \
+            -derivedDataPath build/DerivedData \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            PRODUCT_BUNDLE_IDENTIFIER="${{ inputs.bundle_id }}" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            MARKETING_VERSION="1.0.0" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
+            archive -quiet
+
+      - name: ExportOptions.plist 작성 (App Store Connect 업로드용)
+        if: ${{ inputs.upload_testflight == true }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cat > build/ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>destination</key>
+            <string>upload</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key>
+            <true/>
+            <key>uploadSymbols</key>
+            <true/>
+          </dict>
+          </plist>
+          EOF
+
+      - name: App Store Connect 로 업로드 (TestFlight)
+        if: ${{ inputs.upload_testflight == true }}
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath build/observerCAFE-signed.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
