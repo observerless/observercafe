@@ -4307,6 +4307,11 @@
 .b1-lounge { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .b1-lounge-stage {
   position: relative; width: 100%; aspect-ratio: 16 / 9;
+  /* 2026-12-30: 라운지 논리 높이(--b1-lh) — 기본 180, 모바일(≤767px)은 256으로 늘려 세로를 더 시원하게.
+     --b1-vk = 180 / --b1-lh. 캔버스 안(논리 320×180)을 기준으로 잡힌 오버레이(모카·우체통·책장·자리)는
+     세로 비율에 --b1-vk 를 곱해 같은 자리를 지킵니다. */
+  --b1-lh: 180;
+  --b1-vk: calc(180 / var(--b1-lh));
   border: 4px solid #24150e; border-radius: 2px; overflow: hidden;
   background: #2b1a12; box-shadow: 4px 4px 0 rgba(16, 8, 4, .45), inset 0 0 0 2px rgba(255, 214, 150, .10);
   container-type: inline-size; user-select: none; -webkit-user-select: none; isolation: isolate;
@@ -4337,7 +4342,7 @@
 @keyframes b1CharBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
 
 .b1-lounge-moka-hit {
-  position: absolute; z-index: 4; left: 16%; top: 23%; width: 13.5%; height: 17%;
+  position: absolute; z-index: 4; left: 16%; top: calc(23% * var(--b1-vk)); width: 13.5%; height: calc(17% * var(--b1-vk));
   padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .b1-lounge-moka-hit::before { content: ''; position: absolute; inset: -3%; border-radius: 14px; border: 2px dashed rgba(255, 226, 163, 0); transition: border-color .16s ease, background .16s ease; }
@@ -4349,7 +4354,7 @@
    2026-12-30: 그림은 무대 캔버스에서 발밑 Y 순서대로 그려지고(앞 화분에 제대로 가려짐),
    이 버튼은 같은 자리에 놓인 투명 클릭 영역 + 호버 점선 강조입니다. */
 .b1-postbox {
-  position: absolute; z-index: 4; left: 3.6%; top: 60.5%; width: 7.2%; aspect-ratio: 14 / 22;
+  position: absolute; z-index: 4; left: 3.6%; top: calc(60.5% * var(--b1-vk)); width: 7.2%; aspect-ratio: 14 / 22;
   padding: 0; margin: 0; border: 0; border-radius: 6px; overflow: visible;
   background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
@@ -4401,7 +4406,7 @@
 /* 20석 라운지 자리 버튼 — 빈 자리를 누르면 내 캐릭터가 앉아요 (PC·모바일 공통) */
 .b1-lounge-seats { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .b1-lounge-seat {
-  position: absolute; width: 6.875%; height: 10%; padding: 0; margin: 0; border: 0; border-radius: 8px;
+  position: absolute; width: 6.875%; height: calc(10% * var(--b1-vk)); padding: 0; margin: 0; border: 0; border-radius: 8px;
   background: transparent; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent;
 }
 .b1-lounge-seat::after { content: ''; position: absolute; inset: 16% 10% 10%; border-radius: 7px; border: 2px dashed rgba(255, 226, 163, 0); transition: border-color .14s ease, background .14s ease; }
@@ -4509,8 +4514,13 @@
   .b1-mode-closeup .b1-bubble { left: 50%; right: auto; transform: translateX(-50%); max-width: 88%; width: max-content; font-size: 11.5px; padding: 5px 9px; line-height: 1.45; bottom: 38cqw; }
   .b1-mode-closeup .b1-bubble.is-on { transform: translateX(-50%); }
   .b1-mode-closeup .b1-bubble::after { left: calc(50% - 2.5cqw); bottom: -6px; width: 9px; height: 9px; }
-  .b1-lounge-moka-hit { left: 15%; top: 22%; width: 15.5%; height: 18%; }
+  .b1-lounge-moka-hit { left: 15%; top: calc(22% * var(--b1-vk)); width: 15.5%; height: calc(18% * var(--b1-vk)); }
   .b1-lounge-legend { display: none; }
+}
+/* 2026-12-30: 모바일(≤767px) B1 라운지 — 16:9 → 320:256 논리 격자로 세로 확장(캔버스 바닥 판자를 이어 그림).
+   가로 폭·픽셀 비율은 그대로, 1:1 무대(#b1-stage)는 바꾸지 않음. */
+@media (max-width: 767px) {
+  .b1-lounge-stage { aspect-ratio: 320 / 256; --b1-lh: 256; }
 }
 @media (max-width: 620px) {
   .b1-loyal-head { font-size: 9.5px; }
@@ -4637,7 +4647,7 @@
 
 /* ---------- ② 난로 옆 벽면 추천 책장 — 라운지 스테이지 위 클릭 영역 ---------- */
 .b1-bookshelf-hit {
-  position: absolute; z-index: 4; left: 59.4%; top: 21.6%; width: 16.2%; height: 29.6%;
+  position: absolute; z-index: 4; left: 59.4%; top: calc(21.6% * var(--b1-vk)); width: 16.2%; height: calc(29.6% * var(--b1-vk));
   padding: 0; margin: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -4718,7 +4728,7 @@
 .b1-book-btn { border: 1.5px solid #8a5f38; background: #fffaf0; color: #4a2b16; border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
 .b1-book-btn.primary { background: #8a5f38; color: #fff6e4; }
 @media (max-width: 767px) {
-  .b1-bookshelf-hit { left: 57.5%; top: 20%; width: 20%; height: 32.5%; }
+  .b1-bookshelf-hit { left: 57.5%; top: calc(20% * var(--b1-vk)); width: 20%; height: calc(32.5% * var(--b1-vk)); }
 }
 @media (max-width: 700px) {
   .b1-shelf-modal { padding: 8px; }
@@ -4965,7 +4975,7 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
 
 /* 라운지 모카 머리 위 말풍선 ('안녕하세요' / '비밀 하나 말해드릴까요?') — 누르면 1:1 대면으로 */
 .b1-lounge-bubble {
-  position: absolute; z-index: 8; left: 22.4%; bottom: 79%;
+  position: absolute; z-index: 8; left: 22.4%; bottom: calc(100% - 100% * var(--b1-vk) + 79% * var(--b1-vk));
   display: inline-flex; align-items: center; justify-content: center;
   max-width: calc(100% - 12px); margin: 0; padding: 6px 11px; border: 2px solid #3a2418; border-radius: 12px;
   background: #fff8e8; color: #3a2418; cursor: pointer;
@@ -11001,6 +11011,12 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
     function applyViewMode(mode, save = true) {
       state.viewMode = mode === 'cafe' ? 'cafe' : 'studio';
       const isCafe = state.viewMode === 'cafe';
+      // 2026-12-30: 온라인 카페 라운지 화면(상단에 ✍️ 집필 스튜디오 토글이 보이는 상태)에서는
+      // 집필 스튜디오 전용 UI(좌측 서가 토글·사이드바)와 상단 📲 앱 설치 버튼을 숨깁니다.
+      // 집필 스튜디오로 돌아오면 서가 토글·사이드바가 그대로 다시 보입니다.
+      try { document.body.classList.toggle('is-cafe-mode', isCafe); } catch (err) {}
+      if (isCafe) { try { closeMobileSidebar(); } catch (err) {} }
+      try { if (typeof b1SyncDock === 'function') b1SyncDock(); } catch (err) {}
 
       document.getElementById('canvas-scroller').classList.toggle('hidden', isCafe);
       document.getElementById('studio-footer').classList.toggle('hidden', isCafe);
@@ -29803,6 +29819,13 @@ ${navList}
 
     /* ---------- B1 카페 배경 픽셀아트 (320×180 논리 격자 → 640×360 캔버스) ---------- */
     const B1_W = 320, B1_H = 180, B1_S = 2;
+    /* 2026-12-30: 모바일(≤767px) B1 라운지 세로 확장 — 라운지 논리 캔버스만 320×256(4:3.2)으로 높여
+       아래쪽에 바닥 판자를 이어 그립니다(픽셀 비율·가로 비율 그대로, 잘림 없음).
+       PC·태블릿(≥768px)과 1:1 대면 무대(#b1-stage)는 기존 320×180 그대로입니다.
+       CSS 쪽 `--b1-lh`(b1-cafe-style 의 @media max-width:767px)와 같은 값이어야 합니다. */
+    const B1_LOUNGE_H_TALL = 256;
+    function b1LoungeTallQuery() { try { return window.matchMedia('(max-width: 767px)').matches; } catch (err) { return false; } }
+    function b1LoungeLH() { return b1LoungeTallQuery() ? B1_LOUNGE_H_TALL : B1_H; }
     const B1_GLASS = { x: 260, y: 16, w: 42, h: 32 };          // 1:1 바 카운터 무대 창문 유리 (09e5a98 그대로)
     const B1_LOUNGE_GLASS = { x: 248, y: 12, w: 48, h: 30 };  // 20석 라운지 창문 유리
     const B1_LAMPS = [{ x: 100, ph: 0 }, { x: 158, ph: 2.1 }, { x: 244, ph: 4.0 }];
@@ -31486,7 +31509,11 @@ ${navList}
     }
     function b1SyncDock() {
       const dock = b1El('b1-choice-dock');
-      if (dock) dock.classList.toggle('is-empty', b1c.chips.length === 0 && !b1c.chooseOpen);
+      if (!dock) return;
+      // 2026-12-30: B1 라운지(1:1 대면이 아닐 때)에서는 선택지 칩·주문 선택창이 절대 뜨지 않게 —
+      // 1:1 대면(#b1-wrap.b1-mode-closeup)일 때만 무대 아래 선택지 칩을 보여 줍니다.
+      const inCloseup = b1c.view === 'closeup';
+      dock.classList.toggle('is-empty', !inCloseup || (b1c.chips.length === 0 && !b1c.chooseOpen));
     }
     /* ---------- 주문 선택 UI (무대 아래 띠): 메뉴 → 온도(아이스/핫) → 먹고 가기/가져가기 ---------- */
     function b1ShowChoose(step) {
@@ -32085,7 +32112,8 @@ ${navList}
       const actions = b1El('b1-actions');
       if (actions) {
         const anyShown = [prog, skip, sipBtn, again, go1, go2, drop, deliver].some(el => el && !el.hidden);
-        actions.hidden = !anyShown;
+        // 2026-12-30: 주문·마시기 버튼 줄은 1:1 대면 무대에서만 — 라운지에서는 숨김
+        actions.hidden = !anyShown || b1c.view !== 'closeup';
       }
       try { b1UpdateBasketChip(); } catch (err) {}
     }
@@ -32302,6 +32330,14 @@ ${navList}
         if (btn) b1StartSecret(btn.dataset.b1Secret);
       });
       window.addEventListener('resize', () => { try { b1UpdateLoungePeople(true); } catch (err) {}; try { b1RenderBookshelf(false); } catch (err) {}; try { b1LayoutLoungeBubble(); } catch (err) {}; try { b1BookTipHide(); } catch (err) {} });
+      // 2026-12-30: 라운지 세로 확장(모바일 320×256 ↔ 그 외 320×180)이 바뀔 때 자리 버튼 위치도 다시 잡습니다
+      if (window.matchMedia) {
+        try {
+          const mqLounge = window.matchMedia('(max-width: 767px)');
+          const onLoungeMq = () => { try { b1RelayoutLoungeSeats(); } catch (err) {} try { b1UpdateLoungePeople(true); } catch (err) {} };
+          if (mqLounge.addEventListener) mqLounge.addEventListener('change', onLoungeMq); else if (mqLounge.addListener) mqLounge.addListener(onLoungeMq);
+        } catch (err) {}
+      }
       // 2026-12-30 — 책장 책등 PC hover 간단 정보 팝오버 (마우스가 있는 기기에서만)
       const shelfGrid = b1El('b1-shelf-grid');
       if (shelfGrid) {
@@ -32485,17 +32521,26 @@ ${navList}
     }
     function b1BuildLoungeSeats() {
       const wrap = b1El('b1-lounge-seats'); if (!wrap || wrap.children.length) return;
+      const LH = b1LoungeLH();
       B1_LOUNGE_SEATS.forEach(seat => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'b1-lounge-seat';
         btn.dataset.b1LoungeSeat = seat.id;
         btn.style.left = ((seat.x - 11) / 320 * 100).toFixed(2) + '%';
-        btn.style.top = ((seat.y - 12) / 180 * 100).toFixed(2) + '%';
+        btn.style.top = ((seat.y - 12) / LH * 100).toFixed(2) + '%';
         btn.setAttribute('aria-label', b1LoungeSeatLabel(seat) + '에 앉기');
         btn.title = b1LoungeSeatLabel(seat) + '에 앉기';
         btn.innerHTML = '<span class="b1-lounge-seat-tag">🪑 앉기</span>';
         wrap.appendChild(btn);
+      });
+    }
+    function b1RelayoutLoungeSeats() {
+      const LH = b1LoungeLH();
+      document.querySelectorAll('#b1-lounge-seats .b1-lounge-seat').forEach(btn => {
+        const seat = B1_LOUNGE_SEATS.find(s => s.id === btn.dataset.b1LoungeSeat); if (!seat) return;
+        btn.style.left = ((seat.x - 11) / 320 * 100).toFixed(2) + '%';
+        btn.style.top = ((seat.y - 12) / LH * 100).toFixed(2) + '%';
       });
     }
     function b1LoungeSit(seatId) {
@@ -32549,7 +32594,7 @@ ${navList}
           : (id === mySeatId ? b1LoungeSeatLabel(B1_LOUNGE_SEATS.find(s => s.id === id) || {}) + ' — 내가 앉은 자리' : b1LoungeSeatLabel(B1_LOUNGE_SEATS.find(s => s.id === id) || {}) + '에 앉기'));
       });
       if (wrap) {
-        const pos = (seat) => `left:${(seat.x / 320 * 100).toFixed(2)}%;bottom:${((180 - seat.y) / 180 * 100).toFixed(2)}%;`;
+        const pos = (seat) => `left:${(seat.x / 320 * 100).toFixed(2)}%;bottom:${((b1LoungeLH() - seat.y) / b1LoungeLH() * 100).toFixed(2)}%;`;
         const drawnUids = new Set();
         let html = shown.map((p, i) => {
           const seat = seatsForLive[i]; if (!seat) return '';
@@ -33130,12 +33175,13 @@ ${navList}
       const m = (b1c.nightMix == null) ? ((typeof b1IsNight === 'function' && b1IsNight()) ? 1 : 0) : b1c.nightMix;
       if (m < 0.01) return;
       ctx.save();
-      const g1 = ctx.createLinearGradient(0, 0, 0, 180);
+      const LHN = closeup ? B1_H : b1LoungeLH();
+      const g1 = ctx.createLinearGradient(0, 0, 0, LHN);
       g1.addColorStop(0, `rgba(9, 12, 36, ${0.36 * m})`);
       g1.addColorStop(0.34, `rgba(10, 13, 38, ${0.06 * m})`);
       g1.addColorStop(0.72, `rgba(10, 13, 38, ${0.09 * m})`);
       g1.addColorStop(1, `rgba(7, 9, 26, ${0.42 * m})`);
-      ctx.fillStyle = g1; ctx.fillRect(0, 0, 320, 180);
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, 320, LHN);
       const pulse = 0.03 * Math.sin(t * 1.7);
       const pool = (cx, cy, r, a) => {
         const g2 = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
@@ -33165,6 +33211,9 @@ ${navList}
     /* 라운지 프레임 (매 프레임) */
     function b1DrawLoungeFrame(now, t, dt) {
       const cv = b1El('b1-lounge-canvas'); if (!cv) return;
+      const LH = b1LoungeLH();
+      const wantH = LH * B1_S;
+      if (cv.height !== wantH) cv.height = wantH;   // 모바일 확장(320×256) ↔ 기본(320×180) 논리 높이 전환
       const ctx = cv.getContext('2d');
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = '#2b1a12'; ctx.fillRect(0, 0, cv.width, cv.height);
@@ -33172,6 +33221,7 @@ ${navList}
       const L = b1c.loungeLayer;
       if (L) {
         if (L.back) ctx.drawImage(L.back, 0, 0, B1_W, B1_H);
+        if (LH > B1_H) b1DrawLoungeFloorExt(ctx, LH);    // 모바일: 바닥 판자를 아래로 이어 그려 세로로 더 시원하게
         b1DrawWindowScene(ctx, t, B1_LOUNGE_GLASS);      // 창밖 하늘·비·눈·행인 (라운지 창문 유리)
         if (b1c.stoveBurning) b1DrawStoveFire(ctx, t);   // 타닥타닥 일렁이는 불꽃 + 주황빛 번짐
         b1DrawLoungeLamps(ctx, t);                       // 은은하고 따뜻한 조명 빛 번짐
@@ -33182,9 +33232,31 @@ ${navList}
         if (L.counter) ctx.drawImage(L.counter, 0, 0, B1_W, B1_H);   // 카운터 앞판·소품이 모카 몸통을 가림
       }
       b1DrawDust(ctx, t);
-      const vg = ctx.createLinearGradient(0, 0, 0, 180);
-      vg.addColorStop(0, 'rgba(10,5,2,.14)'); vg.addColorStop(.3, 'rgba(10,5,2,0)'); vg.addColorStop(.8, 'rgba(10,5,2,0)'); vg.addColorStop(1, 'rgba(10,5,2,.26)');
-      ctx.fillStyle = vg; ctx.fillRect(0, 0, 320, 180);
+      const vg = ctx.createLinearGradient(0, 0, 0, LH);
+      vg.addColorStop(0, 'rgba(10,5,2,.14)'); vg.addColorStop(.3, 'rgba(10,5,2,0)'); vg.addColorStop(.8, 'rgba(10,5,2,0)'); vg.addColorStop(1, LH > B1_H ? 'rgba(10,5,2,.16)' : 'rgba(10,5,2,.26)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, 320, LH);
+    }
+    /* 모바일 라운지 세로 확장분 — 기존 바닥(320×180 논리 격자, 8px 판자 주기)과 같은 규칙으로 아래 판자를 잇습니다.
+       맨 위 경계는 기존 바닥의 아래 비네트(rgba(10,5,2,.26))와 같은 농도로 시작해 이음새 없이 이어집니다. */
+    function b1DrawLoungeFloorExt(ctx, LH) {
+      const y0 = B1_H, extH = LH - B1_H;
+      ctx.fillStyle = '#3c261a'; ctx.fillRect(0, y0, B1_W, extH);
+      for (let y = 99; y < LH; y += 8) {
+        if (y >= y0) { ctx.fillStyle = '#503222'; ctx.fillRect(0, y, B1_W, 1); }
+        if (y + 1 >= y0) { ctx.fillStyle = '#442b1d'; ctx.fillRect(0, y + 1, B1_W, 1); }
+      }
+      let sd = 2026123025;
+      const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+      for (let i = 0; i < 30; i++) {
+        const gx = Math.floor(rnd() * 292), gw = 4 + Math.floor(rnd() * 8);
+        const gy = y0 + 3 + Math.floor(rnd() * Math.max(1, extH - 6));
+        ctx.fillStyle = 'rgba(120,80,50,.32)'; ctx.fillRect(gx, gy, gw, 1);
+      }
+      const g = ctx.createLinearGradient(0, y0, 0, LH);
+      g.addColorStop(0, 'rgba(10,5,2,.26)');
+      g.addColorStop(.35, 'rgba(10,5,2,.15)');
+      g.addColorStop(1, 'rgba(10,5,2,.05)');
+      ctx.fillStyle = g; ctx.fillRect(0, y0, B1_W, extH);
     }
 
     /* ---------- 1:1 대면 클로즈업 배경 (320×180) = ---------- */
@@ -33299,6 +33371,14 @@ ${navList}
       b1c.view = v;
       const wrap = b1El('b1-wrap') || document.querySelector('#cafe-floor-b1 .b1-wrap');
       if (wrap) { wrap.classList.toggle('b1-mode-closeup', v === 'closeup'); wrap.classList.toggle('b1-mode-lounge', v !== 'closeup'); }
+      // 2026-12-30: 1:1 대면이 아니면 선택지 창(주문 선택 · 액션 줄)을 즉시 닫아 라운지에 남지 않게 합니다
+      if (v !== 'closeup') {
+        const choose = b1El('b1-choose'); if (choose) choose.hidden = true;
+        b1c.chooseOpen = false;
+        const act = b1El('b1-actions'); if (act) act.hidden = true;
+        const stg = b1El('b1-stage'); if (stg) stg.classList.remove('is-choosing');
+      }
+      try { b1SyncDock(); } catch (err) {}
     }
     function b1EnterCloseup(opts) {
       if (!b1EnsureInit()) return false;
@@ -39574,6 +39654,21 @@ const OBSERVER_LIBRARY = {
     .b1-user-bubble { z-index: 11; }
     /* 주문 선택 버튼이 뜬 동안에는 '내가 한 말' 말풍선을 겹쳐 띄우지 않습니다 — 선택지만 보이게 */
     #b1-stage.is-choosing .b1-user-bubble { display: none !important; }
+
+    /* =====================================================================
+       2026-12-30 · 카페 라운지 화면 정리 (+ B1 라운지 선택창 숨김)
+       - 상단에 ✍️ 집필 스튜디오 토글이 보이는 상태(= 온라인 카페 라운지)에서는
+         집필 스튜디오 전용인 좌측 서가 토글 아이콘·사이드바를 숨깁니다(집필 스튜디오에서는 그대로 보임).
+       - 상단 바 오른쪽 📲 앱 설치 버튼도 카페 라운지에서는 숨김(⚙️ 설정 팝업 안의 앱 설치는 그대로).
+       - B1 라운지(1:1 대면이 아닐 때)에서는 선택지 칩·주문/마시기 버튼 줄이 절대 뜨지 않도록 CSS 로도 막습니다.
+       ===================================================================== */
+    body.is-cafe-mode #btn-toggle-sidebar { display: none !important; }
+    body.is-cafe-mode #sidebar,
+    body.is-cafe-mode #sidebar-backdrop { display: none !important; }
+    body.is-cafe-mode #btn-install-app { display: none !important; }
+    .b1-wrap.b1-mode-lounge #b1-choice-dock,
+    .b1-wrap.b1-mode-lounge #b1-choose,
+    .b1-wrap.b1-mode-lounge #b1-actions { display: none !important; }
   </style>
 </body>
 </html>
