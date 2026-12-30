@@ -158,5 +158,5 @@ tools/         ← 이미지 생성 스크립트 (선택, 올려도 되고 안 �
   - 저장은 Workers KV `PUSH_KV` 의 새 접두사만 사용: `oc:letter:{uid}:{id}`(편지 원본) · `oc:letters:{uid}`(내 목록 메타) · `oc:mailq:{deliverAtMs}:{uid}:{id}`(발송 대기 큐, 시간순) · `oc:mailcd:{uid}:{YYYYMMDD}`(하루 생성 수). (Firestore 보안 규칙은 그대로)
   - 상한: 대기 편지 30통, 하루(KST) 10통, 본문 3,000자, 제목 80자, 최소 10분 뒤 ~ 최대 5년 뒤. 발송 실패는 5분→10분→… 백오프로 최대 6회 시도.
   - 엔드포인트: `GET /mail/health`(인증 불필요) · `POST /mail/letters` · `GET /mail/letters` · `GET /mail/letters/:id` · `POST /mail/letters/:id/cancel` · `POST /mail/letters/:id/preview`(이메일 HTML·텍스트 드라이런).
-  - **Cron Trigger** `*/5 * * * *` 의 `scheduled()` 가 만기(`deliverAt <= now`)된 pending 편지를 찾아 Resend HTTP API(`https://api.resend.com/emails`)로 발송합니다. Worker Secret `RESEND_API_KEY` + 일반 바인딩/시크릿 `MAIL_FROM`(예: `observerCAFE 우체국 <post@내도메인>`)이 필요하며, 둘 다 있어야 실제 발송됩니다.
+  - **Cron Trigger** `0 15 * * *`(매일 KST 00:00 = UTC 15:00 일괄 발송) 의 `scheduled()` 가 만기(`deliverAt <= now`)된 pending 편지를 찾아 Resend HTTP API(`https://api.resend.com/emails`)로 발송합니다. Worker Secret `RESEND_API_KEY` + 일반 바인딩/시크릿 `MAIL_FROM`(예: `observerCAFE 우체국 <post@내도메인>`)이 필요하며, 둘 다 있어야 실제 발송됩니다. 발송 키가 없으면 `scheduled()` 는 KV `list()` 도 하지 않고 즉시 건너뜁니다(`skipped:'mail_not_configured'`).
   - 이메일 템플릿: 따뜻한 크림색 편지지(인라인 CSS), `보낸 날 → 도착한 날`, 제목, 줄바꿈 보존 본문, `https://observerless.github.io/observercafe/` 링크.

@@ -24,7 +24,7 @@
  *        oc:code:{CODE}       친구 코드 → uid
  *        oc:rel:{a}:{b}       두 회원의 관계 {status:'pending'|'accepted', from, notify:{uid:bool}}
  *        oc:idx:{uid}         {friends:[], incoming:[], outgoing:[]}
- *        oc:presence:{uid}    마지막 접속/착석 상태 (70초마다 갱신 · 140초 넘으면 오프라인 판정)
+ *        oc:presence:{uid}    마지막 접속/착석 상태 (앱은 70초마다 보고 · 상태가 그대로면 10분에 한 번만 기록 · 12분 넘으면 오프라인 판정)
  *        oc:push:{uid}        웹 푸시 구독 목록 {subs:[{endpoint, keys:{p256dh, auth}}]}
  *        oc:cd:{to}:{from}:{sig}  같은 친구·같은 상태/좌석 알림 쿨다운 (좌석 240초 · 입장 120초)
  *        oc:dm:{a}|{b}        두 친구 사이 1:1 쪽지 (최근 80개)
@@ -44,8 +44,9 @@
  *      POST /mail/letters/:id/preview 실제 발송 없이 이메일 HTML·텍스트 미리보기
  *    - 저장: PUSH_KV `oc:letter:{uid}:{id}` · `oc:letters:{uid}` · `oc:mailq:{ms}:{uid}:{id}` · `oc:mailcd:{uid}:{ymd}`
  *    - 발송: Resend HTTP API. Worker Secret `RESEND_API_KEY` + `MAIL_FROM` 이 있으면
- *      Cron Trigger(5분마다 · * /5 * * * *) scheduled() 가 만기된 pending 편지를 보냅니다.
- *      키가 없으면 예약·보관만(pending · awaitingProvider) 하고, 키 연결 후 자동 발송됩니다.
+ *      Cron Trigger(매일 KST 00:00 = UTC 15:00 · 0 15 * * *) scheduled() 가 만기된 pending 편지를
+ *      하루 1번 일괄 발송합니다. 키가 없으면 KV list() 도 호출하지 않고 즉시 건너뜁니다(skipped:'mail_not_configured').
+ *      키가 연결되면 다음 Cron(매일 자정 KST)부터 밀린 편지가 오래된 순서대로 자동 발송됩니다.
  */
 
 const UPSTREAM = 'https://nara-speller.co.kr/old_speller/results';
@@ -113,8 +114,11 @@ const FIREBASE_JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/se
 const PUSH_SITE_BASE = 'https://observerless.github.io/observercafe/';
 const VAPID_SUBJECT_DEFAULT = 'mailto:observerkim503@gmail.com';
 
-const PRESENCE_TTL_MS = 140000;         // 이 시간 넘게 갱신이 없으면 오프라인으로 봅니다
-const PRESENCE_WRITE_REFRESH_MS = 60000; // 온라인 표시를 갱신하는 최소 쓰기 간격(KV 쓰기 절약 — 앱은 70초마다 보고)
+// 상태(state·sig·nick·sid)가 그대로면 이 간격 안에는 KV에 다시 쓰지 않습니다 (Workers KV 쓰기 한도 절약 — 앱은 70초마다 보고)
+const PRESENCE_WRITE_REFRESH_MS = 10 * 60 * 1000; // 10분
+// 같은 이유로 온라인 판정 유효 시간은 '쓰기 간격 + 앱 보고 간격(70초) + 여유'로 잡습니다 — 10분 동안 쓰기를 건너뛰어도
+// 친구 화면의 온라인 표시가 끊기지 않아야 합니다. (pagehide 때 앱이 offline 을 바로 보내면 즉시 오프라인)
+const PRESENCE_TTL_MS = PRESENCE_WRITE_REFRESH_MS + 2 * 60 * 1000; // 12분
 const PUSH_COOLDOWN_TTL_SEC = 240;      // 같은 친구·같은 좌석 알림 쿨다운 4분
 const PUSH_ENTER_COOLDOWN_TTL_SEC = 120; // '접속(입장)' 알림 쿨다운 2분 — 앱을 껐다 켜도 너무 잦지 않게
 const DM_MAX_LEN = 300;                 // 친구 쪽지 한 통 최대 글자 수
@@ -725,9 +729,24 @@ async function handlePresence(env, auth, me, body) {
     updatedAt: now,
     stateChangedAt: changed ? now : ((prev && prevOnline && Number(prev.stateChangedAt)) || now)
   };
-  // 같은 상태가 이어지면 55초에 한 번만 다시 씁니다 (온라인 표시 유지 + KV 쓰기 절약)
-  const needWrite = changed || !prevOnline || !prev || (now - (Number(prev.updatedAt) || 0) >= PRESENCE_WRITE_REFRESH_MS);
-  if (!needWrite) return { ok: true, state, changed: false, notified: 0, stateChangedAt: record.stateChangedAt };
+  // 기존 기록(prev)과 state·sig·nick·sid 가 모두 같고 마지막 갱신(updatedAt)이 10분 안이면
+  // KV 쓰기를 건너뛰고 그대로 반환합니다 (Workers KV 쓰기 한도 절약).
+  //  - sid 가 다르면(새 방문·재접속) newSession → changed 이므로 아래에서 바로 기록하고 친구 입장 푸시도 그대로 보냅니다.
+  //  - state / sig(좌석 이동) / nick 중 하나라도 바뀌면 sameAsPrev 가 false 라 바로 기록합니다.
+  //  - 10분이 지나면 needWrite 가 true 라 다시 기록해 온라인 표시(PRESENCE_TTL_MS 12분)를 이어 갑니다.
+  const sameAsPrev = Boolean(prev) && prevOnline
+    && String(prev.state || '') === state
+    && String(prev.sig || '') === sig
+    && String(prev.sid || '') === sid
+    && String(prev.nick || '') === String(user.nick || '');
+  const freshPrev = Boolean(prev) && (now - (Number(prev.updatedAt) || 0)) < PRESENCE_WRITE_REFRESH_MS;
+  if (sameAsPrev && freshPrev) {
+    return { ok: true, state, changed: false, skipped: 'unchanged', notified: 0, stateChangedAt: record.stateChangedAt };
+  }
+  const nickChanged = Boolean(prev) && String(prev.nick || '') !== String(user.nick || '');
+  // 같은 상태가 이어지면 10분에 한 번만 다시 씁니다 (온라인 표시 유지 + KV 쓰기 절약)
+  const needWrite = changed || nickChanged || !prevOnline || !prev || (now - (Number(prev.updatedAt) || 0) >= PRESENCE_WRITE_REFRESH_MS);
+  if (!needWrite) return { ok: true, state, changed: false, skipped: 'unchanged', notified: 0, stateChangedAt: record.stateChangedAt };
 
   await kvPutJson(kv, 'oc:presence:' + uid, record, { expirationTtl: 7 * 86400 });
   let notified = 0, targets = 0;
@@ -1078,10 +1097,12 @@ async function handlePush(request, env, cors, url) {
        pending + sealed === true  이면 도착 전까지 본문을 응답에 담지 않습니다.
    - 실제 발송: Resend HTTP API (https://api.resend.com/emails)
        Worker Secret `RESEND_API_KEY` + 환경변수/바인딩 `MAIL_FROM` (예: "observerCAFE 우체국 <noreply@도메인>")
-       두 값이 있으면 Cron(scheduled) 이 만기된 pending 편지를 즉시 순차 발송합니다.
+       두 값이 있으면 Cron(scheduled) 이 매일 자정(KST)에 만기된 pending 편지를 오래된 순서대로 일괄 발송합니다.
        키가 아직 없으면 편지는 예약·보관만 되고(pending · awaitingProvider) 키가 연결된 뒤
        다음 Cron 부터 밀린 편지가 오래된 순서대로 자동 발송됩니다.
-   - Cron Trigger: 5분마다 (* /5 * * * *)  (scheduled() → processMailQueue())
+   - Cron Trigger: 매일 KST 00:00 = UTC 15:00 · 0 15 * * *  (scheduled() → processMailQueue() · 하루 1번 일괄 발송)
+   - 발송 키(RESEND_API_KEY·MAIL_FROM)가 없으면 processMailQueue() 는 KV list() 를 하지 않고
+     즉시 { ok:true, skipped:'mail_not_configured' } 로 끝납니다 (Workers KV list 무료 한도 절약).
    ========================================================================== */
 const MAIL_SERVICE = 'observercafe-mail-v1';
 const MAIL_RESEND_API = 'https://api.resend.com/emails';
@@ -1320,6 +1341,9 @@ async function processMailQueue(env, opts) {
   const maxItems = Math.max(1, Math.min(Number(o.limit) || 25, 100));
   const dryRun = Boolean(o.dryRun);
   const provider = mailProviderState(env);
+  // 발송 키(RESEND_API_KEY·MAIL_FROM)가 없으면 보낼 수 없으니 KV list() 도 하지 않고 바로 끝냅니다.
+  // (Cron 이 하루 몇 번씩 kv.list() 를 불러 list 한도를 낭비하지 않도록 — Workers KV 무료 한도 절약)
+  if (!provider.configured) return { ok: true, dryRun, emailConfigured: false, now, skipped: 'mail_not_configured' };
   const out = { ok: true, dryRun, emailConfigured: provider.configured, now, scanned: 0, due: 0, sent: 0, awaitingProvider: 0, failed: 0, retried: 0, results: [] };
   let cursor;
   let stop = false;
@@ -1445,7 +1469,7 @@ async function handleMail(request, env, cors, url) {
         keyConfigured: Boolean(provider.apiKey),
         pendingCount: q.total,
         dueCount: q.due,
-        cron: '*/5 * * * *',
+        cron: '0 15 * * *',
         note: provider.configured
           ? '약속한 날짜·시간이 되면 Cron 이 본인 이메일로 실제 발송합니다.'
           : '메일 발송 키(RESEND_API_KEY·MAIL_FROM)가 아직 연결되지 않아 편지는 예약·보관만 되고, 키가 연결되면 약속한 날 자동 발송됩니다.'
