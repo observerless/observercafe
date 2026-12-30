@@ -31143,18 +31143,15 @@ ${navList}
         if (B1_AMB.fireSource) { try { B1_AMB.fireSource.stop(); } catch (err) {} B1_AMB.fireSource = null; }
         if (B1_AMB.fireLfo) { try { B1_AMB.fireLfo.stop(); } catch (err) {} B1_AMB.fireLfo = null; }
         const src = ac.createBufferSource(); src.buffer = B1_AMB.fireBuf; src.loop = true;
-        // 2026-12-31 휴대폰 작은 스피커 밸런스: 저역 럼블 컷오프 260→340Hz, 게인을 올리고,
-        // 중역(620Hz 대역) 숨결을 더해 장작 타는 소리가 폰 스피커에서도 또렷이 들리게 합니다.
-        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 340; lp.Q.value = 0.6;
-        const g = ac.createGain(); g.gain.value = 0.125;
-        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 620; bp.Q.value = 0.55;
-        const g2 = ac.createGain(); g2.gain.value = 0.065;
+        // 2026-12-31 ASMR 밸런스(사용자 피드백: 바람 소리가 너무 큼): 재즈를 주연으로 올리고,
+        // 장작은 배경으로. 바람처럼 들리던 620Hz 중역 밴드패스 숨결은 제거하고
+        // 180Hz 이하 아주 낮은 온기만 기존 게인의 1/6 수준(0.125→0.02)으로 남깁니다.
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180; lp.Q.value = 0.7;
+        const g = ac.createGain(); g.gain.value = 0.02;
         const lfo = ac.createOscillator(); lfo.frequency.value = 0.27;
-        const lg = ac.createGain(); lg.gain.value = 0.045;
-        const lg2 = ac.createGain(); lg2.gain.value = 0.025;
-        lfo.connect(lg); lg.connect(g.gain); lfo.connect(lg2); lg2.connect(g2.gain); lfo.start();
+        const lg = ac.createGain(); lg.gain.value = 0.006;
+        lfo.connect(lg); lg.connect(g.gain); lfo.start();
         src.connect(lp); lp.connect(g); g.connect(B1_AMB.fireGain);
-        src.connect(bp); bp.connect(g2); g2.connect(B1_AMB.fireGain);
         src.start();
         B1_AMB.fireSource = src; B1_AMB.fireLfo = lfo;
         B1_AMB.fireSched = true;
@@ -31171,12 +31168,13 @@ ${navList}
       const ac = b1c.audio; if (!ac || ac.state !== 'running' || !B1_AMB.fireSched) return;
       const t = ac.currentTime + 0.01;
       // 잔잔한 잔불 크랙클 (랜덤 간격·랜덤 세기)
-      if (Math.random() < 0.55) {
-        const n = 1 + (Math.random() < 0.3 ? 1 : 0);
-        for (let i = 0; i < n; i++) b1AmbCrackle(ac, t + Math.random() * 0.09, 0.02 + Math.random() * 0.06, 0.07 + Math.random() * 0.14);
+      // 2026-12-31 ASMR 밸런스: 타닥타닥은 은은하고 작게(게인 약 0.4배)·간간이(0.55→0.36)
+      if (Math.random() < 0.36) {
+        const n = 1 + (Math.random() < 0.25 ? 1 : 0);
+        for (let i = 0; i < n; i++) b1AmbCrackle(ac, t + Math.random() * 0.09, 0.018 + Math.random() * 0.045, 0.028 + Math.random() * 0.05);
       }
       // 가끔 톡 튀는 장작 소리
-      if (Math.random() < 0.1) b1AmbCrackle(ac, t + Math.random() * 0.05, 0.05 + Math.random() * 0.05, 0.15 + Math.random() * 0.14, 380 + Math.random() * 260);
+      if (Math.random() < 0.06) b1AmbCrackle(ac, t + Math.random() * 0.05, 0.05 + Math.random() * 0.05, 0.06 + Math.random() * 0.055, 380 + Math.random() * 260);
     }
     function b1AmbCrackle(ac, when, dur, vol, freq) {
       try {
@@ -31200,10 +31198,12 @@ ${navList}
         g.gain.linearRampToValueAtTime(vol, when + 0.02);
         g.gain.exponentialRampToValueAtTime(vol * 0.32, when + 0.35);
         g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2100, when); lp.frequency.exponentialRampToValueAtTime(700, when + dur * 0.8);
+        // 2026-12-31: 재즈를 주연으로 — 컷오프를 살짝 열어(2100→2400 / 700→950Hz) 더 선명하고 따뜻하게,
+        // 2배 배음을 0.16→0.22로 올려 폰 작은 스피커에서도 멜로디가 잘 들리게 합니다.
+        const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2400, when); lp.frequency.exponentialRampToValueAtTime(950, when + dur * 0.8);
         const o1 = ac.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
         const o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2.001;
-        const g2 = ac.createGain(); g2.gain.value = 0.16;
+        const g2 = ac.createGain(); g2.gain.value = 0.22;
         o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(B1_AMB.jazzGain);
         o1.start(when); o2.start(when); o1.stop(when + dur + 0.05); o2.stop(when + dur + 0.05);
         B1_AMB.jazzNotes++;
@@ -31219,10 +31219,11 @@ ${navList}
       const chord = B1_JAZZ_CHORDS[B1_AMB.bar % B1_JAZZ_CHORDS.length];
       const t0 = ac.currentTime + 0.08;
       const barDur = 3.4;   // 4비트 · ~70 BPM
-      chord.forEach((m, i) => b1AmbJazzNote(ac, m, t0 + i * 0.045, 3.1, i === 0 ? 0.16 : 0.125));
-      b1AmbJazzNote(ac, chord[0] - 12, t0, 2.6, 0.18);   // 부드러운 베이스
+      // 2026-12-31 ASMR 밸런스: 로파이 재즈를 주연 볼륨으로 (0.16/0.125→0.21/0.165, 베이스 0.18→0.225, 멜로디 0.1→0.135)
+      chord.forEach((m, i) => b1AmbJazzNote(ac, m, t0 + i * 0.045, 3.1, i === 0 ? 0.21 : 0.165));
+      b1AmbJazzNote(ac, chord[0] - 12, t0, 2.6, 0.225);   // 부드러운 베이스
       const mel = B1_JAZZ_MELODY[B1_AMB.bar % B1_JAZZ_MELODY.length];
-      if (mel) b1AmbJazzNote(ac, mel, t0 + 1.7, 1.8, 0.1);
+      if (mel) b1AmbJazzNote(ac, mel, t0 + 1.7, 1.8, 0.135);
       B1_AMB.bar++; B1_AMB.jazzBars++;
       B1_AMB.jazzTimer = setTimeout(() => { try { b1AmbJazzBar(); } catch (err) {} }, barDur * 1000);
     }
@@ -31778,7 +31779,7 @@ ${navList}
       b1c.bubbleTyping = true;
       b.classList.add('is-typing');
       b.innerHTML = `<b>${escapeHtml(B1_BARISTA_NAME)}</b> · <span class="b1-dots" aria-label="말하는 중"><i>·</i><i>·</i><i>·</i></span>`;
-      try { if (b1c.soundOn) b1VoxBlip(430 + Math.random() * 70, 0.06, 'triangle', 0.16, 0.01); } catch (err) {}
+      try { if (b1c.soundOn) b1VoxBlip(430 + Math.random() * 70, 0.06, 'triangle', 0.2, 0.01); } catch (err) {}
       b1c.bubbleTimer = setTimeout(() => {
         b1c.bubbleTyping = false;
         b1c.bubbleTimer = 0;
@@ -33955,7 +33956,8 @@ ${navList}
           const isBlep = (i % 7) === 5;               // 가끔 '뾱' 하고 톤이 튀는 귀여운 블립
           const base = isBlep ? (720 + Math.random() * 150) : (440 + Math.random() * 130);
           const hz = base * (1 + ((i % 3) - 1) * 0.045);
-          b1VoxBlip(hz, isBlep ? 0.085 : 0.05, isBlep ? 'sine' : 'triangle', isBlep ? 0.2 : 0.26, 0.01);
+          // 2026-12-31: 재즈를 주연으로 올린 만큼(약 1.3배) 모카 목소리도 비례해 올려 또렷함 유지
+          b1VoxBlip(hz, isBlep ? 0.085 : 0.05, isBlep ? 'sine' : 'triangle', isBlep ? 0.25 : 0.33, 0.01);
         }, i * stepMs);
         timers.push(id);
       }
