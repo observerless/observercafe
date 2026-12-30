@@ -38,7 +38,7 @@ concurrency:
 jobs:
   build:
     name: iOS 미서명 빌드 검증 (+ 선택 TestFlight)
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 90
 
     steps:
