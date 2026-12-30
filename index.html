@@ -2416,6 +2416,15 @@
         overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
         scrollbar-width: none; -ms-overflow-style: none;
       }
+      /* 2026-12-30: 왼쪽 줄(사이드바 + 집필 스튜디오/카페 라운지 버튼 + 서식 도구)도 한 줄로 — 넘치면 그 줄만 가로로 밀려요 */
+      header.glass-bar > div:first-child > div:first-child {
+        flex: 1 1 auto; min-width: 0; flex-wrap: nowrap;
+        overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; -ms-overflow-style: none;
+      }
+      header.glass-bar > div:first-child > div:first-child::-webkit-scrollbar { display: none; }
+      header.glass-bar > div:first-child > div:first-child > * { flex: 0 0 auto; }
+      header.glass-bar > div:first-child > div:first-child #studio-toolbar-group { flex-wrap: nowrap; overflow: visible; }
       header.glass-bar > div > div:last-child::-webkit-scrollbar { display: none; }
       header.glass-bar > div > div:last-child > * { flex: 0 0 auto; }
       header.glass-bar .icon-btn { height: 38px; min-width: 36px; }
@@ -4217,6 +4226,8 @@
   .b1-stamp-card { order: 5; }
   .b1-layout > * { min-width: 0; }
   /* 모바일 메뉴판: 컴팩트 보드 — 커피·차 두 칸 나란히, 이름만 2×2 */
+  /* 2026-12-30: 무대 바로 아래 붙는 나무 손잡이 탭은 '빈 띠 핸들'처럼 보여 모바일에서는 숨김 */
+  .b1-board-frame::before { display: none; }
   .b1-board-frame { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; row-gap: 4px; padding: 10px 8px 7px; }
   .b1-board-head, .b1-board-foot { grid-column: 1 / -1; }
   .b1-board .b1-menu-group + .b1-menu-group { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -4851,7 +4862,15 @@
 .cafe-floor-tab .ft-short { display: none; }
 .cafe-quick-tools { display: inline-flex; align-items: center; gap: 5px; flex: none; }
 /* 2026-12-29: PC에서도 ⚙️ 캐릭터 설정 아이콘 표시 (프로필 옆 아이콘 팝업으로 통일) */
-.cafe-mobile-settings-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg-hover); color: var(--text-primary); font-size: 17px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cafe-mobile-settings-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg-hover); color: var(--text-primary); font-size: 17px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* 2026-12-30: ⚙️ 설정 배지 (안 읽은 친구 요청·쪽지) · 설정 팝업 항목 배지 */
+.cafe-settings-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #B8392F; color: #fff; font: 800 9.5px/17px 'Inter', system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px var(--bg-surface-solid); pointer-events: none; }
+.cafe-settings-item .cafe-settings-badge { position: static; flex: none; box-shadow: none; margin-left: auto; }
+.cafe-settings-badge.hidden { display: none !important; }
+/* 프로필 사진을 누르면 캐릭터 · 사진 설정이 열립니다 */
+#my-avatar-preview-wrap { transition: box-shadow .12s ease, transform .08s ease; }
+#my-avatar-preview-wrap:hover, #my-avatar-preview-wrap:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+#my-avatar-preview-wrap:active { transform: scale(.95); }
 .cafe-mobile-settings-btn:active { transform: scale(.94); }
 .cafe-tool-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--bg-hover); color: var(--text-primary); font-size: 16px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cafe-tool-btn:active { transform: scale(.94); }
@@ -5480,6 +5499,12 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
           </button>
 
+          <!-- 온라인 카페 라운지 / 집필 스튜디오 전환 버튼 -->
+          <button id="btn-toggle-cafe" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-semibold border transition" style="border-color: var(--accent); background: var(--accent-soft); color: var(--accent);" data-tip="집필 스튜디오 ↔ 온라인 카페 라운지">
+            <span id="cafe-switch-icon">☕</span>
+            <span id="cafe-switch-label" class="whitespace-nowrap">카페 라운지</span>
+          </button>
+
           <!-- 집필 스튜디오 전용 서식 그룹 -->
           <div id="studio-toolbar-group" class="flex items-center gap-0.5 sm:gap-1 flex-wrap">
             <div class="w-px h-5 mx-1 hidden sm:block" style="background: var(--border-subtle);"></div>
@@ -5529,37 +5554,11 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
 
         <!-- 우측: 카페 라운지 전환 버튼 + 저장소 + 그리기 + 감성 효과 -->
         <div class="flex items-center gap-1 sm:gap-1.5">
-          <!-- 계정: 게스트 모드 / 이메일 계정으로 다른 기기와 원고 이어쓰기 -->
-          <!-- 미래 우체국 — 미래의 나에게 편지 보내기 -->
-          <button id="btn-postbox" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="미래 우체국 — 미래의 나에게 편지 보내기" aria-haspopup="dialog" aria-controls="modal-postbox" aria-label="미래 우체국">
-            <span aria-hidden="true">📮</span>
-            <span class="hidden sm:inline whitespace-nowrap">우체국</span>
-            <span id="postbox-badge" class="pb-badge hidden">0</span>
-          </button>
-
-          <!-- 친구 · 입장 알림 · 잠금화면 웹 푸시 -->
-          <button id="btn-friends" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="친구 · 입장 알림 · 잠금화면 웹 푸시" aria-haspopup="dialog" aria-controls="modal-friends" aria-label="친구">
-            <span aria-hidden="true">👥</span>
-            <span class="hidden sm:inline whitespace-nowrap">친구</span>
-            <span id="friends-badge" class="fr-badge hidden">0</span>
-          </button>
-
-          <button id="btn-account" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="계정 · 다른 기기와 원고 이어쓰기" aria-haspopup="dialog" aria-controls="modal-account">
-            <span id="account-icon" aria-hidden="true">👤</span>
-            <span id="account-label" class="hidden sm:inline max-w-[112px] truncate">카페회원 등록</span>
-            <span id="account-label-mobile" class="acct-label-mobile max-w-[64px] truncate whitespace-nowrap">로그인</span>
-          </button>
 
           <!-- 📲 앱 설치 (PWA) — 설치 안 된 웹 브라우저에서만 노출. standalone·Capacitor 네이티브·Electron 에서는 숨김 -->
           <button id="btn-install-app" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border hidden" style="border-color: var(--border-subtle);" data-tip="앱 설치 — 홈 화면·바탕화면에 추가" aria-label="앱 설치 — 홈 화면·바탕화면에 추가" aria-haspopup="dialog" aria-controls="modal-install-app">
             <span aria-hidden="true">📲</span>
             <span class="install-btn-label whitespace-nowrap">앱 설치</span>
-          </button>
-
-          <!-- 온라인 카페 라운지 / 집필 스튜디오 전환 버튼 -->
-          <button id="btn-toggle-cafe" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-semibold border transition" style="border-color: var(--accent); background: var(--accent-soft); color: var(--accent);" data-tip="집필 스튜디오 ↔ 온라인 카페 라운지">
-            <span id="cafe-switch-icon">☕</span>
-            <span id="cafe-switch-label" class="whitespace-nowrap">카페 라운지</span>
           </button>
 
           <div id="studio-right-group" class="flex items-center gap-1 sm:gap-1.5">
@@ -5634,6 +5633,31 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
       </div>
     </header>
 
+    <!-- 2026-12-30: 상단 바 미니멀 개편 — 우체국 · 친구 · 로그인(계정) 버튼은 상단 바에서 빠지고 ⚙️ 설정 팝업 안으로 들어갔습니다.
+         기존 버튼(#btn-postbox · #btn-friends · #btn-account)은 배지·계정 상태 갱신과 클릭 위임을 위해 숨김 상태로 남겨 둡니다. -->
+    <div id="header-legacy-actions" hidden aria-hidden="true">
+          <!-- 계정: 게스트 모드 / 이메일 계정으로 다른 기기와 원고 이어쓰기 -->
+          <!-- 미래 우체국 — 미래의 나에게 편지 보내기 -->
+          <button id="btn-postbox" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="미래 우체국 — 미래의 나에게 편지 보내기" aria-haspopup="dialog" aria-controls="modal-postbox" aria-label="미래 우체국">
+            <span aria-hidden="true">📮</span>
+            <span class="hidden sm:inline whitespace-nowrap">우체국</span>
+            <span id="postbox-badge" class="pb-badge hidden">0</span>
+          </button>
+
+          <!-- 친구 · 입장 알림 · 잠금화면 웹 푸시 -->
+          <button id="btn-friends" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="친구 · 입장 알림 · 잠금화면 웹 푸시" aria-haspopup="dialog" aria-controls="modal-friends" aria-label="친구">
+            <span aria-hidden="true">👥</span>
+            <span class="hidden sm:inline whitespace-nowrap">친구</span>
+            <span id="friends-badge" class="fr-badge hidden">0</span>
+          </button>
+
+          <button id="btn-account" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border" style="border-color: var(--border-subtle);" data-tip="계정 · 다른 기기와 원고 이어쓰기" aria-haspopup="dialog" aria-controls="modal-account">
+            <span id="account-icon" aria-hidden="true">👤</span>
+            <span id="account-label" class="hidden sm:inline max-w-[112px] truncate">카페회원 등록</span>
+            <span id="account-label-mobile" class="acct-label-mobile max-w-[64px] truncate whitespace-nowrap">로그인</span>
+          </button>
+    </div>
+
     <!-- ======================================================================
          뷰 A: 중앙 스크롤 가능한 집필 캔버스 (기존 스튜디오)
          ====================================================================== -->
@@ -5700,7 +5724,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
         <!-- 내 프로필 & 상태 메시지 -->
         <div id="cafe-profile-card" class="p-3.5 sm:p-4 rounded-2xl border flex flex-col lg:flex-row lg:items-center justify-between gap-3.5" style="background:var(--bg-surface-solid);border-color:var(--border-subtle);">
           <div class="flex items-center gap-3 min-w-0">
-            <div id="my-avatar-preview-wrap" class="w-12 h-12 rounded-full overflow-hidden border-2 shrink-0 flex items-center justify-center text-xl font-bold" style="border-color:var(--accent);background:var(--accent-soft);"></div>
+            <div id="my-avatar-preview-wrap" class="w-12 h-12 rounded-full overflow-hidden border-2 shrink-0 flex items-center justify-center text-xl font-bold" role="button" tabindex="0" title="프로필 사진 — 눌러서 캐릭터 · 사진 설정" aria-label="캐릭터 · 사진 설정 열기" style="border-color:var(--accent);background:var(--accent-soft);cursor:pointer;"></div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <span id="my-display-nickname" class="text-sm font-bold truncate">작가님</span>
@@ -5720,15 +5744,13 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
 
               </div>
             </div>
-            <button id="btn-mobile-cafe-settings" type="button" class="cafe-mobile-settings-btn" aria-label="카페 설정 — 캐릭터 꾸미기 · 사진 · 프로필 설정" title="카페 설정">⚙️</button>
+            <button id="btn-mobile-cafe-settings" type="button" class="cafe-mobile-settings-btn" aria-label="설정 — 로그인 · 친구 · 미래 우체국 · 알림" title="설정 — 로그인 · 친구 · 미래 우체국 · 알림" aria-haspopup="dialog" aria-controls="modal-cafe-settings">⚙️<span id="cafe-settings-badge" class="cafe-settings-badge hidden">0</span></button>
           </div>
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <div class="flex items-center gap-1.5 flex-1">
               <input id="quick-status-input" type="text" maxlength="40" placeholder="지금 상태 메시지를 남겨보세요..." class="px-3 py-1.5 text-xs rounded-xl outline-none border flex-1 sm:w-52" style="background:var(--bg-app);border-color:var(--border-subtle);color:var(--text-primary);" />
               <button id="btn-quick-status-save" class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0" style="background:var(--accent);color:#fff;">상태 적용</button>
             </div>
-            <button id="btn-open-avatar-customizer" class="px-3 py-1.5 rounded-xl text-xs font-semibold border shrink-0" style="border-color:var(--accent);background:var(--accent-soft);color:var(--accent);">🎨 캐릭터 꾸미기</button>
-            <button id="btn-open-profile-modal" class="px-3 py-1.5 rounded-xl text-xs font-semibold border shrink-0" style="border-color:var(--border-strong);background:var(--bg-hover);">🖼️ 캐릭터 · 사진 설정</button>
             <button id="btn-cafe-logout" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border shrink-0 hidden" style="border-color:var(--border-strong);background:var(--bg-hover);color:var(--text-secondary);" data-label="🚪 로그아웃" aria-label="로그아웃"><span class="logout-label">🚪 로그아웃</span></button>
           </div>
         </div>
@@ -6128,18 +6150,17 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
                     <canvas id="b1-god-angels" class="b1-god-fx" width="640" height="360" aria-hidden="true"></canvas>
                     <div class="b1-bubble" id="b1-bubble" aria-hidden="true"></div>
                     <div class="b1-user-bubble" id="b1-user-bubble" aria-hidden="true"></div>
-                    <!-- 2026-12-30: 선택지는 무대 아래 띠가 아니라 내 캐릭터(사용자 말풍선 자리) 옆에 뜹니다 -->
-                    <div class="b1-choice-dock is-empty" id="b1-choice-dock" aria-label="바리스타에게 할 말 고르기">
-                      <div class="b1-choose" id="b1-choose" hidden role="group" aria-label="주문 선택">
-                        <span class="b1-choose-q" id="b1-choose-q"></span>
-                        <div class="b1-choose-btns" id="b1-choose-btns"></div>
-                      </div>
-                      <div class="b1-choice-chips" id="b1-chips"></div>
-                    </div>
                     <div class="b1-cat-zzz" aria-hidden="true">z <i>z</i></div>
                     <div class="b1-maskoff-fx" id="b1-maskoff-fx" aria-hidden="true"></div>
                     <button type="button" id="b1-sound-btn" class="b1-sound-btn" aria-pressed="false" title="카페 효과음 켜기/끄기">🔇 소리</button>
                   </div>
+                    <!-- 2026-12-30: 선택지는 무대 위가 아니라 무대 바로 아래(내 캐릭터 밑) 중앙에 '선택지 칩 버튼만' 담백하게 -->
+                    <div class="b1-choice-dock is-empty" id="b1-choice-dock" aria-label="바리스타에게 할 말 고르기">
+                      <div class="b1-choose" id="b1-choose" hidden role="group" aria-label="주문 선택">
+                        <div class="b1-choose-btns" id="b1-choose-btns"></div>
+                      </div>
+                      <div class="b1-choice-chips" id="b1-chips"></div>
+                    </div>
                   <!-- 2026-12-30: b1-dock 띠 제거 — 주문 중·제공 후 버튼만 무대 아래에 담백하게 -->
                   <div class="b1-actions" id="b1-actions" hidden>
                     <div class="b1-progress" id="b1-progress" hidden><i id="b1-progress-fill"></i></div>
@@ -6982,18 +7003,30 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
   <div id="modal-cafe-settings" class="fixed inset-0 z-layer-modal hidden items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="cafe-settings-title">
     <div class="popover-panel w-full max-w-xs p-4">
       <div class="flex items-center justify-between mb-3">
-        <h2 id="cafe-settings-title" class="text-sm font-bold">⚙️ 카페 설정</h2>
+        <h2 id="cafe-settings-title" class="text-sm font-bold">⚙️ 설정</h2>
         <button type="button" data-close-modal="modal-cafe-settings" class="icon-btn w-7 h-7" aria-label="설정 닫기">✕</button>
       </div>
       <div class="flex flex-col gap-2">
-        <button type="button" id="cafe-settings-customizer" class="cafe-settings-item">
-          <span class="cafe-settings-ico" aria-hidden="true">🎨</span>
-          <span class="cafe-settings-copy"><b>캐릭터 꾸미기</b><small>스타듀밸리식 도트 캐릭터</small></span>
+        <button type="button" id="cafe-settings-account" class="cafe-settings-item">
+          <span class="cafe-settings-ico" aria-hidden="true">👤</span>
+          <span class="cafe-settings-copy"><b id="cafe-settings-account-title">로그인 · 회원가입</b><small id="cafe-settings-account-sub">카페회원 등록 · 다른 기기와 원고 이어쓰기</small></span>
           <span class="cafe-settings-arrow" aria-hidden="true">›</span>
         </button>
-        <button type="button" id="cafe-settings-profile" class="cafe-settings-item">
-          <span class="cafe-settings-ico" aria-hidden="true">🖼️</span>
-          <span class="cafe-settings-copy"><b>캐릭터 · 사진 · 프로필 설정</b><small>사진 첨부 · 닉네임 · 상태 메시지</small></span>
+        <button type="button" id="cafe-settings-friends" class="cafe-settings-item">
+          <span class="cafe-settings-ico" aria-hidden="true">👥</span>
+          <span class="cafe-settings-copy"><b>친구</b><small>친구 코드 · 친구 등록 · 1:1 쪽지</small></span>
+          <span id="cafe-settings-friends-badge" class="cafe-settings-badge hidden">0</span>
+          <span class="cafe-settings-arrow" aria-hidden="true">›</span>
+        </button>
+        <button type="button" id="cafe-settings-postbox" class="cafe-settings-item">
+          <span class="cafe-settings-ico" aria-hidden="true">📮</span>
+          <span class="cafe-settings-copy"><b>미래 우체국</b><small>미래의 나에게 편지 보내기</small></span>
+          <span id="cafe-settings-postbox-badge" class="cafe-settings-badge hidden">0</span>
+          <span class="cafe-settings-arrow" aria-hidden="true">›</span>
+        </button>
+        <button type="button" id="cafe-settings-notify" class="cafe-settings-item">
+          <span class="cafe-settings-ico" aria-hidden="true">🔔</span>
+          <span class="cafe-settings-copy"><b>알림</b><small>웹 푸시 알림 켜기 · 끄기 · 내 기기 상태</small></span>
           <span class="cafe-settings-arrow" aria-hidden="true">›</span>
         </button>
         <button type="button" id="cafe-settings-install" class="cafe-settings-item hidden">
@@ -7007,7 +7040,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
           <span class="cafe-settings-arrow" aria-hidden="true">›</span>
         </button>
       </div>
-      <p class="mt-3 text-[10px] leading-relaxed" style="color:var(--text-muted);">닉네임과 상태 메시지, 캐릭터 사진은 여기서 바꿀 수 있어요.</p>
+      <p class="mt-3 text-[10px] leading-relaxed" style="color:var(--text-muted);">캐릭터 꾸미기 · 사진 · 닉네임 · 상태 메시지는 카페 프로필 사진을 눌러서 바꿀 수 있어요.</p>
     </div>
   </div>
 
@@ -18667,19 +18700,32 @@ const AV_HAIR_BEHIND = {};
         }
       });
 
-      // 카페 캐릭터 & 사진 설정 모달
-      document.getElementById('btn-open-profile-modal').onclick = openProfileModal;
-      // 모바일 ⚙️ 카페 설정 팝업 — 안에서 기존 꾸미기 · 사진 · 프로필 설정을 그대로 엽니다
+      // 2026-12-30: 프로필 사진을 누르면 캐릭터 · 사진 · 프로필 설정이 열립니다
+      (function bindProfileAvatarOpen() {
+        const av = document.getElementById('my-avatar-preview-wrap');
+        if (!av) return;
+        const open = () => { try { openProfileModal(); } catch (err) {} };
+        av.addEventListener('click', open);
+        av.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      })();
+      // ⚙️ 설정 팝업 — 로그인·친구·미래 우체국·알림·앱 설치·로그아웃을 여기서 엽니다 (2026-12-30 상단 바 미니멀 개편)
       (function bindCafeMobileSettings() {
         const modal = document.getElementById('modal-cafe-settings');
         const open = () => { if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); } };
         const close = () => { if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } };
         const btn = document.getElementById('btn-mobile-cafe-settings');
         if (btn) btn.onclick = open;
-        const custom = document.getElementById('cafe-settings-customizer');
-        if (custom) custom.onclick = () => { close(); const b = document.getElementById('btn-open-avatar-customizer'); if (b) b.click(); };
-        const prof = document.getElementById('cafe-settings-profile');
-        if (prof) prof.onclick = () => { close(); const b = document.getElementById('btn-open-profile-modal'); if (b) b.click(); };
+        const tap = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = () => { close(); fn(); }; };
+        tap('cafe-settings-account', () => { const b = document.getElementById('btn-account'); if (b) b.click(); });
+        tap('cafe-settings-friends', () => { const b = document.getElementById('btn-friends'); if (b) b.click(); });
+        tap('cafe-settings-postbox', () => { const b = document.getElementById('btn-postbox'); if (b) b.click(); });
+        tap('cafe-settings-notify', () => {
+          const b = document.getElementById('btn-friends'); if (b) b.click();
+          setTimeout(() => {
+            const p = document.querySelector('#modal-friends .fr-push-block');
+            if (p && p.getBoundingClientRect().height > 0) p.scrollIntoView({ block: 'center' });
+          }, 90);
+        });
         if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
       })();
       // 모바일·태블릿(≤1024px): 프로필 옆 🎵 · ⏱️ 아이콘 → 팝업(모달)으로 음악·뽀모도로 조작 (PC는 기존 바 그대로)
@@ -23219,6 +23265,11 @@ ${navList}
         const b = document.getElementById(id);
         if (b) b.classList.toggle('hidden', !member);
       });
+      // ⚙️ 설정 팝업의 '로그인 · 회원가입' 항목 문구
+      const sAccTitle = document.getElementById('cafe-settings-account-title');
+      const sAccSub = document.getElementById('cafe-settings-account-sub');
+      if (sAccTitle) sAccTitle.textContent = member ? '계정' : '로그인 · 회원가입';
+      if (sAccSub) sAccSub.textContent = member ? `${accountEmailOf()} · 로그아웃 · 회원 탈퇴` : '카페회원 등록 · 다른 기기와 원고 이어쓰기';
       if (member) setAccountTab(accountTab, false);
       if (!member) accountSignOutResetConfirm();
     }
@@ -31439,15 +31490,15 @@ ${navList}
     }
     /* ---------- 주문 선택 UI (무대 아래 띠): 메뉴 → 온도(아이스/핫) → 먹고 가기/가져가기 ---------- */
     function b1ShowChoose(step) {
-      const box = b1El('b1-choose'), q = b1El('b1-choose-q'), btns = b1El('b1-choose-btns');
-      if (!box || !q || !btns) return;
+      const box = b1El('b1-choose'), btns = b1El('b1-choose-btns');
+      if (!box || !btns) return;
       const p = b1c.pending; const d = p && B1_DRINK_MAP[p.drinkId];
       if (!d) { b1HideChoose(); return; }
-      let qtxt = '', list = [];
+      // 2026-12-30: 질문 문구·감싸는 배경 박스 없이 선택지 버튼만 띄웁니다 (질문은 모카 말풍선이 합니다)
+      let list = [];
       if (step === 'temp') {
         if (d.bar && d.opts) {
           // 밤 바: 술에 맞는 자연스러운 선택지 (얼음/스트레이트 · 차갑게/상온 · 따뜻하게/차갑게)
-          qtxt = d.optQ || `${d.name} — 어떻게 드릴까요?`;
           const order = d.optFirst === 'hot' ? ['hot', 'ice'] : ['ice', 'hot'];
           list = order.map(k => {
             const o = d.opts[k] || {};
@@ -31455,7 +31506,6 @@ ${navList}
           });
           list.push({ v: 'cancel', cls: 'is-ghost', ico: '', label: '✕ 다른 메뉴' });
         } else {
-          qtxt = `${d.name} — 어떻게 드릴까요?`;
           list = [
             { v: 'ice', cls: 'is-ice', ico: '🧊', label: '아이스' },
             { v: 'hot', cls: 'is-hot', ico: '🔥', label: '핫' },
@@ -31464,29 +31514,28 @@ ${navList}
         }
       } else if (d.bar) {
         // 밤 바는 잔에 담아 그 자리에서 마시는 한 잔 — 여기서 마시기만 묻습니다
-        qtxt = `${b1DrinkLabel(d, p.temp)} — 여기서 드실까요?`;
         list = [
           { v: 'dinein', cls: 'is-dine', ico: '🪑', label: '여기서 마시기' },
           { v: 'backtemp', cls: 'is-ghost', ico: '', label: '← 다시 고르기' }
         ];
       } else {
-        qtxt = `${b1TempLabel(d.name, p.temp)} — 여기서 드실까요, 가져가실까요?`;
         list = [
           { v: 'dinein', cls: 'is-dine', ico: '🪑', label: '먹고 가기' },
           { v: 'takeout', cls: 'is-take', ico: '🥤', label: '가져가기' },
           { v: 'backtemp', cls: 'is-ghost', ico: '', label: '← 온도 다시' }
         ];
       }
-      q.textContent = qtxt;
       btns.innerHTML = list.map(b => `<button type="button" class="b1-choose-btn ${b.cls}" data-b1-pick="${b.v}">${b.ico ? `<span aria-hidden="true">${b.ico}</span>` : ''}${escapeHtml(b.label)}</button>`).join('');
       box.hidden = false;
       b1c.chooseOpen = true;
+      const stg = b1El('b1-stage'); if (stg) stg.classList.add('is-choosing');
       b1SyncDock();
     }
     function b1HideChoose() {
       const box = b1El('b1-choose');
       if (box) box.hidden = true;
       b1c.chooseOpen = false;
+      const stg = b1El('b1-stage'); if (stg) stg.classList.remove('is-choosing');
       b1SyncDock();
     }
     function b1AskTempLine(d) {
@@ -32024,8 +32073,8 @@ ${navList}
         if (prog) prog.hidden = false;
         if (skip) skip.hidden = false;
       } else if (phase === 'served' && d) {
+        // 2026-12-30: 마시는 중에는 '다 마시기'만 — '다른 음료 주문'은 다 마신 뒤(done)에만 뜹니다
         if (sipBtn) { sipBtn.hidden = false; sipBtn.disabled = b1c.sipBusy; sipBtn.textContent = '다 마시기'; }
-        if (again) { again.hidden = false; again.textContent = '다른 음료 주문'; }
       } else if (phase === 'done' && d && b1c.takeout) {
         if (go1) go1.hidden = false;
         if (go2) go2.hidden = false;
@@ -35036,6 +35085,13 @@ ${navList}
         btn.title = tip;
         btn.setAttribute('aria-label', '친구 — ' + tip);
       }
+      // 2026-12-30: ⚙️ 설정 아이콘·설정 팝업의 '친구' 항목에도 안 읽은 친구 요청·쪽지 배지를 표시합니다
+      ['cafe-settings-badge', 'cafe-settings-friends-badge'].forEach((id) => {
+        const sb = document.getElementById(id);
+        if (!sb) return;
+        sb.textContent = n > 99 ? '99+' : String(n);
+        sb.classList.toggle('hidden', !(n > 0));
+      });
     }
 
     function friendsOpenPanel() {
@@ -35762,11 +35818,14 @@ ${navList}
     }
     function postboxUpdateHeaderBadge() {
       const badge = document.getElementById('postbox-badge');
+      const pending = (postboxState.items || []).filter((x) => x && x.status === 'pending').length;
+      const on = postboxIsMember() && pending > 0;
       if (badge) {
-        const pending = (postboxState.items || []).filter((x) => x && x.status === 'pending').length;
         badge.textContent = String(pending);
-        badge.classList.toggle('hidden', !(postboxIsMember() && pending > 0));
+        badge.classList.toggle('hidden', !on);
       }
+      const sb = document.getElementById('cafe-settings-postbox-badge');
+      if (sb) { sb.textContent = String(pending); sb.classList.toggle('hidden', !on); }
     }
     function postboxRenderList() {
       const box = document.getElementById('postbox-list');
@@ -39412,131 +39471,109 @@ const OBSERVER_LIBRARY = {
     }
 
     /* =====================================================================
-       2026-12-30 · B1 모카 1:1 — 무대 아래 b1-dock 띠 제거, 선택지는
-       내 캐릭터(사용자 말풍선 자리) 옆에 뜨는 말풍선 선택지로
+       2026-12-30 · B1 모카 1:1 — 무대 아래 b1-dock 띠 제거.
+       선택지(대화 칩 · 주문 선택 버튼)는 무대 위가 아니라 '무대 바로 아래(내 캐릭터 밑)'
+       중앙에 버튼만 담백하게 — 감싸개 박스·테두리·꼬리·제목 없음
        ===================================================================== */
+    .b1-main > .b1-choice-dock {
+      order: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .b1-main > .b1-choice-dock.is-empty { display: none; }
+    .b1-main > .b1-choice-dock #b1-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 0;
+    }
+    .b1-main > .b1-choice-dock #b1-chips .b1-chip-btn {
+      max-width: 100%;
+      padding: 6px 12px;
+      font-size: 12px;
+      line-height: 1.3;
+      text-align: center;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .b1-main > .b1-choice-dock #b1-choose {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .b1-main > .b1-choice-dock #b1-choose[hidden] { display: none !important; }
+    .b1-main > .b1-choice-dock #b1-choose-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      width: auto;
+      max-width: 100%;
+    }
+    .b1-main > .b1-choice-dock .b1-choose-btn {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      box-shadow: 0 2px 0 rgba(20, 10, 5, 0.2);
+    }
+    .b1-main > .b1-choice-dock .b1-choose-btn span { font-size: 13px; }
+    @media (max-width: 620px) {
+      .b1-main > .b1-choice-dock #b1-chips { gap: 5px; }
+      .b1-main > .b1-choice-dock #b1-chips .b1-chip-btn { padding: 5px 10px; font-size: 11px; }
+      .b1-main > .b1-choice-dock #b1-choose-btns { gap: 5px; }
+      .b1-main > .b1-choice-dock .b1-choose-btn { padding: 5px 10px; font-size: 11px; }
+      .b1-main > .b1-choice-dock .b1-choose-btn span { font-size: 12px; }
+    }
+
     .b1-actions {
       margin-top: 0;
       padding-top: 0;
       border-top: 0;
       justify-content: center;
     }
-    @media (max-width: 880px) { .b1-actions { order: 2; } }
-
+    @media (max-width: 880px) {
+      /* 모바일 세로 순서: 무대 → 선택지(내 캐릭터 밑) → 주문 중/마시기 버튼 → 메뉴판 */
+      .b1-main > .b1-choice-dock { order: 2; }
+      .b1-actions { order: 3; }
+    }
     #b1-stage { --b1-seat-x: 50cqw; }
-
-    #b1-stage > #b1-choice-dock {
-      position: absolute;
-      z-index: 10;
-      bottom: 2.2cqw;
-      width: max-content;
-      left: calc(var(--b1-seat-x, 50cqw) + 4.4cqw);
-      max-width: calc(100cqw - var(--b1-seat-x, 50cqw) - 6.4cqw);
-      max-height: calc(35cqw);
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      scrollbar-width: none;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1cqw;
-      pointer-events: auto;
-    }
-    #b1-stage > #b1-choice-dock::-webkit-scrollbar { display: none; }
-    #b1-stage > #b1-choice-dock.is-left {
-      left: auto;
-      right: calc(100cqw - var(--b1-seat-x, 50cqw) + 4.4cqw);
-      max-width: calc(var(--b1-seat-x, 50cqw) - 6.4cqw);
-      align-items: flex-end;
-    }
-    #b1-stage > #b1-choice-dock.is-empty { display: none; }
-    @media (max-width: 767px) {
-      /* 모바일은 무대가 낮아 선택지를 조금 더 낮게 붙여 모카 얼굴·말풍선을 비켜 둡니다 */
-      #b1-stage > #b1-choice-dock { max-height: calc(30cqw); }
-      #b1-stage #b1-chips { gap: 0.8cqw; }
-      #b1-stage #b1-chips .b1-chip-btn { padding: 1cqw 1.9cqw; }
-    }
-
-    #b1-stage #b1-chips {
-      display: flex;
-      flex-direction: column;
-      align-items: inherit;
-      gap: 1cqw;
-      max-width: 100%;
-      padding: 0;
-    }
-    #b1-stage #b1-chips .b1-chip-btn {
-      max-width: 100%;
-      padding: 1.1cqw 2.1cqw;
-      font-size: clamp(10.5px, 1.65cqw, 12px);
-      line-height: 1.3;
-      text-align: left;
-      white-space: normal;
-      word-break: keep-all;
-      overflow-wrap: break-word;
-    }
-
-    #b1-stage #b1-choose {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0.9cqw;
-      max-width: 100%;
-      padding: 1.2cqw 1.5cqw;
-      border: 2px solid #b98c56;
-      border-radius: 1.4cqw;
-      background: rgba(255, 246, 226, 0.96);
-      box-shadow: 0 0.4cqw 0 rgba(20, 10, 5, 0.28);
-    }
-    #b1-stage #b1-choose[hidden] { display: none !important; }
-    #b1-stage #b1-choose-q {
-      font-size: clamp(10.5px, 1.6cqw, 12px);
-      line-height: 1.3;
-      text-align: left;
-      color: #4a2b16;
-      word-break: keep-all;
-      overflow-wrap: anywhere;
-    }
-    #b1-stage #b1-choose-btns {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-start;
-      gap: 0.9cqw;
-      width: 100%;
-    }
-    #b1-stage .b1-choose-btn {
-      flex: 0 1 auto;
-      min-width: 0;
-      max-width: 100%;
-      padding: 1cqw 1.6cqw;
-      border-radius: 1.3cqw;
-      font-size: clamp(10.5px, 1.8cqw, 13px);
-      line-height: 1.2;
-      white-space: nowrap;
-      box-shadow: 0 0.4cqw 0 #b98c56;
-    }
-    #b1-stage .b1-choose-btn span { font-size: clamp(12px, 1.85cqw, 15px); }
 
     /* 내가 한 말 말풍선은 잠깐 선택지 위에 떠도 잘 보이게 */
     .b1-user-bubble { z-index: 11; }
-
-    /* 비밀 4 '고양이들의 신' — 황금 후광·천사 고양이(무대 중앙 29~71%)를 가리지 않도록
-       선택지를 무대 바깥쪽 모서리로 비켜 둡니다 */
-    #b1-stage.is-god-fx > #b1-choice-dock:not(.is-left) {
-      left: auto;
-      right: 1.8cqw;
-      max-width: 30cqw;
-      align-items: flex-end;
-    }
-    #b1-stage.is-god-fx > #b1-choice-dock.is-left {
-      right: auto;
-      left: 1.8cqw;
-      max-width: 30cqw;
-      align-items: flex-start;
-    }
-    #b1-stage.is-god-fx > #b1-choice-dock #b1-chips { align-items: inherit; }
+    /* 주문 선택 버튼이 뜬 동안에는 '내가 한 말' 말풍선을 겹쳐 띄우지 않습니다 — 선택지만 보이게 */
+    #b1-stage.is-choosing .b1-user-bubble { display: none !important; }
   </style>
 </body>
 </html>
