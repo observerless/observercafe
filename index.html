@@ -4350,11 +4350,11 @@
 .b1-lounge-moka-hit:focus-visible { outline: none; }
 /* 2026-12-29: '모카와 대화' 라벨 텍스트 제거 — 호버 시 은은한 테두리·밝기로만 인식 (aria-label 유지) */
 
-/* 미래 우체국 우체통 — 지하 1층 힐링 카페 한켠으로 이사
-   2026-12-30: 그림은 무대 캔버스에서 발밑 Y 순서대로 그려지고(앞 화분에 제대로 가려짐),
-   이 버튼은 같은 자리에 놓인 투명 클릭 영역 + 호버 점선 강조입니다. */
+/* 미래 우체국 우체통 — 2026-12-30 사용자 요청으로 책장 바로 오른쪽 벽가(x 254..277 · y 67..103)로 이사
+   그림은 캔버스에서 발밑 Y 순서대로 그려지고(쇼파 A 뒤 · 책장 오른쪽 · 스탠드 왼쪽),
+   이 버튼은 같은 자리에 놓인 투명 클릭 영역 + 호버 점선 강조입니다. (모든 레이아웃 공통 좌표 · --b1-vk 로 논리 px 고정) */
 .b1-postbox {
-  position: absolute; z-index: 4; left: 3.6%; top: calc(60.5% * var(--b1-vk)); width: 7.2%; aspect-ratio: 14 / 22;
+  position: absolute; z-index: 4; left: 79.38%; top: calc(37.22% * var(--b1-vk)); width: 7.19%; aspect-ratio: 14 / 22;
   padding: 0; margin: 0; border: 0; border-radius: 6px; overflow: visible;
   background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
@@ -4517,9 +4517,9 @@
   .b1-lounge-moka-hit { left: 15%; top: calc(22% * var(--b1-vk)); width: 15.5%; height: calc(18% * var(--b1-vk)); }
   .b1-lounge-legend { display: none; }
 }
-/* 2026-12-30: 모바일(≤767px) B1 라운지 — 16:9 → 320:256 논리 격자로 세로 확장(캔버스 바닥 판자를 이어 그림).
-   가로 폭·픽셀 비율은 그대로, 1:1 무대(#b1-stage)는 바꾸지 않음. */
-@media (max-width: 767px) {
+/* 2026-12-30: 모바일(≤767px)·태블릿 세로(≤1024px portrait) B1 라운지 — 16:9 → 320:256 논리 격자로 세로 재배치(구역별 정돈 배치).
+   가로 폭·픽셀 비율은 그대로, 1:1 무대(#b1-stage)는 바꾸지 않음. JS b1LoungeTallQuery() 와 같은 조건. */
+@media (max-width: 767px), (max-width: 1024px) and (orientation: portrait) {
   .b1-lounge-stage { aspect-ratio: 320 / 256; --b1-lh: 256; }
 }
 @media (max-width: 620px) {
@@ -29819,12 +29819,13 @@ ${navList}
 
     /* ---------- B1 카페 배경 픽셀아트 (320×180 논리 격자 → 640×360 캔버스) ---------- */
     const B1_W = 320, B1_H = 180, B1_S = 2;
-    /* 2026-12-30: 모바일(≤767px) B1 라운지 세로 확장 — 라운지 논리 캔버스만 320×256(4:3.2)으로 높여
-       아래쪽에 바닥 판자를 이어 그립니다(픽셀 비율·가로 비율 그대로, 잘림 없음).
-       PC·태블릿(≥768px)과 1:1 대면 무대(#b1-stage)는 기존 320×180 그대로입니다.
-       CSS 쪽 `--b1-lh`(b1-cafe-style 의 @media max-width:767px)와 같은 값이어야 합니다. */
+    /* 2026-12-30: 모바일(≤767px)·태블릿 세로(≤1024px portrait) B1 라운지 세로 재배치 — 라운지 논리 캔버스만
+       320×256(4:3.2)으로 높여 늘어난 세로 공간에 가구를 구역별로 재배치합니다(픽셀 비율·가로 비율 그대로, 잘림 없음).
+       PC·가로 태블릿과 1:1 대면 무대(#b1-stage)는 기존 320×180 그대로입니다.
+       CSS 쪽 `--b1-lh`(b1-cafe-style 의 같은 @media)와 같은 조건이어야 합니다. */
     const B1_LOUNGE_H_TALL = 256;
-    function b1LoungeTallQuery() { try { return window.matchMedia('(max-width: 767px)').matches; } catch (err) { return false; } }
+    const B1_LOUNGE_TALL_MQ = '(max-width: 767px), (max-width: 1024px) and (orientation: portrait)';
+    function b1LoungeTallQuery() { try { return window.matchMedia(B1_LOUNGE_TALL_MQ).matches; } catch (err) { return false; } }
     function b1LoungeLH() { return b1LoungeTallQuery() ? B1_LOUNGE_H_TALL : B1_H; }
     const B1_GLASS = { x: 260, y: 16, w: 42, h: 32 };          // 1:1 바 카운터 무대 창문 유리 (09e5a98 그대로)
     const B1_LOUNGE_GLASS = { x: 248, y: 12, w: 48, h: 30 };  // 20석 라운지 창문 유리
@@ -32330,11 +32331,16 @@ ${navList}
         if (btn) b1StartSecret(btn.dataset.b1Secret);
       });
       window.addEventListener('resize', () => { try { b1UpdateLoungePeople(true); } catch (err) {}; try { b1RenderBookshelf(false); } catch (err) {}; try { b1LayoutLoungeBubble(); } catch (err) {}; try { b1BookTipHide(); } catch (err) {} });
-      // 2026-12-30: 라운지 세로 확장(모바일 320×256 ↔ 그 외 320×180)이 바뀔 때 자리 버튼 위치도 다시 잡습니다
+      // 2026-12-30: 라운지 세로 재배치(320×256 ↔ 320×180)가 바뀔 때(창 너비·태블릿 방향 전환) 배경·자리 버튼·캐릭터를 모두 다시 잡습니다
       if (window.matchMedia) {
         try {
-          const mqLounge = window.matchMedia('(max-width: 767px)');
-          const onLoungeMq = () => { try { b1RelayoutLoungeSeats(); } catch (err) {} try { b1UpdateLoungePeople(true); } catch (err) {} };
+          const mqLounge = window.matchMedia(B1_LOUNGE_TALL_MQ);
+          const onLoungeMq = () => {
+            try { if (b1c.inited) b1c.loungeLayer = b1BuildLoungeBackground(b1c.stoveBurning); } catch (err) {}
+            try { b1RelayoutLoungeSeats(); } catch (err) {}
+            try { b1UpdateLoungePeople(true); } catch (err) {}
+            try { b1LayoutLoungeBubble(); } catch (err) {}
+          };
           if (mqLounge.addEventListener) mqLounge.addEventListener('change', onLoungeMq); else if (mqLounge.addListener) mqLounge.addListener(onLoungeMq);
         } catch (err) {}
       }
@@ -32421,18 +32427,27 @@ ${navList}
        ⑥ 단골 커피 10잔 → 시크릿 메뉴 '코피 루왁' 해금
        ======================================================================== */
 
-    /* ---------- 20석 라운지 좌석 배치 (논리 320×180 격자) — 바 스툴 4 · 쇼파 8 · 1인 쇼파 4 · 카페 테이블 4 = 20석 ---------- */
+    /* ---------- 20석 라운지 좌석 배치 — 바 스툴 4 · 쇼파 8 · 1인 쇼파 4 · 카페 테이블 4 = 20석 ----------
+       x·y  : 기본 320×180 라운지(PC·가로 태블릿) — 2026-12-30 우체통을 책장 오른쪽으로 옮기며 왼쪽 1인 쇼파(arm3)를 그 자리로(25,128)
+       tx·ty: 세로 재배치 320×256 라운지(모바일 ≤767px · 태블릿 세로 ≤1024px portrait) — 구역별 정돈 배치
+         · 오른쪽 쇼파 라운지 존(x=216 중심): 쇼파 A(위) · 1인 쇼파 arm2(좌)/arm1(우) · 낮은 테이블 · 쇼파 B(아래) 가 마주보게
+         · 왼쪽 카페 테이블 존(러그 위 2줄): 1인 쇼파 arm3(위)/arm4(아래) + 테이블 1세트(tbl1a/b) · 테이블 2세트(tbl2a/b)
+         · 바 스툴 4개는 바 앞 나란히(기본과 같은 자리) */
     const B1_LOUNGE_SEATS = [
-      { id: 'sofaA2', x: 205, y: 122, kind: 'sofa' }, { id: 'bar2', x: 58, y: 104, kind: 'stool' },
-      { id: 'arm1', x: 145, y: 142, kind: 'arm' }, { id: 'tbl1a', x: 68, y: 140, kind: 'table' },
-      { id: 'sofaB2', x: 220, y: 166, kind: 'sofa' },
-      { id: 'bar1', x: 30, y: 104, kind: 'stool' }, { id: 'bar3', x: 86, y: 104, kind: 'stool' }, { id: 'bar4', x: 114, y: 104, kind: 'stool' },
-      { id: 'sofaA1', x: 182, y: 122, kind: 'sofa' }, { id: 'sofaA3', x: 228, y: 122, kind: 'sofa' }, { id: 'sofaA4', x: 251, y: 122, kind: 'sofa' },
-      { id: 'arm2', x: 307, y: 128, kind: 'arm' }, { id: 'arm3', x: 53, y: 128, kind: 'arm' }, { id: 'arm4', x: 123, y: 166, kind: 'arm' },
-      { id: 'tbl1b', x: 100, y: 140, kind: 'table' }, { id: 'tbl2a', x: 46, y: 160, kind: 'table' }, { id: 'tbl2b', x: 72, y: 160, kind: 'table' },
-      { id: 'sofaB1', x: 195, y: 166, kind: 'sofa' }, { id: 'sofaB3', x: 245, y: 166, kind: 'sofa' }, { id: 'sofaB4', x: 270, y: 166, kind: 'sofa' }
+      { id: 'sofaA2', x: 205, y: 122, tx: 205, ty: 122, kind: 'sofa' }, { id: 'bar2', x: 58, y: 104, tx: 58, ty: 104, kind: 'stool' },
+      { id: 'arm1', x: 145, y: 142, tx: 268, ty: 168, kind: 'arm' }, { id: 'tbl1a', x: 68, y: 140, tx: 64, ty: 152, kind: 'table' },
+      { id: 'sofaB2', x: 220, y: 166, tx: 204, ty: 226, kind: 'sofa' },
+      { id: 'bar1', x: 30, y: 104, tx: 30, ty: 104, kind: 'stool' }, { id: 'bar3', x: 86, y: 104, tx: 86, ty: 104, kind: 'stool' }, { id: 'bar4', x: 114, y: 104, tx: 114, ty: 104, kind: 'stool' },
+      { id: 'sofaA1', x: 182, y: 122, tx: 182, ty: 122, kind: 'sofa' }, { id: 'sofaA3', x: 228, y: 122, tx: 228, ty: 122, kind: 'sofa' }, { id: 'sofaA4', x: 251, y: 122, tx: 251, ty: 122, kind: 'sofa' },
+      { id: 'arm2', x: 307, y: 128, tx: 164, ty: 168, kind: 'arm' }, { id: 'arm3', x: 25, y: 128, tx: 17, ty: 158, kind: 'arm' }, { id: 'arm4', x: 123, y: 166, tx: 17, ty: 212, kind: 'arm' },
+      { id: 'tbl1b', x: 100, y: 140, tx: 96, ty: 152, kind: 'table' }, { id: 'tbl2a', x: 46, y: 160, tx: 64, ty: 206, kind: 'table' }, { id: 'tbl2b', x: 72, y: 160, tx: 96, ty: 206, kind: 'table' },
+      { id: 'sofaB1', x: 195, y: 166, tx: 179, ty: 226, kind: 'sofa' }, { id: 'sofaB3', x: 245, y: 166, tx: 229, ty: 226, kind: 'sofa' }, { id: 'sofaB4', x: 270, y: 166, tx: 254, ty: 226, kind: 'sofa' }
     ];
     const B1_LOUNGE_TOTAL_SEATS = B1_LOUNGE_SEATS.length;
+    function b1LoungeSeatPos(seat) {
+      if (!seat) return { x: 0, y: 0 };
+      return b1LoungeTallQuery() ? { x: seat.tx, y: seat.ty } : { x: seat.x, y: seat.y };
+    }
 
     /* ---------- 계절 난로: 지금 서울 기온 ≤ 12°C (또는 날씨를 못 받았으면 10~4월) → 활활 / 아니면 빈티지 난로 소품 ---------- */
     function b1StoveBurning() {
@@ -32523,12 +32538,13 @@ ${navList}
       const wrap = b1El('b1-lounge-seats'); if (!wrap || wrap.children.length) return;
       const LH = b1LoungeLH();
       B1_LOUNGE_SEATS.forEach(seat => {
+        const p = b1LoungeSeatPos(seat);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'b1-lounge-seat';
         btn.dataset.b1LoungeSeat = seat.id;
-        btn.style.left = ((seat.x - 11) / 320 * 100).toFixed(2) + '%';
-        btn.style.top = ((seat.y - 12) / LH * 100).toFixed(2) + '%';
+        btn.style.left = ((p.x - 11) / 320 * 100).toFixed(2) + '%';
+        btn.style.top = ((p.y - 12) / LH * 100).toFixed(2) + '%';
         btn.setAttribute('aria-label', b1LoungeSeatLabel(seat) + '에 앉기');
         btn.title = b1LoungeSeatLabel(seat) + '에 앉기';
         btn.innerHTML = '<span class="b1-lounge-seat-tag">🪑 앉기</span>';
@@ -32539,8 +32555,9 @@ ${navList}
       const LH = b1LoungeLH();
       document.querySelectorAll('#b1-lounge-seats .b1-lounge-seat').forEach(btn => {
         const seat = B1_LOUNGE_SEATS.find(s => s.id === btn.dataset.b1LoungeSeat); if (!seat) return;
-        btn.style.left = ((seat.x - 11) / 320 * 100).toFixed(2) + '%';
-        btn.style.top = ((seat.y - 12) / LH * 100).toFixed(2) + '%';
+        const p = b1LoungeSeatPos(seat);
+        btn.style.left = ((p.x - 11) / 320 * 100).toFixed(2) + '%';
+        btn.style.top = ((p.y - 12) / LH * 100).toFixed(2) + '%';
       });
     }
     function b1LoungeSit(seatId) {
@@ -32594,7 +32611,7 @@ ${navList}
           : (id === mySeatId ? b1LoungeSeatLabel(B1_LOUNGE_SEATS.find(s => s.id === id) || {}) + ' — 내가 앉은 자리' : b1LoungeSeatLabel(B1_LOUNGE_SEATS.find(s => s.id === id) || {}) + '에 앉기'));
       });
       if (wrap) {
-        const pos = (seat) => `left:${(seat.x / 320 * 100).toFixed(2)}%;bottom:${((b1LoungeLH() - seat.y) / b1LoungeLH() * 100).toFixed(2)}%;`;
+        const pos = (seat) => { const p = b1LoungeSeatPos(seat); return `left:${(p.x / 320 * 100).toFixed(2)}%;bottom:${((b1LoungeLH() - p.y) / b1LoungeLH() * 100).toFixed(2)}%;`; };
         const drawnUids = new Set();
         let html = shown.map((p, i) => {
           const seat = seatsForLive[i]; if (!seat) return '';
@@ -32701,7 +32718,10 @@ ${navList}
       } catch (err) {}
     })();
     function b1BuildLoungeBackground(burning) {
-      const back = document.createElement('canvas'); back.width = B1_W * B1_S; back.height = B1_H * B1_S;
+      /* 2026-12-30: TALL(320×256)이면 늘어난 세로 공간까지 배경 하나에 같이 굽습니다 —
+         바닥 판자 · 구역별 러그 · 재배치된 가구가 모두 같은 좌표표를 따릅니다. */
+      const TALL = b1LoungeTallQuery(), LH = TALL ? B1_LOUNGE_H_TALL : B1_H;
+      const back = document.createElement('canvas'); back.width = B1_W * B1_S; back.height = LH * B1_S;
       const c = back.getContext('2d'); c.imageSmoothingEnabled = false; c.setTransform(B1_S, 0, 0, B1_S, 0, 0);
       const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
       const H = (y, x, w, col) => R(x, y, w, 1, col);
@@ -32751,27 +32771,43 @@ ${navList}
       // 벽 하단 몰딩
       R(0, 92, 320, 5, '#4b2f1f'); H(92, 0, 320, '#7f5538'); H(96, 0, 320, 'rgba(10,5,2,.35)');
 
-      /* ===== 바닥 (y 95..180) ===== */
-      R(0, 97, 320, 83, '#3c261a');
-      for (let y = 99; y < 180; y += 8) { H(y, 0, 320, '#503222'); H(y + 1, 0, 320, '#442b1d'); }
-      for (let i = 0; i < 24; i++) { const gx = Math.floor(rnd() * 296), gy = 104 + Math.floor(rnd() * 72); H(gy, gx, 4 + Math.floor(rnd() * 8), 'rgba(120,80,50,.32)'); }
+      /* ===== 바닥 (y 97..LH) ===== */
+      R(0, 97, 320, LH - 97, '#3c261a');
+      for (let y = 99; y < LH; y += 8) { H(y, 0, 320, '#503222'); H(y + 1, 0, 320, '#442b1d'); }
+      for (let i = 0; i < (TALL ? 40 : 24); i++) { const gx = Math.floor(rnd() * 296), gy = 104 + Math.floor(rnd() * (LH - 108)); H(gy, gx, 4 + Math.floor(rnd() * 8), 'rgba(120,80,50,.32)'); }
       R(0, 97, 320, 4, 'rgba(10,5,2,.35)');
 
       /* ===== 러그 ===== */
-      // 왼쪽 작은 러그 (카페 테이블 아래)
-      ellipse(84, 144, 64, 19, 'rgba(30,16,10,.35)');
-      ellipse(84, 143, 62, 18, '#6f5a3a');
-      ellipse(84, 143, 58, 16.5, '#c9a26a');
-      ellipse(84, 143, 55, 15.5, '#7a6440');
-      ellipse(84, 143, 42, 11, '#8a7048');
-      // 오른쪽 큰 러그 (쇼파 · 낮은 원목 테이블 아래)
-      ellipse(230, 150, 92, 24, 'rgba(30,16,10,.35)');
-      ellipse(230, 149, 90, 23, '#9a4b3b');
-      ellipse(230, 149, 85, 21.5, '#d9b47c');
-      ellipse(230, 149, 82, 20.5, '#9a4b3b');
-      ellipse(230, 149, 64, 15.5, '#7c3b31');
-      ellipse(230, 149, 61, 14.5, '#d9b47c');
-      ellipse(230, 149, 58, 13.5, '#8a4336');
+      if (TALL) {
+        /* 세로 재배치: 왼쪽 카페 테이블 존(세로 타원) · 오른쪽 쇼파 라운지 존(x=216 중심) */
+        ellipse(58, 187, 59, 52, 'rgba(30,16,10,.35)');
+        ellipse(58, 186, 57, 50, '#6f5a3a');
+        ellipse(58, 186, 53.5, 46.5, '#c9a26a');
+        ellipse(58, 186, 50.5, 43.5, '#7a6440');
+        ellipse(58, 186, 38, 32, '#8a7048');
+        ellipse(216, 183, 83, 37, 'rgba(30,16,10,.35)');
+        ellipse(216, 182, 81, 35, '#9a4b3b');
+        ellipse(216, 182, 76.5, 32.5, '#d9b47c');
+        ellipse(216, 182, 73.5, 30.5, '#9a4b3b');
+        ellipse(216, 182, 57, 24, '#7c3b31');
+        ellipse(216, 182, 54, 22, '#d9b47c');
+        ellipse(216, 182, 51, 20.5, '#8a4336');
+      } else {
+        // 왼쪽 작은 러그 (카페 테이블 아래)
+        ellipse(84, 144, 64, 19, 'rgba(30,16,10,.35)');
+        ellipse(84, 143, 62, 18, '#6f5a3a');
+        ellipse(84, 143, 58, 16.5, '#c9a26a');
+        ellipse(84, 143, 55, 15.5, '#7a6440');
+        ellipse(84, 143, 42, 11, '#8a7048');
+        // 오른쪽 큰 러그 (쇼파 · 낮은 원목 테이블 아래)
+        ellipse(230, 150, 92, 24, 'rgba(30,16,10,.35)');
+        ellipse(230, 149, 90, 23, '#9a4b3b');
+        ellipse(230, 149, 85, 21.5, '#d9b47c');
+        ellipse(230, 149, 82, 20.5, '#9a4b3b');
+        ellipse(230, 149, 64, 15.5, '#7c3b31');
+        ellipse(230, 149, 61, 14.5, '#d9b47c');
+        ellipse(230, 149, 58, 13.5, '#8a4336');
+      }
 
       /* ===== 창문 (오른쪽 벽: 유리·하늘은 매 프레임 b1DrawWindowScene 이 그립니다) ===== */
       R(244, 8, 56, 38, '#523528'); H(8, 244, 56, '#7a5540'); V(244, 8, 38, '#3d261c'); V(299, 8, 38, '#3d261c');
@@ -33023,6 +33059,82 @@ ${navList}
 
       const floorItems = [];
       const pushItem = (footY, draw) => floorItems.push({ y: footY, draw: draw });
+      if (TALL) {
+        /* ===== 세로 재배치 320×256 — 구역별 정돈 배치 =====
+           · 바 존(위 왼쪽)        : 바 스툴 4개 바 앞에 나란히
+           · 카페 테이블 존(왼쪽)  : 세로 타원 러그 위에 1인 쇼파 2 + 카페 테이블 2세트(의자 4)를 2줄로 정렬
+           · 쇼파 라운지 존(오른쪽): x=216 중심으로 쇼파 A(위) · 1인 쇼파 2(좌우) · 낮은 테이블 · 쇼파 B(아래)가 마주보게
+           · 화분은 양쪽 아래 모서리, 우체통은 책장 오른쪽 벽가(254,67) */
+        /* --- 바 스툴 4개 (바 카운터 앞 나란히) --- */
+        [30, 58, 86, 114].forEach(cx => pushItem(122, () => drawStool(cx)));
+        /* --- 미래 우체통: 책장(x190..242) 바로 오른쪽 벽가, 스탠드(x299) 왼쪽 --- */
+        pushItem(103, () => drawPostbox(254, 67, 23, 36.2));
+        /* --- 쇼파 라운지 존: 큰 쇼파 A (위 · 사용자 직접 그린 자수 소파 스프라이트) --- */
+        pushItem(137, () => {
+          ellipse(216, 135, 56, 4, 'rgba(10,5,2,.32)');
+          if (b1SofaCustomA) {
+            c.imageSmoothingEnabled = false;
+            c.drawImage(b1SofaCustomA, 162, 104, 108, 33);
+          } else {
+            drawSofa(162, 104, 108, 4);
+            R(168, 106, 9, 9, '#d9a441'); H(106, 169, 7, '#f0c66a'); V(176, 107, 8, '#a67627'); H(114, 169, 7, '#a67627');
+            R(248, 106, 9, 9, '#b5583e'); H(106, 249, 7, '#d97a5e'); V(256, 107, 8, '#7a3324'); H(114, 249, 7, '#7a3324');
+          }
+        });
+        /* --- 카페 테이블 존: 첫째 줄 (의자 2 + 테이블 1 + 1인 쇼파) --- */
+        pushItem(161, () => drawChair(64, 152));
+        pushItem(161, () => drawChair(96, 152));
+        pushItem(167, () => { drawArmchair(4, 142); R(7, 144, 7, 6, '#b5583e'); H(144, 7, 7, '#d97a5e'); H(149, 7, 7, '#7a3324'); });
+        pushItem(171, () => {
+          drawRoundTable(80, 158, 15);
+          R(76, 151, 6, 4, '#fff6e4'); H(151, 76, 6, '#ffffff'); H(154, 76, 6, '#cdbb9c'); R(82, 152, 2, 1, '#fff6e4');
+          R(86, 153, 6, 2, '#5d7a52'); H(153, 86, 6, '#84a174');
+        });
+        /* --- 쇼파 라운지 존: 낮은 원목 테이블 (쇼파 A 앞 · 쇼파 B 위) --- */
+        pushItem(176, () => {
+          ellipse(216, 176, 34, 4, 'rgba(10,5,2,.35)');
+          R(193, 167, 3, 9, '#4a2d1a'); V(193, 167, 9, '#6a4226'); R(237, 167, 3, 9, '#4a2d1a'); V(237, 167, 9, '#6a4226');
+          R(187, 159, 58, 8, '#b98052'); H(159, 187, 58, '#dcab76'); H(160, 189, 54, '#c8935a'); H(165, 188, 56, '#8a5a33'); H(166, 189, 54, 'rgba(40,24,14,.4)');
+          R(196, 155, 15, 2, '#5d7a52'); H(155, 196, 15, '#84a174'); R(198, 153, 12, 2, '#b5583e'); H(153, 198, 12, '#d97a5e');
+          R(215, 154, 6, 5, '#fff6e4'); H(154, 215, 6, '#ffffff'); H(158, 215, 6, '#cdbb9c'); R(221, 156, 2, 1, '#fff6e4'); R(221, 157, 2, 1, '#cdbb9c');
+          R(227, 151, 6, 8, '#d9a441'); H(151, 227, 6, '#f0c66a'); H(158, 227, 6, '#8a6a2c'); R(229, 152, 2, 5, '#fff3c4');
+        });
+        /* --- 쇼파 라운지 존: 낮은 테이블 좌우 1인 쇼파 --- */
+        pushItem(177, () => { drawArmchair(151, 152); R(154, 154, 7, 6, '#b5583e'); H(154, 154, 7, '#d97a5e'); H(159, 154, 7, '#7a3324'); });
+        pushItem(177, () => { drawArmchair(255, 152); R(257, 154, 7, 6, '#f1e4c8'); H(154, 257, 7, '#fff8e8'); H(159, 257, 7, '#c8b38c'); });
+        /* --- 카페 테이블 존: 둘째 줄 (의자 2 + 테이블 1 + 1인 쇼파) --- */
+        pushItem(215, () => drawChair(64, 206));
+        pushItem(215, () => drawChair(96, 206));
+        pushItem(221, () => { drawArmchair(4, 196); R(7, 198, 7, 6, '#d9a441'); H(198, 7, 7, '#f0c66a'); H(203, 7, 7, '#a67627'); });
+        pushItem(225, () => {
+          drawRoundTable(80, 212, 15);
+          R(76, 205, 6, 4, '#fff6e4'); H(205, 76, 6, '#ffffff'); H(208, 76, 6, '#cdbb9c'); R(82, 206, 2, 1, '#fff6e4');
+          R(86, 207, 6, 2, '#c9a26a'); H(207, 86, 6, '#e6c48e');
+        });
+        /* --- 쇼파 라운지 존: 큰 쇼파 B (맨 아래 · 쇼파 A 와 마주보게 · 자수 소파 B 스프라이트) --- */
+        pushItem(241, () => {
+          if (b1SofaCustomB) {
+            ellipse(216, 239, 60, 4, 'rgba(10,5,2,.32)');
+            c.imageSmoothingEnabled = false;
+            c.drawImage(b1SofaCustomB, 158, 208, 116, 33);
+          } else {
+            drawSofa(158, 208, 116, 4);
+          }
+        });
+        /* --- 화분: 왼쪽 아래 모서리 --- */
+        pushItem(254, () => {
+          R(2, 239, 14, 15, '#b9653a'); H(239, 2, 14, '#d98a55'); H(253, 2, 14, '#7a3f24'); V(14, 240, 14, '#8a4a28');
+          V(8, 225, 15, '#3f5637'); V(11, 223, 17, '#4f7a46');
+          [[0, 219, 9, 8, '#4f7a46'], [8, 215, 10, 9, '#5f8a52'], [5, 225, 10, 8, '#6a9a58'], [12, 227, 7, 7, '#3f5637'], [2, 229, 7, 7, '#5f8a52']].forEach(p => leaf(p[0], p[1], p[2], p[3], p[4]));
+        });
+        /* --- 화분: 오른쪽 아래 모서리 몬스테라 --- */
+        pushItem(252, () => {
+          R(296, 234, 22, 18, '#b9653a'); H(234, 296, 22, '#d98a55'); H(251, 296, 22, '#7a3f24'); V(316, 235, 17, '#8a4a28'); H(240, 296, 22, '#c98a55');
+          V(305, 216, 18, '#3f5637'); V(311, 212, 22, '#4f7a46');
+          [[294, 206, 12, 10, '#4f7a46'], [306, 200, 13, 12, '#5f8a52'], [300, 212, 14, 10, '#6a9a58'], [310, 216, 10, 9, '#4f7a46'], [290, 218, 10, 9, '#5f8a52'], [312, 236, 8, 8, '#3f5637'], [288, 238, 8, 7, '#4f7a46']].forEach(p => leaf(p[0], p[1], p[2], p[3], p[4]));
+          [[298, 209], [309, 204], [304, 216], [314, 220], [293, 222]].forEach(p => R(p[0], p[1], 1, 4, '#2f4430'));
+        });
+      } else {
       /* --- 바 스툴 4개 (카운터 앞, 뒤쪽) --- */
       [30, 58, 86, 114].forEach(cx => pushItem(122, () => drawStool(cx)));
       /* --- 큰 쇼파 A (4인 · 뒤쪽) — 사용자 직접 그린 자수 소파 스프라이트로 완전 대체 (바닥 그림자만 기존 ellipse 유지) --- */
@@ -33038,12 +33150,13 @@ ${navList}
         }
       });
       /* --- 1인 쇼파(암체어) 4개 — 각자 자기 발밑 높이에서 --- */
-      pushItem(137, () => { drawArmchair(40, 112); R(43, 114, 7, 6, '#b5583e'); H(114, 43, 7, '#d97a5e'); H(119, 43, 7, '#7a3324'); });
+      /* 2026-12-30: 우체통이 책장 오른쪽으로 이사한 빈 왼쪽 벽가 자리는 1인 쇼파가 대신 채웁니다 */
+      pushItem(137, () => { drawArmchair(12, 112); R(15, 114, 7, 6, '#b5583e'); H(114, 15, 7, '#d97a5e'); H(119, 15, 7, '#7a3324'); });
       pushItem(137, () => { drawArmchair(294, 112); R(296, 114, 7, 6, '#f1e4c8'); H(114, 296, 7, '#fff8e8'); H(119, 296, 7, '#c8b38c'); });
       pushItem(151, () => drawArmchair(132, 126));
       pushItem(175, () => drawArmchair(110, 150));
-      /* --- 미래 우체통 (왼쪽 벽가 · 암체어(137)보다 앞, 앞 화분(179)·의자(169)보다 뒤) --- */
-      pushItem(145, () => drawPostbox(11.5, 108.9, 23.0, 36.2));
+      /* --- 미래 우체통 (책장 x190..242 바로 오른쪽 벽가 · 스탠드 x299 왼쪽 · 쇼파 A 뒤) --- */
+      pushItem(103, () => drawPostbox(254, 67, 23.0, 36.2));
       /* --- 낮은 원목 테이블 (쇼파 A 앞) + 책·컵·캔들 --- */
       pushItem(149, () => {
         ellipse(217, 149, 34, 4, 'rgba(10,5,2,.35)');
@@ -33093,14 +33206,15 @@ ${navList}
         }
       });
 
+      }
       floorItems.sort((a, b) => a.y - b.y);
       floorItems.forEach(it => { try { it.draw(); } catch (err) {} });
       b1LoungeFloorOrder = floorItems.map(it => it.y);
 
       /* ===== 라운지 뒤쪽 어둠·비네트 ===== */
-      const vg = c.createLinearGradient(0, 0, 0, 180);
-      vg.addColorStop(0, 'rgba(10,5,2,.16)'); vg.addColorStop(.28, 'rgba(10,5,2,0)'); vg.addColorStop(.8, 'rgba(10,5,2,0)'); vg.addColorStop(1, 'rgba(10,5,2,.26)');
-      c.fillStyle = vg; c.fillRect(0, 0, 320, 180);
+      const vg = c.createLinearGradient(0, 0, 0, LH);
+      vg.addColorStop(0, 'rgba(10,5,2,.16)'); vg.addColorStop(.28, 'rgba(10,5,2,0)'); vg.addColorStop(.8, 'rgba(10,5,2,0)'); vg.addColorStop(1, TALL ? 'rgba(10,5,2,.16)' : 'rgba(10,5,2,.26)');
+      c.fillStyle = vg; c.fillRect(0, 0, 320, LH);
 
       /* ===== 카운터 앞 레이어 (모카 몸통 앞을 가리는 상판 · 앞판 · 위 소품) ===== */
       const counter = document.createElement('canvas'); counter.width = B1_W * B1_S; counter.height = B1_H * B1_S;
@@ -33138,7 +33252,7 @@ ${navList}
       KR(106, 58, 5, 4, '#f7ecd4'); KR(106, 61, 5, 1, '#c99a4a'); KR(122, 48, 3, 2, '#e8a33a');
       KR(102, 44, 26, 4, '#e9c05c'); KH(44, 102, 26, '#fff0b0'); [[106, 40, 7], [116, 40, 7]].forEach(cp => { KR(cp[0], cp[1], cp[2], 4, '#fff6e4'); KH(cp[1], cp[0], cp[2], '#ffffff'); KH(cp[1] + 3, cp[0], cp[2], '#cdbb9c'); });
 
-      return { burning: !!burning, back: back, counter: counter };
+      return { burning: !!burning, back: back, counter: counter, tall: TALL, h: LH };
     }
 
     /* 56×40 격자 → 논리 좌표에 축소(또는 확대)해 그립니다 */
@@ -33253,10 +33367,11 @@ ${navList}
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = '#2b1a12'; ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.setTransform(B1_S, 0, 0, B1_S, 0, 0); ctx.imageSmoothingEnabled = false;
-      const L = b1c.loungeLayer;
+      let L = b1c.loungeLayer;
+      // 2026-12-30: 창 너비·방향이 바뀌어 세로 재배치(180 ↔ 256)가 갈릴 때 배경도 그 상태로 한 번 다시 굽습니다
+      if (L && L.tall !== b1LoungeTallQuery()) L = b1c.loungeLayer = b1BuildLoungeBackground(b1c.stoveBurning);
       if (L) {
-        if (L.back) ctx.drawImage(L.back, 0, 0, B1_W, B1_H);
-        if (LH > B1_H) b1DrawLoungeFloorExt(ctx, LH);    // 모바일: 바닥 판자를 아래로 이어 그려 세로로 더 시원하게
+        if (L.back) ctx.drawImage(L.back, 0, 0, B1_W, L.h || B1_H);   // 기본 180 · 세로 재배치 256 배경을 그대로
         b1DrawWindowScene(ctx, t, B1_LOUNGE_GLASS);      // 창밖 하늘·비·눈·행인 (라운지 창문 유리)
         if (b1c.stoveBurning) b1DrawStoveFire(ctx, t);   // 타닥타닥 일렁이는 불꽃 + 주황빛 번짐
         b1DrawLoungeLamps(ctx, t);                       // 은은하고 따뜻한 조명 빛 번짐
@@ -33271,28 +33386,8 @@ ${navList}
       vg.addColorStop(0, 'rgba(10,5,2,.14)'); vg.addColorStop(.3, 'rgba(10,5,2,0)'); vg.addColorStop(.8, 'rgba(10,5,2,0)'); vg.addColorStop(1, LH > B1_H ? 'rgba(10,5,2,.16)' : 'rgba(10,5,2,.26)');
       ctx.fillStyle = vg; ctx.fillRect(0, 0, 320, LH);
     }
-    /* 모바일 라운지 세로 확장분 — 기존 바닥(320×180 논리 격자, 8px 판자 주기)과 같은 규칙으로 아래 판자를 잇습니다.
-       맨 위 경계는 기존 바닥의 아래 비네트(rgba(10,5,2,.26))와 같은 농도로 시작해 이음새 없이 이어집니다. */
-    function b1DrawLoungeFloorExt(ctx, LH) {
-      const y0 = B1_H, extH = LH - B1_H;
-      ctx.fillStyle = '#3c261a'; ctx.fillRect(0, y0, B1_W, extH);
-      for (let y = 99; y < LH; y += 8) {
-        if (y >= y0) { ctx.fillStyle = '#503222'; ctx.fillRect(0, y, B1_W, 1); }
-        if (y + 1 >= y0) { ctx.fillStyle = '#442b1d'; ctx.fillRect(0, y + 1, B1_W, 1); }
-      }
-      let sd = 2026123025;
-      const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
-      for (let i = 0; i < 30; i++) {
-        const gx = Math.floor(rnd() * 292), gw = 4 + Math.floor(rnd() * 8);
-        const gy = y0 + 3 + Math.floor(rnd() * Math.max(1, extH - 6));
-        ctx.fillStyle = 'rgba(120,80,50,.32)'; ctx.fillRect(gx, gy, gw, 1);
-      }
-      const g = ctx.createLinearGradient(0, y0, 0, LH);
-      g.addColorStop(0, 'rgba(10,5,2,.26)');
-      g.addColorStop(.35, 'rgba(10,5,2,.15)');
-      g.addColorStop(1, 'rgba(10,5,2,.05)');
-      ctx.fillStyle = g; ctx.fillRect(0, y0, B1_W, extH);
-    }
+    /* (2026-12-30: 바닥 판자 세로 확장은 이제 b1BuildLoungeBackground 의 TALL(320×256) 배경에 함께 구워집니다)
+       아래 헬퍼는 참고용으로 남기지 않고 제거했습니다 — 세로 재배치 배경은 b1DrawLoungeFrame 이 L.back 전체를 그립니다. */
 
     /* ---------- 1:1 대면 클로즈업 배경 (320×180) = ---------- */
     function b1BuildCloseupBackground() {
@@ -34339,7 +34434,7 @@ ${navList}
       stoveBurning() { return !!b1c.stoveBurning; },
       liveInfo() { const list = b1LivePeople(); return { count: list.length, cap: b1LiveCap(), shown: b1c.liveShown || 0, override: b1c.liveOverride, badge: (b1El('b1-live-badge') || {}).textContent || '' }; },
       luwakLockedSay() { return b1LuwakLockedSay(); },
-      loungeSeats() { return B1_LOUNGE_SEATS.map(s => ({ id: s.id, kind: s.kind, label: b1LoungeSeatLabel(s), x: s.x, y: s.y })); },
+      loungeSeats() { return B1_LOUNGE_SEATS.map(s => { const p = b1LoungeSeatPos(s); return { id: s.id, kind: s.kind, label: b1LoungeSeatLabel(s), x: p.x, y: p.y, bx: s.x, by: s.y, tx: s.tx, ty: s.ty }; }); },
       sitLounge(id) { return b1LoungeSit(id); },
       couponOpen() { return b1CouponOpen(); },
       couponClose() { return b1CouponClose(); },
