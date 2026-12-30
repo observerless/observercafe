@@ -3367,9 +3367,13 @@
 .farm-seed-row input[type="text"] { flex: 1 1 140px; min-width: 100px; }
 .farm-seed-row input[type="number"] { flex: 0 0 50px; width: 50px; padding: 5px 4px; text-align: center; }
 .farm-seed-row span { flex: 1 1 100%; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #6b4a2c; flex-wrap: wrap; }
+.farm-herb-note { margin: 5px 0 1px; padding: 5px 8px; border: 1.5px dashed #8fbf5a; border-radius: 8px; background: #f2f9e6; color: #3a5a22; font-size: 11px; line-height: 1.45; display: flex; flex-direction: column; gap: 1px; }
+.farm-herb-note[hidden] { display: none !important; }
+.farm-herb-note b { font-size: 11.5px; font-weight: 800; color: #2f5a1e; }
+.farm-herb-note span { font-weight: 600; color: #4f6a35; }
 .farm-almanac { margin-top: 6px; padding-top: 7px; border-top: 1.5px dashed #c9a26a; }
 .farm-almanac-title { font-size: 11px; font-weight: 800; color: #6b4a2c; margin-bottom: 4px; }
-#farm-almanac-canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; border: 2px solid #b98c56; border-radius: 10px; background: #e9d3a6; }
+#farm-almanac-canvas { display: block; width: 100%; max-width: 760px; height: auto; aspect-ratio: 760 / 504; margin: 0 auto; image-rendering: pixelated; border: 2px solid #b98c56; border-radius: 10px; background: #e9d3a6; }
 
 .farm-party { position: fixed; inset: 0; z-index: 2700; display: flex; align-items: center; justify-content: center; overflow: hidden; animation: farmFlash .5s infinite alternate; }
 .farm-party[hidden] { display: none !important; }
@@ -5042,8 +5046,14 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
 .b1-board-item.is-special-open .b1-board-mark { display: none; }
 .b1-board-item.is-special-open.is-ordering::before, .b1-board-item.is-special-open.is-rec::before { content: none; }
 .b1-board-item.is-special-open.is-secret-item::before { content: '스페셜'; }
+.b1-board-item.is-herb-item .b1-board-name { color: #e7ddff; }
+.b1-board-item.is-herb-item.is-special-open { border-color: #b7a4e0; background: rgba(160, 130, 220, .16); }
+.b1-board-item.is-herb-item.is-special-open::before { content: '허브'; background: #c9b6ec; color: #2f1f52; }
+.b1-board-item.is-herb-item.is-special-open .b1-board-mark { display: none; }
 .b1-stamp.is-special-stamp { border-style: solid; border-color: #a9c58a; }
 .b1-stamp.is-special-stamp.is-locked { border-style: dashed; border-color: #c9a26a; }
+.b1-stamp.is-herb-stamp { border-color: #b7a4e0; background: #f7f2ff; }
+.b1-stamp.is-herb-stamp.is-on { border-color: #8a6fc0; background: #efe6ff; box-shadow: inset 0 0 0 1.5px #d9c9f5; color: #3e2a6a; }
 .b1-board-item.is-hidden-item:hover:not(.is-busy) { background: rgba(140, 190, 240, .26); border-color: #a9cff2; }
 .b1-weather-chip { background: #e3f1ff; border-color: #86b8e8; color: #1e4a73; }
 .b1-weather-chip[hidden], .b1-basket-chip[hidden] { display: none !important; }
@@ -6071,7 +6081,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
                   <span id="b1-weather-chip" class="b1-chip b1-weather-chip" hidden title="날씨 히든 메뉴">🌧️ 비 오는 날</span>
                   <button type="button" id="b1-basket-chip" class="b1-chip b1-basket-chip" hidden title="옥상 작물 납품하기">🧺 옥상 작물 0개 · 모카에게 납품</button>
                   <span id="b1-stamp-chip" class="b1-chip">☕ 첫 방문</span>
-                  <button type="button" id="b1-coupon-btn" class="b1-chip b1-coupon-btn" aria-haspopup="dialog" aria-controls="b1-coupon-modal" aria-label="방문 도장 · 마신 음료 쿠폰 열기" title="방문 도장 · 마신 음료 쿠폰 (누르면 열려요)">🎟️ 쿠폰 <b id="b1-coupon-count">0/18</b></button>
+                  <button type="button" id="b1-coupon-btn" class="b1-chip b1-coupon-btn" aria-haspopup="dialog" aria-controls="b1-coupon-modal" aria-label="방문 도장 · 마신 음료 쿠폰 열기" title="방문 도장 · 마신 음료 쿠폰 (누르면 열려요)">🎟️ 쿠폰 <b id="b1-coupon-count">0/22</b></button>
                   <button type="button" id="b1-sound-btn-lounge" class="b1-chip b1-sound-chip" aria-pressed="false" title="카페 효과음 켜기/끄기">🔇 소리</button>
                   <button type="button" id="b1-back-lounge" class="b1-chip b1-back-lounge" title="20석 힐링 카페 라운지로 돌아가기">← 카페로 돌아가기</button>
                 </div>
@@ -6168,7 +6178,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
                     <button type="button" id="b1-coupon-close" class="b1-coupon-close" aria-label="쿠폰 닫기">✕</button>
                   </div>
                   <div class="b1-card b1-stamp-card">
-                    <div class="b1-card-head"><b>🎫 방문 도장 · 마신 음료</b><span id="b1-stamp-count">0 / 18</span></div>
+                    <div class="b1-card-head"><b>🎫 방문 도장 · 마신 음료</b><span id="b1-stamp-count">0 / 22</span></div>
                     <div class="b1-stamps" id="b1-stamps"></div>
                     <div class="b1-loyal" id="b1-loyal" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="커피 단골 10잔 진행률">
                       <div class="b1-loyal-head"><span id="b1-loyal-label">👑 단골까지 0/10잔</span><span id="b1-loyal-menu" class="b1-loyal-menu is-locked">🔒 코피 루왁 (단골 해금)</span></div>
@@ -6181,7 +6191,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
                     </div>
                     <div class="b1-secret-replay" id="b1-secret-replay" hidden></div>
                   </div>
-                  <p class="b1-coupon-tip">커피를 10잔 드시면 단골이 되어 시크릿 메뉴 <b>코피 루왁</b>이 열려요. 🗝️ · 3층 옥상 작물을 납품하면 스페셜 <b>옥상 수확 허브티</b>가 열려요. 🧺</p>
+                  <p class="b1-coupon-tip">커피를 10잔 드시면 단골이 되어 시크릿 메뉴 <b>코피 루왁</b>이 열려요. 🗝️ · 3층 옥상 작물을 납품하면 스페셜 <b>옥상 수확 허브티</b>가, 허브를 납품하면 그 허브로 만든 시그니처 메뉴(<b>레몬딜 허브티 · 로즈마리 허브티 · 애플민트 허브티 · 라벤더 밀크티</b>)가 하나씩 열려요. 🧺🌿</p>
                   <div class="b1-card b1-bar-stamp-card">
                     <div class="b1-card-head"><b>🍸 밤 바 도장 · 칵테일 &amp; 와인</b><span id="b1-bar-stamp-count">0 / 13</span></div>
                     <div class="b1-stamps b1-bar-stamps" id="b1-bar-stamps"></div>
@@ -6196,7 +6206,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
                   <div class="b1-card b1-delivery-card">
                     <div class="b1-card-head"><b>🧺 옥상 작물 납품 도장</b><span id="b1-delivery-count">0회 · 누적 0개</span></div>
                     <div class="b1-stamps b1-delivery-stamps" id="b1-delivery-stamps"></div>
-                    <div class="b1-stamp-foot"><span id="b1-delivery-stamp-count">0 / 8</span><span>3층 옥상 농장에서 수확한 작물을 모카에게 납품한 기록</span></div>
+                    <div class="b1-stamp-foot"><span id="b1-delivery-stamp-count">0 / 12</span><span>3층 옥상 농장에서 수확한 작물과 허브를 모카에게 납품한 기록</span></div>
                   </div>
                 </div>
               </div>
@@ -6241,7 +6251,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
                   <span id="farm-sky-chip" class="farm-chip farm-chip-sky" title="한국 시간(Asia/Seoul)과 서울 실제 날씨에 맞춰 자동으로 바뀌어요">서울 자동 · 불러오는 중…</span>
                   <span id="farm-status-chip" class="farm-chip">0 / 100칸 경작 중</span>
                   <span id="farm-me-chip" class="farm-chip">👀 구경 중</span>
-                  <button type="button" id="farm-basket-chip" class="farm-chip farm-chip-basket" data-farm-basket title="3층 옥상 농장에서 수확한 작물은 보관 바구니에 쌓여요. 지하 1층 모카 카페에 납품하면 특별 감사 음료가 열려요!">🧺 보관 바구니 비어 있음 · 작물을 수확해 보세요</button>
+                  <button type="button" id="farm-basket-chip" class="farm-chip farm-chip-basket" data-farm-basket title="3층 옥상 농장에서 수확한 작물은 보관 바구니에 쌓여요. 지하 1층 모카 카페에 납품하면 작물은 특별 감사 음료, 허브는 그 허브로 만든 시그니처 메뉴가 열려요!">🧺 보관 바구니 비어 있음 · 작물을 수확해 보세요</button>
                 </div>
               </div>
               <div class="farm-sky-wrap">
@@ -24219,9 +24229,10 @@ ${navList}
        · 지하 1층 모카 카페에서 '🧺 옥상 작물 납품하기'를 누르면 바구니가 비워지고 납품 도장·특별 감사 음료가 해금됩니다.
        · 기존 100칸 5구역 농장(Firestore cafe_room/room-2 'farm')은 그대로 두고, 이 기기에서만 쓰는 바구니만 더합니다. */
     const FARM_BASKET_KEY = 'seojae.farm.basket.v1';
-    const FARM_BASKET_KINDS = ['당근', '토마토', '호박', '딸기', '해바라기', '사과나무', '벚나무', '감나무'];
+    const FARM_HERBS = ['레몬딜', '로즈마리', '애플민트', '라벤더'];   // 2026-12-30 · 3층 옥상 허브 4종 (소소한 행복 · 새로운 경험)
+    const FARM_BASKET_KINDS = ['당근', '토마토', '호박', '딸기', '해바라기', '사과나무', '벚나무', '감나무'].concat(FARM_HERBS);
     let farmBasketCache = null;
-    function farmBasketDefault() { return { v: 1, items: {}, deliveredKinds: {}, deliveries: 0, deliveredTotal: 0, lastDeliveryAt: 0 }; }
+    function farmBasketDefault() { return { v: 1, items: {}, deliveredKinds: {}, unlockedHerbs: [], deliveries: 0, deliveredTotal: 0, lastDeliveryAt: 0 }; }
     function farmBasketLoad() {
       if (farmBasketCache) return farmBasketCache;
       const st = farmBasketDefault();
@@ -24230,6 +24241,10 @@ ${navList}
         if (raw && typeof raw === 'object') {
           if (raw.items && typeof raw.items === 'object') Object.keys(raw.items).forEach(k => { const n = Math.floor(Number(raw.items[k]) || 0); if (n > 0) st.items[k] = n; });
           if (raw.deliveredKinds && typeof raw.deliveredKinds === 'object') Object.keys(raw.deliveredKinds).forEach(k => { const n = Math.floor(Number(raw.deliveredKinds[k]) || 0); if (n > 0) st.deliveredKinds[k] = n; });
+          // 허브별 시그니처 메뉴 해금 상태 — 이전 저장값(deliveredKinds만 있던 바구니)도 이미 납품한 허브는 해금으로 이어 줍니다.
+          const rawHerbs = Array.isArray(raw.unlockedHerbs) ? raw.unlockedHerbs : (raw.unlockedHerbs && typeof raw.unlockedHerbs === 'object' ? Object.keys(raw.unlockedHerbs).filter(k => raw.unlockedHerbs[k]) : []);
+          rawHerbs.forEach(k => { if (FARM_HERBS.indexOf(k) >= 0 && st.unlockedHerbs.indexOf(k) < 0) st.unlockedHerbs.push(k); });
+          Object.keys(st.deliveredKinds).forEach(k => { if (FARM_HERBS.indexOf(k) >= 0 && st.unlockedHerbs.indexOf(k) < 0) st.unlockedHerbs.push(k); });
           st.deliveries = Math.max(0, Math.floor(Number(raw.deliveries) || 0));
           st.deliveredTotal = Math.max(0, Math.floor(Number(raw.deliveredTotal) || 0));
           st.lastDeliveryAt = Number(raw.lastDeliveryAt) || 0;
@@ -24249,15 +24264,29 @@ ${navList}
     function farmBasketConsumeAll() {
       const b = farmBasketLoad(); const taken = Object.assign({}, b.items); let n = 0;
       Object.keys(taken).forEach(k => { n += taken[k]; });
-      if (!n) return { taken: {}, count: 0 };
+      if (!n) return { taken: {}, count: 0, newHerbs: [] };
+      const newHerbs = [];
+      if (!Array.isArray(b.unlockedHerbs)) b.unlockedHerbs = [];
       b.items = {}; b.deliveries += 1; b.deliveredTotal += n; b.lastDeliveryAt = Date.now();
-      Object.keys(taken).forEach(k => { b.deliveredKinds[k] = (Number(b.deliveredKinds[k]) || 0) + taken[k]; });
+      Object.keys(taken).forEach(k => {
+        b.deliveredKinds[k] = (Number(b.deliveredKinds[k]) || 0) + taken[k];
+        if (FARM_HERBS.indexOf(k) >= 0 && b.unlockedHerbs.indexOf(k) < 0) { b.unlockedHerbs.push(k); newHerbs.push(k); }
+      });
       farmBasketSave(); try { farmUpdateChips(); } catch (err) {}
-      return { taken: taken, count: n };
+      return { taken: taken, count: n, newHerbs: newHerbs };
     }
     function farmBasketReset() { farmBasketCache = farmBasketDefault(); farmBasketSave(); try { farmUpdateChips(); } catch (err) {} }
     const FARM_CROP = { 당근: '#ff8c1a', 토마토: '#e8382f', 호박: '#f5a623', 딸기: '#ff4f7b', 해바라기: '#ffd61f' };
     const FARM_TREE = { 사과나무: '#e8382f', 벚나무: '#ffb7d5', 감나무: '#ff8c1a' };
+    const FARM_HERB = { 레몬딜: '#f2cf3a', 로즈마리: '#2f9a86', 애플민트: '#8fdc6a', 라벤더: '#8a5fc8' };
+    function farmIsHerb(kind) { return Boolean(FARM_HERB[kind]); }
+    function farmKindOptionsHtml(size, cur) {
+      const opt = (k, selected) => '<option' + (selected ? ' selected' : '') + '>' + escapeHtml(k) + '</option>';
+      if (size === 'big') return Object.keys(FARM_TREE).map(k => opt(k, k === cur)).join('');
+      return '<optgroup label="🥕 채소·과일">' + Object.keys(FARM_CROP).map(k => opt(k, k === cur)).join('') + '</optgroup>' +
+        '<optgroup label="🌿 허브 (소소한 행복 · 새로운 경험)">' + FARM_HERBS.map(k => opt(k, k === cur)).join('') + '</optgroup>';
+    }
+    function farmKindLabel(kind) { return (farmIsHerb(kind) ? '🌿 ' : '') + kind; }
     const FARM_TY = { habit: '습관', todo: '할 일', small: '작은 목표', big: '큰 목표 🌳나무' };
 
     const farmView = { cssW: 0, cssH: 0, dpr: 1, zoom: 1, userZoom: 1, viewW: 960, viewH: 560, skyW: 0, skyH: 0 };
@@ -24448,7 +24477,7 @@ ${navList}
         };
       }
       const size = raw.size === 'big' ? 'big' : 'small';
-      const kind = size === 'big' ? (FARM_TREE[raw.kind] ? raw.kind : '사과나무') : (FARM_CROP[raw.kind] ? raw.kind : '당근');
+      const kind = size === 'big' ? (FARM_TREE[raw.kind] ? raw.kind : '사과나무') : ((FARM_CROP[raw.kind] || FARM_HERB[raw.kind]) ? raw.kind : '당근');
       return {
         empty: false,
         ownerUid, ownerName: farmStr(raw.ownerName || '작가님', FARM_OWNER_MAX),
@@ -24809,7 +24838,7 @@ ${navList}
           ? ('🧺 보관 바구니 ' + bn + '개 · B1 모카 카페에 납품하러 가기 →')
           : ((bk.deliveries || 0) > 0 ? ('🧺 보관 바구니 비어 있음 · 납품 ' + bk.deliveries + '회차 ✓') : '🧺 보관 바구니 비어 있음 · 작물을 수확해 보세요');
         bchip.classList.toggle('has-crops', bn > 0);
-        bchip.title = '3층 옥상 농장에서 수확한 작물은 보관 바구니에 쌓여요. 지하 1층 모카 카페에 납품하면 특별 감사 음료가 열려요!';
+        bchip.title = '3층 옥상 농장에서 수확한 작물은 보관 바구니에 쌓여요. 지하 1층 모카 카페에 납품하면 작물은 특별 감사 음료, 허브는 그 허브로 만든 시그니처 메뉴가 열려요!';
       }
     }
 
@@ -24904,7 +24933,7 @@ ${navList}
       const head = '<div class="farm-card-head"><div class="farm-owner">' + farmOwnerMiniHtml(p) + '<strong>' + escapeHtml(p.ownerName) + '</strong><span class="farm-card-tag farm-plotname-tag">🪧 ' + escapeHtml(farmPlotLabel(p)) + '</span><span class="farm-card-tag">' + pad + '번 칸 · ' + (isBig ? '큰 목표 🌳' : '작은 목표') + '</span></div>' +
         '<span class="farm-card-tag">' + (mine ? '🌱 내 밭' : '👀 구경 카드') + '</span></div>';
       const decorLine = '<div class="farm-card-row" style="margin-top:4px"><span class="farm-meta">🎨 ' + escapeHtml(farmDecorSummary(p)) + '</span></div>';
-      const titleRow = '<div class="farm-card-row" style="margin-bottom:5px"><strong style="font-size:14.5px">' + escapeHtml(p.name) + '</strong><span class="farm-meta">(' + escapeHtml(p.kind) + ')' + (p.dueDate ? ' · 기한 ' + escapeHtml(String(p.dueDate).replace(/-/g, '.')) : '') + '</span></div>' +
+      const titleRow = '<div class="farm-card-row" style="margin-bottom:5px"><strong style="font-size:14.5px">' + escapeHtml(p.name) + '</strong><span class="farm-meta">(' + escapeHtml(farmKindLabel(p.kind)) + ')' + (p.dueDate ? ' · 기한 ' + escapeHtml(String(p.dueDate).replace(/-/g, '.')) : '') + '</span></div>' +
         (p.memo ? '<p class="farm-memo">📝 ' + escapeHtml(p.memo) + '</p>' : '');
       const progRow = '<div class="farm-card-row"><div class="farm-progress" title="' + pct + '%"><i style="width:' + Math.max(2, Math.min(100, pct)) + '%"></i></div><strong>' + pct + '%</strong></div>';
       const metaLine = '<div class="farm-meta" style="margin-top:5px">' + gradeTxt + '</div>';
@@ -24988,17 +25017,24 @@ ${navList}
           '<label>🪧 밭 이름 <input id="farm-plotname" type="text" maxlength="' + FARM_PLOTNAME_MAX + '" placeholder="예: 예린의 딸기밭 (비워두면 &quot;이름의 밭&quot;)" autocomplete="off" value="' + escapeHtml(prePlotName) + '"></label>' +
           '<div class="farm-seed-line"><label>목표 크기 <select id="farm-tp" aria-label="목표 크기"><option value="small">작은 목표 (채소·과일)</option><option value="big">큰 목표 (🌳나무)</option></select></label>' +
           '<label>작물 <select id="farm-kd" aria-label="작물"></select></label></div>' +
+          '<div id="farm-herb-note" class="farm-herb-note"><b>🌿 허브 (소소한 행복 · 새로운 경험)</b><span>레몬딜 · 로즈마리 · 애플민트 · 라벤더 — 소소한 행복을 이루거나 새로운 거에 도전했을 때 심는 허브예요.</span></div>' +
           '<label>목표 이름 <input id="farm-nm" type="text" maxlength="30" placeholder="예: 자격증 따기" autocomplete="off"></label>' +
           '<div class="farm-seed-line"><label>목표 기간 <input id="farm-du" type="number" min="1" max="' + FARM_MAX_DAYS + '" value="60">일</label>' +
           '<label>연속 <input id="farm-lm" type="number" min="2" max="30" value="5">번 놓치면 시듦</label></div>' +
           '<div id="farm-rows"></div>' +
           '<div class="farm-actions"><button type="button" class="farm-btn" id="farm-more">➕ 할 일 추가</button><button type="button" class="farm-btn farm-btn-primary" id="farm-plant">🌱 심기</button></div>' +
         '</div>' +
-        '<div class="farm-almanac"><div class="farm-almanac-title">🌱 작물 도감 · 씨앗 → 새싹 → 성장 → 개화 → 완숙 (작물을 고르면 밭에 이렇게 자라요)</div>' +
-        '<canvas id="farm-almanac-canvas" width="760" height="380" aria-label="작물 8종의 성장 단계 미리보기"></canvas></div>' +
+        '<div class="farm-almanac"><div class="farm-almanac-title">🌱 작물 도감 · 씨앗 → 새싹 → 성장 → 개화 → 완숙 (허브 4종 포함 12종)</div>' +
+        '<canvas id="farm-almanac-canvas" width="760" height="504" aria-label="작물 12종(허브 4종 포함)의 성장 단계 미리보기"></canvas></div>' +
       '</div>';
       const tp = document.getElementById('farm-tp'); const kd = document.getElementById('farm-kd');
-      const kinds = () => { const src = tp.value === 'big' ? FARM_TREE : FARM_CROP; kd.innerHTML = Object.keys(src).map(k => '<option>' + k + '</option>').join(''); };
+      const kinds = () => {
+        if (!tp || !kd) return;
+        const size = tp.value === 'big' ? 'big' : 'small';
+        kd.innerHTML = farmKindOptionsHtml(size, '');
+        const note = document.getElementById('farm-herb-note');
+        if (note) note.hidden = (size === 'big');
+      };
       tp.onchange = () => { kinds(); };
       kinds();
       const rowsEl = document.getElementById('farm-rows');
@@ -25054,7 +25090,7 @@ ${navList}
       if (!nm) { farmSay('목표 이름을 적어주세요!'); if (nmEl) nmEl.focus(); return; }
       if (!tasks.length) { farmSay('할 일을 하나 이상 적어주세요!'); return; }
       if (tasks.length > FARM_MAX_TASKS) { farmSay('할 일은 최대 ' + FARM_MAX_TASKS + '개까지 넣을 수 있어요.'); return; }
-      if (size === 'big' ? !FARM_TREE[kind] : !FARM_CROP[kind]) { farmSay('작물을 골라주세요!'); return; }
+      if (size === 'big' ? !FARM_TREE[kind] : (!FARM_CROP[kind] && !FARM_HERB[kind])) { farmSay('작물을 골라주세요!'); return; }
       const uid = farmNowOwnerUid();
       const preMine = farmOwnIdx(uid);
       let idx = farmSeedTargetIdx;
@@ -25105,14 +25141,14 @@ ${navList}
       g.fillStyle = '#7a5a3a'; g.font = '700 10px "Noto Sans KR", sans-serif'; g.textAlign = 'center';
       stageNames.forEach((t, k) => { g.fillText(t, 156 + k * 124, 13); });
       g.textAlign = 'left';
-      const kinds = [['당근', 'small'], ['토마토', 'small'], ['호박', 'small'], ['딸기', 'small'], ['해바라기', 'small'], ['사과나무', 'big'], ['벚나무', 'big'], ['감나무', 'big']];
-      const rowH = (H - 28) / 8;
+      const kinds = [['당근', 'small'], ['토마토', 'small'], ['호박', 'small'], ['딸기', 'small'], ['해바라기', 'small'], ['사과나무', 'big'], ['벚나무', 'big'], ['감나무', 'big'], ['레몬딜', 'herb'], ['로즈마리', 'herb'], ['애플민트', 'herb'], ['라벤더', 'herb']];
+      const rowH = (H - 28) / kinds.length;
       kinds.forEach(([kind, size], r) => {
         const y0 = 28 + r * rowH;
         // row bg + label
         g.fillStyle = r % 2 ? 'rgba(255,248,230,.55)' : 'rgba(255,248,230,.2)'; g.fillRect(0, y0, W, rowH);
         g.fillStyle = '#5d3a1a'; g.font = '800 12px "Noto Sans KR", sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-        g.fillText((size === 'big' ? '🌳 ' : '') + kind, 10, y0 + rowH / 2);
+        g.fillText((size === 'big' ? '🌳 ' : (size === 'herb' ? '🌿 ' : '')) + kind, 10, y0 + rowH / 2);
         for (let k = 0; k < 5; k++) {
           const cx = 156 + k * 124, baseY = y0 + rowH - 5;
           // little soil tile
@@ -25124,6 +25160,8 @@ ${navList}
           g.restore();
         }
       });
+      // 채소·과일 8행과 허브 4행 사이 구분선
+      g.fillStyle = '#8fbf5a'; g.fillRect(0, Math.round(28 + 8 * rowH) - 1, W, 2);
     }
 
     /* ---------- 카드 그림 · 수확 아이콘 (캔버스 아트 재사용) ---------- */
@@ -25403,10 +25441,10 @@ ${navList}
       const tp = document.getElementById('farm-ge-tp'); const kd = document.getElementById('farm-ge-kd');
       const kinds = () => {
         if (!tp || !kd) return;
-        const src = tp.value === 'big' ? FARM_TREE : FARM_CROP;
-        const list = Object.keys(src);
+        const size = tp.value === 'big' ? 'big' : 'small';
+        const list = size === 'big' ? Object.keys(FARM_TREE) : Object.keys(FARM_CROP).concat(FARM_HERBS);
         const cur = list.includes(g.kind) ? g.kind : list[0];
-        kd.innerHTML = list.map(k => '<option' + (k === cur ? ' selected' : '') + '>' + k + '</option>').join('');
+        kd.innerHTML = farmKindOptionsHtml(size, cur);
       };
       if (tp) tp.onchange = () => { g.size = tp.value === 'big' ? 'big' : 'small'; kinds(); };
       kinds();
@@ -25434,7 +25472,7 @@ ${navList}
       if (!name) { farmSay('목표 이름을 적어주세요!'); if (nmEl) nmEl.focus(); return; }
       const size = ((document.getElementById('farm-ge-tp') || {}).value === 'big') ? 'big' : 'small';
       const kind = String((document.getElementById('farm-ge-kd') || {}).value || '');
-      if (size === 'big' ? !FARM_TREE[kind] : !FARM_CROP[kind]) { farmSay('작물을 골라주세요!'); return; }
+      if (size === 'big' ? !FARM_TREE[kind] : (!FARM_CROP[kind] && !FARM_HERB[kind])) { farmSay('작물을 골라주세요!'); return; }
       const dueStr = String((document.getElementById('farm-ge-due') || {}).value || '').trim();
       let due = p.due;
       let dueDate = p.dueDate || farmDayToDateStr(p.start + p.due);
@@ -25895,6 +25933,173 @@ ${navList}
             R('#4e2c14', hx - 2, hy - 6, 1, 1); R('#4e2c14', hx + 1, hy - 5, 1, 1); R('#4e2c14', hx, hy - 3, 1, 1);
             R('#ffffff', cx + 13, baseY - 21 + sway, 2, 2);
           }
+        }
+        return;
+      }
+      if (kind === '레몬딜') {
+        // 가늘고 여린 깃털잎 + 샛노란 작은 꽃송이(우산꽃)
+        const stemC = '#5fae3f', stemL = '#8fd45f', leafC = '#7fcf58', leafL = '#b4ea8c', leafD = '#4a8f34';
+        if (stage === 1) {
+          R(stemC, cx - 1, baseY - 6, 2, 6); R(stemL, cx - 1, baseY - 6, 1, 4);
+          R(leafC, cx - 4, baseY - 5, 3, 1); R(leafL, cx + 1, baseY - 4, 3, 1);
+          R(leafC, cx - 3, baseY - 7, 2, 1);
+        } else if (stage === 2) {
+          [[0, 13], [-4, 11], [4, 10]].forEach(([dx, h], k) => {
+            const o = (dx > 0 ? sway : 0);
+            const sx = cx + dx + o;
+            R(stemC, sx - 1, baseY - h, 2, h); R(stemL, sx - 1, baseY - h, 1, 4);
+            for (let yy = baseY - h + 2; yy < baseY - 2; yy += 3) {
+              const side = ((yy + k) % 2) ? 1 : -1;
+              R(k % 2 ? leafC : leafL, sx + (side > 0 ? 1 : -3), yy, 3, 1);
+            }
+          });
+          R(leafD, cx - 2, baseY - 1, 4, 1);
+        } else {
+          const stalks = [[-8, 17], [-5, 21], [-1, 24], [3, 22], [7, 18], [10, 14]];
+          stalks.forEach(([dx, h], k) => {
+            const o = (dx > 2 ? sway : 0);
+            const sx = cx + dx + o * (h > 16 ? 1 : 0);
+            R(stemC, sx - 1, baseY - h, 2, h); R(stemL, sx - 1, baseY - h, 1, Math.min(6, h));
+            // 가늘고 여린 깃털잎 — 짧은 가로 잎을 촘촘히
+            for (let yy = baseY - h + 3; yy < baseY - 2; yy += 3) {
+              const side = ((yy + k) % 2) ? 1 : -1;
+              R(((k + yy) % 3) ? leafC : leafL, sx + (side > 0 ? 1 : -3), yy, 3, 1);
+              if ((yy + k) % 4 === 0) R(leafD, sx + (side > 0 ? 2 : -4), yy + 1, 2, 1);
+            }
+            if (stage >= 3) {
+              if (stage === 3) {
+                R('#b9d86a', sx - 1, baseY - h - 2, 2, 2); R('#7fae4a', sx - 2, baseY - h - 1, 4, 1);
+              } else {
+                // 샛노란 우산꽃
+                const fy = baseY - h - 3;
+                R('#e0b32e', sx - 1, fy + 2, 2, 3);
+                R('#ffd83a', sx - 2, fy, 4, 2);
+                R('#ffd83a', sx - 4, fy + 2, 2, 2); R('#ffd83a', sx + 3, fy + 2, 2, 2);
+                R('#fff08a', sx - 2, fy + 1, 2, 1); R('#fff08a', sx + 3, fy + 2, 1, 1); R('#ffe24a', sx + 1, fy - 1, 2, 1);
+                R('#f2b824', sx - 4, fy + 1, 1, 1); R('#f2b824', sx + 4, fy + 1, 1, 1);
+              }
+            } else {
+              R(leafL, sx - 1, baseY - h - 2, 2, 2);
+            }
+          });
+          R(leafD, cx - 5, baseY - 1, 10, 1);
+          if (stage >= 4) { R('#ffffff', cx + 12, baseY - 22 + sway, 2, 2); R('#fff6c0', cx - 12, baseY - 13, 1, 1); }
+        }
+        return;
+      }
+      if (kind === '로즈마리') {
+        // 짙은 청록빛 바늘잎 가지가 꼿꼿하게 뻗고 연하늘·연보라 작은 꽃
+        const stemD = '#1f5f52', stemC = '#2f8a76', needle = '#3fa38c', needleL = '#79c9ae', flowerS = '#b9d4ff', flowerL = '#d9e8ff', flowerP = '#c4b6f2';
+        if (stage === 1) {
+          R(stemC, cx - 1, baseY - 7, 2, 7); R(needleL, cx - 1, baseY - 7, 1, 3);
+          R(needle, cx - 4, baseY - 6, 3, 1); R(needle, cx + 2, baseY - 5, 3, 1);
+          R(needleL, cx - 3, baseY - 8, 2, 1); R(stemD, cx + 1, baseY - 3, 1, 3);
+        } else {
+          const stems = stage === 2 ? [[-4, 11], [0, 15], [4, 12]]
+            : (stage === 3 ? [[-8, 16], [-4, 21], [0, 24], [4, 21], [8, 17]]
+              : [[-9, 17], [-5, 22], [-1, 26], [3, 23], [7, 19], [10, 15]]);
+          stems.forEach(([dx, h], k) => {
+            const o = (dx > 0 && stage >= 3) ? sway : 0;
+            const sx = cx + dx + o;
+            R(stemD, sx - 1, baseY - h, 2, h); R(stemC, sx - 1, baseY - h, 1, h);
+            // 꼿꼿하게 뻗은 바늘잎 — 좌우로 짧게 뻗은 뾰족한 침들
+            for (let yy = baseY - h + 2; yy < baseY - 1; yy += 2) {
+              const side = ((yy + k) % 2) ? 1 : -1;
+              const nl = (k + yy) % 3 === 0 ? needleL : needle;
+              R(nl, sx + (side > 0 ? 1 : -3), yy, 3, 1);
+              if ((yy + k) % 5 === 0) R(needleL, sx + (side > 0 ? 2 : -4), yy - 1, 2, 1);
+            }
+            if (stage >= 3) {
+              const fy = baseY - h;
+              if (stage === 3) {
+                R('#8fb89a', sx - 1, fy - 2, 2, 2); R(flowerP, sx - 1, fy - 3, 2, 1);
+              } else {
+                R(flowerS, sx - 2, fy - 2, 4, 2); R(flowerL, sx - 1, fy - 3, 2, 1);
+                R(flowerP, sx - 3, fy, 2, 2); R(flowerP, sx + 2, fy, 2, 2);
+                R('#ffffff', sx - 1, fy - 1, 1, 1); R(flowerS, sx + 1, fy + 2, 2, 1);
+              }
+            } else {
+              R(needleL, sx - 1, baseY - h - 2, 2, 2);
+            }
+          });
+          if (stage >= 4) { R('#ffffff', cx + 11, baseY - 24 + sway, 2, 2); R('#e6f0ff', cx - 12, baseY - 14, 1, 1); }
+        }
+        return;
+      }
+      if (kind === '애플민트') {
+        // 둥글고 보송한 밝은 연두색 잎이 풍성하게 퍼진 모습
+        const dk = '#3f8a3a', md = '#63b84a', lt = '#8fdc6a', hi = '#bdf08f', soft = '#d8f8b0';
+        if (stage === 1) {
+          R(dk, cx - 1, baseY - 5, 2, 5); R(md, cx - 1, baseY - 5, 1, 3);
+          R(lt, cx - 5, baseY - 7, 4, 3); R(hi, cx - 4, baseY - 8, 2, 2); R(dk, cx - 5, baseY - 4, 4, 1);
+          R(lt, cx + 1, baseY - 7, 4, 3); R(hi, cx + 2, baseY - 8, 2, 2); R(dk, cx + 1, baseY - 4, 4, 1);
+        } else {
+          const big = stage >= 3;
+          R(md, cx - 1, baseY - (big ? 12 : 9), 2, big ? 12 : 9);
+          const leaves = stage === 2
+            ? [[-7, -5, 6, 4], [1, -6, 6, 4], [-4, -10, 7, 5], [3, -11, 6, 4], [-1, -3, 5, 3]]
+            : (stage === 3
+              ? [[-11, -5, 6, 4], [5, -5, 6, 4], [-8, -11, 7, 5], [2, -12, 7, 5], [-3, -16, 7, 5], [4, -17, 6, 4], [-2, -3, 6, 3]]
+              : [[-13, -4, 6, 4], [7, -4, 6, 4], [-11, -10, 7, 5], [4, -10, 7, 5], [-6, -16, 8, 5], [2, -17, 8, 5], [-1, -22, 7, 5], [7, -18, 5, 4], [-9, -15, 5, 4], [-3, -2, 7, 3]]);
+          leaves.forEach(([dx, dy, w, h], k) => {
+            const o = (dx > 0 && big) ? sway : 0;
+            const x = cx + dx + o, y = baseY + dy;
+            R(dk, x + 1, y + 1, w - 1, h);
+            R(k % 2 ? md : lt, x, y, w, h);
+            R(k % 2 ? lt : hi, x + 1, y, Math.max(2, w - 2), 2);
+            R(soft, x + 2, y, 2, 1);
+            R(dk, x + 1, y + h - 1, w - 1, 1);
+          });
+          if (stage === 3) {
+            R(soft, cx - 4, baseY - 19, 2, 2); R(hi, cx + 5, baseY - 20, 2, 2);
+          } else if (stage >= 4) {
+            [[-8, -23], [-1, -25], [5, -21]].forEach(([dx, dy], k) => {
+              const x = cx + dx + (sway && k === 2 ? 1 : 0), y = baseY + dy;
+              R('#f6f2ff', x, y, 3, 3); R('#d9c9f5', x + 1, y - 1, 2, 2); R('#b9a0e8', x + 1, y + 3, 1, 2);
+            });
+            R('#ffffff', cx + 12, baseY - 13 + sway, 2, 2);
+          }
+        }
+        return;
+      }
+      if (kind === '라벤더') {
+        // 은회색빛 초록 줄기 위로 짙은 보라·연보라 이삭꽃이 쭉 올라온 모습
+        const sgD = '#7a9484', sg = '#a3b8a8', sgL = '#c8d6c8';
+        const pD = '#5a3596', p = '#7a4fc0', pL = '#a67fe0', pHi = '#c9aef5';
+        if (stage === 1) {
+          R(sg, cx - 1, baseY - 7, 2, 7); R(sgL, cx - 1, baseY - 7, 1, 3);
+          R(sg, cx - 4, baseY - 5, 3, 1); R(sgL, cx + 1, baseY - 4, 3, 1);
+          R(pL, cx - 1, baseY - 9, 2, 2);
+        } else {
+          const stems = stage === 2 ? [[-4, 12], [0, 15], [4, 13]]
+            : (stage === 3 ? [[-8, 15], [-4, 19], [0, 22], [4, 19], [8, 16]]
+              : [[-9, 17], [-5, 22], [-1, 26], [3, 23], [7, 19], [10, 15]]);
+          stems.forEach(([dx, h], k) => {
+            const o = (dx > 1 && stage >= 3) ? sway : 0;
+            const sx = cx + dx + o;
+            R(sgD, sx, baseY - h, 2, h); R(sg, sx, baseY - h, 1, h); R(sgL, sx, baseY - h + 2, 1, Math.min(8, h));
+            for (let yy = baseY - Math.max(4, h - 6); yy < baseY - 1; yy += 4) {
+              const side = ((yy + k) % 2) ? 1 : -1;
+              R(side > 0 ? sg : sgL, sx + (side > 0 ? 1 : -3), yy, 3, 1);
+            }
+            if (stage >= 3) {
+              const spikeH = stage === 3 ? 4 : 7;
+              const topY = baseY - h - spikeH;
+              R(pD, sx, baseY - h - 1, 2, 3);
+              for (let yy = topY; yy < baseY - h + 1; yy += 2) {
+                const w = (yy === topY && stage >= 4) ? 2 : 4;
+                const ox = (yy === topY) ? 0 : -1;
+                R(p, sx + ox, yy, w, 2);
+                R(pL, sx + ox + (yy % 4 === 0 ? 0 : 1), yy, 1, 2);
+                if (yy % 4 === 0) R(pHi, sx + 1, yy, 1, 1);
+                if (stage >= 4 && yy % 4 === 2) R(pD, sx + (ox === 0 ? 1 : 2), yy + 1, 1, 1);
+              }
+              if (stage >= 4) { R(pHi, sx, topY - 1, 2, 1); R(pL, sx - 1, baseY - h - 2, 1, 1); R(pL, sx + 2, baseY - h - 3, 1, 1); }
+            } else {
+              R(sgL, sx, baseY - h - 2, 2, 2); R(pL, sx, baseY - h - 3, 2, 1);
+            }
+          });
+          if (stage >= 4) { R('#ffffff', cx + 12, baseY - 24 + sway, 2, 2); R('#f0e8ff', cx - 13, baseY - 14, 1, 1); }
         }
         return;
       }
@@ -26804,7 +27009,7 @@ ${navList}
             if (info.dead) { col = '#a08a6a'; col2 = '#7a6548'; }
             else if (st <= 1) { col = '#b5dd7e'; col2 = '#8fbf5a'; }
             else if (st <= 3) { col = '#6fb84a'; col2 = '#4f9434'; }
-            else { col = (FARM_CROP[p.kind] || FARM_TREE[p.kind] || '#ffd23f'); col2 = '#ffffff'; }
+            else { col = (FARM_CROP[p.kind] || FARM_HERB[p.kind] || FARM_TREE[p.kind] || '#ffd23f'); col2 = '#ffffff'; }
           }
         }
         g.fillStyle = col; g.fillRect(x + 1.5, y + 1.5, cw - 3, chh - 3);
@@ -27760,6 +27965,98 @@ ${navList}
         serveIce: '시원한 황금빛 허브티예요. 옥상 허브 향이 산뜻하게 퍼져요.',
         sipsIce: ['첫 모금 — 차갑게 퍼지는 허브 향이 맑아요.', '둘째 모금 — 상큼함이 입안을 청량하게 해 줘요.', '마지막 모금 — 시원한 여운이 깔끔하게 남아요.'],
         afterIce: '다 드셨네요. 아이스 옥상 수확 허브티는 산뜻함이 포인트예요.'
+      },
+      {
+        // 스페셜 — 옥상 허브 '레몬딜' 납품 시 해금 ('레몬딜' 시그니처)
+        id: 'lemondill', cat: 'tea', special: 'herb', herb: '레몬딜', name: '레몬딜 허브티', en: 'LEMON DILL HERB TEA',
+        note: '옥상에서 기른 레몬딜으로 우려낸 샛노란 상큼 허브티',
+        unlockHint: '3층 옥상에서 레몬딜을 키워 모카에게 납품하면 해금',
+        line: '레몬딜 허브티요! 옥상에서 직접 기르신 레몬딜으로 상큼하게 우려 드릴게요.',
+        serve: '샛노란 찻잔 위로 레몬 같은 향이 퍼져요. 한 모금에 기분이 산뜻해지죠.',
+        brew: [
+          { pose: 'leaf', ms: 1400, say: '옥상 레몬딜 잎을 다기에 담아요…' },
+          { pose: 'pour', ms: 2200, say: '뜨거운 물을 부어 샛노란빛을 우려요…' },
+          { pose: 'serve', ms: 1000, say: '레몬딜 허브티를 컵에 담아요…' }
+        ],
+        sips: [
+          '첫 모금 — 레몬 같은 상큼한 향이 코끝에 퍼져요.',
+          '둘째 모금 — 부드러운 허브 향이 기분을 맑게 해요.',
+          '마지막 모금 — 소소한 행복이 입안에 번지는 것 같아요.'
+        ],
+        after: '다 드셨네요. 레몬딜 허브티는 기분 전환이 필요할 때 딱이에요.',
+        lineIce: '아이스 레몬딜 허브티요! 레몬딜의 상큼한 향을 시원하게 담아 드릴게요.',
+        serveIce: '차가운 잔에서 레몬딜 향이 톡톡 터져요. 시원하고 상큼해요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 레몬딜 향이 상큼해요.', '둘째 모금 — 깔끔한 허브 향이 입안을 산뜻하게 해요.', '마지막 모금 — 시원한 여운이 기분 좋게 남아요.'],
+        afterIce: '다 드셨네요. 아이스 레몬딜 허브티는 산뜻함이 포인트예요.'
+      },
+      {
+        // 스페셜 — 옥상 허브 '로즈마리' 납품 시 해금 ('로즈마리' 시그니처)
+        id: 'rosemary', cat: 'tea', special: 'herb', herb: '로즈마리', name: '로즈마리 허브티', en: 'ROSEMARY HERB TEA',
+        note: '짙은 청록 로즈마리 가지로 우려낸 맑고 깊은 허브티',
+        unlockHint: '3층 옥상에서 로즈마리를 키워 모카에게 납품하면 해금',
+        line: '로즈마리 허브티요! 옥상에서 직접 기르신 로즈마리로 맑고 깊게 우려 드릴게요.',
+        serve: '짙은 청록빛 허브 향이 솔솔 올라와요. 마신 뒤 머리까지 맑아지는 기분이에요.',
+        brew: [
+          { pose: 'leaf', ms: 1400, say: '옥상 로즈마리 가지를 다기에 담아요…' },
+          { pose: 'pour', ms: 2200, say: '뜨거운 물을 부어 청록빛 향을 우려요…' },
+          { pose: 'serve', ms: 1000, say: '로즈마리 허브티를 컵에 담아요…' }
+        ],
+        sips: [
+          '첫 모금 — 짙은 청록빛 로즈마리 향이 코끝에 맑게 퍼져요.',
+          '둘째 모금 — 솔잎 같은 상쾌함이 머리를 맑게 해요.',
+          '마지막 모금 — 깊고 깔끔한 여운이 오래 남아요.'
+        ],
+        after: '다 드셨네요. 로즈마리 허브티는 머리를 맑게 하고 싶은 날에 딱이에요.',
+        lineIce: '아이스 로즈마리 허브티요! 청록빛 로즈마리 향을 차갑게 맑게 담아 드릴게요.',
+        serveIce: '차가운 잔에서 로즈마리 향이 더 또렷하게 살아나요. 산뜻하고 깔끔해요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 로즈마리 향이 맑고 시원해요.', '둘째 모금 — 상쾌한 솔향이 입안을 깨워요.', '마지막 모금 — 깔끔한 여운이 길게 남아요.'],
+        afterIce: '다 드셨네요. 아이스 로즈마리 허브티는 깔끔한 상쾌함이 매력이에요.'
+      },
+      {
+        // 스페셜 — 옥상 허브 '애플민트' 납품 시 해금 ('애플민트' 시그니처)
+        id: 'applemint', cat: 'tea', special: 'herb', herb: '애플민트', name: '애플민트 허브티', en: 'APPLE MINT HERB TEA',
+        note: '둥글고 보송한 연두 애플민트 잎으로 우려낸 싱그러운 허브티',
+        unlockHint: '3층 옥상에서 애플민트를 키워 모카에게 납품하면 해금',
+        line: '애플민트 허브티요! 옥상에서 직접 기르신 애플민트로 싱그럽게 우려 드릴게요.',
+        serve: '연두빛 찻잔 위로 사과처럼 달콤한 민트 향이 퍼져요. 한 모금에 입안이 싱그러워져요.',
+        brew: [
+          { pose: 'leaf', ms: 1400, say: '옥상 애플민트 잎을 다기에 담아요…' },
+          { pose: 'pour', ms: 2200, say: '뜨거운 물을 부어 연두빛을 우려요…' },
+          { pose: 'serve', ms: 1000, say: '애플민트 허브티를 컵에 담아요…' }
+        ],
+        sips: [
+          '첫 모금 — 사과처럼 달콤한 민트 향이 코끝에 퍼져요.',
+          '둘째 모금 — 시원하고 산뜻한 잎 향이 입안을 정리해 줘요.',
+          '마지막 모금 — 기분까지 맑아지는 싱그러운 여운이에요.'
+        ],
+        after: '다 드셨네요. 애플민트 허브티는 머리가 띵할 때 한 잔이 참 좋아요.',
+        lineIce: '아이스 애플민트 허브티요! 사과 같은 달콤한 민트 향을 시원하게 담아 드릴게요.',
+        serveIce: '차가운 잔에서 연두빛 민트 향이 더 시원하게 퍼져요. 청량하고 산뜻해요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 사과 민트 향이 싱그러워요.', '둘째 모금 — 시원한 잎 향이 입안을 상쾌하게 해요.', '마지막 모금 — 청량한 여운이 깔끔하게 남아요.'],
+        afterIce: '다 드셨네요. 아이스 애플민트 허브티는 청량함이 포인트예요.'
+      },
+      {
+        // 스페셜 — 옥상 허브 '라벤더' 납품 시 해금 ('라벤더' 시그니처)
+        id: 'lavendermilk', cat: 'tea', special: 'herb', herb: '라벤더', name: '라벤더 밀크티', en: 'LAVENDER MILK TEA',
+        note: '은회색 라벤더 이삭꽃과 부드러운 우유가 만난 보랏빛 밀크티',
+        unlockHint: '3층 옥상에서 라벤더를 키워 모카에게 납품하면 해금',
+        line: '라벤더 밀크티요! 옥상에서 직접 기르신 라벤더로 은은한 보랏빛 밀크티를 만들어 드릴게요.',
+        serve: '연보랏빛 거품 위로 은은한 라벤더 향이 퍼져요. 마시는 순간 마음이 차분해져요.',
+        brew: [
+          { pose: 'leaf', ms: 1400, say: '옥상 라벤더 꽃을 다기에 담아요…' },
+          { pose: 'steam', ms: 2200, say: '우유를 부드럽게 데워 라벤더 향을 녹여요…' },
+          { pose: 'serve', ms: 1100, say: '보랏빛 라벤더 밀크티를 컵에 담아요…' }
+        ],
+        sips: [
+          '첫 모금 — 은은한 라벤더 향이 부드러운 우유와 함께 퍼져요.',
+          '둘째 모금 — 달콤하고 포근한 기분이 마음을 가라앉혀요.',
+          '마지막 모금 — 잠들기 전처럼 잔잔한 여운이 남아요.'
+        ],
+        after: '다 드셨네요. 라벤더 밀크티는 하루의 끝을 부드럽게 접어 주는 한 잔이에요.',
+        lineIce: '아이스 라벤더 밀크티요! 차가운 우유에 은은한 라벤더 향을 곱게 입혀 드릴게요.',
+        serveIce: '차가운 우유 위로 연보랏빛 향이 은은하게 번져요. 시원하고 포근한 맛이에요.',
+        sipsIce: ['첫 모금 — 차갑게 퍼지는 라벤더 향이 은은해요.', '둘째 모금 — 부드러운 우유와 달콤함이 어우러져요.', '마지막 모금 — 시원한 여운이 마음을 잔잔하게 해요.'],
+        afterIce: '다 드셨네요. 아이스 라벤더 밀크티는 은은한 꽃향이 포인트예요.'
       }
     ];
     /* ---------- 2026-12-30 · 날씨 히든 메뉴 — 실제 서울 날씨가 비(rain·storm)/눈(snow)일 때만 메뉴판에 한 종이 등장 ----------
@@ -28177,6 +28474,39 @@ ${navList}
       try { b1RenderMenu(); } catch (err) {}
       try { b1RenderStamps(); } catch (err) {}
     }
+    /* ---------- 2026-12-30 · 옥상 허브 4종 → B1 모카 카페 허브별 시그니처 메뉴 ---------- */
+    const B1_HERB_KINDS = FARM_HERBS.slice();
+    const B1_HERB_MENUS = {
+      레몬딜: { id: 'lemondill', name: '레몬딜 허브티' },
+      로즈마리: { id: 'rosemary', name: '로즈마리 허브티' },
+      애플민트: { id: 'applemint', name: '애플민트 허브티' },
+      라벤더: { id: 'lavendermilk', name: '라벤더 밀크티' }
+    };
+    function b1HerbMenuOf(kind) { const m = B1_HERB_MENUS[kind]; return m ? (B1_DRINK_MAP[m.id] || null) : null; }
+    // 받침 유무에 맞는 조사 — '레몬딜으로' / '로즈마리로' / '애플민트로' / '라벤더로'
+    function b1HerbWithRo(kind) {
+      const s = String(kind || '');
+      const ch = s.charCodeAt(s.length - 1);
+      const hasBatchim = ch >= 0xAC00 && ch <= 0xD7A3 && ((ch - 0xAC00) % 28) !== 0;
+      return s + (hasBatchim ? '으로' : '로');
+    }
+    function b1HerbUnlocked(kind) {
+      const b = b1DeliveryInfo();
+      const list = Array.isArray(b.unlockedHerbs) ? b.unlockedHerbs : [];
+      return list.indexOf(kind) >= 0 || Boolean(b.deliveredKinds && b.deliveredKinds[kind] > 0);
+    }
+    function b1UnlockedHerbs() {
+      const b = b1DeliveryInfo();
+      const list = Array.isArray(b.unlockedHerbs) ? b.unlockedHerbs : [];
+      return B1_HERB_KINDS.filter(k => list.indexOf(k) >= 0 || Boolean(b.deliveredKinds && b.deliveredKinds[k] > 0));
+    }
+    function b1DrinkUnlocked(d) {
+      if (!d) return false;
+      if (d.secret) return b1LuwakUnlocked(b1c.store);
+      if (d.special === 'delivery') return b1DeliveryUnlocked();
+      if (d.special === 'herb') return b1HerbUnlocked(d.herb);
+      return true;
+    }
     /* 옥상 작물 보관 바구니 · 납품 기록 (farm 모듈의 localStorage 바구니와 같은 저장소) */
     function b1DeliveryInfo() {
       try { return farmBasketLoad(); } catch (err) { return { items: {}, deliveredKinds: {}, deliveries: 0, deliveredTotal: 0 }; }
@@ -28187,7 +28517,7 @@ ${navList}
       const chip = b1El('b1-basket-chip'); if (!chip) return;
       const n = b1BasketCount();
       chip.hidden = n <= 0;
-      if (n > 0) { chip.textContent = `🧺 옥상 작물 ${n}개 · 모카에게 납품`; chip.title = '3층 옥상 농장에서 수확한 작물을 모카에게 납품해요'; }
+      if (n > 0) { chip.textContent = `🧺 옥상 작물 ${n}개 · 모카에게 납품`; chip.title = '3층 옥상 농장에서 수확한 작물·허브를 모카에게 납품해요'; }
     }
     function b1HarvestLockedSay() {
       if (!b1EnsureInit()) return false;
@@ -28201,7 +28531,17 @@ ${navList}
       b1SetChips(b1DefaultChips());
       return true;
     }
-    /* 옥상 작물 납품 — 보관 바구니의 작물을 모두 모카에게 건네고 납품 도장·스페셜 음료를 해금 */
+    /* 허브 시그니처 메뉴 잠김 안내 — 해당 허브를 옥상에서 키워 납품하기 전에 누르면 힌트를 말해 줍니다 */
+    function b1HerbLockedSay(d) {
+      if (!b1EnsureInit()) return false;
+      if (b1c.view !== 'closeup') b1EnterCloseup({ silent: true });
+      b1c.greetDone = true;
+      b1CancelBubbles(true); b1ClearUserBubble(); b1SetChips([]);
+      b1PushMsg('barista', `${d.name}는 ${d.unlockHint || '3층 옥상에서 허브를 키워 모카에게 납품하면 해금'}돼요. ${d.herb} 한 다발만 가져다주셔도 바로 메뉴에 올려 드릴게요! 🌿`);
+      b1SetChips(b1DefaultChips());
+      return true;
+    }
+    /* 옥상 작물 납품 — 보관 바구니의 작물과 허브를 모두 모카에게 건네고 납품 도장·스페셜 음료·허브별 시그니처 메뉴를 해금 */
     function b1DeliverCrops() {
       if (!b1EnsureInit()) return false;
       if (b1c.phase === 'brewing') return false;
@@ -28212,28 +28552,52 @@ ${navList}
         b1c.greetDone = true;
         clearTimeout(b1c.typingTimer);
         b1CancelBubbles(true); b1ClearUserBubble(); b1SetChips([]);
-        b1PushMsg('barista', '보관 바구니가 비어 있네요. 3층 옥상 농장에서 목표를 완주해 작물을 수확하면 여기로 가져올 수 있어요! 🌾');
+        b1PushMsg('barista', '보관 바구니가 비어 있네요. 3층 옥상 농장에서 목표를 완주해 작물이나 허브를 수확하면 여기로 가져올 수 있어요! 🌾');
         b1SetChips(b1DefaultChips());
         return false;
       }
       const res = farmBasketConsumeAll();
       if (!res || !res.count) return false;
       const kinds = Object.keys(res.taken || {});
-      const kindTxt = kinds.slice(0, 3).map(k => k + (res.taken[k] > 1 ? ' ' + res.taken[k] + '개' : '')).join(', ') + (kinds.length > 3 ? ' 외' : '');
+      const newHerbs = Array.isArray(res.newHerbs) ? res.newHerbs.filter(k => FARM_HERBS.indexOf(k) >= 0) : [];
+      const deliveredHerbs = kinds.filter(k => FARM_HERBS.indexOf(k) >= 0);
+      const kindTxt = kinds.slice(0, 4).map(k => k + (res.taken[k] > 1 ? ' ' + res.taken[k] + '개' : '')).join(', ') + (kinds.length > 4 ? ' 외' : '');
       const first = beforeDeliveries === 0;
       const total = farmBasketLoad().deliveredTotal || 0;
       b1c.greetDone = true;
       clearTimeout(b1c.typingTimer);
       b1HideChoose(); b1c.pending = null;
       b1CancelBubbles(true); b1ClearUserBubble();
-      b1PushMsg('user', '🧺 옥상에서 기른 작물을 납품할게요!');
-      b1ShowUserBubble('🧺 옥상 작물을 납품할게요!');
+      const userLine = '🧺 옥상' + (deliveredHerbs.length ? ' 허브' : '') + ' 작물을 납품할게요!';
+      b1PushMsg('user', userLine);
+      b1ShowUserBubble(userLine);
       const sayLines = () => {
-        b1PushMsg('barista', `어머, ${kindTxt}! 옥상 농장에서 직접 기르신 작물이네요! 🧺`);
+        b1PushMsg('barista', `어머, ${kindTxt}! 옥상 농장에서 직접 기르신 ${deliveredHerbs.length ? '허브' : '작물'}이네요! 🧺`);
+        // 방금 가져다주신 허브로 그 허브가 들어가는 시그니처 메뉴를 만들어 메뉴판에 바로 올립니다
+        newHerbs.forEach(k => {
+          const hd = b1HerbMenuOf(k);
+          b1PushMsg('barista', `방금 가져다주신 ${b1HerbWithRo(k)} 새 메뉴를 만들어 볼게요! 「${hd ? hd.name : k}」를 메뉴판에 바로 올렸어요. 🌿`);
+        });
+        if (!newHerbs.length && deliveredHerbs.length) {
+          const hd = b1HerbMenuOf(deliveredHerbs[0]);
+          b1PushMsg('barista', `${deliveredHerbs[0]} 또 가져다주셨네요! 「${hd ? hd.name : deliveredHerbs[0]}」는 언제나 메뉴에 준비돼 있어요. 🌿`);
+        }
         b1PushMsg('barista', '이렇게 싱싱한 걸 가져다주시다니… 오늘 저 정말 기쁜 날이에요. 고맙습니다!');
-        if (first) b1PushMsg('barista', '특별 감사 음료 "옥상 수확 허브티"를 메뉴에 살짝 올려 드릴게요! 🍵');
+        if (first) b1PushMsg('barista', '특별 감사 음료 "옥상 수확 허브티"도 메뉴에 살짝 올려 드릴게요! 🍵');
         else b1PushMsg('barista', `납품 ${beforeDeliveries + 1}번째예요! 지금까지 ${total}개의 작물을 납품해 주셨어요. 🧺`);
-        b1c.bubbleDone = () => { b1SetChips([{ label: '옥상 수확 허브티 주문할게요', order: 'harvesttea', cta: true }, ...b1DefaultChips().slice(0, 2)]); };
+        b1c.bubbleDone = () => {
+          const newD = newHerbs.map(k => b1HerbMenuOf(k)).filter(Boolean);
+          let chips0 = [];
+          if (newD.length) {
+            chips0.push({ label: `${newD[0].name} 주문할게요`, order: newD[0].id, cta: true });
+            chips0.push({ label: '옥상 수확 허브티 주문할게요', order: 'harvesttea', cta: false });
+            if (newD.length > 1) chips0.push({ label: `${newD[1].name} 주문할게요`, order: newD[1].id, cta: false });
+            chips0 = chips0.concat(b1DefaultChips().slice(0, 1));
+          } else {
+            chips0 = [{ label: '옥상 수확 허브티 주문할게요', order: 'harvesttea', cta: true }, ...b1DefaultChips().slice(0, 2)];
+          }
+          b1SetChips(chips0);
+        };
       };
       setTimeout(sayLines, 420);
       try { b1PlaySound('chime'); } catch (err) {}
@@ -28604,6 +28968,10 @@ ${navList}
       rooibos:   { cup: 'glass', liq: '#a8323c', hi: '#e0606a', foam: '#f4b0a0', steam: [[10, 2, 7], [14, 2, 7]] },
       peppermint: { cup: 'glass', liq: '#bfdc90', hi: '#e6f4c0', foam: '#f2fbe2', steam: [[10, 2, 7], [14, 2, 7]] },
       harvesttea: { cup: 'glass', liq: '#c8a43a', hi: '#f0d070', foam: '#fff0b0', steam: [[10, 2, 7], [14, 2, 7]] },
+      lemondill: { cup: 'glass', liq: '#f0cf3f', hi: '#fbe680', foam: '#fff4b0', steam: [[10, 2, 7], [14, 2, 7]] },
+      rosemary:  { cup: 'glass', liq: '#6f9f7c', hi: '#a2c9a8', foam: '#d3e8d3', steam: [[10, 2, 7], [14, 2, 7]] },
+      applemint: { cup: 'glass', liq: '#a9dc6a', hi: '#d8f5a0', foam: '#f0fbd9', steam: [[10, 2, 7], [14, 2, 7]] },
+      lavendermilk: { cup: 'mug', liq: '#b9a0d8', hi: '#e0d0f5', foam: '#f6f0ff', steam: [[10, 3, 8], [14, 3, 8]] },
       raindrop:  { cup: 'tall', liq: '#8a5a34', hi: '#c49a68', foam: '#f6f2ea', steam: null },
       snowchoco: { cup: 'mug', liq: '#f2e2c8', hi: '#fffaf0', foam: '#ffffff', steam: [[10, 2, 8], [14, 3, 8]] }
     };
@@ -28633,6 +29001,7 @@ ${navList}
           if (id === 'matcha') { P(11, top + 2, cfg.hi); P(12, top + 2, cfg.foam); P(13, top + 3, cfg.hi); }
           if (id === 'hojicha') { P(11, top + 2, cfg.hi); P(13, top + 2, cfg.foam); P(12, top + 3, cfg.hi); }
           if (id === 'snowchoco') { R(9, top, 2, 1, '#fffaf5'); R(12, top - 1, 2, 2, '#ffffff'); R(14, top, 2, 1, '#fffaf5'); P(10, top + 1, '#e8d9c0'); }
+          if (id === 'lavendermilk') { P(10, top + 2, '#8a6fc0'); P(12, top + 2, '#b9a0d8'); P(13, top + 3, '#8a6fc0'); P(9, top + 3, '#d9c9f5'); }
         }
         V(8, 11, 6, 'rgba(255,255,255,.45)');
       } else if (cfg.cup === 'glass') {
@@ -28646,6 +29015,9 @@ ${navList}
         if (id === 'peppermint' && sips < 2) { P(12, 11, '#4f8f3a'); P(13, 11, '#6fb050'); P(13, 12, '#3f7a2f'); P(11, 12, '#6fb050'); }
         if (id === 'rooibos' && sips === 0) { P(11, 13, cfg.foam); P(13, 14, cfg.hi); }
         if (id === 'harvesttea' && sips < 2) { P(12, 11, '#5f8f36'); P(11, 12, '#8fbe5a'); P(13, 12, '#5f8f36'); P(15, 11, '#fff0b0'); P(14, 12, '#f2d24a'); }
+        if (id === 'lemondill' && sips < 2) { P(12, 11, '#ffd83a'); P(11, 12, '#f2b824'); P(13, 12, '#fff08a'); P(14, 11, '#ffd83a'); P(15, 12, '#5fae3f'); P(15, 11, '#8fd45f'); }
+        if (id === 'rosemary' && sips < 2) { P(12, 11, '#1f5f52'); P(13, 11, '#3fa38c'); P(12, 12, '#2f8a76'); P(14, 12, '#79c9ae'); P(13, 13, '#1f5f52'); P(11, 12, '#3fa38c'); }
+        if (id === 'applemint' && sips < 2) { P(12, 11, '#63b84a'); P(13, 11, '#8fdc6a'); P(11, 12, '#8fdc6a'); P(12, 12, '#bdf08f'); P(13, 12, '#63b84a'); }
       } else {
         // tall — 아인슈페너 · 콜드브루 · 레인드롭 크림 라떼 (키 큰 유리잔)
         const GL1 = '#eef7f8', GL2 = '#a9c7cb';
@@ -28690,6 +29062,10 @@ ${navList}
       rooibos:   ['#a8323c', '#e0606a', '#7a1f2a'],
       peppermint: ['#bfdc90', '#e6f4c0', '#8fb860'],
       harvesttea: ['#c8a43a', '#f0d070', '#8a6a1c'],
+      lemondill: ['#f0cf3f', '#fbe680', '#c9a62a'],
+      rosemary:  ['#6f9f7c', '#a2c9a8', '#3f6a56'],
+      applemint: ['#a9dc6a', '#d8f5a0', '#6fb04a'],
+      lavendermilk: ['#b9a0d8', '#e0d0f5', '#8a6fb0'],
       raindrop:  ['#8a5a34', '#f6f2ea', '#5f8fd0'],
       snowchoco: ['#f2e2c8', '#fffaf5', '#d9c4a0']
     };
@@ -28715,6 +29091,11 @@ ${navList}
         if (sips < 3) { P(11, 9, '#cfeef5'); P(14, 11, '#cfeef5'); }
         // 시원한 물방울 반짝
         P(3, 11, '#eaf8fc'); P(20, 14, '#eaf8fc'); P(4, 16, '#cfeef5'); P(21, 8, '#cfeef5');
+        // 옥상 허브 시그니처 아이스 가니시 (허브별 개성 포인트)
+        if (id === 'lemondill' && sips < 2) { P(19, 5, '#ffd83a'); P(20, 4, '#ffe98a'); P(21, 5, '#ffd83a'); P(20, 6, '#c9a62a'); P(19, 7, '#5fae3f'); P(20, 8, '#8fd45f'); }
+        if (id === 'rosemary' && sips < 2) { P(19, 5, '#1f5f52'); P(19, 6, '#3fa38c'); P(20, 6, '#79c9ae'); P(18, 7, '#3fa38c'); P(19, 8, '#1f5f52'); P(18, 9, '#79c9ae'); }
+        if (id === 'applemint' && sips < 2) { P(19, 6, '#63b84a'); P(20, 6, '#8fdc6a'); P(18, 7, '#8fdc6a'); P(19, 7, '#bdf08f'); P(20, 8, '#63b84a'); }
+        if (id === 'lavendermilk' && sips < 2) { P(19, 5, '#7a4fc0'); P(20, 6, '#a67fe0'); P(18, 7, '#5a3596'); P(19, 8, '#a67fe0'); P(20, 9, '#7a4fc0'); }
         b1GOutline(g, '#3a2418');
       } else if (takeout && temp === 'hot') {
         // ---- 테이크아웃 핫: 크라프트 종이컵 + 흰 뚜껑 + 슬리브 + 뚜껑 위 김 ----
@@ -29898,12 +30279,13 @@ ${navList}
         if (!host) return;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'b1-board-item' + (d.secret ? ' is-secret-item' : '') + (d.bar ? ' is-bar-item' : '') + (d.special ? ' is-special-item' : '');
+        btn.className = 'b1-board-item' + (d.secret ? ' is-secret-item' : '') + (d.bar ? ' is-bar-item' : '') + (d.special ? ' is-special-item' : '') + (d.special === 'herb' ? ' is-herb-item' : '');
         btn.dataset.b1Drink = d.id;
-        btn.setAttribute('aria-label', d.secret ? `${d.name} — 시크릿 메뉴` : (d.special ? `${d.name} — 옥상 작물 납품 스페셜` : `${d.name} 주문`));
+        btn.setAttribute('aria-label', d.secret ? `${d.name} — 시크릿 메뉴` : (d.special === 'herb' ? `${d.name} — 옥상 ${d.herb} 시그니처 메뉴` : (d.special ? `${d.name} — 옥상 작물 납품 스페셜` : `${d.name} 주문`)));
         btn.title = d.secret ? '시크릿 메뉴 — 단골 10잔을 채우면 열려요'
-          : (d.special ? (b1DeliveryUnlocked() ? `${d.name} — 옥상 작물 납품 감사 음료` : '옥상 작물을 납품하면 해금되는 특별 감사 음료')
-            : (d.bar ? `${d.name} — ${d.note || ''}` : d.name));
+          : (d.special === 'herb' ? (b1HerbUnlocked(d.herb) ? `${d.name} — 옥상에서 기른 ${d.herb} 시그니처 메뉴` : `${d.name} — ${d.unlockHint || '옥상 허브를 납품하면 해금'}`)
+            : (d.special ? (b1DeliveryUnlocked() ? `${d.name} — 옥상 작물 납품 감사 음료` : '옥상 작물을 납품하면 해금되는 특별 감사 음료')
+              : (d.bar ? `${d.name} — ${d.note || ''}` : d.name)));
         btn.innerHTML = `<span class="b1-board-name">${escapeHtml(d.name)}</span><i class="b1-board-mark" aria-hidden="true"></i>`;
         host.appendChild(btn);
       });
@@ -29946,12 +30328,13 @@ ${navList}
         const id = btn.dataset.b1Drink;
         const d = B1_DRINK_MAP[id];
         const busy = b1c.phase === 'brewing';
-        const locked = Boolean(d && ((d.secret && !unlocked) || (d.special && !dUnlocked)));
-        const open = Boolean(d && ((d.secret && unlocked) || (d.special && dUnlocked)));
+        const openD = Boolean(d && b1DrinkUnlocked(d));
+        const locked = Boolean(d && !openD && (d.secret || d.special));
+        const open = Boolean(d && openD && (d.secret || d.special));
         btn.classList.toggle('is-busy', busy);
         btn.classList.toggle('is-locked', locked);
-        btn.classList.toggle('is-secret-open', Boolean(d && d.secret && unlocked));
-        btn.classList.toggle('is-special-open', Boolean(d && d.special && dUnlocked));
+        btn.classList.toggle('is-secret-open', Boolean(d && d.secret && openD));
+        btn.classList.toggle('is-special-open', Boolean(d && d.special && openD));
         btn.classList.toggle('is-ordering', id === b1c.drinkId && (choosing || b1c.phase === 'brewing' || b1c.phase === 'served' || b1c.phase === 'done'));
         btn.classList.toggle('is-rec', id === b1c.recommended && b1c.phase === 'idle');
         btn.disabled = busy;
@@ -29959,10 +30342,14 @@ ${navList}
           const nm = btn.querySelector('.b1-board-name');
           if (nm) nm.textContent = (locked ? '🔒 ' : '🗝️ ') + d.name;
           btn.title = locked ? `코피 루왁 — 단골 10잔 달성 시 해금 (지금 ${b1CoffeeCups(b1c.store)}/${B1_LOYAL_TARGET}잔)` : '시크릿 메뉴 코피 루왁 — 지금 주문할 수 있어요';
-        } else if (d && d.special) {
+        } else if (d && d.special === 'delivery') {
           const nm = btn.querySelector('.b1-board-name');
           if (nm) nm.textContent = (locked ? '🔒 ' : '🍵 ') + d.name;
           btn.title = locked ? '옥상 수확 허브티 — 3층 옥상 작물을 모카 카페에 납품하면 해금' : '옥상 수확 허브티 — 옥상 작물 납품 감사 음료';
+        } else if (d && d.special === 'herb') {
+          const nm = btn.querySelector('.b1-board-name');
+          if (nm) nm.textContent = (locked ? '🔒 ' : '🌿 ') + d.name;
+          btn.title = locked ? `${d.name} — ${d.unlockHint || '옥상 허브를 납품하면 해금'}` : `${d.name} — 옥상에서 기른 ${d.herb} 시그니처 메뉴`;
         } else if (d && d.hidden) {
           const nm = btn.querySelector('.b1-board-name'); if (nm) nm.textContent = d.name;
         }
@@ -29987,7 +30374,7 @@ ${navList}
         wrap.innerHTML = '';
         B1_DRINKS.forEach(d => {
           const cell = document.createElement('div');
-          cell.className = 'b1-stamp' + (d.secret ? ' is-secret' : '') + (d.special ? ' is-special-stamp' : ''); cell.dataset.stamp = d.id;
+          cell.className = 'b1-stamp' + (d.secret ? ' is-secret' : '') + (d.special ? ' is-special-stamp' : '') + (d.special === 'herb' ? ' is-herb-stamp' : ''); cell.dataset.stamp = d.id;
           cell.innerHTML = `<i></i><canvas width="24" height="24" aria-hidden="true"></canvas><b>${escapeHtml(d.name)}</b>`;
           wrap.appendChild(cell);
           b1DrawDrinkIcon(cell.querySelector('canvas'), d.id, { sips: 0 });
@@ -29995,12 +30382,12 @@ ${navList}
       }
       const prevOn = new Set(Array.from(wrap.querySelectorAll('.b1-stamp.is-on')).map(el => el.dataset.stamp));
       const coffee = b1CoffeeCups(st), unlocked = coffee >= B1_LOYAL_TARGET;
-      const dUnlocked = b1DeliveryUnlocked();
       B1_DRINKS.forEach(d => {
         const cell = wrap.querySelector(`[data-stamp="${d.id}"]`); if (!cell) return;
         const n = (st.stamps[d.id] && st.stamps[d.id].count) || 0;
-        const locked = Boolean((d.secret && !unlocked) || (d.special === 'delivery' && !dUnlocked));
-        const canOpen = Boolean((d.secret && unlocked) || (d.special === 'delivery' && dUnlocked));
+        const openD = b1DrinkUnlocked(d);
+        const locked = Boolean(!openD && (d.secret || d.special));
+        const canOpen = Boolean(openD && (d.secret || d.special));
         cell.classList.toggle('is-on', n > 0);
         cell.classList.toggle('is-new', n > 0 && !prevOn.has(d.id));
         cell.classList.toggle('is-locked', locked);
@@ -30010,15 +30397,17 @@ ${navList}
         const bEl = cell.querySelector('b');
         if (bEl && d.secret) bEl.textContent = locked ? '🔒 코피 루왁' : '코피 루왁';
         else if (bEl && d.special === 'delivery') bEl.textContent = locked ? '🔒 수확 허브티' : '옥상 수확 허브티';
+        else if (bEl && d.special === 'herb') bEl.textContent = (locked ? '🔒 ' : '') + d.name;
         cell.setAttribute('aria-label', d.secret ? `코피 루왁 — ${locked ? '단골 10잔 달성 시 해금' : (n > 0 ? '도장 받음 ×' + n : '해금됨 · 시크릿 메뉴')}`
-          : (d.special === 'delivery' ? `옥상 수확 허브티 — ${locked ? '옥상 작물 납품 시 해금' : (n > 0 ? '도장 받음 ×' + n : '해금됨 · 스페셜 메뉴')}` : `${d.name} 도장 ${n > 0 ? '받음 ×' + n : '없음'}`));
+          : (d.special === 'delivery' ? `옥상 수확 허브티 — ${locked ? '옥상 작물 납품 시 해금' : (n > 0 ? '도장 받음 ×' + n : '해금됨 · 스페셜 메뉴')}`
+            : (d.special === 'herb' ? `${d.name} — ${locked ? (d.unlockHint || '옥상 허브 납품 시 해금') : (n > 0 ? '도장 받음 ×' + n : '해금됨 · 옥상 허브 시그니처')}` : `${d.name} 도장 ${n > 0 ? '받음 ×' + n : '없음'}`)));
       });
       const stamped = b1StampedCount(st);
       const b1Total = B1_PUBLIC_DRINKS.length;
       const secretN = (st.stamps.luwak && st.stamps.luwak.count) || 0;
-      const specialN = (st.stamps.harvesttea && st.stamps.harvesttea.count) || 0;
-      const cellTotal = B1_DRINKS.length;                 // 커피 8 + 차 8 + 시크릿 코피 루왁 + 스페셜 옥상 수확 허브티
-      const cellOn = stamped + (secretN > 0 ? 1 : 0) + (specialN > 0 ? 1 : 0);
+      const specialOn = B1_DRINKS.filter(d => d.special && st.stamps[d.id] && st.stamps[d.id].count > 0).length;
+      const cellTotal = B1_DRINKS.length;                 // 커피 8 + 차 8 + 시크릿(코피 루왁) + 스페셜(옥상 수확 허브티 + 허브 시그니처 4종)
+      const cellOn = stamped + (secretN > 0 ? 1 : 0) + specialOn;
       const sc = b1El('b1-stamp-count'); if (sc) sc.textContent = `${cellOn} / ${cellTotal}`;
       const cc = b1El('b1-coupon-count'); if (cc) cc.textContent = `${cellOn}/${cellTotal}`;
       const cbtn = b1El('b1-coupon-btn'); if (cbtn) cbtn.setAttribute('aria-label', `방문 도장 · 마신 음료 쿠폰 열기 — 도장 ${cellOn}/${cellTotal}`);
@@ -30452,6 +30841,10 @@ ${navList}
       rooibos: '카페인이 없어 늦은 시간에도 부담 없는 루이보스예요.',
       peppermint: '머리가 맑아지는 시원한 박하 향 페퍼민트예요.',
       harvesttea: '옥상 작물을 납품해 주신 분께만 드리는 특별 감사 허브티예요.',
+      lemondill: '옥상에서 기른 레몬딜으로 우려낸 상큼한 샛노란 허브티예요.',
+      rosemary: '짙은 청록 로즈마리로 우려낸 머리가 맑아지는 허브티예요.',
+      applemint: '사과처럼 달콤한 민트 향이 싱그러운 연두 허브티예요.',
+      lavendermilk: '은은한 라벤더 향이 부드러운 우유와 만난 포근한 밀크티예요.',
       negroni: '쌉싸름한 캄파리 향이 매력적인 클래식 네그로니예요.',
       oldfashioned: '묵직한 버번 향을 천천히 즐기는 올드 패션드예요.',
       whiskysour: '새콤달콤한 레몬 거품이 부드러운 위스키 사워예요.',
@@ -30473,7 +30866,7 @@ ${navList}
       // 밤 바(19:00–04:00)에는 칵테일 4종 · 와인 4종 전체(8종)에서 순환 추천
       if (b1IsNight()) return B1_BAR_DRINKS.map(d => d.id);
       // 낮 카페: 전체 메뉴(커피 4 + 차 4, 단골 10잔 해금 시 시크릿 '코피 루왁' 포함) — 잠긴 메뉴는 추천하지 않습니다
-      return B1_DRINKS.filter(d => (!d.secret && !d.special) || (d.secret && b1LuwakUnlocked(b1c.store)) || (d.special === 'delivery' && b1DeliveryUnlocked())).map(d => d.id);
+      return B1_DRINKS.filter(d => (!d.secret && !d.special) || b1DrinkUnlocked(d)).map(d => d.id);
     }
     function b1RecShuffle(arr) {
       for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
@@ -30652,11 +31045,17 @@ ${navList}
         if (hd0) return { text: hd0.hiddenLine, chips: [{ label: `${hd0.name} 주문할게요`, order: hd0.id, cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
         return { text: night ? '날씨 히든 메뉴는 비나 눈이 오는 날에만 몰래 꺼내 드려요. 오늘 밤은 날씨가 잠잠하네요. 🌙' : '날씨 히든 메뉴는 비나 눈이 오는 날에만 몰래 꺼내 드려요. 오늘은 날씨가 잠잠하네요.', chips: def2() };
       }
-      if (has(/옥상|농장|작물|허브티|납품|수확/)) {
+      if (has(/옥상|농장|작물|허브|허브티|납품|수확|레몬딜|로즈마리|애플민트|라벤더/)) {
         const bk = b1DeliveryInfo(); const bn = b1BasketCount();
         if (bn > 0) return { text: `보관 바구니에 옥상 작물 ${bn}개가 있네요! '🧺 옥상 작물 납품하기'를 누르면 제가 특별한 한 잔으로 보답할게요.`, chips: [{ label: '🧺 옥상 작물 납품하기', deliver: true, cta: true }, { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
+        const uh = b1UnlockedHerbs();
+        if (uh.length) {
+          const names = uh.map(k => { const hd = b1HerbMenuOf(k); return hd ? hd.name : k; }).join(' · ');
+          const firstHd = b1HerbMenuOf(uh[0]);
+          return { text: `옥상에서 기른 허브로 만든 시그니처 메뉴 ${names} 기억나세요? 지금까지 ${bk.deliveries}회차, 누적 ${bk.deliveredTotal}개를 납품해 주셨어요.`, chips: firstHd ? [{ label: `${firstHd.name} 주문할게요`, order: firstHd.id, cta: true }, { label: '옥상 수확 허브티 주문할게요', order: 'harvesttea' }] : [{ label: '옥상 수확 허브티 주문할게요', order: 'harvesttea', cta: true }, ...def2()] };
+        }
         if ((bk.deliveries || 0) > 0) return { text: `지난번 옥상 작물로 만든 '옥상 수확 허브티' 기억나세요? 지금까지 ${bk.deliveries}회차, 누적 ${bk.deliveredTotal}개를 납품해 주셨어요.`, chips: [{ label: '옥상 수확 허브티 주문할게요', order: 'harvesttea', cta: true }, ...def2()] };
-        return { text: '3층 옥상 농장에서 목표를 완주해 작물을 수확하면 보관 바구니에 담겨요. 그걸 제게 납품해 주시면 특별 감사 음료를 메뉴에 올려 드릴게요!', chips: def2() };
+        return { text: '3층 옥상 농장에서 목표를 완주해 작물이나 허브를 수확하면 보관 바구니에 담겨요. 작물은 특별 감사 음료로, 허브는 그 허브가 들어간 시그니처 메뉴로 보답해 드릴게요! 🌿', chips: def2() };
       }
       if (has(/^오늘 ?날씨|날씨 ?어때|날씨 ?어떄|비 ?와|비 ?오|눈 ?와|눈 ?오|추워|추운|춥|더워|더운|덥|바람|맑아|맑은|흐려|흐린|안개|천둥/)) {
         const wl = weatherLine();
@@ -31355,6 +31754,8 @@ ${navList}
           line += ` 🌦️ ${d.weather === 'rain' ? '비' : '눈'} 오는 날에만 받는 날씨 히든 도장이에요! (히든 도장 ${wn}/${wt})`;
         } else if (d.special === 'delivery') {
           line += ' 🧺 옥상 작물 납품 감사 도장이에요!';
+        } else if (d.special === 'herb') {
+          line += ` 🌿 옥상에서 기른 ${b1HerbWithRo(d.herb)} 만든 시그니처 메뉴 도장이에요!`;
         } else if (d.bar) {
           const bn = b1BarStampedCount(st), bt = B1_BAR_DRINKS.length;
           line += bn >= bt ? ` 새 도장이에요! 드디어 밤 바 ${bt}종을 다 모으셨어요 🏆` : ` 새 도장이에요 — 밤 바 ${bn}/${bt}종을 모으셨어요.`;
@@ -31723,7 +32124,9 @@ ${navList}
         // 시크릿 메뉴(코피 루왁)는 단골 커피 10잔 전에는 잠겨 있어요 — 누르면 모카가 진행률과 함께 안내
         if (d.secret && !b1LuwakUnlocked(b1c.store)) { b1LuwakLockedSay(); return; }
         // 스페셜(옥상 수확 허브티)은 옥상 작물을 납품하기 전에는 잠겨 있어요
-        if (d.special && !b1DeliveryUnlocked()) { b1HarvestLockedSay(); return; }
+        if (d.special === 'delivery' && !b1DeliveryUnlocked()) { b1HarvestLockedSay(); return; }
+        // 허브 시그니처 메뉴 — 해당 허브를 옥상에서 키워 납품하기 전에는 잠겨 있어요
+        if (d.special === 'herb' && !b1HerbUnlocked(d.herb)) { b1HerbLockedSay(d); return; }
         // 메뉴를 누르면 먼저 온도(아이스/핫) → 먹고 가기/가져가기를 묻습니다
         b1AskTemp(id, `${d.name} 한 잔 주세요!`);
       });
@@ -33477,6 +33880,7 @@ ${navList}
           barStamps: b1BarStampedCount(b1c.store), bookshelfOpen: !!(b1El('b1-bookshelf-modal') && !b1El('b1-bookshelf-modal').classList.contains('hidden')),
           weatherKind: b1WeatherKind(), weatherOverride: b1c.weatherOverride || null, hiddenDrink: (b1HiddenDrinkNow() || { id: '' }).id || '',
           basketCount: b1BasketCount(), deliveries: b1DeliveryInfo().deliveries || 0, deliveryUnlocked: b1DeliveryUnlocked(),
+          unlockedHerbs: b1UnlockedHerbs(),
           menuItems: Array.from(document.querySelectorAll('#b1-menu-board .b1-board-item')).map(b => b.dataset.b1Drink)
         };
       },
@@ -33562,7 +33966,14 @@ ${navList}
           groupHidden: Boolean(b1El('b1-menu-group-weather') && b1El('b1-menu-group-weather').hidden) };
       },
       /* ---- 2026-12-30 · 옥상 작물 납품(#6) QA 훅 ---- */
-      basket() { const b = b1DeliveryInfo(); return { count: b1BasketCount(), items: JSON.parse(JSON.stringify(b.items || {})), deliveries: b.deliveries || 0, deliveredTotal: b.deliveredTotal || 0, deliveredKinds: JSON.parse(JSON.stringify(b.deliveredKinds || {})), unlocked: b1DeliveryUnlocked(), btnVisible: Boolean(b1El('b1-deliver-btn') && !b1El('b1-deliver-btn').hidden), chipText: (b1El('b1-basket-chip') || {}).textContent || '' }; },
+      basket() { const b = b1DeliveryInfo(); return { count: b1BasketCount(), items: JSON.parse(JSON.stringify(b.items || {})), deliveries: b.deliveries || 0, deliveredTotal: b.deliveredTotal || 0, deliveredKinds: JSON.parse(JSON.stringify(b.deliveredKinds || {})), unlockedHerbs: Array.isArray(b.unlockedHerbs) ? b.unlockedHerbs.slice() : [], unlocked: b1DeliveryUnlocked(), btnVisible: Boolean(b1El('b1-deliver-btn') && !b1El('b1-deliver-btn').hidden), chipText: (b1El('b1-basket-chip') || {}).textContent || '' }; },
+      herbMenus() {
+        return B1_HERB_KINDS.map(k => {
+          const m = B1_HERB_MENUS[k]; const d = B1_DRINK_MAP[m.id];
+          const btn = document.querySelector(`#b1-menu-board .b1-board-item[data-b1-drink="${m.id}"]`);
+          return { herb: k, id: m.id, name: m.name, unlocked: b1HerbUnlocked(k), boardPresent: Boolean(btn), boardText: btn ? btn.textContent.trim() : '', lockedCls: btn ? btn.classList.contains('is-locked') : null, openCls: btn ? btn.classList.contains('is-special-open') : null, title: btn ? btn.title : '', note: d ? d.note : '' };
+        });
+      },
       deliver() { return b1DeliverCrops(); },
       addBasket(kind, n) { const k = String(kind || '').trim() || '당근'; const c = Math.max(1, Math.floor(Number(n) || 1)); for (let i = 0; i < c; i++) { try { farmBasketAdd(k); } catch (err) {} } try { b1UpdateStatusUI(); b1RenderStamps(); } catch (err) {} return b1BasketCount(); },
       resetBasketForQA() { try { localStorage.removeItem('seojae.farm.basket.v1'); farmBasketCache = null; } catch (err) {} try { b1UpdateStatusUI(); b1RenderStamps(); b1RenderMenu(); } catch (err) {} return b1BasketCount(); },
