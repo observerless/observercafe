@@ -32896,10 +32896,15 @@ ${navList}
       /* 미래 우체국 우체통 — 그림은 무대 캔버스 안에서 앞뒤 순서대로 그려지고,
          DOM 의 #b1-postbox 는 같은 자리에 놓인 투명 클릭 영역(호버 시 점선 강조)입니다. */
       const drawPostbox = (bx, by, bw, bh) => {
-        if (!b1PostboxSprite) return;
         R(bx + 1, by + bh - 3, bw - 2, 3, 'rgba(10,5,2,.42)');
-        c.imageSmoothingEnabled = false;
-        c.drawImage(b1PostboxSprite, Math.round(bx), Math.round(by), Math.round(bw), Math.round(bh));
+        if (b1PostboxSprite) {
+          c.imageSmoothingEnabled = false;
+          c.drawImage(b1PostboxSprite, Math.round(bx), Math.round(by), Math.round(bw), Math.round(bh));
+          return;
+        }
+        // 스프라이트를 아직(또는 끝내) 못 받았을 때의 최소 대체 그림 — 클릭 영역만 남아 사라지지 않게
+        R(bx + 2, by + 3, bw - 4, bh - 6, '#b23a2c'); R(bx + 2, by + 3, bw - 4, 3, '#d9563f');
+        R(bx + 4, by + 9, bw - 8, 5, '#f7e2b8'); R(bx + 4, by + 17, bw - 8, 3, '#f7e2b8');
       };
 
       const floorItems = [];
