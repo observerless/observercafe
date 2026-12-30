@@ -1,0 +1,96 @@
+name: 데스크톱 설치파일 빌드 (Windows .exe · macOS .dmg)
+
+# ============================================================================
+# observerCAFE — Electron 래퍼(desktop/)로 Windows 설치파일(.exe)과 macOS 설치파일(.dmg)을
+# GitHub Actions 클라우드에서 빌드해 아티팩트로 올립니다.
+# · 수동 실행: Actions 탭 → "데스크톱 설치파일 빌드" → Run workflow
+# · 태그 푸시(v*): 같은 빌드를 돌리고 GitHub Releases 에도 자동 첨부합니다.
+# · 웹앱(index.html · PWA · Capacitor iOS)에는 전혀 손대지 않는 desktop/ 전용 빌드입니다.
+# ============================================================================
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.label }} 설치파일 빌드
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows
+            label: Windows (.exe)
+            artifact: observerCAFE-windows-exe
+            glob: desktop/dist/*.exe
+          - os: macos-15
+            platform: mac
+            label: macOS (.dmg)
+            artifact: observerCAFE-macos-dmg
+            glob: desktop/dist/*.dmg
+
+    defaults:
+      run:
+        working-directory: desktop
+
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v4
+
+      - name: Node.js 24 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Electron · electron-builder 설치 (npm ci)
+        run: npm ci --no-audit --no-fund
+
+      - name: Windows 설치파일(.exe) 빌드
+        if: matrix.platform == 'windows'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            npm run release:win
+          else
+            npm run build:win
+          fi
+
+      - name: macOS 설치파일(.dmg) 빌드
+        if: matrix.platform == 'mac'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            npm run release:mac
+          else
+            npm run build:mac
+          fi
+
+      - name: 빌드 산출물 확인
+        shell: bash
+        run: ls -lh dist
+
+      - name: 설치파일 아티팩트 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.glob }}
+          if-no-files-found: error
+          retention-days: 30
