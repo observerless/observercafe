@@ -3948,6 +3948,19 @@
     linear-gradient(180deg, rgba(16, 8, 4, .18) 0%, rgba(16, 8, 4, 0) 16%, rgba(16, 8, 4, 0) 82%, rgba(16, 8, 4, .28) 100%);
 }
 
+/* ---------- 비밀 4 '고양이들의 신' — 황금 후광(모카 뒤) + 천사 고양이들(모카 주변, 말풍선 아래) ----------
+   2026-12-30: 51번째 방문 비밀 4에서 모카가 신임을 밝히는 순간부터 대화가 끝날 때까지 1:1 무대에만 표시.
+   100% 로컬 도트 캔버스 연출 · pointer-events:none · 말풍선(z 6)보다 아래(z 5) · prefers-reduced-motion 존중 */
+.b1-god-fx {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  pointer-events: none; image-rendering: pixelated; opacity: 0; transition: opacity .6s ease;
+  will-change: opacity;
+}
+#b1-god-halo { z-index: 2; }
+#b1-god-angels { z-index: 5; }
+.b1-stage.is-god-fx .b1-god-fx { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .b1-god-fx { transition: none; } }
+
 /* ---------- 주문 상태 바 ---------- */
 .b1-statusbar {
   display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
@@ -4863,7 +4876,7 @@ body.cafe-tool-open[data-cafe-tool="pomo"] #cafe-music-section { display: none !
 body.cafe-tool-open #cafe-focus-tools .lp-fold-btn,
 body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !important; }
 @media (min-width: 768px) {
-  body.cafe-tool-open #cafe-focus-tools > #cafe-pomodoro { height: 250px !important; }
+  body.cafe-tool-open #cafe-focus-tools > #cafe-pomodoro { height: auto !important; }
   body.cafe-tool-open #cafe-focus-tools > #cafe-music-section,
   body.cafe-tool-open #cafe-music-player { height: 372px !important; }
 }
@@ -5141,46 +5154,74 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
   .chalk-count { display: none; }
 }
 
-/* ---------- ④ 2층 '다 같이 뽀모도로' 공용 집중 타이머 바 ---------- */
-.fp2-focus-bar {
-  position: relative; z-index: 1; display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; margin: 0 0 10px; padding: 8px 10px;
-  border: 4px solid var(--px-ink, #5b3b36); background: linear-gradient(180deg, #fff6e2 0%, #f5e5c6 100%); color: #4a2b16;
-  box-shadow: 3px 3px 0 rgba(58, 42, 34, .25), inset 0 0 0 2px #fffbf1;
+/* ---------- 개인 뽀모도로 (⏱️ 팝업 + 카페 윗부분 개인 타이머 바) ----------
+   2026-12-30: 2층 '다 같이 뽀모도로'(공용 · Firestore sharedPomodoro)를 없애고,
+   개인 뽀모도로 하나만 크림·브라운·그린 레트로 디자인으로 팝업(#cafe-pomodoro)과
+   카페 윗부분 바(#solo-pomo-bar)에 보여 줍니다. 100% 로컬(이 기기) 전용. */
+.solo-pomo {
+  position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px;
+  width: 100%; padding: 16px 16px 14px; box-sizing: border-box;
+  border: 4px solid var(--px-ink, #5b3b36); border-radius: 0 !important;
+  background: linear-gradient(180deg, #fff6e2 0%, #f5e5c6 100%) !important;
+  color: #4a2b16; box-shadow: 3px 3px 0 rgba(58, 42, 34, .25), inset 0 0 0 2px #fffbf1;
   font-family: 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  text-align: left;
 }
-.fp2-focus-bar[data-spomo-running="1"] { border-color: #6a3f58; }
-.fp2-focus-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; margin-right: 2px; }
-.fp2-focus-kicker { font: 800 7.5px 'Inter', 'Noto Sans KR', sans-serif; letter-spacing: .14em; color: #b8392f; }
-.fp2-focus-title b { font-size: 13px; font-weight: 800; color: #3d2413; line-height: 1.2; white-space: nowrap; }
-.fp2-focus-status { padding: 3px 9px; border: 2px solid var(--px-ink, #5b3b36); background: #ffe2a8; color: #3a2418; font-size: 10.5px; font-weight: 800; white-space: nowrap; line-height: 1.3; }
-.fp2-focus-status.is-break { background: #cfe8b8; }
-.fp2-focus-status.is-idle { background: #efe2c4; }
-.fp2-focus-time { font: 800 24px/1 'Inter', ui-monospace, 'SFMono-Regular', monospace; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: #3d4a2e; background: #c9d29c; border: 3px solid var(--px-ink, #5b3b36); padding: 2px 8px; box-shadow: inset 0 2px 0 rgba(58, 42, 34, .12); }
-.fp2-focus-controls { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
-.fp2-focus-btn { padding: 5px 9px; border: 2px solid var(--px-ink, #5b3b36); border-radius: 0; background: #fff3d6; color: #3a2418; font: 800 11px 'Gowun Dodum', 'Noto Sans KR', sans-serif; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 rgba(91, 59, 54, .35); transition: transform .08s ease; }
-.fp2-focus-btn:hover { background: #fff9e8; }
-.fp2-focus-btn:active { transform: translateY(2px); box-shadow: 0 0 0 rgba(91, 59, 54, .35); }
-.fp2-focus-btn.is-active { background: #e2a44c; border-color: #5c2b14; }
-.fp2-focus-btn.is-primary { background: #d9657a; border-color: #8f3f50; color: #fff6e4; box-shadow: 0 2px 0 #8f3f50; }
-.fp2-focus-btn.is-primary[aria-pressed="true"] { background: #6b7a8a; border-color: #3d4a56; box-shadow: 0 2px 0 #3d4a56; }
-.fp2-focus-btn.is-busy { opacity: .55; cursor: progress; }
-.fp2-focus-white-btn { background: #dff0d0; border-color: #36521f; color: #26431a; }
-.fp2-focus-white-btn:hover { background: #eaf7de; }
-.fp2-focus-white-btn.is-active { background: #8fbf6a; border-color: #36521f; color: #10250a; }
-.fp2-focus-by { flex: 1 1 100%; font-size: 9.5px; font-weight: 700; color: #8a6a48; line-height: 1.4; }
+.solo-pomo[data-running="1"] { border-color: #6a3f58; }
+.solo-pomo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.solo-pomo-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.solo-pomo-kicker { font: 800 8px 'Inter', 'Noto Sans KR', sans-serif; letter-spacing: .14em; color: #b8392f; }
+.solo-pomo-title b { font-size: 17px; font-weight: 800; color: #3d2413; line-height: 1.2; white-space: nowrap; }
+.solo-pomo-status { padding: 4px 10px; border: 2px solid var(--px-ink, #5b3b36); background: #ffe2a8; color: #3a2418; font-size: 11.5px; font-weight: 800; white-space: nowrap; line-height: 1.3; }
+.solo-pomo-status.is-break { background: #cfe8b8; }
+.solo-pomo-status.is-idle { background: #efe2c4; }
+.solo-pomo-clock { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 4px 0 2px; }
+.solo-pomo-tomato { flex: 0 0 44px; width: 44px; height: 44px; background: url(images/tomato.png) center/100% 100% no-repeat; image-rendering: pixelated; }
+.solo-pomo[data-phase="break"] .solo-pomo-tomato { background-image: url(images/tomato_rest.png); }
+.solo-pomo.is-running .solo-pomo-tomato { animation: tomatoHop 1s steps(1,end) infinite; }
+.solo-pomo-time { font: 800 46px/1 'Inter', ui-monospace, 'SFMono-Regular', monospace; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: #3d4a2e; background: #c9d29c; border: 4px solid var(--px-ink, #5b3b36); padding: 8px 16px; box-shadow: inset 0 3px 0 rgba(58, 42, 34, .14), 0 3px 0 rgba(58, 42, 34, .18); text-align: center; min-width: 168px; }
+.solo-pomo-presets { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: center; }
+.solo-pomo-controls { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.solo-pomo-btn { padding: 8px 12px; border: 2px solid var(--px-ink, #5b3b36); border-radius: 0; background: #fff3d6; color: #3a2418; font: 800 12.5px 'Gowun Dodum', 'Noto Sans KR', sans-serif; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 rgba(91, 59, 54, .35); transition: transform .08s ease; -webkit-tap-highlight-color: transparent; }
+.solo-pomo-btn:hover { background: #fff9e8; }
+.solo-pomo-btn:active { transform: translateY(2px); box-shadow: 0 0 0 rgba(91, 59, 54, .35); }
+.solo-pomo-btn.is-active { background: #e2a44c; border-color: #5c2b14; }
+.solo-pomo-btn.is-primary { background: #d9657a; border-color: #8f3f50; color: #fff6e4; box-shadow: 0 2px 0 #8f3f50; }
+.solo-pomo-btn.is-primary[aria-pressed="true"] { background: #6b7a8a; border-color: #3d4a56; box-shadow: 0 2px 0 #3d4a56; }
+.solo-pomo-reset { background: #f3e3c3; }
+.solo-pomo-note { margin: 0; font-size: 10.5px; font-weight: 700; line-height: 1.5; color: #8a6a48; text-align: center; word-break: keep-all; }
+/* 프로필 옆 ⏱️ 팝업 안 카드 — 팝업 폭에 꼭 맞게, 내용 높이만큼만 */
+body.cafe-tool-open #cafe-focus-tools > #cafe-pomodoro { display: block !important; width: min(520px, 100%) !important; height: auto !important; max-height: calc(100vh - 96px); overflow-y: auto; padding: 18px 18px 16px; border-radius: 0 !important; }
+/* 카페 윗부분 개인 타이머 바 — 팝업이 닫히고 타이머가 켜져 있을 때만 표시 */
+#solo-pomo-bar { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; padding: 8px 10px; }
+#solo-pomo-bar[hidden] { display: none !important; }
+body.cafe-tool-open #solo-pomo-bar { display: none !important; }
+#solo-pomo-bar .solo-pomo-head { flex: 0 1 auto; justify-content: flex-start; gap: 6px; }
+#solo-pomo-bar .solo-pomo-title { margin-right: 2px; }
+#solo-pomo-bar .solo-pomo-kicker { font-size: 7.5px; }
+#solo-pomo-bar .solo-pomo-title b { font-size: 13px; }
+#solo-pomo-bar .solo-pomo-status { padding: 3px 9px; font-size: 10.5px; }
+#solo-pomo-bar .solo-pomo-clock { padding: 0; gap: 0; }
+#solo-pomo-bar .solo-pomo-tomato { display: none; }
+#solo-pomo-bar .solo-pomo-time { font-size: 24px; min-width: 0; padding: 2px 8px; border-width: 3px; box-shadow: inset 0 2px 0 rgba(58, 42, 34, .12); }
+#solo-pomo-bar .solo-pomo-presets { justify-content: flex-start; gap: 4px; }
+#solo-pomo-bar .solo-pomo-controls { justify-content: flex-start; gap: 4px; }
+#solo-pomo-bar .solo-pomo-btn { padding: 5px 9px; font-size: 11px; }
+#solo-pomo-bar .solo-pomo-note { flex: 1 1 100%; font-size: 9.5px; text-align: left; }
 @media (max-width: 720px) {
-  .fp2-focus-bar { padding: 7px 8px; margin-bottom: 8px; gap: 5px 6px; }
-  .fp2-focus-title { flex: 1 1 100%; }
-  .fp2-focus-kicker { display: none; }
-  .fp2-focus-title b { font-size: 12px; }
-  .fp2-focus-time { font-size: 21px; padding: 2px 6px; }
-  .fp2-focus-status { font-size: 9.5px; padding: 3px 7px; }
-  .fp2-focus-btn { padding: 4px 7px; font-size: 10px; }
-}
-
-.fp2-focus-bar-m { display: none !important; margin: 8px 0 2px; }
-@media (max-width: 767px) {
-  #fp2-focus-bar-m:not([hidden]) { display: flex !important; }
+  #solo-pomo-bar { padding: 7px 8px; gap: 5px 6px; }
+  #solo-pomo-bar .solo-pomo-head { flex: 1 1 100%; }
+  #solo-pomo-bar .solo-pomo-kicker { display: none; }
+  #solo-pomo-bar .solo-pomo-title b { font-size: 12px; }
+  #solo-pomo-bar .solo-pomo-time { font-size: 21px; padding: 2px 6px; }
+  #solo-pomo-bar .solo-pomo-status { font-size: 9.5px; padding: 3px 7px; }
+  #solo-pomo-bar .solo-pomo-btn { padding: 4px 7px; font-size: 10px; }
+  .solo-pomo-popup { padding: 14px 12px 12px; gap: 9px; }
+  .solo-pomo-popup .solo-pomo-title b { font-size: 16px; }
+  .solo-pomo-popup .solo-pomo-time { font-size: 40px; min-width: 148px; padding: 7px 12px; }
+  .solo-pomo-popup .solo-pomo-presets { gap: 5px; flex-wrap: nowrap; }
+  .solo-pomo-popup .solo-pomo-presets .solo-pomo-btn { padding: 8px 7px; font-size: 12px; flex: 1 1 0; min-width: 0; }
+  .solo-pomo-popup .solo-pomo-controls .solo-pomo-btn { padding: 9px 14px; font-size: 13px; }
 }
 .mobile-chalk-open .mpc-icon { background: #d9e6d0; }
 .mobile-chalk-open .mcc { display: inline-block; min-width: 17px; padding: 0 5px; border-radius: 999px; background: #2f3c34; color: #ffe0a3; font: 800 10px/16px 'Inter', sans-serif; text-align: center; vertical-align: 1px; }
@@ -5818,28 +5859,29 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
             </div>
           </section>
         </div>
-        <section id="cafe-pomodoro" class="cafe-pomodoro" aria-label="뽀모도로 타이머">
-          <div class="pomodoro-head">
-            <div class="pomodoro-head-copy"><div class="pomodoro-kicker"><i class="px-ico ico-sprout" aria-hidden="true"></i>SEOJAE LITTLE GARDEN</div><h3>토마토 뽀모도로</h3></div>
-            <span id="pomodoro-fold-time" class="pomodoro-fold-time">25:00</span>
-            <span id="pomodoro-phase" class="pomodoro-phase">집중 시간</span>
-            <button type="button" id="pomodoro-fold-btn" class="pomodoro-fold-btn" aria-label="뽀모도로 접기/펼치기" aria-expanded="true" title="접기/펼치기"></button>
-          </div>
-          <div class="pomodoro-main">
-            <div class="pomodoro-tomato" aria-hidden="true"></div>
-            <div class="pomodoro-clock">
-              <div id="pomodoro-display" class="pomodoro-display" role="timer" aria-live="off">25:00</div>
-              <p id="pomodoro-status" class="pomodoro-status">집중할 시간을 설정하고 시작해 보세요.</p>
+        <section id="cafe-pomodoro" class="cafe-pomodoro solo-pomo solo-pomo-popup" aria-label="개인 뽀모도로 타이머" data-phase="focus" data-running="0">
+          <div class="solo-pomo-head">
+            <div class="solo-pomo-title">
+              <span class="solo-pomo-kicker">SEOJAE FOCUS TIMER · PERSONAL</span>
+              <b>🍅 개인 뽀모도로</b>
             </div>
+            <span id="pomodoro-phase" class="solo-pomo-status is-idle" data-phase="focus">🍅 집중 25분</span>
           </div>
-          <div class="pomodoro-settings">
-            <label>집중 <span><input id="pomodoro-focus-min" type="number" min="1" max="180" value="25"> 분</span></label>
-            <label>휴식 <span><input id="pomodoro-break-min" type="number" min="1" max="60" value="5"> 분</span></label>
+          <div class="solo-pomo-clock">
+            <div class="solo-pomo-tomato" aria-hidden="true"></div>
+            <div id="pomodoro-display" class="solo-pomo-time" role="timer" aria-live="off">25:00</div>
           </div>
-          <div class="pomodoro-actions">
-            <button id="pomodoro-start" type="button" class="pomodoro-primary">시작</button>
-            <button id="pomodoro-reset" type="button">초기화</button>
+          <div class="solo-pomo-presets" role="group" aria-label="개인 뽀모도로 시간 선택">
+            <button type="button" class="solo-pomo-btn is-active" data-solo-mode="focus" data-solo-min="25" aria-pressed="true">25분 집중</button>
+            <button type="button" class="solo-pomo-btn" data-solo-mode="focus" data-solo-min="50" aria-pressed="false">50분 집중</button>
+            <button type="button" class="solo-pomo-btn" data-solo-mode="break" data-solo-min="5" aria-pressed="false">5분 휴식</button>
+            <button type="button" class="solo-pomo-btn" data-solo-mode="break" data-solo-min="10" aria-pressed="false">10분 휴식</button>
           </div>
+          <div class="solo-pomo-controls">
+            <button id="pomodoro-start" type="button" class="solo-pomo-btn solo-pomo-run is-primary" data-solo-run aria-pressed="false">▶ 시작</button>
+            <button id="pomodoro-reset" type="button" class="solo-pomo-btn solo-pomo-reset" data-solo-reset>↻ 리셋</button>
+          </div>
+          <p id="pomodoro-status" class="solo-pomo-note">시간을 고르고 ▶ 시작을 누르면 돼요. 팝업을 닫으면 카페 위쪽에 작게 떠 있어요.</p>
         </section>
         </div>
 
@@ -5861,26 +5903,27 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
               <strong id="room-occupancy-text" class="text-xs px-2 py-1 rounded-full" style="background:var(--accent-soft);color:var(--accent);">0 / 60석</strong>
             </div>
           </div>
-          <!-- 2026-12-30 · 모바일(≤767px) 전용 2F 공용 뽀모도로 바 — PC의 #fp2-focus-bar 와 같은 상태를 실시간으로 함께 보여 줍니다 (2층일 때만 표시) -->
-          <div id="fp2-focus-bar-m" class="fp2-focus-bar fp2-focus-bar-m" data-spomo-mode="focus" data-spomo-running="0" hidden aria-label="2층 다 같이 뽀모도로">
-            <div class="fp2-focus-title">
-              <span class="fp2-focus-kicker">2F FOCUS ROOM · SYNCED POMODORO</span>
-              <b>🍅 다 같이 뽀모도로</b>
+          <!-- 2026-12-30 · 개인 뽀모도로 바 — 프로필 옆 ⏱️ 팝업에서 시작하면 팝업을 닫아도 카페 윗부분에 이 기기에만 보입니다 (Firestore 미연동) -->
+          <div id="solo-pomo-bar" class="solo-pomo solo-pomo-bar" data-phase="focus" data-running="0" hidden aria-label="개인 뽀모도로">
+            <div class="solo-pomo-head">
+              <div class="solo-pomo-title">
+                <span class="solo-pomo-kicker">SEOJAE FOCUS TIMER · PERSONAL</span>
+                <b>🍅 개인 뽀모도로</b>
+              </div>
             </div>
-            <span class="fp2-focus-status is-idle" data-phase="focus">🍅 집중 25분</span>
-            <span class="fp2-focus-time" role="timer" aria-live="off">25:00</span>
-            <div class="fp2-focus-presets fp2-focus-controls" role="group" aria-label="공용 뽀모도로 시간 선택">
-              <button type="button" class="fp2-focus-btn is-active" data-spomo-mode="focus" data-spomo-min="25" aria-pressed="true">25분 집중</button>
-              <button type="button" class="fp2-focus-btn" data-spomo-mode="focus" data-spomo-min="50" aria-pressed="false">50분 집중</button>
-              <button type="button" class="fp2-focus-btn" data-spomo-mode="break" data-spomo-min="5" aria-pressed="false">5분 휴식</button>
-              <button type="button" class="fp2-focus-btn" data-spomo-mode="break" data-spomo-min="10" aria-pressed="false">10분 휴식</button>
+            <span class="solo-pomo-status is-idle" data-phase="focus">🍅 집중 25분</span>
+            <div class="solo-pomo-clock"><span class="solo-pomo-time" role="timer" aria-live="off">25:00</span></div>
+            <div class="solo-pomo-presets" role="group" aria-label="개인 뽀모도로 시간 선택">
+              <button type="button" class="solo-pomo-btn is-active" data-solo-mode="focus" data-solo-min="25" aria-pressed="true">25분 집중</button>
+              <button type="button" class="solo-pomo-btn" data-solo-mode="focus" data-solo-min="50" aria-pressed="false">50분 집중</button>
+              <button type="button" class="solo-pomo-btn" data-solo-mode="break" data-solo-min="5" aria-pressed="false">5분 휴식</button>
+              <button type="button" class="solo-pomo-btn" data-solo-mode="break" data-solo-min="10" aria-pressed="false">10분 휴식</button>
             </div>
-            <div class="fp2-focus-controls">
-              <button type="button" class="fp2-focus-btn fp2-focus-run is-primary" data-spomo-run aria-pressed="false">▶ 시작</button>
-              <button type="button" class="fp2-focus-btn fp2-focus-reset" data-spomo-reset>↺ 리셋</button>
-              <button type="button" class="fp2-focus-btn fp2-focus-white-btn" data-spomo-white aria-label="2층 집중 백색소음 믹서 열기">🎚️ 백색소음</button>
+            <div class="solo-pomo-controls">
+              <button type="button" class="solo-pomo-btn solo-pomo-run is-primary" data-solo-run aria-pressed="false">▶ 시작</button>
+              <button type="button" class="solo-pomo-btn solo-pomo-reset" data-solo-reset>↻ 리셋</button>
             </div>
-            <span class="fp2-focus-by" aria-live="polite">2층에서 아직 아무도 시작하지 않았어요. 시작을 누르면 2층 손님들과 함께 시간이 흘러요.</span>
+            <span class="solo-pomo-note">이 기기에만 보이는 개인 타이머예요 · 다른 사람에게는 보이지 않아요</span>
           </div>
           <!-- 2026-12-29: 대기 모드 안내 배너 영역은 PC·모바일 모두 제거 (프로필 옆 '대기 모드' 배지와 빈 자리 클릭 착석은 그대로) -->
           <div id="mobile-room-lobby" class="mobile-room-lobby hidden" aria-label="카페 공간 목록">
@@ -5970,27 +6013,6 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
               <div class="fp2-skyline" aria-hidden="true"></div>
               <span class="fp-window-label">SEOJAE ROOFTOP · 2F</span>
             </div>
-            <!-- 2026-12-30 · 2F '다 같이 뽀모도로' 공용 집중 타이머 + 백색소음 입구 (cafe_room/room-2.sharedPomodoro 로 실시간 동기화) -->
-            <div id="fp2-focus-bar" class="fp2-focus-bar" data-spomo-mode="focus" data-spomo-running="0">
-              <div class="fp2-focus-title">
-                <span class="fp2-focus-kicker">2F FOCUS ROOM · SYNCED POMODORO</span>
-                <b>🍅 다 같이 뽀모도로</b>
-              </div>
-              <span id="fp2-focus-status" class="fp2-focus-status is-idle" data-phase="focus">🍅 집중 25분</span>
-              <span id="fp2-focus-time" class="fp2-focus-time" role="timer" aria-live="off">25:00</span>
-              <div id="fp2-focus-presets" class="fp2-focus-presets fp2-focus-controls" role="group" aria-label="공용 뽀모도로 시간 선택">
-                <button type="button" class="fp2-focus-btn is-active" data-spomo-mode="focus" data-spomo-min="25" aria-pressed="true">25분 집중</button>
-                <button type="button" class="fp2-focus-btn" data-spomo-mode="focus" data-spomo-min="50" aria-pressed="false">50분 집중</button>
-                <button type="button" class="fp2-focus-btn" data-spomo-mode="break" data-spomo-min="5" aria-pressed="false">5분 휴식</button>
-                <button type="button" class="fp2-focus-btn" data-spomo-mode="break" data-spomo-min="10" aria-pressed="false">10분 휴식</button>
-              </div>
-              <div class="fp2-focus-controls">
-                <button type="button" id="fp2-focus-run" class="fp2-focus-btn fp2-focus-run is-primary" data-spomo-run aria-pressed="false">▶ 시작</button>
-                <button type="button" id="fp2-focus-reset" class="fp2-focus-btn fp2-focus-reset" data-spomo-reset>↺ 리셋</button>
-                <button type="button" id="fp2-focus-white" class="fp2-focus-btn fp2-focus-white-btn" data-spomo-white aria-label="2층 집중 백색소음 믹서 열기" title="2층 집중 백색소음 — 빗소리 · 타자기 · 책장 넘기기">🎚️ 백색소음</button>
-              </div>
-              <span id="fp2-focus-by" class="fp2-focus-by" aria-live="polite">2층에서 아직 아무도 시작하지 않았어요. 시작을 누르면 2층 손님들과 함께 시간이 흘러요.</span>
-            </div>
             <div class="fp-floor-grid fp2-grid">
               <article class="fp-zone fp2-zone">
                 <div class="fp-zone-head"><span class="fp-zone-title">07</span><span class="fp-zone-sub">테라스 창가석 · 6석</span></div>
@@ -6075,10 +6097,12 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
                   <div class="b1-stage" id="b1-stage" aria-label="바리스타 모카와 1:1 대면 — 카운터 너머의 모카에게 말을 걸고 주문합니다 (09e5a98과 같은 바 카운터 구도)">
                     <canvas id="b1-canvas" width="640" height="360" aria-hidden="true"></canvas>
                     <div class="b1-chalk" aria-hidden="true"><b id="b1-chalk-title">TODAY'S MENU</b><i id="b1-chalk-sub">COFFEE · TEA</i><span>SEOJAE B1</span></div>
+                    <canvas id="b1-god-halo" class="b1-god-fx" width="640" height="360" aria-hidden="true"></canvas>
                     <canvas id="b1-barista" class="b1-stage-layer" width="56" height="40" aria-hidden="true"></canvas>
                     <div id="b1-user" aria-hidden="true"></div>
                     <canvas id="b1-stool-fg" class="b1-stage-layer" width="640" height="360" aria-hidden="true"></canvas>
                     <canvas id="b1-served-cup" class="b1-stage-layer" width="24" height="24" aria-hidden="true"></canvas>
+                    <canvas id="b1-god-angels" class="b1-god-fx" width="640" height="360" aria-hidden="true"></canvas>
                     <div class="b1-bubble" id="b1-bubble" aria-hidden="true"></div>
                     <div class="b1-user-bubble" id="b1-user-bubble" aria-hidden="true"></div>
                     <div class="b1-cat-zzz" aria-hidden="true">z <i>z</i></div>
@@ -10164,7 +10188,6 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
       try { applyRemoteDeskNotes(data.notes || {}, floor); } catch (err) {}
       try { if (Number(floor) === 2) farmHandleRoomData(data.farm || null); } catch (err) {}
       try { if (Number(floor) === 1) chalkHandleRoomData(data.chalkboard || null); } catch (err) {}
-      try { if (Number(floor) === 2) spomoHandleRoomData(data.sharedPomodoro || null); } catch (err) {}
       try { syncSharedDeskPresence(); } catch (err) {}
       // 창밖 하늘은 한국 시간·서울 실제 날씨로 자동 결정합니다. (옛 문서의 weather 값은 무시)
     }
@@ -10618,45 +10641,64 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
 
 
     /* ========================================================================
-       카페 뽀모도로 타이머 (집중/휴식 시간 사용자 설정)
+       개인 뽀모도로 타이머 — 프로필 옆 ⏱️ 팝업에서 설정하고, 팝업을 닫아도 카페 윗부분 바에서 계속 흘러요.
+       100% 이 기기(이 탭) 안에서만 도는 개인용 타이머입니다. Firestore 등 서버와 주고받지 않아요.
        ======================================================================== */
-    const pomodoroState = { phase:'focus', remaining:25 * 60, running:false, endAt:0, interval:null };
+    const pomodoroState = { phase:'focus', focusMin:25, breakMin:5, remaining:25 * 60, running:false, active:false, endAt:0, interval:null };
     function pomodoroFormat(seconds) {
       const safe = Math.max(0, Math.floor(seconds));
       return `${String(Math.floor(safe / 60)).padStart(2,'0')}:${String(safe % 60).padStart(2,'0')}`;
     }
     function pomodoroDuration(phase = pomodoroState.phase) {
-      const id = phase === 'focus' ? 'pomodoro-focus-min' : 'pomodoro-break-min';
-      const input = document.getElementById(id);
-      const min = phase === 'focus' ? 1 : 1;
-      const max = phase === 'focus' ? 180 : 60;
-      const value = Math.min(max, Math.max(min, Number(input && input.value) || (phase === 'focus' ? 25 : 5)));
-      if (input) input.value = value;
-      return value * 60;
+      const m = phase === 'focus' ? pomodoroState.focusMin : pomodoroState.breakMin;
+      return Math.max(1, Number(m) || (phase === 'focus' ? 25 : 5)) * 60;
     }
     function pomodoroRender() {
-      const display = document.getElementById('pomodoro-display');
-      const phase = document.getElementById('pomodoro-phase');
-      const start = document.getElementById('pomodoro-start');
-      const status = document.getElementById('pomodoro-status');
-      if (!display || !phase || !start || !status) return;
-      const pomoBox = document.getElementById('cafe-pomodoro');
-      if (pomoBox) { pomoBox.dataset.phase = pomodoroState.phase; pomoBox.classList.toggle('is-running', pomodoroState.running); }
+      const fmt = pomodoroFormat(pomodoroState.remaining);
+      const modeFocus = pomodoroState.phase === 'focus';
+      document.querySelectorAll('.solo-pomo').forEach(box => {
+        box.dataset.phase = pomodoroState.phase;
+        box.dataset.running = pomodoroState.running ? '1' : '0';
+        box.classList.toggle('is-running', pomodoroState.running);
+        box.classList.toggle('is-break', !modeFocus);
+        box.classList.toggle('is-paused', pomodoroState.active && !pomodoroState.running);
+      });
+      document.querySelectorAll('.solo-pomo-time').forEach(el => { if (el.textContent !== fmt) el.textContent = fmt; });
+      document.querySelectorAll('.solo-pomo-status').forEach(st => {
+        st.textContent = modeFocus ? `🍅 집중 ${pomodoroState.focusMin}분` : `🌿 휴식 ${pomodoroState.breakMin}분`;
+        st.classList.toggle('is-break', !modeFocus);
+        st.classList.toggle('is-idle', !pomodoroState.running);
+        st.dataset.phase = pomodoroState.phase;
+      });
+      document.querySelectorAll('.solo-pomo-presets [data-solo-mode]').forEach(btn => {
+        const m = btn.dataset.soloMode, v = Number(btn.dataset.soloMin);
+        const act = m === 'focus' ? (modeFocus && pomodoroState.focusMin === v) : (!modeFocus && pomodoroState.breakMin === v);
+        btn.classList.toggle('is-active', act); btn.setAttribute('aria-pressed', act ? 'true' : 'false');
+      });
+      document.querySelectorAll('.solo-pomo-run').forEach(runBtn => {
+        runBtn.textContent = pomodoroState.running ? '⏸ 일시정지' : (pomodoroState.active ? '▶ 재개' : '▶ 시작');
+        runBtn.setAttribute('aria-pressed', pomodoroState.running ? 'true' : 'false');
+        runBtn.classList.toggle('is-primary', !pomodoroState.running);
+      });
+      const note = document.getElementById('pomodoro-status');
+      if (note) note.textContent = pomodoroState.running
+        ? '타이머가 진행 중이에요. 팝업을 닫아도 카페 위쪽 바에서 계속 볼 수 있어요.'
+        : (pomodoroState.active ? '일시정지했어요. ▶ 재개를 누르면 이어서 흘러요.' : '시간을 고르고 ▶ 시작을 누르면 돼요. 팝업을 닫으면 카페 위쪽에 작게 떠 있어요.');
       _pomodoroSyncToolDot();
-      display.textContent = pomodoroFormat(pomodoroState.remaining);
-      const foldTime = document.getElementById('pomodoro-fold-time');
-      if (foldTime) foldTime.textContent = pomodoroFormat(pomodoroState.remaining);
-      phase.textContent = pomodoroState.phase === 'focus' ? '집중 시간' : '휴식 시간';
-      start.textContent = pomodoroState.running ? '일시정지' : (pomodoroState.remaining === pomodoroDuration(pomodoroState.phase) ? '시작' : '계속');
-      status.textContent = pomodoroState.running ? '지금은 타이머가 진행 중이에요.' : (pomodoroState.phase === 'focus' ? '집중할 시간을 설정하고 시작해 보세요.' : '잠시 쉬어가세요. 준비되면 시작을 눌러 주세요.');
-      ['pomodoro-focus-min','pomodoro-break-min'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = pomodoroState.running; });
+      _pomodoroSyncBar();
     }
-    // 모바일·태블릿 프로필 옆 ⏱️ 아이콘 활성 점
+    // 프로필 옆 ⏱️ 아이콘 활성 점 + 남은 시간 툴팁 · 카페 윗부분 개인 바 표시
     function _pomodoroSyncToolDot() {
       const tb = document.getElementById('btn-cafe-tool-pomo');
-      if (tb) { tb.classList.toggle('is-active', Boolean(pomodoroState.running)); tb.setAttribute('aria-pressed', pomodoroState.running ? 'true' : 'false'); }
-      const tt = document.getElementById('pomodoro-fold-time');
-      if (tt && pomodoroState.running) tt.textContent = pomodoroFormat(pomodoroState.remaining);
+      if (tb) {
+        tb.classList.toggle('is-active', Boolean(pomodoroState.running));
+        tb.setAttribute('aria-pressed', pomodoroState.running ? 'true' : 'false');
+        tb.title = pomodoroState.running ? ('개인 뽀모도로 · ' + pomodoroFormat(pomodoroState.remaining) + ' 진행 중') : '개인 뽀모도로';
+      }
+    }
+    function _pomodoroSyncBar() {
+      const bar = document.getElementById('solo-pomo-bar');
+      if (bar) bar.hidden = !pomodoroState.active;
     }
     function pomodoroStopInterval() {
       if (pomodoroState.interval) clearInterval(pomodoroState.interval);
@@ -10668,15 +10710,27 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
       if (pomodoroState.remaining <= 0) {
         pomodoroStopInterval();
         pomodoroState.running = false;
+        pomodoroState.active = false;
         const finished = pomodoroState.phase;
         pomodoroState.phase = finished === 'focus' ? 'break' : 'focus';
         pomodoroState.remaining = pomodoroDuration(pomodoroState.phase);
+        pomodoroState.endAt = 0;
         pomodoroRender();
         const message = finished === 'focus' ? '집중 시간이 끝났어요. 이제 휴식 시간입니다.' : '휴식 시간이 끝났어요. 다시 집중해 볼까요?';
-        document.getElementById('pomodoro-status').textContent = message;
+        const note = document.getElementById('pomodoro-status');
+        if (note) note.textContent = message;
         showToast(message);
         return;
       }
+      pomodoroRender();
+    }
+    function pomodoroSelect(mode, min) {
+      pomodoroState.running = false;
+      pomodoroStopInterval();
+      if (mode === 'break') { pomodoroState.phase = 'break'; pomodoroState.breakMin = (min === 10 ? 10 : 5); }
+      else { pomodoroState.phase = 'focus'; pomodoroState.focusMin = (min === 50 ? 50 : 25); }
+      pomodoroState.endAt = 0;
+      pomodoroState.remaining = pomodoroDuration();
       pomodoroRender();
     }
     function pomodoroToggle() {
@@ -10688,32 +10742,39 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
         if (pomodoroState.remaining <= 0) pomodoroState.remaining = pomodoroDuration();
         pomodoroState.endAt = Date.now() + pomodoroState.remaining * 1000;
         pomodoroState.running = true;
+        pomodoroState.active = true;
+        pomodoroStopInterval();
         pomodoroState.interval = setInterval(pomodoroTick, 250);
       }
       pomodoroRender();
     }
     function pomodoroReset() {
       pomodoroState.running = false;
+      pomodoroState.active = false;
       pomodoroStopInterval();
+      pomodoroState.endAt = 0;
       pomodoroState.remaining = pomodoroDuration();
       pomodoroRender();
     }
     function bindPomodoroEvents() {
-      const start = document.getElementById('pomodoro-start');
-      const reset = document.getElementById('pomodoro-reset');
-      const focus = document.getElementById('pomodoro-focus-min');
-      const rest = document.getElementById('pomodoro-break-min');
-      if (!start || start.dataset.bound) return;
-      start.dataset.bound = '1';
-      start.onclick = pomodoroToggle;
-      reset.onclick = pomodoroReset;
-      [focus,rest].forEach(input => input.addEventListener('change', () => {
-        if (pomodoroState.running) return;
-        pomodoroState.remaining = pomodoroDuration();
-        pomodoroRender();
-      }));
+      if (document.body.dataset.soloPomoBound) return;
+      document.body.dataset.soloPomoBound = '1';
+      // 팝업 카드(#cafe-pomodoro)와 카페 윗부분 바(#solo-pomo-bar)가 같은 개인 상태를 함께 조작합니다.
+      document.addEventListener('click', (e) => {
+        const el = e.target && e.target.closest ? e.target.closest('[data-solo-mode],[data-solo-run],[data-solo-reset]') : null;
+        if (!el) return;
+        e.preventDefault();
+        if (el.hasAttribute('data-solo-mode')) { pomodoroSelect(el.dataset.soloMode, Number(el.dataset.soloMin)); return; }
+        if (el.hasAttribute('data-solo-run')) { pomodoroToggle(); return; }
+        if (el.hasAttribute('data-solo-reset')) { pomodoroReset(); return; }
+      });
       pomodoroRender();
     }
+    window.__seojaeSoloPomo = {
+      state: () => ({ phase: pomodoroState.phase, focusMin: pomodoroState.focusMin, breakMin: pomodoroState.breakMin, remaining: pomodoroState.remaining, running: pomodoroState.running, active: pomodoroState.active,
+        text: (document.getElementById('pomodoro-display') || {}).textContent || '', barHidden: Boolean(document.getElementById('solo-pomo-bar') && document.getElementById('solo-pomo-bar').hidden) }),
+      select: (mode, min) => pomodoroSelect(mode, min), toggle: () => pomodoroToggle(), reset: () => pomodoroReset()
+    };
 
     function getCurrentDoc() {
       let d = state.docs.find(item => item.id === state.activeDocId);
@@ -11023,7 +11084,6 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
       const apply = () => {
         if (lpBox) lpBox.classList.toggle('is-folded', folded);
         if (lpSection) lpSection.classList.toggle('is-folded', folded);
-        if (pomoBox) pomoBox.classList.toggle('is-folded', folded);
         if (lpBtn) {
           lpBtn.setAttribute('aria-expanded', folded ? 'false' : 'true');
           lpBtn.setAttribute('aria-label', folded ? '사운드룸 펼치기' : '사운드룸 접기');
@@ -14392,7 +14452,6 @@ const AV_HAIR_BEHIND = {};
       try { cafeCatsSync(); } catch (err) {}
       try { farmOnFloorChange(floor); } catch (err) {}
       try { b1OnFloorChange(floor); } catch (err) {}
-      try { spomoOnFloorChange(floor); } catch (err) {}
     }
     function setCafeFloor(floor, opts) {
       state.cafe.activeFloor = Number(floor) === 3 ? 3 : (Number(floor) === 2 ? 2 : (Number(floor) === 0 ? 0 : 1));
@@ -18554,7 +18613,7 @@ const AV_HAIR_BEHIND = {};
           try { if (window.__seojaeTopToolsFolded && window.__seojaeTopToolsFolded()) { const fb = document.getElementById('lp-fold-btn'); if (fb) fb.click(); } } catch (err) {}
           document.body.classList.add('cafe-tool-open');
           document.body.dataset.cafeTool = which;
-          if (titleEl) titleEl.textContent = which === 'music' ? '🎵 음악 · 사운드룸' : '⏱️ 뽀모도로';
+          if (titleEl) titleEl.textContent = which === 'music' ? '🎵 음악 · 사운드룸' : '🍅 개인 뽀모도로';
           btns.music.setAttribute('aria-expanded', which === 'music' ? 'true' : 'false');
           btns.pomo.setAttribute('aria-expanded', which === 'pomo' ? 'true' : 'false');
         };
@@ -28068,7 +28127,7 @@ ${navList}
     const B1_ALL_DRINKS = B1_DRINKS.concat(B1_BAR_DRINKS, B1_HIDDEN_DRINKS);
     const B1_PUBLIC_DRINKS = B1_DRINKS.filter(d => !d.secret && !d.special);   // 정규 16종(커피 8 · 차 8) — 시크릿·스페셜·날씨 히든은 별도
     const B1_LOYAL_TARGET = 10;                 // 커피류 누적 10잔 → 단골 승급 · 시크릿 '코피 루왁' 해금
-    const B1_SECRET_IDS = ['s1', 's2', 's3', 's4'];
+    const B1_SECRET_IDS = ['s1', 's2', 's3', 's4', 's5'];
     const B1_CAT_LABEL = { coffee: '커피', tea: '차', cocktail: '칵테일', wine: '와인' };
     const B1_CUP_TTL = 4 * 3600 * 1000;   // 테이크아웃 컵 유지 시간(4시간)
     const B1_BAR_HOURS = { nightStart: 19, nightEnd: 4, nightLabel: '19:00–04:00', dayLabel: '04:00–19:00' };
@@ -31537,6 +31596,7 @@ ${navList}
       } else {
         b1DrawMainFrame(now, t, dt);
         b1DrawBaristaNow(now, t);
+        try { if (b1God.on) b1GodFxDraw(now, t); } catch (err) {}
       }
       b1c.raf = requestAnimationFrame(b1Tick);
     }
@@ -31567,10 +31627,13 @@ ${navList}
         b1Greet();
       }
       if (!b1c.raf) { b1c.lastT = performance.now(); b1c.raf = requestAnimationFrame(b1Tick); }
+      // 층을 잠깐 나갔다 돌아왔을 때도 비밀 4 연출 중이면 다시 보여 줍니다
+      try { if (b1c.secret && b1c.secret.id === 's4' && (b1c.secret.node === 'n1' || b1c.secret.node === 'n2')) b1GodFxStart(); } catch (err) {}
       try { b1AmbSync(); } catch (err) {}   // 소리 토글 ON이면 난로 타닥타닥 + 재즈 BGM 시작
     }
     function b1Deactivate() {
       b1c.active = false;
+      try { b1GodFxStop(); } catch (err) {}
       if (b1c.raf) { cancelAnimationFrame(b1c.raf); b1c.raf = 0; }
       try { b1AmbSync(); } catch (err) {}   // 다른 층으로 나가면 즉시 페이드아웃·정지
     }
@@ -31995,10 +32058,15 @@ ${navList}
     }
     /* ---------- 2026-12-30 라운지 모카 머리 위 자동 말풍선 ----------
        - 평소 방문: '안녕하세요' · 비밀 말할 회차(21·31·41·51…)이고 아직 비밀을 안 봤으면: '비밀 하나 말해드릴까요?'
+       - 61번째 방문(비밀 5)은 '아 오셨네요'
        - 누르면 바로 모카 1:1 대면(비밀 회차면 비밀 대화가 먼저) */
     function b1LoungeBubbleInfo() {
       const pend = b1SecretPending();
-      if (pend) return { text: '비밀 하나 말해드릴까요?', secret: true, id: pend.id };
+      if (pend) {
+        // 61번째 방문(비밀 5)은 1:1 대화 전 라운지에서 '아 오셨네요'로 먼저 반겨요
+        if (pend.id === 's5') return { text: '아 오셨네요', secret: true, id: pend.id };
+        return { text: '비밀 하나 말해드릴까요?', secret: true, id: pend.id };
+      }
       return { text: '안녕하세요', secret: false, id: '' };
     }
     function b1LayoutLoungeBubble() {
@@ -32019,7 +32087,7 @@ ${navList}
       if (tx) tx.textContent = info.text;
       bub.classList.toggle('is-secret', info.secret);
       bub.dataset.secretId = info.id;
-      bub.setAttribute('aria-label', info.secret ? '모카: 비밀 하나 말해드릴까요? — 누르면 1:1 대면 대화로 이어져요' : '모카: 안녕하세요 — 누르면 1:1 대면 대화로 이어져요');
+      bub.setAttribute('aria-label', info.secret ? `모카: ${info.text} — 누르면 1:1 대면 대화로 이어져요` : '모카: 안녕하세요 — 누르면 1:1 대면 대화로 이어져요');
       b1LayoutLoungeBubble();
     }
 
@@ -32677,6 +32745,7 @@ ${navList}
       b1CancelBubbles(true);
       b1ClearUserBubble();
       b1HideChoose();
+      try { b1GodFxStop(); } catch (err) {}
       b1c.secret = null; b1c.secretAnim = false; b1c.maskOff = false; b1c.typing = false;
       if (b1c.phase === 'pick-temp' || b1c.phase === 'pick-place') { b1c.pending = null; b1c.phase = 'idle'; b1c.drinkId = ''; }
       b1SetView('lounge');
@@ -32741,7 +32810,7 @@ ${navList}
       b1c.voiceTimers = timers;
     }
 
-    /* ---------- 방문 비밀 이벤트 1·2·3·4 (10회 단위 — 21 · 31 · 41 · 51번째 방문) ---------- */
+    /* ---------- 방문 비밀 이벤트 1~5 (10회 단위 — 21 · 31 · 41 · 51 · 61번째 방문) ---------- */
     const B1_SECRETS = [
       { id: 's1', visit: 21, title: '비밀 1 · 층층마다 고양이', nodes: {
         start: { say: ['왜 이 카페에 층층마다 고양이가 있는지 알아요?'], choices: [{ label: '아니요', next: 'n1' }] },
@@ -32765,10 +32834,272 @@ ${navList}
       { id: 's4', visit: 51, title: '비밀 4 · 고양이들의 신', nodes: {
         start: { say: ['아 저는 왜 다른 고양이들 하고 모습이 다르냐고요?', '음,,이걸 말해야하나'], choices: [{ label: '네 듣고 싶어요', next: 'n1' }] },
         n1: { say: ['단골이시니까 말해드릴게요 저는 고양이들의 신이에요(소근)'], choices: [{ label: '!!!!', next: 'n2' }] },
-        n2: { say: ['후후후'], end: true }
+        n2: { say: ['후후후'], choices: [{ label: '고양이들의 신인데 왜 여기 있으세요?', next: 'n3' }] },
+        n3: { say: ['후후 그건 다음에 알려드릴게요'], end: true }
+      } },
+      { id: 's5', visit: 61, title: '비밀 5 · 집사', nodes: {
+        start: { say: ['전에 물어보셨죠? 고양이들의 신인데 왜 여기 있냐고'], choices: [{ label: '네', next: 'n1' }] },
+        n1: { say: ['신도 의지할 때가 필요하답니다. 집사를 찾고 있어요(소근)'], choices: [{ label: '집사요?', next: 'n2' }] },
+        n2: { say: ['네 저를 진정한 고양이로 만들어줄 사람이요. 이제는 지쳤거든요'], choices: [{ label: '그렇군요 혹시 찾으셨나요?', next: 'n3' }] },
+        n3: { say: ['...아직이요'], end: true }
       } }
     ];
     function b1SecretById(id) { return B1_SECRETS.find(s => s.id === id) || null; }
+    /* ========================================================================
+       2026-12-30 · 비밀 4 '고양이들의 신' 엔딩 연출 — 명화(성화)풍 도트 황금 후광 + 천사 고양이들
+       - b1GodFxStart(): 비밀 4의 '저는 고양이들의 신이에요' 대사(n1)가 시작되는 순간부터
+       - b1GodFxStop(): 대화가 끝나거나 1:1 무대를 나가면 페이드아웃 후 정리
+       - 100% 이 기기 로컬 연출(네트워크·Firestore 없음). prefers-reduced-motion 이면 움직임 없이 정적으로 표시.
+       ======================================================================== */
+    const b1God = { on: false, t0: 0, hideTimer: 0, frames: [], built: false, reducedSig: '' };
+    const B1_GOD_PAL = { o:'#5a3a22', w:'#fffaf0', s:'#ead9bb', p:'#f6c3bc', k:'#2c211a', h:'#ffffff', n:'#e98a95', g:'#ffd451', G:'#fff4ad', y:'#c8922f', f:'#ffffff', F:'#d8e3f1', e:'#8d7a61' };
+    const B1_GOD_CAT_ROWS = [
+      '...........gGGGGg...........',
+      '.........gG......Gg.........',
+      '........gG........Gg........',
+      '.........gyyyyyyyyg.........',
+      '.......oo..........oo.......',
+      '......oppo........oppo......',
+      '......owwoooooooooowwo......',
+      '.....owwwwwwwwwwwwwwwwo.....',
+      '.....owwwwwwwwwwwwwwwwo.....',
+      '.....owwwhkkwwwwhkkwwwo.....',
+      '.....owwwkkkwwwwkkkwwwo.....',
+      '.....oppwkkkwnnwkkkwppo.....',
+      '.....owwwwwwwwwwwwwwwwo.....',
+      '......osssssssssssssso......',
+      '.........owwwwwwwwo.........',
+      '.........owwwwwwwwo.........',
+      '........owwwwwwwwwwo........',
+      '........osssssssssso........',
+      '........owwwwwwwwwwo........',
+      '.........owwo..owwo.........',
+      '..........oo....oo..........'
+    ];
+    const B1_GOD_CATS = [
+      { rx: 2.05, ry: 1.02, sp: 0.44, ph: 0.4, sz: 0.96, flap: 0.0, bob: 2.6 },
+      { rx: 2.60, ry: 1.34, sp: -0.32, ph: 2.2, sz: 0.86, flap: 1.3, bob: 3.4 },
+      { rx: 2.30, ry: 1.46, sp: 0.52, ph: 4.0, sz: 1.08, flap: 2.1, bob: 3.0 },
+      { rx: 2.95, ry: 1.16, sp: -0.26, ph: 5.3, sz: 0.80, flap: 0.7, bob: 2.2 },
+      { rx: 1.85, ry: 0.92, sp: 0.60, ph: 3.1, sz: 0.76, flap: 2.7, bob: 2.0 }
+    ];
+    function b1GodReduced() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (err) { return false; } }
+    function b1GodBuildSprites() {
+      if (b1God.built) return;
+      b1God.built = true;
+      const W = 28, H = 21;
+      // 날개 프레임 3장(위·중간·아래) — 왼쪽 날개 3깃을 선으로 그린 뒤 오른쪽은 좌우 반전
+      const frames = [];
+      for (let f = 0; f < 3; f++) {
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const ctx = cv.getContext('2d');
+        const grid = new Array(W * H).fill('');
+        const put = (x, y, ch) => { if (x >= 0 && y >= 0 && x < W && y < H) grid[y * W + x] = ch; };
+        const tips = [
+          [[1, 3], [0, 7], [2, 11]],
+          [[1, 6], [0, 9], [2, 12]],
+          [[2, 9], [1, 12], [3, 14]]
+        ][f];
+        const roots = [[10, 9], [9, 11], [9, 12]];
+        roots.forEach((rt, k) => {
+          const tp = tips[k];
+          for (let i = 0; i <= 8; i++) {
+            const t = i / 8;
+            const x = Math.round(rt[0] + (tp[0] - rt[0]) * t);
+            const y = Math.round(rt[1] + (tp[1] - rt[1]) * t);
+            for (const mx of [x, 27 - x]) {
+              if (!grid[y * W + mx]) put(mx, y, i >= 7 ? 'e' : 'f');
+              if (!grid[(y + 1) * W + mx]) put(mx, y + 1, i >= 7 ? 'e' : 'F');
+            }
+          }
+        });
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const ch = B1_GOD_CAT_ROWS[y][x];
+          if (ch !== '.') grid[y * W + x] = ch;
+        }
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const ch = grid[y * W + x]; if (!ch) continue;
+          ctx.fillStyle = B1_GOD_PAL[ch] || '#fff'; ctx.fillRect(x, y, 1, 1);
+        }
+        frames.push(cv);
+      }
+      b1God.frames = frames;
+    }
+    function b1GodMetrics() {
+      const stage = document.getElementById('b1-stage'), cv = document.getElementById('b1-barista');
+      if (!stage || !cv) return null;
+      const sr = stage.getBoundingClientRect(), mr = cv.getBoundingClientRect();
+      if (sr.width < 20 || mr.width < 4) return null;
+      const sx = 640 / sr.width, sy = 360 / sr.height;
+      const left = (mr.left - sr.left) * sx, top = (mr.top - sr.top) * sy;
+      const w = mr.width * sx, h = mr.height * sy;
+      return { left, top, w, h, cx: left + w / 2, cy: top + h / 2, headX: left + w / 2, headY: top + h * 0.40, R: Math.max(30, w * 0.5) };
+    }
+    function b1GodDisc(ctx, cx, cy, r, color) {
+      if (!(r > 0)) return;
+      ctx.fillStyle = color;
+      const rr = r * r;
+      for (let dy = -Math.floor(r); dy <= r; dy += 2) {
+        const half = Math.sqrt(Math.max(0, rr - dy * dy));
+        if (half < 0.5) continue;
+        ctx.fillRect(Math.round(cx - half), Math.round(cy + dy), Math.max(1, Math.round(half * 2)), 2);
+      }
+    }
+    function b1GodRingDots(ctx, cx, cy, r, n, spin, color, size) {
+      ctx.fillStyle = color;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + spin;
+        ctx.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 0.94), size, size);
+      }
+    }
+    function b1GodDrawHalo(ctx, m, t) {
+      ctx.clearRect(0, 0, 640, 360);
+      ctx.imageSmoothingEnabled = false;
+      const R = Math.max(34, m.w * 0.56);
+      const cx = m.headX, cy = m.headY;
+      const pulse = 1 + 0.04 * Math.sin(t * 2.6);
+      // 1) 은은한 금빛 광채
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const glowR = R * 4.8 * pulse;
+      const g = ctx.createRadialGradient(cx, cy, R * 0.4, cx, cy, glowR);
+      g.addColorStop(0, 'rgba(255,218,124,0.36)');
+      g.addColorStop(0.28, 'rgba(255,194,84,0.22)');
+      g.addColorStop(0.62, 'rgba(255,172,62,0.09)');
+      g.addColorStop(1, 'rgba(255,160,50,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 360);
+      // 2) 회전·맥동하는 방사형 빛줄기 (굵고 밝은 줄기 + 가늘고 반대로 도는 줄기)
+      const rays = 22, spin = t * 0.20;
+      for (let pass = 0; pass < 2; pass++) {
+        const sp = pass === 0 ? spin : -spin * 0.62 + 0.14;
+        const baseW = pass === 0 ? 0.060 : 0.026;
+        for (let i = 0; i < rays; i++) {
+          const a = (i / rays) * Math.PI * 2 + sp;
+          const alt = i % 2 === 0 ? 1 : 0.68;
+          const flick = 0.72 + 0.28 * Math.sin(t * 2.4 + i * 1.9);
+          const len = R * (pass === 0 ? 3.9 : 3.0) * alt * pulse * flick;
+          const w = baseW * (pass === 0 ? 0.85 + 0.15 * alt : 1);
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a - w) * R * 0.55, cy + Math.sin(a - w) * R * 0.55);
+          ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+          ctx.lineTo(cx + Math.cos(a + w) * R * 0.55, cy + Math.sin(a + w) * R * 0.55);
+          ctx.closePath();
+          const rg = ctx.createRadialGradient(cx, cy, R * 0.45, cx, cy, len);
+          rg.addColorStop(0, pass === 0 ? 'rgba(255,240,176,0.72)' : 'rgba(255,246,204,0.42)');
+          rg.addColorStop(0.55, pass === 0 ? 'rgba(255,208,98,0.36)' : 'rgba(255,226,140,0.20)');
+          rg.addColorStop(1, 'rgba(255,190,70,0)');
+          ctx.fillStyle = rg; ctx.fill();
+        }
+      }
+      ctx.restore();
+      // 3) 겹겹의 금빛 원반 (모카 뒤 — 도트 스캔라인 원)
+      const r1 = R * 1.62 * pulse;
+      b1GodDisc(ctx, cx, cy, r1, 'rgba(178,108,26,0.62)');
+      b1GodDisc(ctx, cx, cy, r1 * 0.95, '#d99a2b');
+      b1GodDisc(ctx, cx, cy, r1 * 0.90, '#f4c14d');
+      b1GodDisc(ctx, cx, cy, r1 * 0.74, '#ffd76e');
+      b1GodDisc(ctx, cx, cy, r1 * 0.60, '#ffe596');
+      b1GodDisc(ctx, cx, cy, r1 * 0.44, '#fff3c2');
+      b1GodDisc(ctx, cx, cy, r1 * 0.28, '#fffbe6');
+      // 4) 회전하는 점선 아우레올라
+      b1GodRingDots(ctx, cx, cy, r1 * 1.0, 28, spin * 0.8, 'rgba(255,248,205,0.88)', 2);
+      b1GodRingDots(ctx, cx, cy, r1 * 0.74, 20, -spin * 1.1, 'rgba(255,255,232,0.72)', 2);
+      b1GodRingDots(ctx, cx, cy, r1 * 1.28, 16, spin * 0.45, 'rgba(255,226,140,0.5)', 2);
+    }
+    function b1GodDrawAngels(ctx, m, t) {
+      ctx.clearRect(0, 0, 640, 360);
+      ctx.imageSmoothingEnabled = false;
+      const R = Math.max(34, m.w * 0.56);
+      const ox = m.headX, oy = m.headY + R * 0.34;
+      const frames = b1God.frames; if (!frames.length) return;
+      // 1) 천사 고양이들 — 타원 궤도를 따라 둥실둥실, 진행 방향으로 좌우 반전 + 날갯짓
+      for (let i = 0; i < B1_GOD_CATS.length; i++) {
+        const c = B1_GOD_CATS[i];
+        const a = c.ph + t * c.sp;
+        const dir = c.sp >= 0 ? 1 : -1;
+        const x = ox + Math.cos(a) * R * c.rx;
+        const y = oy + Math.sin(a) * R * c.ry + Math.sin(t * 2.3 + c.ph * 1.7) * c.bob;
+        const flip = (-Math.sin(a) * dir) >= 0 ? 1 : -1;
+        const frame = Math.floor((((t * 6.5 + c.flap * 3) % 3) + 3) % 3);
+        const s = (m.w * 0.62 * c.sz) / 28;
+        // 은은한 금빛 기운
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const gg = ctx.createRadialGradient(x, y, 1, x, y, 22 * s * 1.4);
+        gg.addColorStop(0, 'rgba(255,236,164,0.34)');
+        gg.addColorStop(1, 'rgba(255,220,120,0)');
+        ctx.fillStyle = gg; ctx.fillRect(x - 32 * s * 1.4, y - 32 * s * 1.4, 64 * s * 1.4, 64 * s * 1.4);
+        ctx.restore();
+        ctx.save();
+        ctx.translate(Math.round(x), Math.round(y));
+        ctx.scale(flip * s, s);
+        ctx.drawImage(frames[frame], -14, -10.5);
+        ctx.restore();
+      }
+      // 2) 반짝이는 금빛 티끌·별빛 입자
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 30; i++) {
+        const seed = i * 12.9898;
+        const pa = ((i * 1.618 + 0.31) % 1) * Math.PI * 2 + t * (0.22 + (i % 5) * 0.05) * (i % 2 ? 1 : -1);
+        const pr = R * (1.28 + ((i * 0.618) % 1) * 2.35);
+        const py = oy + Math.sin(pa) * pr * 0.78 + Math.sin(t * 1.7 + seed) * 3;
+        const px = ox + Math.cos(pa) * pr;
+        const tw = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(t * (2.2 + (i % 4) * 0.7) + seed)), 2);
+        const big = i % 7 === 0;
+        const col = big ? `rgba(255,248,208,${0.85 * tw})` : `rgba(255,214,110,${0.70 * tw})`;
+        ctx.fillStyle = col;
+        if (big) {
+          ctx.fillRect(Math.round(px) - 1, Math.round(py), 3, 1);
+          ctx.fillRect(Math.round(px), Math.round(py) - 1, 1, 3);
+        } else {
+          ctx.fillRect(Math.round(px), Math.round(py), i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1);
+        }
+      }
+      ctx.restore();
+    }
+    function b1GodFxDraw(now, t) {
+      if (!b1God.on) return;
+      const halo = document.getElementById('b1-god-halo'), angels = document.getElementById('b1-god-angels');
+      if (!halo || !angels) return;
+      const m = b1GodMetrics(); if (!m) return;
+      const reduced = b1GodReduced();
+      if (reduced) {
+        const sig = [Math.round(m.cx), Math.round(m.cy), Math.round(m.w), Math.round(m.h), Math.round((document.getElementById('b1-stage') || {}).clientWidth || 0)].join(',');
+        if (b1God.reducedSig === sig) return;
+        b1God.reducedSig = sig;
+      }
+      const tt = reduced ? 0 : Math.max(0, t - b1God.t0);
+      const hctx = halo.getContext('2d'), actx = angels.getContext('2d');
+      if (hctx) b1GodDrawHalo(hctx, m, tt);
+      if (actx) b1GodDrawAngels(actx, m, tt);
+    }
+    function b1GodFxClear() {
+      ['b1-god-halo', 'b1-god-angels'].forEach(id => {
+        const cv = document.getElementById(id); if (!cv) return;
+        try { const ctx = cv.getContext('2d'); if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); } catch (err) {}
+      });
+    }
+    function b1GodFxStart() {
+      const stage = document.getElementById('b1-stage');
+      if (!stage) return false;
+      b1GodBuildSprites();
+      clearTimeout(b1God.hideTimer); b1God.hideTimer = 0;
+      if (b1God.on) return true;
+      b1God.on = true; b1God.reducedSig = '';
+      try { b1God.t0 = (performance.now() - (b1c.startT || 0)) / 1000; } catch (err) { b1God.t0 = 0; }
+      stage.classList.add('is-god-fx');
+      try { b1GodFxDraw(performance.now(), (performance.now() - (b1c.startT || 0)) / 1000); } catch (err) {}
+      return true;
+    }
+    function b1GodFxStop() {
+      if (!b1God.on) return;
+      b1God.on = false; b1God.reducedSig = '';
+      const stage = document.getElementById('b1-stage'); if (stage) stage.classList.remove('is-god-fx');
+      clearTimeout(b1God.hideTimer);
+      b1God.hideTimer = setTimeout(() => { if (!b1God.on) b1GodFxClear(); }, 700);
+    }
+
     function b1SecretPending() {
       const st = b1c.store || {};
       const seen = Array.isArray(st.seenSecrets) ? st.seenSecrets : [];
@@ -32855,6 +33186,7 @@ ${navList}
       if (!b1EnsureInit()) return false;
       if (b1c.view !== 'closeup') b1EnterCloseup({ silent: true });
       clearTimeout(b1c.maskOnTimer);
+      try { b1GodFxStop(); } catch (err) {}
       b1c.secret = { id: sec.id, node: 'start' };
       b1c.maskOff = false; b1c.greetDone = true;
       b1c.typing = false;
@@ -32872,6 +33204,8 @@ ${navList}
       const node = sec.nodes[nodeId];
       if (!node) { b1SecretFinish(); return; }
       cur.node = nodeId;
+      // 비밀 4 — '고양이들의 신이에요' 대사를 밝히는 n1부터 대화가 끝날 때까지 황금 후광 + 천사 고양이 연출
+      if (cur.id === 's4' && nodeId === 'n1') { try { b1GodFxStart(); } catch (err) {} }
       if (node.reveal) {
         // 대사 → [탈 벗는 모션 → 09e5a98 세로 동공 반전 얼굴] → 사용자 '!!!' 선택지
         b1SecretSay(node.say, () => { b1MaskOffAnim(() => { b1SecretEnterNode('revealDone'); }); });
@@ -32899,6 +33233,7 @@ ${navList}
     function b1SecretFinish() {
       const cur = b1c.secret; if (!cur) return;
       const wasMask = cur.id === 's2';
+      try { b1GodFxStop(); } catch (err) {}
       b1c.secret = null;
       b1SecretMarkSeen(cur.id);
       b1SetChips(b1DefaultChips());
@@ -33262,6 +33597,7 @@ ${navList}
         b1c.store.seenSecrets = B1_SECRETS.filter(sec => sec.visit < v).map(sec => sec.id);
         b1StoreSave();
         b1c.sessionGreeted = true; b1c.greetDone = false;
+        try { b1GodFxStop(); } catch (err) {}
         b1c.secret = null; b1c.secretAnim = false; b1c.maskOff = false;
         clearTimeout(b1c.maskAnimTimer); clearTimeout(b1c.maskOnTimer); clearTimeout(b1c.typingTimer);
         b1CancelBubbles(true); b1ClearUserBubble(); b1SetChips([]);
@@ -33296,6 +33632,11 @@ ${navList}
         return { active: !!s, id: s ? s.id : '', node: s ? s.node : '', pending: (b1SecretPending() || {}).id || '', seen: (b1c.store.seenSecrets || []).slice(), maskOff: b1MokaTrueFace(), maskOffFlag: !!b1c.maskOff, trueFaceUnlocked: b1TrueFaceUnlocked(), anim: !!b1c.secretAnim };
       },
       startSecret(id) { return b1StartSecret(id || ((b1SecretPending() || {}).id || 's1')); },
+      godFx() {
+        const stage = b1El('b1-stage'), halo = document.getElementById('b1-god-halo'), angels = document.getElementById('b1-god-angels');
+        const px = (cv) => { if (!cv) return 0; try { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; } catch (err) { return 0; } };
+        return { on: !!b1God.on, stageClass: !!(stage && stage.classList.contains('is-god-fx')), haloOpacity: halo ? Number(getComputedStyle(halo).opacity) : null, angelsOpacity: angels ? Number(getComputedStyle(angels).opacity) : null, haloPixels: px(halo), angelPixels: px(angels), reduced: b1GodReduced(), cats: B1_GOD_CATS.length };
+      },
       stoveBurning() { return !!b1c.stoveBurning; },
       liveInfo() { const list = b1LivePeople(); return { count: list.length, cap: b1LiveCap(), shown: b1c.liveShown || 0, override: b1c.liveOverride, badge: (b1El('b1-live-badge') || {}).textContent || '' }; },
       luwakLockedSay() { return b1LuwakLockedSay(); },
@@ -35404,168 +35745,6 @@ ${navList}
     window.__seojaeChalk = { state: chalkState, open: chalkOpen, close: chalkClose, submit: chalkSubmit, list: () => chalkList(), count: chalkCount, handle: chalkHandleRoomData };
 
     /* ========================================================================
-       2026-12-30 · 2F '다 같이 뽀모도로' — 2층 접속자 공용 집중 타이머
-       - Firestore cafe_room/room-2 문서의 sharedPomodoro 필드 (기존 규칙·경로 그대로)
-       - 25/50분 집중 ↔ 5/10분 휴식 · 시작/일시정지/리셋 · 접속한 모든 손님에게 실시간 동기화
-       - 개인 뽀모도로(#cafe-pomodoro · 토마토 뽀모도로)는 그대로 둡니다.
-       ======================================================================== */
-    const sharedPomo = { data: null, synced: false, writing: false, finishing: false, lastSig: '', tickTimer: 0 };
-    function spomoDefault() { return { mode: 'focus', focusMin: 25, breakMin: 5, running: false, endAt: 0, remainMs: 25 * 60000, updatedAt: 0, by: '' }; }
-    function spomoDurationMs(d) { const m = d.mode === 'break' ? (Number(d.breakMin) || 5) : (Number(d.focusMin) || 25); return Math.max(1, m) * 60000; }
-    function spomoRemaining(d) {
-      if (!d) return 0;
-      if (d.running && d.endAt) return Math.max(0, Number(d.endAt) - Date.now());
-      const r = Number(d.remainMs); return r > 0 ? r : spomoDurationMs(d);
-    }
-    function spomoFmt(totalSec) {
-      const s = Math.max(0, Math.ceil(totalSec)); const m = Math.floor(s / 60), ss = s % 60;
-      return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
-    }
-    function spomoNormalize(raw) {
-      const d = spomoDefault(); if (!raw || typeof raw !== 'object') return d;
-      d.mode = raw.mode === 'break' ? 'break' : 'focus';
-      const fm = Number(raw.focusMin); d.focusMin = (fm === 50 || fm === 25) ? fm : 25;
-      const bm = Number(raw.breakMin); d.breakMin = (bm === 10 || bm === 5) ? bm : 5;
-      d.running = raw.running === true;
-      d.endAt = Number(raw.endAt) || 0;
-      const rm = Number(raw.remainMs); d.remainMs = (rm > 0 && rm <= 3 * 3600000) ? Math.floor(rm) : spomoDurationMs(d);
-      d.updatedAt = Number(raw.updatedAt) || 0;
-      d.by = String(raw.by || '').replace(/[\r\n<>]/g, ' ').trim().slice(0, 16);
-      if (d.running && !d.endAt) d.running = false;
-      return d;
-    }
-    function spomoByNick() { const n = String((state.profile && state.profile.nickname) || '').trim(); return (n && n !== '작가님') ? n.slice(0, 16) : '손님'; }
-    function spomoAgo(ms) { const m = Math.floor(Math.max(0, ms) / 60000); if (m < 1) return '방금'; if (m < 60) return m + '분 전'; return Math.floor(m / 60) + '시간 전'; }
-    function spomoHandleRoomData(raw) {
-      const next = spomoNormalize(raw);
-      let sig = ''; try { sig = JSON.stringify(next); } catch (err) {}
-      sharedPomo.synced = Boolean(raw && typeof raw === 'object');
-      if (sig !== sharedPomo.lastSig) { sharedPomo.lastSig = sig; sharedPomo.data = next; spomoRender(); }
-      spomoEnsureTick();
-    }
-    async function spomoWrite(patch) {
-      if (!serverReady || !fbDb || !fbUser) { showToast('2층에 연결되면 다 같이 뽀모도로를 함께 쓸 수 있어요.'); return false; }
-      if (sharedPomo.writing) return false;
-      const base = sharedPomo.data || spomoDefault();
-      const next = spomoNormalize(Object.assign({}, base, patch, { updatedAt: Date.now(), by: spomoByNick() }));
-      sharedPomo.writing = true;
-      sharedPomo.data = next; sharedPomo.lastSig = ''; spomoRender();
-      try {
-        await setDoc(doc(fbDb, CAFE_ROOM_COLL, 'room-2'), { sharedPomodoro: next }, { merge: true });
-        return true;
-      } catch (err) {
-        console.warn('공용 뽀모도로 저장 실패:', err);
-        showToast('공용 뽀모도로를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
-        return false;
-      } finally { sharedPomo.writing = false; }
-    }
-    function spomoSelect(mode, min) {
-      const d = sharedPomo.data || spomoDefault();
-      if (mode === 'focus') { const fm = min === 50 ? 50 : 25; return spomoWrite({ mode: 'focus', focusMin: fm, running: false, endAt: 0, remainMs: fm * 60000, breakMin: d.breakMin }); }
-      const bm = min === 10 ? 10 : 5;
-      return spomoWrite({ mode: 'break', breakMin: bm, running: false, endAt: 0, remainMs: bm * 60000, focusMin: d.focusMin });
-    }
-    function spomoToggleRun() {
-      const d = sharedPomo.data || spomoDefault();
-      if (d.running) { const rem = spomoRemaining(d); return spomoWrite({ running: false, endAt: 0, remainMs: Math.max(0, rem) }); }
-      let rem = spomoRemaining(d); if (rem <= 0) rem = spomoDurationMs(d);
-      return spomoWrite({ running: true, endAt: Date.now() + rem, remainMs: rem });
-    }
-    function spomoReset() { const d = sharedPomo.data || spomoDefault(); return spomoWrite({ running: false, endAt: 0, remainMs: spomoDurationMs(d) }); }
-    function spomoMaybeFinish() {
-      const d = sharedPomo.data; if (!d || !d.running || sharedPomo.finishing) return;
-      if (spomoRemaining(d) > 0) return;
-      sharedPomo.finishing = true;
-      // 2층에 여러 명이 있어도 한 번만 넘어가도록 아주 짧게 무작위로 기다린 뒤 최신 상태를 다시 확인
-      setTimeout(() => {
-        sharedPomo.finishing = false;
-        const cur = sharedPomo.data;
-        if (cur && cur.running && spomoRemaining(cur) <= 0) {
-          const nm = cur.mode === 'focus' ? 'break' : 'focus';
-          const dur = spomoDurationMs({ mode: nm, focusMin: cur.focusMin, breakMin: cur.breakMin });
-          spomoWrite({ mode: nm, running: false, endAt: 0, remainMs: dur });
-          try { showToast(nm === 'break' ? '🍅 집중 끝! 다 같이 휴식해요.' : '🌿 휴식 끝! 다시 집중해 볼까요?'); } catch (err) {}
-        }
-      }, 350 + Math.random() * 450);
-    }
-    function spomoTick() {
-      const d = sharedPomo.data; if (!d) return;
-      if (!document.querySelector('.fp2-focus-bar')) return;
-      const rem = spomoRemaining(d);
-      const txt = spomoFmt(rem / 1000);
-      document.querySelectorAll('.fp2-focus-time').forEach(t => { if (t.textContent !== txt) t.textContent = txt; });
-      if (d.running && rem <= 0) spomoMaybeFinish();
-    }
-    function spomoSyncMobileBar() {
-      const bm = document.getElementById('fp2-focus-bar-m'); if (!bm) return;
-      let floor = 1; try { floor = activeCafeFloor(); } catch (err) {}
-      bm.hidden = !(window.innerWidth <= 767 && floor === 2);
-    }
-    function spomoOnFloorChange(floor) { try { spomoSyncMobileBar(); } catch (err) {} }
-    function spomoEnsureTick() { if (sharedPomo.tickTimer) return; sharedPomo.tickTimer = setInterval(spomoTick, 250); }
-    function spomoRender() {
-      const d = sharedPomo.data || spomoDefault();
-      const bars = document.querySelectorAll('.fp2-focus-bar'); if (!bars.length) return;
-      const has = sharedPomo.synced;
-      const modeFocus = d.mode === 'focus';
-      document.querySelectorAll('.fp2-focus-status').forEach(status => {
-        status.textContent = modeFocus ? `🍅 집중 ${d.focusMin}분` : `🌿 휴식 ${d.breakMin}분`;
-        status.classList.toggle('is-break', !modeFocus);
-        status.classList.toggle('is-idle', !d.running);
-        status.dataset.phase = d.mode;
-      });
-      const _txt = spomoFmt(spomoRemaining(d) / 1000);
-      document.querySelectorAll('.fp2-focus-time').forEach(t => { t.textContent = _txt; });
-      bars.forEach(bar => { bar.dataset.spomoMode = d.mode; bar.dataset.spomoRunning = d.running ? '1' : '0'; bar.dataset.spomoSynced = has ? '1' : '0'; });
-      document.querySelectorAll('.fp2-focus-presets [data-spomo-mode]').forEach(btn => {
-        const m = btn.dataset.spomoMode, v = Number(btn.dataset.spomoMin);
-        const act = m === 'focus' ? (modeFocus && d.focusMin === v) : (!modeFocus && d.breakMin === v);
-        btn.classList.toggle('is-active', act); btn.setAttribute('aria-pressed', act ? 'true' : 'false');
-      });
-      document.querySelectorAll('.fp2-focus-run').forEach(runBtn => {
-        runBtn.textContent = d.running ? '⏸ 일시정지' : '▶ 시작';
-        runBtn.setAttribute('aria-pressed', d.running ? 'true' : 'false');
-        runBtn.classList.toggle('is-primary', !d.running);
-      });
-      const byTxt = !has ? '2층에서 아직 아무도 시작하지 않았어요. 시작을 누르면 2층 손님들과 함께 시간이 흘러요.'
-        : `${d.by || '손님'}님이 ${d.running ? '시작한' : '멈춘'} 공용 뽀모도로 · 집중 ${d.focusMin}분 / 휴식 ${d.breakMin}분${d.updatedAt ? ' · ' + spomoAgo(Date.now() - d.updatedAt) : ''}`;
-      document.querySelectorAll('.fp2-focus-by').forEach(el => { el.textContent = byTxt; });
-      try { spomoSyncMobileBar(); } catch (err) {}
-    }
-    function spomoInit() {
-      // PC 바(#fp2-focus-bar) · 모바일 바(#fp2-focus-bar-m) 공통 — 문서 위임 이벤트
-      document.addEventListener('click', (e) => {
-        const el = e.target && e.target.closest ? e.target.closest('[data-spomo-mode],[data-spomo-run],[data-spomo-reset],[data-spomo-white]') : null;
-        if (!el) return;
-        if (el.hasAttribute('data-spomo-mode')) { e.preventDefault(); spomoSelect(el.dataset.spomoMode, Number(el.dataset.spomoMin)); return; }
-        if (el.hasAttribute('data-spomo-run')) { e.preventDefault(); spomoToggleRun(); return; }
-        if (el.hasAttribute('data-spomo-reset')) { e.preventDefault(); spomoReset(); return; }
-        if (el.hasAttribute('data-spomo-white')) {
-          e.preventDefault();
-          try {
-            const mb = document.getElementById('btn-cafe-tool-music'); if (mb) mb.click();
-            setTimeout(() => { const fm = document.getElementById('focus-mixer'); if (fm) { try { fm.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (err) { fm.scrollIntoView(); } } }, 120);
-          } catch (err) {}
-        }
-      });
-      window.addEventListener('resize', () => { try { spomoSyncMobileBar(); } catch (err) {} });
-      spomoEnsureTick();
-      spomoSyncMobileBar();
-      spomoRender();
-    }
-    window.__seojaeSharedPomo = {
-      state: () => ({ ...(sharedPomo.data || spomoDefault()), synced: sharedPomo.synced, remainingMs: spomoRemaining(sharedPomo.data || spomoDefault()),
-        text: ((document.getElementById('fp2-focus-bar-m') && !document.getElementById('fp2-focus-bar-m').hidden) ? document.querySelector('#fp2-focus-bar-m .fp2-focus-time') : document.getElementById('fp2-focus-time') || {}).textContent || '',
-        status: ((document.getElementById('fp2-focus-bar-m') && !document.getElementById('fp2-focus-bar-m').hidden) ? document.querySelector('#fp2-focus-bar-m .fp2-focus-status') : document.getElementById('fp2-focus-status') || {}).textContent || '',
-        by: ((document.getElementById('fp2-focus-bar-m') && !document.getElementById('fp2-focus-bar-m').hidden) ? document.querySelector('#fp2-focus-bar-m .fp2-focus-by') : document.getElementById('fp2-focus-by') || {}).textContent || '',
-        mobileBarHidden: Boolean(document.getElementById('fp2-focus-bar-m') && document.getElementById('fp2-focus-bar-m').hidden),
-        mobileBarVisible: (() => { const b = document.getElementById('fp2-focus-bar-m'); if (!b) return false; const st = getComputedStyle(b); return st.display !== 'none' && b.getBoundingClientRect().height > 0; })(),
-        barMode: (document.getElementById('fp2-focus-bar') || {}).dataset.spomoMode || 'focus',
-        barRunning: (document.getElementById('fp2-focus-bar') || {}).dataset.spomoRunning || '0', barSynced: (document.getElementById('fp2-focus-bar') || {}).dataset.spomoSynced || '0' }),
-      select: (mode, min) => spomoSelect(mode, min), toggle: () => spomoToggleRun(), reset: () => spomoReset(), handle: spomoHandleRoomData
-    };
-
-    /* ========================================================================
        2026-12-30 · 2F 집중 백색소음 믹서 — 빗소리 · 타자기 · 책장 넘기기 (Web Audio 100% 합성)
        - B1의 재즈·장작 소리(cafeMusicEngine)와 완전히 별도의 AudioContext 를 씁니다.
        - 모바일 대응: 토글 클릭(사용자 제스처) 안에서 AudioContext 를 만들고 resume.
@@ -35750,7 +35929,6 @@ ${navList}
       });
       const nOn = FOCUS_MIX_DEFS.filter(d => focusMix.state.on[d.id]).length;
       const badge = document.getElementById('focus-mixer-badge'); if (badge) { badge.textContent = nOn ? `${nOn}개 켜짐` : '꺼짐'; badge.classList.toggle('is-on', nOn > 0); }
-      const wb = document.getElementById('fp2-focus-white'); if (wb) wb.classList.toggle('is-active', nOn > 0);
     }
     function focusMixMeasure(ms) {
       return new Promise((resolve) => {
@@ -35792,9 +35970,8 @@ ${navList}
       } catch (err) {}
     });
 
-    /* 2026-12-30 새 모듈 초기화 — 칠판 · 다 같이 뽀모도로 · 집중 백색소음 */
+    /* 2026-12-30 새 모듈 초기화 — 칠판 · 집중 백색소음 */
     try { chalkInit(); } catch (err) { console.warn('칠판 초기화 실패:', err); }
-    try { spomoInit(); } catch (err) { console.warn('공용 뽀모도로 초기화 실패:', err); }
     try { focusMixInit(); } catch (err) { console.warn('백색소음 초기화 실패:', err); }
 
     bootApp().catch(err => {
