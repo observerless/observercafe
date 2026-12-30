@@ -32680,6 +32680,26 @@ ${navList}
         img.src = 'images/postbox.png';
       } catch (err) {}
     })();
+    /* 2026-12-30: 사용자가 프로크리에이트로 직접 그린 B1 자수 소파(딥그린·보라 쿠션 4개) —
+       큰 쇼파 A(108×33 논리px @ 162,104) · 큰 쇼파 B(116×33 논리px @ 174,148) 전용 스프라이트.
+       원본 2048×623 을 흰 배경 제거·디프린지 후 2배 캔버스 픽셀에 맞춰 216×66 / 232×66 로 구워 둔 PNG 이고,
+       자수 문양이 뭉개지지 않도록 2배 캔버스에 1:1 픽셀 그대로(리샘플 없이) 그립니다. */
+    let b1SofaCustomA = null, b1SofaCustomB = null;
+    (function b1PreloadSofaCustomSprites() {
+      try {
+        const load = (src, set) => {
+          const img = new Image();
+          img.onload = function () {
+            set(img);
+            try { if (b1c && b1c.inited) b1c.loungeLayer = b1BuildLoungeBackground(b1c.stoveBurning); } catch (err) {}
+          };
+          img.onerror = function () { /* 못 받으면 기존 도트 소파로 그려 집이 비지 않게 */ };
+          img.src = src;
+        };
+        load('images/b1_sofa_custom_a.png', (i) => { b1SofaCustomA = i; });
+        load('images/b1_sofa_custom_b.png', (i) => { b1SofaCustomB = i; });
+      } catch (err) {}
+    })();
     function b1BuildLoungeBackground(burning) {
       const back = document.createElement('canvas'); back.width = B1_W * B1_S; back.height = B1_H * B1_S;
       const c = back.getContext('2d'); c.imageSmoothingEnabled = false; c.setTransform(B1_S, 0, 0, B1_S, 0, 0);
@@ -33005,11 +33025,17 @@ ${navList}
       const pushItem = (footY, draw) => floorItems.push({ y: footY, draw: draw });
       /* --- 바 스툴 4개 (카운터 앞, 뒤쪽) --- */
       [30, 58, 86, 114].forEach(cx => pushItem(122, () => drawStool(cx)));
-      /* --- 큰 쇼파 A (4인 · 뒤쪽) + 쿠션 두 개 --- */
+      /* --- 큰 쇼파 A (4인 · 뒤쪽) — 사용자 직접 그린 자수 소파 스프라이트로 완전 대체 (바닥 그림자만 기존 ellipse 유지) --- */
       pushItem(137, () => {
-        drawSofa(162, 104, 108, 4);
-        R(168, 106, 9, 9, '#d9a441'); H(106, 169, 7, '#f0c66a'); V(176, 107, 8, '#a67627'); H(114, 169, 7, '#a67627');
-        R(248, 106, 9, 9, '#b5583e'); H(106, 249, 7, '#d97a5e'); V(256, 107, 8, '#7a3324'); H(114, 249, 7, '#7a3324');
+        ellipse(216, 135, 56, 4, 'rgba(10,5,2,.32)');
+        if (b1SofaCustomA) {
+          c.imageSmoothingEnabled = false;
+          c.drawImage(b1SofaCustomA, 162, 104, 108, 33);
+        } else {
+          drawSofa(162, 104, 108, 4);
+          R(168, 106, 9, 9, '#d9a441'); H(106, 169, 7, '#f0c66a'); V(176, 107, 8, '#a67627'); H(114, 169, 7, '#a67627');
+          R(248, 106, 9, 9, '#b5583e'); H(106, 249, 7, '#d97a5e'); V(256, 107, 8, '#7a3324'); H(114, 249, 7, '#7a3324');
+        }
       });
       /* --- 1인 쇼파(암체어) 4개 — 각자 자기 발밑 높이에서 --- */
       pushItem(137, () => { drawArmchair(40, 112); R(43, 114, 7, 6, '#b5583e'); H(114, 43, 7, '#d97a5e'); H(119, 43, 7, '#7a3324'); });
@@ -33056,7 +33082,16 @@ ${navList}
         R(55, 161, 6, 4, '#fff6e4'); H(161, 55, 6, '#ffffff'); H(164, 55, 6, '#cdbb9c');
         R(61, 162, 5, 2, '#c9a26a');
       });
-      pushItem(181, () => drawSofa(174, 148, 116, 4));
+      /* --- 큰 쇼파 B 도 같은 자수 소파 스프라이트로 대체 (116×33 박스에 맞춰 구운 B용 PNG) --- */
+      pushItem(181, () => {
+        if (b1SofaCustomB) {
+          ellipse(232, 179, 60, 4, 'rgba(10,5,2,.32)');
+          c.imageSmoothingEnabled = false;
+          c.drawImage(b1SofaCustomB, 174, 148, 116, 33);
+        } else {
+          drawSofa(174, 148, 116, 4);
+        }
+      });
 
       floorItems.sort((a, b) => a.y - b.y);
       floorItems.forEach(it => { try { it.draw(); } catch (err) {} });
@@ -34136,6 +34171,8 @@ ${navList}
         };
       },
       get store() { return JSON.parse(JSON.stringify(b1c.store)); },
+      get loungeFloorOrder() { return b1LoungeFloorOrder.slice(); },   // 바닥 오브젝트 footY 정렬 순서 (검증용)
+      get sofaSprites() { return { a: !!b1SofaCustomA, b: !!b1SofaCustomB }; },
       get barMode() {
         return {
           mode: b1BarModeNow(), override: b1c.barOverride || null, night: b1IsNight(), applied: b1c.barModeApplied || '',
