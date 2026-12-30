@@ -32717,6 +32717,22 @@ ${navList}
         load('images/b1_sofa_custom_b.png?v=2', (i) => { b1SofaCustomB = i; });
       } catch (err) {}
     })();
+    /* 2026-12-31: 사용자가 직접 그린 '보라 벨벳 + 초록 체크·흰/골드 자수' 1인용 쇼파 —
+       쇼파 라운지 존/버건디 러그 양옆 1인 쇼파 arm1·arm2 전용 스프라이트(26×25 논리px = 2배 캔버스 52×50).
+       흰 배경 제거·디프린지 후 프리멀티플라이드 LANCZOS 로 구워, 2배 캔버스에 1:1 픽셀 그대로 그립니다.
+       (arm3·arm4 와 카페 테이블 존 1인 쇼파는 기존 노란 도트 암체어 그대로) */
+    let b1ArmchairCustom = null;
+    (function b1PreloadArmchairCustomSprite() {
+      try {
+        const img = new Image();
+        img.onload = function () {
+          b1ArmchairCustom = img;
+          try { if (b1c && b1c.inited) b1c.loungeLayer = b1BuildLoungeBackground(b1c.stoveBurning); } catch (err) {}
+        };
+        img.onerror = function () { /* 못 받으면 기존 도트 암체어로 그려 집이 비지 않게 */ };
+        img.src = 'images/b1_armchair_custom.png?v=1';
+      } catch (err) {}
+    })();
     function b1BuildLoungeBackground(burning) {
       /* 2026-12-30: TALL(320×256)이면 늘어난 세로 공간까지 배경 하나에 같이 굽습니다 —
          바닥 판자 · 구역별 러그 · 재배치된 가구가 모두 같은 좌표표를 따릅니다. */
@@ -33019,6 +33035,14 @@ ${navList}
         R(x + 4, y + 18, 18, 4, base); H(y + 18, x + 5, 16, hi); H(y + 21, x + 4, 18, sh);
         R(x + 6, y + 22, 2, 3, '#4a2d1a'); R(x + 18, y + 22, 2, 3, '#4a2d1a');
       };
+      /* 보라 자수 1인용 쇼파(arm1·arm2) — 바닥 그림자는 기존 노란 암체어와 같은 ellipse 유지,
+         스프라이트를 아직·끝내 못 받으면 기존 도트 암체어(drawArmchair)로 폴백 */
+      const drawArmchairCustom = (x, y) => {
+        if (!b1ArmchairCustom) { drawArmchair(x, y); return; }
+        ellipse(x + 13, y + 23, 15, 3, 'rgba(10,5,2,.32)');
+        c.imageSmoothingEnabled = false;
+        c.drawImage(b1ArmchairCustom, x, y, 26, 25);
+      };
       const drawChair = (cx, seatY) => {
         ellipse(cx, seatY + 9, 8, 2, 'rgba(10,5,2,.3)');
         R(cx - 7, seatY - 13, 14, 11, '#8a5a33'); H(seatY - 13, cx - 6, 12, '#b98052'); V(cx - 7, seatY - 13, 11, '#5c3a20'); V(cx + 6, seatY - 13, 11, '#5c3a20');
@@ -33099,9 +33123,9 @@ ${navList}
           R(215, 154, 6, 5, '#fff6e4'); H(154, 215, 6, '#ffffff'); H(158, 215, 6, '#cdbb9c'); R(221, 156, 2, 1, '#fff6e4'); R(221, 157, 2, 1, '#cdbb9c');
           R(227, 151, 6, 8, '#d9a441'); H(151, 227, 6, '#f0c66a'); H(158, 227, 6, '#8a6a2c'); R(229, 152, 2, 5, '#fff3c4');
         });
-        /* --- 쇼파 라운지 존: 낮은 테이블 좌우 1인 쇼파 --- */
-        pushItem(177, () => { drawArmchair(151, 152); R(154, 154, 7, 6, '#b5583e'); H(154, 154, 7, '#d97a5e'); H(159, 154, 7, '#7a3324'); });
-        pushItem(177, () => { drawArmchair(255, 152); R(257, 154, 7, 6, '#f1e4c8'); H(154, 257, 7, '#fff8e8'); H(159, 257, 7, '#c8b38c'); });
+        /* --- 쇼파 라운지 존: 낮은 테이블 좌우 1인 쇼파(arm2·arm1) — 보라 자수 1인 쇼파 스프라이트로 완전 대체 --- */
+        pushItem(177, () => drawArmchairCustom(151, 152));   // arm2 (왼쪽 · 쇼파 라운지 존)
+        pushItem(177, () => drawArmchairCustom(255, 152));   // arm1 (오른쪽 · 쇼파 라운지 존)
         /* --- 카페 테이블 존: 둘째 줄 (의자 2 + 테이블 1 + 1인 쇼파) --- */
         pushItem(215, () => drawChair(64, 206));
         pushItem(215, () => drawChair(96, 206));
@@ -33151,10 +33175,11 @@ ${navList}
       });
       /* --- 1인 쇼파(암체어) 4개 — 각자 자기 발밑 높이에서 --- */
       /* 2026-12-30: 우체통이 책장 오른쪽으로 이사한 빈 왼쪽 벽가 자리는 1인 쇼파가 대신 채웁니다 */
-      pushItem(137, () => { drawArmchair(12, 112); R(15, 114, 7, 6, '#b5583e'); H(114, 15, 7, '#d97a5e'); H(119, 15, 7, '#7a3324'); });
-      pushItem(137, () => { drawArmchair(294, 112); R(296, 114, 7, 6, '#f1e4c8'); H(114, 296, 7, '#fff8e8'); H(119, 296, 7, '#c8b38c'); });
-      pushItem(151, () => drawArmchair(132, 126));
-      pushItem(175, () => drawArmchair(110, 150));
+      pushItem(137, () => { drawArmchair(12, 112); R(15, 114, 7, 6, '#b5583e'); H(114, 15, 7, '#d97a5e'); H(119, 15, 7, '#7a3324'); });   // arm3 — 기존 노란 도트 암체어 유지
+      /* arm2(오른쪽 벽가) · arm1(쇼파 A 앞) — 보라 자수 1인 쇼파 스프라이트로 완전 대체 (기존 크림 쿠션 포함 제거) */
+      pushItem(137, () => drawArmchairCustom(294, 112));   // arm2
+      pushItem(151, () => drawArmchairCustom(132, 126));   // arm1
+      pushItem(175, () => drawArmchair(110, 150));         // arm4 — 기존 노란 도트 암체어 유지
       /* --- 미래 우체통 (책장 x190..242 바로 오른쪽 벽가 · 스탠드 x299 왼쪽 · 쇼파 A 뒤) --- */
       pushItem(103, () => drawPostbox(254, 67, 23.0, 36.2));
       /* --- 낮은 원목 테이블 (쇼파 A 앞) + 책·컵·캔들 --- */
@@ -34268,6 +34293,7 @@ ${navList}
       get store() { return JSON.parse(JSON.stringify(b1c.store)); },
       get loungeFloorOrder() { return b1LoungeFloorOrder.slice(); },   // 바닥 오브젝트 footY 정렬 순서 (검증용)
       get sofaSprites() { return { a: !!b1SofaCustomA, b: !!b1SofaCustomB }; },
+      get armchairSprites() { return { custom: !!b1ArmchairCustom }; },
       get barMode() {
         return {
           mode: b1BarModeNow(), override: b1c.barOverride || null, night: b1IsNight(), applied: b1c.barModeApplied || '',
