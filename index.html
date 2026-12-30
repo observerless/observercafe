@@ -4909,6 +4909,97 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
   #mobile-people-fade { display: none; }
   #cafe-lounge-view { overflow-x: hidden; }
 }
+
+/* ==========================================================================
+   2026-12-30 — B1 모카 카페 수정 + 1·2층 손님 캐릭터 클릭 메뉴
+   ========================================================================== */
+/* B1 상단 칩 줄로 옮긴 소리 토글 (라운지 바 제거) */
+.b1-chip.b1-sound-chip { cursor: pointer; font-family: 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; transition: transform .08s ease, background .12s ease; }
+.b1-chip.b1-sound-chip:hover { background: #ffeccb; border-color: #a8562e; }
+.b1-chip.b1-sound-chip:active { transform: translateY(1px); }
+.b1-chip.b1-sound-chip.is-on { background: #ffe0a3; border-color: #8a4a22; }
+.b1-mode-closeup #b1-sound-btn-lounge { display: none !important; }
+
+/* 라운지 모카 머리 위 말풍선 ('안녕하세요' / '비밀 하나 말해드릴까요?') — 누르면 1:1 대면으로 */
+.b1-lounge-bubble {
+  position: absolute; z-index: 8; left: 22.4%; bottom: 79%;
+  display: inline-flex; align-items: center; justify-content: center;
+  max-width: calc(100% - 12px); margin: 0; padding: 6px 11px; border: 2px solid #3a2418; border-radius: 12px;
+  background: #fff8e8; color: #3a2418; cursor: pointer;
+  font: 800 12px/1.35 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; word-break: keep-all;
+  box-shadow: 2px 2px 0 rgba(20, 10, 5, .4); transition: background .12s ease;
+}
+.b1-lounge-bubble:hover, .b1-lounge-bubble:focus-visible { background: #ffe9b8; outline: none; }
+.b1-lounge-bubble:active { transform: translateY(1px); }
+.b1-lounge-bubble::after {
+  content: ''; position: absolute; left: var(--lb-tail, 34%); bottom: -7px; width: 11px; height: 11px;
+  background: #fff8e8; border-right: 2px solid #3a2418; border-bottom: 2px solid #3a2418; transform: translateX(-50%) rotate(45deg);
+}
+.b1-lounge-bubble:hover::after, .b1-lounge-bubble:focus-visible::after { background: #ffe9b8; }
+.b1-lounge-bubble-text { position: relative; z-index: 1; white-space: nowrap; }
+.b1-lounge-bubble.is-secret { background: #ffe0a3; border-color: #5c2b14; }
+.b1-lounge-bubble.is-secret::after { background: #ffe0a3; }
+@media (max-width: 767px) {
+  .b1-lounge-bubble { font-size: 11px; padding: 4px 8px; }
+}
+
+/* B1 1:1 액션 줄 (상태 바 제거 → 주문 중·제공 후에 필요한 버튼만 말 걸기 띠 안에) */
+.b1-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; padding-top: 6px; border-top: 1.5px dashed #d6b98a; }
+.b1-actions[hidden] { display: none !important; }
+.b1-actions .b1-progress { flex: 1 1 80px; min-width: 60px; margin-top: 0; }
+
+/* B1 추천 책장 — PC 책등 hover 간단 정보 팝오버 */
+.b1-book-tip {
+  position: fixed; z-index: 2700; left: 0; top: 0; display: none; pointer-events: none;
+  width: max-content; max-width: min(300px, calc(100vw - 16px)); box-sizing: border-box;
+  padding: 10px 12px 11px; border: 2px solid #2a1711; border-radius: 10px;
+  background: #fbf3e2; color: #3a2418; box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+  font-family: 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; word-break: keep-all;
+}
+.b1-book-tip.is-on { display: block; }
+.b1-book-tip::after { content: ''; position: absolute; left: var(--tail-x, 50%); bottom: -7px; width: 11px; height: 11px; background: #fbf3e2; border-right: 2px solid #2a1711; border-bottom: 2px solid #2a1711; transform: translateX(-50%) rotate(45deg); }
+.b1-book-tip.is-below::after { bottom: auto; top: -7px; transform: translateX(-50%) rotate(225deg); }
+.b1-book-tip-head { display: flex; align-items: baseline; gap: 6px; }
+.b1-book-tip-no { flex: none; font: 900 10px 'Inter', sans-serif; letter-spacing: .08em; color: #a67627; }
+.b1-book-tip-title { font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; font-size: 14px; font-weight: 900; line-height: 1.3; color: #3a2418; }
+.b1-book-tip-author { display: block; margin-top: 2px; font-size: 11px; font-weight: 800; color: #9a7440; }
+.b1-book-tip-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.55; color: #5b3b26; }
+.b1-book-tip-hint { display: block; margin-top: 5px; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; color: #a67627; }
+
+/* 1·2층 손님 캐릭터 클릭 메뉴 (2단계 팝오버: 인사하기 / 친구 추가 요청 → 이모지) */
+.cafe-seat-pop {
+  position: fixed; z-index: 2300; left: 0; top: 0; display: none; box-sizing: border-box;
+  max-width: calc(100vw - 12px); padding: 8px; border: 2px solid #3a2418; border-radius: 12px;
+  background: #fff6e4; color: #3a2418; box-shadow: 0 8px 22px rgba(20, 10, 5, .38);
+  font-family: 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+}
+.cafe-seat-pop.is-on { display: block; }
+.cafe-seat-pop::after { content: ''; position: absolute; left: var(--tail-x, 50%); bottom: -8px; width: 12px; height: 12px; background: #fff6e4; border-right: 2px solid #3a2418; border-bottom: 2px solid #3a2418; transform: translateX(-50%) rotate(45deg); }
+.cafe-seat-pop.is-below::after { bottom: auto; top: -8px; transform: translateX(-50%) rotate(225deg); }
+.cafe-seat-pop-head { display: flex; align-items: center; gap: 5px; padding: 0 2px 6px; font-size: 11px; font-weight: 800; color: #7a4a22; white-space: nowrap; }
+.cafe-seat-pop-head b { font-size: 12px; font-weight: 900; color: #3a2418; }
+.cafe-seat-pop-menu { display: flex; flex-direction: column; gap: 5px; }
+.cafe-seat-pop-btn {
+  display: flex; align-items: center; justify-content: flex-start; gap: 5px; width: 100%;
+  padding: 7px 10px; border-radius: 9px; border: 1.5px solid #b98c56; background: #fffaf0; color: #4a2b16;
+  font: 800 12px/1.2 'Gowun Dodum', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; white-space: nowrap; cursor: pointer; text-align: left;
+  box-shadow: 0 1.5px 0 #b98c56;
+}
+.cafe-seat-pop-btn:hover:not(:disabled) { background: #ffeccb; border-color: #a8562e; color: #8a4a22; }
+.cafe-seat-pop-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.cafe-seat-pop-btn.primary { background: #ffe2ad; border-color: #c27a35; color: #7a3f14; }
+.cafe-seat-pop-btn:disabled { opacity: 1; background: #efe2c4; color: #8a6a48; border-color: #c9a26a; border-style: dashed; box-shadow: none; cursor: default; }
+.cafe-seat-pop-emoji-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; max-width: 100%; }
+.cafe-seat-pop-emoji {
+  width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; border: 1.5px solid #c9a26a; background: #fffaf0; font-size: 16px; line-height: 1; cursor: pointer;
+}
+.cafe-seat-pop-emoji:hover { background: #ffe9b8; border-color: #a8562e; transform: translateY(-1px); }
+.cafe-seat-pop-back {
+  flex: none; width: 28px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; border: 1.5px solid #b98c56; background: #fffaf0; color: #7a4a22; font-size: 15px; font-weight: 900; cursor: pointer;
+}
+.cafe-seat-pop-back:hover { background: #ffeccb; }
   </style>
 </head>
 <body class="flex h-screen w-screen overflow-hidden select-none">
@@ -5482,19 +5573,6 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
             <div id="mobile-desk-tools" class="mobile-desk-tools">
               <div id="mobile-desk-pencils" class="mobile-desk-pencils"></div>
               <div id="mobile-desk-notes" class="mobile-desk-notes"></div>
-              <div class="mobile-greet-wrap">
-                <button type="button" id="mobile-greet-emoji-btn" class="mobile-greet-btn" aria-haspopup="true" aria-expanded="false" aria-label="인사 이모지 고르기" title="인사 이모지">👋</button>
-                <div id="mobile-greet-emoji-pop" class="mobile-greet-pop" hidden role="menu" aria-label="인사 이모지 고르기">
-                  <button type="button" data-emoji="☕" class="emoji-pick-btn" aria-label="커피 이모지">☕</button>
-                  <button type="button" data-emoji="👋" class="emoji-pick-btn" aria-label="손 흔들기 이모지">👋</button>
-                  <button type="button" data-emoji="✨" class="emoji-pick-btn" aria-label="반짝임 이모지">✨</button>
-                  <button type="button" data-emoji="👏" class="emoji-pick-btn" aria-label="박수 이모지">👏</button>
-                  <button type="button" data-emoji="❤️" class="emoji-pick-btn" aria-label="하트 이모지">❤️</button>
-                  <button type="button" data-emoji="🍵" class="emoji-pick-btn" aria-label="차 이모지">🍵</button>
-                  <button type="button" data-emoji="🎶" class="emoji-pick-btn" aria-label="음표 이모지">🎶</button>
-                  <button type="button" data-emoji="🍀" class="emoji-pick-btn" aria-label="클로버 이모지">🍀</button>
-                </div>
-              </div>
             </div>
             <div id="mobile-room-people" class="mobile-room-people"></div>
           </div>
@@ -5609,9 +5687,9 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
                 </div>
                 <div class="b1-chips">
                   <span id="b1-bar-badge" class="b1-chip b1-bar-badge" title="낮 04:00–19:00 낮 카페 · 밤 19:00–04:00 밤 바">🍸 밤 바 · 19:00–04:00</span>
-                  <span id="b1-sky-chip" class="b1-chip b1-chip-b1" title="한국 시간과 서울 실제 날씨에 맞춰 자동으로 바뀌어요">서울 자동 · 불러오는 중…</span> 
                   <span id="b1-stamp-chip" class="b1-chip">☕ 첫 방문</span>
                   <button type="button" id="b1-coupon-btn" class="b1-chip b1-coupon-btn" aria-haspopup="dialog" aria-controls="b1-coupon-modal" aria-label="방문 도장 · 마신 음료 쿠폰 열기" title="방문 도장 · 마신 음료 쿠폰 (누르면 열려요)">🎟️ 쿠폰 <b id="b1-coupon-count">0/9</b></button>
+                  <button type="button" id="b1-sound-btn-lounge" class="b1-chip b1-sound-chip" aria-pressed="false" title="카페 효과음 켜기/끄기">🔇 소리</button>
                   <button type="button" id="b1-back-lounge" class="b1-chip b1-back-lounge" title="20석 힐링 카페 라운지로 돌아가기">← 카페로 돌아가기</button>
                 </div>
               </div>
@@ -5628,16 +5706,7 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
                       <button type="button" class="b1-postbox" id="b1-postbox" data-postbox-open title="미래 우체국 — 미래의 나에게 편지 보내기" aria-label="미래 우체국 열기 — 미래의 나에게 편지를 보내요"></button>
                       <button type="button" class="b1-bookshelf-hit" id="b1-bookshelf" aria-haspopup="dialog" aria-controls="b1-bookshelf-modal" title="난로 옆 추천 책장 — 누르면 17권을 한 권씩 볼 수 있어요" aria-label="난로 옆 추천 책장 열기 — 추천 도서 17권"></button>
                       <div class="b1-lounge-legend" id="b1-lounge-legend" aria-hidden="true">바 스툴 4 · 쇼파 8 · 1인 쇼파 4 · 카페 테이블 4 = <b>20석</b> · 빈 자리를 누르면 앉아요</div>
-                    </div>
-                    <div class="b1-lounge-bar">
-                      <div class="b1-lounge-info">
-                        <span class="b1-live-badge" id="b1-live-badge" role="status" aria-live="polite" hidden>🟢 실시간 접속 0명</span>
-                        <button type="button" id="b1-sound-btn-lounge" class="b1-sound-btn b1-sound-lounge" aria-pressed="false" title="카페 효과음 켜기/끄기">🔇 소리</button>
-                        <span class="b1-chip" id="b1-lounge-visits">👣 첫 방문</span>
-                        <span class="b1-chip" id="b1-lounge-cups">☕ 마신 잔 0잔</span>
-                        <span class="b1-chip" id="b1-lounge-loyal">👑 단골까지 0/10잔</span>
-                      </div>
-                      <button type="button" class="b1-btn primary b1-lounge-cta" id="b1-lounge-cta">💬 모카와 대화 / 주문</button>
+                      <button type="button" class="b1-lounge-bubble" id="b1-lounge-bubble" aria-label="모카에게 말 걸기 — 1:1 대면 대화로 이어져요"><span class="b1-lounge-bubble-text" id="b1-lounge-bubble-text">안녕하세요</span></button>
                     </div>
                   </div>
 
@@ -5651,11 +5720,6 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
                     <canvas id="b1-served-cup" class="b1-stage-layer" width="24" height="24" aria-hidden="true"></canvas>
                     <div class="b1-bubble" id="b1-bubble" aria-hidden="true"></div>
                     <div class="b1-user-bubble" id="b1-user-bubble" aria-hidden="true"></div>
-                    <div class="b1-seat-spots" id="b1-seat-spots">
-                      <button type="button" class="b1-seat-spot" data-b1-seat="left" aria-label="왼쪽 바 스툴에 앉기"><span class="b1-seat-tag">🪑 앉기</span></button>
-                      <button type="button" class="b1-seat-spot" data-b1-seat="mid" aria-label="가운데 바 스툴에 앉기"><span class="b1-seat-tag">🪑 앉기</span></button>
-                      <button type="button" class="b1-seat-spot" data-b1-seat="right" aria-label="오른쪽 바 스툴에 앉기"><span class="b1-seat-tag">🪑 앉기</span></button>
-                    </div>
                     <div class="b1-cat-zzz" aria-hidden="true">z <i>z</i></div>
                     <div class="b1-maskoff-fx" id="b1-maskoff-fx" aria-hidden="true"></div>
                     <button type="button" id="b1-sound-btn" class="b1-sound-btn" aria-pressed="false" title="카페 효과음 켜기/끄기">🔇 소리</button>
@@ -5669,17 +5733,10 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
                       </div>
                       <div class="b1-choice-chips" id="b1-chips"></div>
                     </div>
-                  </div>
-                  <div class="b1-statusbar" id="b1-statusbar" data-phase="idle" role="status" aria-live="polite">
-                    <span class="b1-status-ico" id="b1-status-ico" aria-hidden="true">☕</span>
-                    <div class="b1-status-copy">
-                      <strong id="b1-status-title">오늘의 한 잔을 골라 보세요</strong>
-                      <span id="b1-status-sub">음료 주문은 선택이에요 — 모카와 스몰 톡만 나눠도 좋아요. 메뉴판에서 이름을 누르면 모카가 직접 내려 드려요.</span>
+                    <div class="b1-actions" id="b1-actions" hidden>
                       <div class="b1-progress" id="b1-progress" hidden><i id="b1-progress-fill"></i></div>
-                    </div>
-                    <div class="b1-status-actions">
                       <span class="b1-sip-dots" id="b1-sip-dots" hidden aria-label="한 모금 진행"><b></b><b></b><b></b></span>
-                      <button type="button" id="b1-sip-btn" class="b1-btn primary" hidden>한 모금 마시기</button>
+                      <button type="button" id="b1-sip-btn" class="b1-btn primary" hidden>다 마시기</button>
                       <button type="button" id="b1-again-btn" class="b1-btn" hidden>다른 음료 주문</button>
                       <button type="button" id="b1-go1f-btn" class="b1-btn" hidden>1층으로 가기</button>
                       <button type="button" id="b1-go2f-btn" class="b1-btn" hidden>2층으로 가기</button>
@@ -5757,6 +5814,7 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
                     <div class="b1-shelf-foot" id="b1-shelf-foot"><span>더 루스트 <b>THE ROOST</b> · 난로 옆 추천 책장</span><span>총 17권</span></div>
                   </div>
                   <div id="b1-book-detail" class="b1-book-detail hidden" role="dialog" aria-modal="true" aria-labelledby="b1-book-title"></div>
+                  <div class="b1-book-tip" id="b1-book-tip" role="tooltip" aria-hidden="true"></div>
                 </div>
               </div>
             </div>
@@ -5863,18 +5921,7 @@ body.cafe-tool-open #cafe-focus-tools .pomodoro-fold-btn { display: none !import
           </div>
 <!-- FARM-HTML-END -->
           <div id="cafe-seat-footbar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-            <p id="seat-filter-caption" class="text-[10px]" style="color:var(--text-muted);">빈 의자를 누르면 내 캐릭터가 그 자리에 앉습니다. 다른 손님이 앉은 자리는 이모지로 인사할 수 있어요.</p>
-            <div class="cafe-greet-emoji-row flex items-center gap-1.5 flex-wrap">
-              <span class="text-[10px] font-medium mr-1" style="color:var(--text-secondary);">인사 이모지</span>
-              <button data-emoji="☕" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">☕</button>
-              <button data-emoji="👋" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">👋</button>
-              <button data-emoji="✨" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">✨</button>
-              <button data-emoji="👏" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">👏</button>
-              <button data-emoji="❤️" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">❤️</button>
-              <button data-emoji="🍵" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">🍵</button>
-              <button data-emoji="🎶" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">🎶</button>
-              <button data-emoji="🍀" class="emoji-pick-btn w-8 h-8 rounded-xl border text-base flex items-center justify-center transition">🍀</button>
-            </div>
+            <p id="seat-filter-caption" class="text-[10px]" style="color:var(--text-muted);">빈 의자를 누르면 내 캐릭터가 그 자리에 앉습니다. 다른 손님 캐릭터를 누르면 인사하기·친구 추가 요청 메뉴가 떠요.</p>
           </div>
         </section>
 
@@ -14252,6 +14299,8 @@ const AV_HAIR_BEHIND = {};
     function renderCafeLounge() {
       // 카페는 한 매장만 표시합니다. 예전 저장 데이터의 4개 테마 방은 더 이상 화면에 노출하지 않습니다.
       state.cafe.activeRoomId = 'room-1';
+      // 좌석 카드가 다시 그려지면 열려 있던 캐릭터 클릭 메뉴는 닫습니다 (기준 카드가 사라지므로)
+      try { if (typeof cafeSeatPopClose === 'function') cafeSeatPopClose(); } catch (err) {}
       syncUserPresenceInRooms();
       const activeRoomId = 'room-1';
       const roomMeta = CAFE_ROOMS_META[0];
@@ -14351,7 +14400,7 @@ const AV_HAIR_BEHIND = {};
     }
 
     // 좌석 버튼 클릭 처리 (PC 평면도 + 모바일 자리 목록 공용)
-    function handleCafeSeatSelect(seatNumber, roomData) {
+    function handleCafeSeatSelect(seatNumber, roomData, cardEl) {
       const activeRoomId = 'room-1';
       const seat = roomData.seats.find(item => Number(item.seatNumber) === seatNumber);
       if (!seat) return;
@@ -14363,6 +14412,7 @@ const AV_HAIR_BEHIND = {};
       }
       const seatType = getCafeSeatType(seatNumber);
       if (!occ) {
+        try { cafeSeatPopClose(); } catch (err) {}
         state.cafe.waitingMode = false;
         cafeLobbyMarkLocalSeatAction();   // 이 기기에서 직접 자리를 골랐음 → 이 기기가 좌석 주인
         roomData.seats.forEach(item => { if (item.occupant && item.occupant.isUser) item.occupant = null; });
@@ -14397,23 +14447,24 @@ const AV_HAIR_BEHIND = {};
         return;
       }
       if (occ.isUser) {
+        // 내 캐릭터는 클릭 메뉴 대상이 아니다 (재클릭으로 열린 메뉴만 닫음)
+        try { cafeSeatPopClose(); } catch (err) {}
         showEmojiBubbleOnSeat(seatNumber, state.cafe.selectedEmoji || '☕');
         return;
       }
-      const chosenEmoji = state.cafe.selectedEmoji || '☕';
-      showEmojiBubbleOnSeat(seatNumber, `${chosenEmoji} → ${occ.nickname}`);
-      const mySeat = roomData.seats.find(item => item.occupant && item.occupant.isUser);
-      if (mySeat) showEmojiBubbleOnSeat(mySeat.seatNumber, chosenEmoji);
-      broadcastCafeEvent({ type:'emoji-wave', roomId:activeRoomId, targetSeatNumber:seatNumber, fromSeatNumber:mySeat ? mySeat.seatNumber : null, emoji:chosenEmoji, fromName:state.profile.nickname, toName:occ.nickname });
-      showToast(`${occ.nickname}님께 ${chosenEmoji} 이모지로 인사를 보냈습니다!`);
+      // 2026-12-30 — 다른 사람 캐릭터를 누르면 바로 이모지를 보내지 않고, 머리 위에 2단계 메뉴(인사하기 / 친구 추가 요청)
+      // (같은 캐릭터를 다시 누르면 닫힘 — cafeSeatPopOpen 안에서 처리)
+      if (typeof cafeSeatPopOpen === 'function') { cafeSeatPopOpen(seatNumber, cardEl || null); return; }
+      if (typeof cafeSeatSendEmoji === 'function') { cafeSeatSendEmoji(seatNumber, state.cafe.selectedEmoji || '☕'); return; }
     }
 
     // 화면을 다시 그릴 때마다 좌석 버튼에 클릭 리스너를 새로 연결합니다.
     // (모바일 자리 목록은 공간 카드를 누를 때마다 DOM이 새로 만들어지므로 여기서 반드시 다시 붙여야 합니다.)
     function bindCafeSeatHandlers(roomData) {
       document.querySelectorAll('.fp-seat-btn').forEach(card => {
-        card.onclick = () => handleCafeSeatSelect(Number(card.dataset.seatNum), roomData);
+        card.onclick = () => handleCafeSeatSelect(Number(card.dataset.seatNum), roomData, card);
       });
+      try { cafeSeatPopBind(); } catch (err) {}
     }
 
     let seatBubbleLayerEl = null;
@@ -14583,6 +14634,186 @@ const AV_HAIR_BEHIND = {};
         bubble.remove();
       }, life);
     }
+
+    /* ========================================================================
+       2026-12-30 — 1·2층 타인 캐릭터 클릭 메뉴 (2단계 팝오버: 머리 위에 떠요)
+       - 다른 사람 캐릭터를 클릭/탭 → 머리 위에 [👋 인사하기] [➕ 친구 추가 요청] 메뉴
+       - 인사하기 → 같은 자리에 인사 이모지 8개 → 고르면 기존 emoji-wave 이벤트 전송 (규칙 그대로)
+       - 친구 추가 요청 → 기존 /push/friends/request (이미 친구·요청 보냄·비회원·게스트 안내)
+       - 내 캐릭터는 대상 아님 · 바깥 클릭 / Esc / 재클릭으로 닫힘
+       ======================================================================== */
+    const CAFE_SEAT_POP_EMOJIS = ['☕', '👋', '✨', '👏', '❤️', '🍵', '🎶', '🍀'];
+    const cafeSeatPop = { open: false, seat: 0, step: 'menu', anchor: null, nick: '', uid: '', guest: false, typeName: '', busy: false };
+    let cafeSeatPopBound = false;
+
+    function cafeSeatPopEl() {
+      let el = document.getElementById('cafe-seat-pop');
+      if (!el) { el = document.createElement('div'); el.id = 'cafe-seat-pop'; el.className = 'cafe-seat-pop'; document.body.appendChild(el); }
+      return el;
+    }
+    function cafeSeatPopAnchorEl(seat, cardEl) {
+      if (cardEl && cardEl.isConnected && isVisibleSeatCard(cardEl)) return cardEl.querySelector('.fp-seat-avatar, .msr-ava') || cardEl;
+      const card = Array.from(document.querySelectorAll(`.fp-seat-btn[data-seat-num="${seat}"]`)).find(isVisibleSeatCard);
+      return card ? (card.querySelector('.fp-seat-avatar, .msr-ava') || card) : null;
+    }
+    function cafeSeatPopTarget(seatNumber) {
+      const room = cafeLobbyRoom();
+      const seat = room && room.seats.find(item => Number(item.seatNumber) === Number(seatNumber));
+      const occ = seat && seat.occupant;
+      if (!occ || occ.isUser) return null;
+      const uid = String(occ.uid || '');
+      const myUid = String((typeof cafeLobbyMyUid !== 'undefined' && cafeLobbyMyUid) || (typeof fbUser !== 'undefined' && fbUser && fbUser.uid) || '');
+      if (uid && myUid && uid === myUid) return null;          // 내 캐릭터는 대상 아님
+      let guest = !uid;                                        // uid 없는 예전/비회원 자리
+      if (uid) {
+        const doc = (cafeLobbySeatDocs || []).find(e => String((e.data || {}).uid || e.id) === uid);
+        if (doc && doc.data && doc.data.guest === true) guest = true;
+      }
+      let typeName = '';
+      try { typeName = (getCafeSeatType(Number(seatNumber)) || {}).name || ''; } catch (err) {}
+      return { seat: Number(seatNumber), nick: String(occ.nickname || '손님'), uid, guest, typeName };
+    }
+    function cafeSeatPopFriendState(t) {
+      if (!t) return { state: 'none', label: '', disabled: true };
+      const member = (typeof friendsIsMember === 'function') && friendsIsMember();
+      if (!member) return { state: 'guest_me', label: '➕ 친구 추가 요청', disabled: false };
+      if (t.guest || !t.uid) return { state: 'guest_target', label: '비회원 · 친구 요청 불가', disabled: true };
+      const fr = (typeof friendsPush !== 'undefined' && friendsPush) ? friendsPush : {};
+      if ((fr.friends || []).some(f => String(f.uid) === t.uid)) return { state: 'friend', label: '🤝 이미 친구', disabled: true };
+      if ((fr.outgoing || []).some(r => String(r.uid) === t.uid)) return { state: 'outgoing', label: '✉️ 요청 보냄', disabled: true };
+      if ((fr.incoming || []).some(r => String(r.uid) === t.uid)) return { state: 'incoming', label: '✉️ 요청 받음', disabled: true };
+      return { state: 'ready', label: '➕ 친구 추가 요청', disabled: false };
+    }
+    function cafeSeatPopRender() {
+      const el = cafeSeatPopEl();
+      if (!cafeSeatPop.open) { el.classList.remove('is-on'); return; }
+      const head = `<div class="cafe-seat-pop-head"><b>${escapeHtml(cafeSeatPop.nick)}</b><span>${cafeSeatPop.seat}번${cafeSeatPop.typeName ? ' · ' + escapeHtml(cafeSeatPop.typeName) : ''}</span></div>`;
+      if (cafeSeatPop.step === 'emoji') {
+        el.innerHTML = head + `<div class="cafe-seat-pop-emoji-row" role="menu" aria-label="인사 이모지 고르기"><button type="button" class="cafe-seat-pop-back" data-csp-act="back" aria-label="메뉴로 돌아가기">‹</button>`
+          + CAFE_SEAT_POP_EMOJIS.map(em => `<button type="button" class="cafe-seat-pop-emoji" role="menuitem" data-csp-emoji="${em}" aria-label="${em} 이모지로 인사하기">${em}</button>`).join('') + `</div>`;
+      } else {
+        const fs = cafeSeatPopFriendState({ seat: cafeSeatPop.seat, nick: cafeSeatPop.nick, uid: cafeSeatPop.uid, guest: cafeSeatPop.guest });
+        const attrs = fs.disabled
+          ? ` disabled data-csp-state="${fs.state}" title="${fs.state === 'guest_target' ? '비로그인 게스트에게는 친구 요청을 보낼 수 없어요' : (fs.state === 'friend' ? '이미 친구예요' : (fs.state === 'outgoing' ? '이미 친구 요청을 보냈어요' : '이미 받은 친구 요청이에요 — 친구 패널에서 수락할 수 있어요'))}"`
+          : ` data-csp-act="friend" data-csp-state="${fs.state}"`;
+        el.innerHTML = head + `<div class="cafe-seat-pop-menu" role="menu" aria-label="손님 캐릭터 메뉴">`
+          + `<button type="button" class="cafe-seat-pop-btn primary" role="menuitem" data-csp-act="greet">👋 인사하기</button>`
+          + `<button type="button" class="cafe-seat-pop-btn" role="menuitem"${attrs}>${escapeHtml(fs.label)}</button>`
+          + `</div>`;
+      }
+      el.classList.add('is-on');
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-label', `${cafeSeatPop.nick}님 캐릭터 메뉴`);
+      cafeSeatPopPlace();
+    }
+    function cafeSeatPopPlace() {
+      const el = cafeSeatPopEl();
+      if (!cafeSeatPop.open) return;
+      const anchor = cafeSeatPopAnchorEl(cafeSeatPop.seat, cafeSeatPop.anchor);
+      if (!anchor || !isVisibleSeatCard(anchor)) { cafeSeatPopClose(); return; }
+      const r = anchor.getBoundingClientRect();
+      const pw = el.offsetWidth, ph = el.offsetHeight;
+      const vw = window.innerWidth, vh = window.innerHeight, margin = 6;
+      let left = r.left + r.width / 2 - pw / 2;
+      left = Math.max(margin, Math.min(left, vw - pw - margin));
+      let top = r.top - ph - 10;
+      let below = false;
+      if (top < margin) { top = r.bottom + 10; below = true; }
+      top = Math.max(margin, Math.min(top, vh - ph - margin));
+      el.style.left = Math.round(left) + 'px';
+      el.style.top = Math.round(top) + 'px';
+      el.classList.toggle('is-below', below);
+      const tail = Math.max(14, Math.min(pw - 14, r.left + r.width / 2 - left));
+      el.style.setProperty('--tail-x', Math.round(tail) + 'px');
+    }
+    function cafeSeatPopOpen(seatNumber, anchorEl) {
+      if (cafeSeatPop.open && cafeSeatPop.seat === Number(seatNumber)) { cafeSeatPopClose(); return false; }   // 재클릭 → 닫기
+      const t = cafeSeatPopTarget(seatNumber);
+      if (!t) return false;
+      cafeSeatPop.open = true; cafeSeatPop.seat = t.seat; cafeSeatPop.step = 'menu';
+      cafeSeatPop.anchor = anchorEl || null; cafeSeatPop.nick = t.nick; cafeSeatPop.uid = t.uid; cafeSeatPop.guest = t.guest; cafeSeatPop.typeName = t.typeName;
+      cafeSeatPopRender();
+      // 친구 목록(이미 친구·요청 보냄)을 최신으로 — 회원이면 조용히 새로 고침 뒤 다시 그림
+      try {
+        if (friendsIsMember() && serverReady) friendsRefreshList({ silent: true }).then(() => { if (cafeSeatPop.open && cafeSeatPop.step === 'menu') cafeSeatPopRender(); }).catch(() => {});
+      } catch (err) {}
+      return true;
+    }
+    function cafeSeatPopClose() {
+      if (!cafeSeatPop.open) return false;
+      cafeSeatPop.open = false; cafeSeatPop.anchor = null; cafeSeatPop.step = 'menu';
+      const el = document.getElementById('cafe-seat-pop'); if (el) el.classList.remove('is-on', 'is-below');
+      return true;
+    }
+    // 인사 이모지 전송 — 기존 handleCafeSeatSelect의 전송 부분 그대로 (emoji-wave 이벤트·말풍선·토스트)
+    function cafeSeatSendEmoji(seatNumber, emoji) {
+      const room = cafeLobbyRoom();
+      const seat = room && room.seats.find(item => Number(item.seatNumber) === Number(seatNumber));
+      const occ = seat && seat.occupant;
+      if (!occ) return false;
+      const nick = occ.nickname || '손님';
+      state.cafe.selectedEmoji = emoji;
+      showEmojiBubbleOnSeat(seatNumber, `${emoji} → ${nick}`);
+      const mySeat = room.seats.find(item => item.occupant && item.occupant.isUser);
+      if (mySeat) showEmojiBubbleOnSeat(mySeat.seatNumber, emoji);
+      broadcastCafeEvent({ type:'emoji-wave', roomId:'room-1', targetSeatNumber:seatNumber, fromSeatNumber:mySeat ? mySeat.seatNumber : null, emoji:emoji, fromName:state.profile.nickname, toName:nick });
+      showToast(`${nick}님께 ${emoji} 이모지로 인사를 보냈습니다!`);
+      return true;
+    }
+    async function cafeSeatPopFriend() {
+      const uid = cafeSeatPop.uid, nick = cafeSeatPop.nick;
+      if (!uid) return;
+      if (!friendsIsMember()) { cafeSeatPopClose(); showToast('카페회원(이메일 계정)으로 로그인하면 친구 요청을 보낼 수 있어요.'); return; }
+      if (cafeSeatPop.guest) { showToast('비로그인 게스트에게는 친구 요청을 보낼 수 없어요.'); return; }
+      if (cafeSeatPop.busy) return;
+      cafeSeatPop.busy = true;
+      try {
+        const r = await friendsApi('POST', '/push/friends/request', { uid: uid });
+        const tn = nick || (r.target && r.target.nick) || '친구';
+        if (r.autoAccepted) showToast(`🎉 ${tn}님과 바로 친구가 됐어요!`);
+        else showToast(`${tn}님에게 친구 요청을 보냈어요.`);
+        try { await friendsRefreshList({ silent: true }); } catch (err) {}
+      } catch (err) {
+        showToast(friendsApiErrorText(err));
+      } finally { cafeSeatPop.busy = false; }
+      if (cafeSeatPop.open) cafeSeatPopRender();
+    }
+    function cafeSeatPopAction(act) {
+      if (act === 'greet') { cafeSeatPop.step = 'emoji'; cafeSeatPopRender(); return; }
+      if (act === 'back') { cafeSeatPop.step = 'menu'; cafeSeatPopRender(); return; }
+      if (act === 'friend') { cafeSeatPopFriend(); return; }
+    }
+    function cafeSeatPopBind() {
+      if (cafeSeatPopBound) return;
+      cafeSeatPopBound = true;
+      document.addEventListener('click', (e) => {
+        if (!cafeSeatPop.open) return;
+        const pop = document.getElementById('cafe-seat-pop');
+        if (pop && pop.contains(e.target)) {
+          const em = e.target.closest('[data-csp-emoji]');
+          if (em) { const emoji = em.dataset.cspEmoji, seat = cafeSeatPop.seat; cafeSeatPopClose(); cafeSeatSendEmoji(seat, emoji); return; }
+          const actBtn = e.target.closest('[data-csp-act]');
+          if (actBtn) { cafeSeatPopAction(actBtn.dataset.cspAct); return; }
+          return;
+        }
+        // 다른 자리 카드 클릭은 각 카드의 onclick(handleCafeSeatSelect)이 처리합니다 (그 캐릭터로 메뉴 이동 / 같은 캐릭터 재클릭 시 닫힘)
+        const seatCard = e.target.closest && e.target.closest('.fp-seat-btn[data-seat-num]');
+        if (seatCard) return;
+        cafeSeatPopClose();
+      }, true);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && cafeSeatPop.open) { e.stopPropagation(); e.preventDefault(); cafeSeatPopClose(); }
+      }, true);
+      window.addEventListener('scroll', () => { if (cafeSeatPop.open) cafeSeatPopPlace(); }, true);
+      window.addEventListener('resize', () => { if (cafeSeatPop.open) cafeSeatPopPlace(); });
+    }
+    window.__seojaeCafeSeatPop = {
+      get state() { return { open: cafeSeatPop.open, seat: cafeSeatPop.seat, step: cafeSeatPop.step, nick: cafeSeatPop.nick, uid: cafeSeatPop.uid, guest: cafeSeatPop.guest, busy: cafeSeatPop.busy }; },
+      open(seat, el) { return cafeSeatPopOpen(Number(seat), el || null); },
+      close() { return cafeSeatPopClose(); },
+      place() { return cafeSeatPopPlace(); },
+      send(seat, emoji) { return cafeSeatSendEmoji(Number(seat), emoji); }
+    };
 
     // 다른 탭에서 온 카페 이벤트 수신
     if (cafeChannel) {
@@ -28138,7 +28369,7 @@ ${navList}
       else if (pose === 'serve' || pose === 'nod') eye = 'happy';
       else if (pose === 'pour' || pose === 'steam' || pose === 'stir') eye = 'gentle';
       else if (pose === 'grind' || pose === 'leaf') eye = 'focus';
-      const grid = b1BaristaGrid(pose, { t: t, eye: eye, maskOff: !!b1c.maskOff });
+      const grid = b1BaristaGrid(pose, { t: t, eye: eye, maskOff: b1MokaTrueFace() });
       b1GRender(grid, cv);
     }
     function b1DrawMainFrame(now, t, dt) {
@@ -29732,19 +29963,13 @@ ${navList}
       return true;
     }
     function b1UpdateStatusUI() {
-      const bar = b1El('b1-statusbar'); if (!bar) return;
+      // 2026-12-30: 상태 바(.b1-statusbar) 제거 — 주문 중·제공 후에 필요한 버튼만 말 걸기 띠 안 액션 줄에 켭니다
       const d = B1_DRINK_MAP[b1c.drinkId];
       const phase = b1c.phase;
-      bar.dataset.phase = phase;
-      const ico = b1El('b1-status-ico'), title = b1El('b1-status-title'), sub = b1El('b1-status-sub');
       const prog = b1El('b1-progress'), skip = b1El('b1-skip-btn'), sipBtn = b1El('b1-sip-btn');
       const again = b1El('b1-again-btn'), dots = b1El('b1-sip-dots');
       const go1 = b1El('b1-go1f-btn'), go2 = b1El('b1-go2f-btn'), drop = b1El('b1-dropcup-btn');
       const held = b1HeldCup();
-      const temp = b1c.temp === 'ice' ? 'ice' : 'hot';
-      const night = b1IsNight();
-      const label = d ? b1DrinkLabel(d, temp) : '';
-      if (ico) ico.textContent = d ? (d.bar ? (d.cat === 'cocktail' ? '🍸' : '🍷') : (temp === 'ice' ? '🧊' : (d.cat === 'tea' ? '🍵' : '☕'))) : (night ? '🍸' : '☕');
       // 기본 상태 — 아래 분기에서 필요한 버튼만 켭니다
       if (prog) prog.hidden = true;
       if (skip) skip.hidden = true;
@@ -29754,54 +29979,23 @@ ${navList}
       if (go1) go1.hidden = true;
       if (go2) go2.hidden = true;
       if (drop) drop.hidden = !held;
-      if (phase === 'pick-temp' && d) {
-        if (d.bar && d.opts) {
-          const oOrder = d.optFirst === 'hot' ? ['hot', 'ice'] : ['ice', 'hot'];
-          const oNames = oOrder.map(k => `${d.opts[k].ico} ${d.opts[k].label}`).join(' / ');
-          if (title) title.textContent = `${d.name} 주문 · 1단계 취향 고르기`;
-          if (sub) sub.textContent = `무대 아래에서 ${oNames} 중에서 골라 주세요.`;
-        } else {
-          if (title) title.textContent = `${d.name} 주문 · 1단계 온도 고르기`;
-          if (sub) sub.textContent = '무대 아래에서 🧊 아이스 / 🔥 핫을 골라 주세요.';
-        }
-      } else if (phase === 'pick-place' && d) {
-        if (d.bar) {
-          if (title) title.textContent = `${label} 주문 · 2단계 즐길 곳 고르기`;
-          if (sub) sub.textContent = '🪑 여기서 마시기를 골라 주세요. 잔에 담아 드려요.';
-        } else {
-          if (title) title.textContent = `${label} 주문 · 2단계 드실 곳 고르기`;
-          if (sub) sub.textContent = '🪑 먹고 가기 / 🥤 가져가기를 골라 주세요. 가져가시면 테이크아웃 컵에 담아 드려요.';
-        }
-      } else if (phase === 'brewing' && d) {
-        const si = Math.min(b1c.brewStep, d.brew.length - 1);
-        const step = d.brew[si];
-        if (title) title.textContent = `${label} ${(temp === 'ice' || d.bar) ? '만드는' : '내리는'} 중… (${Math.min(b1c.brewStep + 1, d.brew.length)}/${d.brew.length})`;
-        if (sub) sub.textContent = b1BrewStepSay(d, step, si);
+      if (phase === 'brewing' && d) {
         if (prog) prog.hidden = false;
         if (skip) skip.hidden = false;
       } else if (phase === 'served' && d) {
-        if (title) title.textContent = `${label} 나왔어요!`;
-        if (sub) sub.textContent = (temp === 'ice' ? '시원한 향을 먼저 맡아 보고, 준비되면 한 번에 다 마셔 보세요.' : '향을 먼저 맡아 보고, 준비되면 한 번에 다 마셔 보세요.');
         if (sipBtn) { sipBtn.hidden = false; sipBtn.disabled = b1c.sipBusy; sipBtn.textContent = '다 마시기'; }
         if (again) { again.hidden = false; again.textContent = '다른 음료 주문'; }
-        if (dots) dots.hidden = true;   // 3모금 점 표시 없음 — 1회 클릭으로 완료
       } else if (phase === 'done' && d && b1c.takeout) {
-        if (title) title.textContent = `${label} 테이크아웃 준비 완료!`;
-        if (sub) sub.textContent = '테이크아웃 컵 챙겼어요! 1층이나 2층으로 가져가서 천천히 드세요. (4시간 안에 마시는 걸 추천해요)';
         if (go1) go1.hidden = false;
         if (go2) go2.hidden = false;
         if (again) { again.hidden = false; again.textContent = '다른 음료 주문'; }
       } else if (phase === 'done' && d) {
-        if (title) title.textContent = `${label} 한 잔 완료!`;
-        const st = b1c.store; const n = (st.stamps[d.id] && st.stamps[d.id].count) || 0;
-        if (sub) sub.textContent = n > 1 ? `${label} ${n}번째 잔이에요. 다른 음료도 주문해 보세요.` : '도장을 받았어요! 다른 음료도 주문해 보세요.';
         if (again) { again.hidden = false; again.textContent = '다른 음료 주문'; }
-        if (dots) dots.hidden = true;
-      } else {
-        if (title) title.textContent = night ? '오늘 밤의 한 잔을 골라 보세요' : '오늘의 한 잔을 골라 보세요';
-        if (sub) sub.textContent = night
-          ? `칵테일과 와인 주문은 선택이에요 — 모카와 밤 이야기만 나눠도 좋아요. 메뉴판에서 이름을 누르면 바리스타 ${B1_BARISTA_NAME}가 한 잔 만들어 드려요.`
-          : `음료 주문은 선택이에요 — 모카와 스몰 톡만 나눠도 좋아요. 메뉴판에서 이름을 누르면 바리스타 ${B1_BARISTA_NAME}가 직접 내려 드려요.`;
+      }
+      const actions = b1El('b1-actions');
+      if (actions) {
+        const anyShown = [prog, skip, sipBtn, again, go1, go2, drop].some(el => el && !el.hidden);
+        actions.hidden = !anyShown;
       }
     }
 
@@ -29997,13 +30191,33 @@ ${navList}
         if (btn) b1Sit(btn.dataset.b1Seat);
       });
       const mokaHit = b1El('b1-lounge-moka'); if (mokaHit) mokaHit.addEventListener('click', () => b1EnterCloseup());
+      // 라운지 모카 머리 위 말풍선 — 누르면 1:1 대면으로 (비밀 회차면 비밀이 먼저 시작)
+      const loungeBub = b1El('b1-lounge-bubble'); if (loungeBub) loungeBub.addEventListener('click', () => b1EnterCloseup());
       const backBtn = b1El('b1-back-lounge'); if (backBtn) backBtn.addEventListener('click', () => b1LeaveCloseup());
       const replayWrap = b1El('b1-secret-replay');
       if (replayWrap) replayWrap.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-b1-secret]');
         if (btn) b1StartSecret(btn.dataset.b1Secret);
       });
-      window.addEventListener('resize', () => { try { b1UpdateLoungePeople(true); } catch (err) {}; try { b1RenderBookshelf(false); } catch (err) {} });
+      window.addEventListener('resize', () => { try { b1UpdateLoungePeople(true); } catch (err) {}; try { b1RenderBookshelf(false); } catch (err) {}; try { b1LayoutLoungeBubble(); } catch (err) {}; try { b1BookTipHide(); } catch (err) {} });
+      // 2026-12-30 — 책장 책등 PC hover 간단 정보 팝오버 (마우스가 있는 기기에서만)
+      const shelfGrid = b1El('b1-shelf-grid');
+      if (shelfGrid) {
+        shelfGrid.addEventListener('mouseover', (e) => {
+          const spine = e.target.closest && e.target.closest('.b1-mag[data-b1-book]');
+          if (!spine || !b1BookTipHoverable()) return;
+          b1BookTipShow(Number(spine.dataset.b1Book), spine);
+        });
+        shelfGrid.addEventListener('mouseout', (e) => {
+          const spine = e.target.closest && e.target.closest('.b1-mag[data-b1-book]');
+          if (!spine) return;
+          const to = e.relatedTarget;
+          if (to && spine.contains(to)) return;
+          b1BookTipHide();
+        });
+      }
+      const shelfScroll = b1El('b1-shelf-scroll');
+      if (shelfScroll) shelfScroll.addEventListener('scroll', () => { try { b1BookTipHide(); } catch (err) {} }, { passive: true });
       // 모바일 오디오 잠금 해제 — 첫 터치·클릭·키 입력(사용자 제스처) 안에서 동기적으로 AudioContext를 풉니다.
       if (!b1c.audioUnlockBound) {
         b1c.audioUnlockBound = true;
@@ -30023,7 +30237,7 @@ ${navList}
         if (e.target === shelfModal) { b1BookshelfClose(); return; }
         if (e.target.closest && e.target.closest('[data-b1-book-close]')) { b1BookDetailClose(); return; }
         const spine = e.target.closest && e.target.closest('.b1-mag[data-b1-book]');
-        if (spine) { b1BookDetailOpen(spine.dataset.b1Book); return; }
+        if (spine) { b1BookTipHide(); b1BookDetailOpen(spine.dataset.b1Book); return; }
         // 상세 카드 바깥(어두운 배경)을 누르면 상세만 닫습니다.
         const detail = b1El('b1-book-detail');
         if (detail && !detail.classList.contains('hidden') && e.target === detail) b1BookDetailClose();
@@ -30266,6 +30480,36 @@ ${navList}
       const cu = b1El('b1-lounge-cups'); if (cu) cu.textContent = `${night ? '🍸' : '☕'} 마신 잔 ${st.cups}잔`;
       const lo = b1El('b1-lounge-loyal');
       if (lo) lo.textContent = night ? `🍸 밤 바 도장 ${b1BarStampedCount(st)}/${B1_BAR_DRINKS.length}` : (unlocked ? '👑 단골 달성 · 🗝️ 코피 루왁 해금' : `👑 단골까지 ${coffee}/${B1_LOYAL_TARGET}잔`);
+      try { b1UpdateLoungeBubble(); } catch (err) {}
+    }
+    /* ---------- 2026-12-30 라운지 모카 머리 위 자동 말풍선 ----------
+       - 평소 방문: '안녕하세요' · 비밀 말할 회차(21·31·41·51…)이고 아직 비밀을 안 봤으면: '비밀 하나 말해드릴까요?'
+       - 누르면 바로 모카 1:1 대면(비밀 회차면 비밀 대화가 먼저) */
+    function b1LoungeBubbleInfo() {
+      const pend = b1SecretPending();
+      if (pend) return { text: '비밀 하나 말해드릴까요?', secret: true, id: pend.id };
+      return { text: '안녕하세요', secret: false, id: '' };
+    }
+    function b1LayoutLoungeBubble() {
+      const bub = b1El('b1-lounge-bubble'), stage = b1El('b1-lounge-stage');
+      if (!bub || !stage) return;
+      const sw = stage.clientWidth, w = bub.offsetWidth;
+      if (!(sw > 0) || !(w > 0)) return;
+      const center = sw * 0.224;   // 모카 머리 중심 (논리 320 기준 x≈71.5)
+      const left = Math.max(6, Math.min(center - w / 2, sw - w - 6));
+      bub.style.left = Math.round(left) + 'px';
+      const tail = Math.max(14, Math.min(w - 14, center - left));
+      bub.style.setProperty('--lb-tail', tail + 'px');
+    }
+    function b1UpdateLoungeBubble() {
+      const bub = b1El('b1-lounge-bubble'), tx = b1El('b1-lounge-bubble-text');
+      if (!bub) return;
+      const info = b1LoungeBubbleInfo();
+      if (tx) tx.textContent = info.text;
+      bub.classList.toggle('is-secret', info.secret);
+      bub.dataset.secretId = info.id;
+      bub.setAttribute('aria-label', info.secret ? '모카: 비밀 하나 말해드릴까요? — 누르면 1:1 대면 대화로 이어져요' : '모카: 안녕하세요 — 누르면 1:1 대면 대화로 이어져요');
+      b1LayoutLoungeBubble();
     }
 
     /* ---------- 라운지 픽셀아트 빌더 (320×180 논리 격자 · 2배 캔버스) ---------- */
@@ -30781,9 +31025,9 @@ ${navList}
         if (b1c.stoveBurning) b1DrawStoveFire(ctx, t);   // 타닥타닥 일렁이는 불꽃 + 주황빛 번짐
         b1DrawLoungeLamps(ctx, t);                       // 은은하고 따뜻한 조명 빛 번짐
         b1DrawBarNightGlow(ctx, t, false);               // 밤 바(19:00–04:00)엔 짙은 밤 무드 오버레이
-        // 모카 — 바 안쪽 멀리 (28×20 논리px)
+        // 모카 — 바 안쪽 멀리 (28×20 논리px) · 31번째 방문에서 탈을 벗은 뒤(32번째 방문부터)는 라운지에서도 진짜 모습
         const eye = now < b1c.blinkUntil ? 'blink' : 'open';
-        b1DrawGridScaled(ctx, b1BaristaGrid('idle', { t: t, eye: eye }), 28, 20, 57, 47);
+        b1DrawGridScaled(ctx, b1BaristaGrid('idle', { t: t, eye: eye, maskOff: b1MokaTrueFace() }), 28, 20, 57, 47);
         if (L.counter) ctx.drawImage(L.counter, 0, 0, B1_W, B1_H);   // 카운터 앞판·소품이 모카 몸통을 가림
       }
       b1DrawDust(ctx, t);
@@ -31023,6 +31267,18 @@ ${navList}
       }
       return null;
     }
+    /* 2026-12-30 — 31번째 방문에서 탈을 벗은 뒤(비밀 2) 32번째·33번째… 계속 모카는 진짜 모습(09e5a98 세로 동공).
+       - 31번째 방문: 비밀 2에서 탈을 벗기 전까지는 탈 모습 → 벗은 뒤(b1c.maskOff)부터 진짜 모습
+       - 32번째 방문 이후(visits > 31): 비밀 2를 아직 안 봤어도 무조건 진짜 모습 */
+    function b1TrueFaceUnlocked() {
+      const st = b1c.store || {};
+      const v = Number(st.visits) || 0;
+      if (v < 31) return false;
+      const seen = Array.isArray(st.seenSecrets) ? st.seenSecrets : [];
+      if (seen.indexOf('s2') >= 0) return true;   // 31번째 방문에서 탈을 벗었다 (이후 계속)
+      return v > 31;                               // 32번째 방문부터는 무조건 진짜 모습
+    }
+    function b1MokaTrueFace() { return !!b1c.maskOff || b1TrueFaceUnlocked(); }
     function b1SecretMarkSeen(id) {
       const st = b1c.store;
       if (!Array.isArray(st.seenSecrets)) st.seenSecrets = [];
@@ -31137,9 +31393,13 @@ ${navList}
       b1SetChips(b1DefaultChips());
       b1UpdateLoungeInfo();
       if (wasMask) {
-        // 비밀 2 전용 반전 얼굴 — 잠시 뒤 탈을 다시 씁니다
         clearTimeout(b1c.maskOnTimer);
-        b1c.maskOnTimer = setTimeout(() => { if (b1c.view === 'closeup' && !b1c.secret) b1c.maskOff = false; }, 3800);
+        // 31번째 방문에서 탈을 벗은 뒤부터는 탈을 다시 쓰지 않습니다 — 32번째·33번째… 계속 진짜 모습
+        if (b1TrueFaceUnlocked()) { b1c.maskOff = true; }
+        else {
+          // (31번째 방문 전 다시 보기 등) 잠시 뒤 탈을 다시 씁니다
+          b1c.maskOnTimer = setTimeout(() => { if (b1c.view === 'closeup' && !b1c.secret && !b1TrueFaceUnlocked()) b1c.maskOff = false; }, 3800);
+        }
       }
     }
     function b1RenderSecretReplay() {
@@ -31240,7 +31500,7 @@ ${navList}
       if (tlen >= 15) hb = Math.max(hb, 1.05);
       else if (tlen >= 12) hb = Math.max(hb, 1.0);
       const tfs = tlen >= 15 ? '6.6px' : (tlen >= 12 ? '7.2px' : (tlen >= 9 ? '8.2px' : (tlen >= 6 ? '9.2px' : '10.4px')));
-      return `<button type="button" class="b1-mag" data-b1-book="${b.n}" style="--spine:${b.color};--deep:${b.dark};--foil:#e8c07a;--hb:${hb.toFixed(3)};--tfs:${tfs};" title="『${escapeHtml(b.title)}』 ${escapeHtml(b.author || '')} — 눌러서 꺼내 보기" aria-label="『${escapeHtml(b.title)}』 ${escapeHtml(b.author || '')} — 책 꺼내 보기">`
+      return `<button type="button" class="b1-mag" data-b1-book="${b.n}" style="--spine:${b.color};--deep:${b.dark};--foil:#e8c07a;--hb:${hb.toFixed(3)};--tfs:${tfs};" aria-label="『${escapeHtml(b.title)}』 ${escapeHtml(b.author || '')} — 책 꺼내 보기">`
         + `<span class="b1-mag-frame" aria-hidden="true"></span>`
         + `<span class="b1-mag-mast">더 루스트</span>`
         + `<span class="b1-mag-no">${String(b.n).padStart(2, '0')}</span>`
@@ -31281,15 +31541,56 @@ ${navList}
       document.querySelectorAll('#b1-shelf-grid .b1-mag.is-active').forEach(el => el.classList.remove('is-active'));
       return true;
     }
+    /* ---------- 2026-12-30 · PC 책등 hover 간단 정보 팝오버 (번호·제목·지은이 + 한 줄 감상) ---------- */
+    function b1BookTipHoverable() {
+      try { return Boolean(window.matchMedia && window.matchMedia('(hover: hover)').matches && window.innerWidth > 700); }
+      catch (err) { return true; }
+    }
+    function b1BookTipHide() {
+      const tip = b1El('b1-book-tip'); if (!tip) return;
+      tip.classList.remove('is-on', 'is-below');
+      tip.setAttribute('aria-hidden', 'true');
+    }
+    function b1BookTipPlace(spineEl) {
+      const tip = b1El('b1-book-tip'); if (!tip || !spineEl) return;
+      const r = spineEl.getBoundingClientRect();
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      const margin = 8;
+      let left = r.left + r.width / 2 - tw / 2;
+      left = Math.max(margin, Math.min(left, window.innerWidth - tw - margin));
+      let top = r.top - th - 12;
+      let below = false;
+      if (top < margin) { top = r.bottom + 12; below = true; }   // 위에 자리가 없으면 책등 아래로
+      top = Math.max(margin, Math.min(top, window.innerHeight - th - margin));
+      tip.style.left = Math.round(left) + 'px';
+      tip.style.top = Math.round(top) + 'px';
+      tip.classList.toggle('is-below', below);
+      const tail = Math.max(14, Math.min(tw - 14, r.left + r.width / 2 - left));
+      tip.style.setProperty('--tail-x', Math.round(tail) + 'px');
+    }
+    function b1BookTipShow(n, spineEl) {
+      const b = b1BookById(n); const tip = b1El('b1-book-tip'); if (!b || !tip) return;
+      const modal = b1El('b1-bookshelf-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      tip.innerHTML = `<div class="b1-book-tip-head"><span class="b1-book-tip-no">NO. ${String(b.n).padStart(2, '0')}</span><b class="b1-book-tip-title">『${escapeHtml(b.title)}』</b></div>`
+        + `<span class="b1-book-tip-author">${escapeHtml(b.author || '')}</span>`
+        + `<p class="b1-book-tip-note">${escapeHtml(b.note || '')}</p>`
+        + `<span class="b1-book-tip-hint">클릭하면 책을 펼쳐 볼 수 있어요</span>`;
+      tip.classList.add('is-on');
+      tip.setAttribute('aria-hidden', 'false');
+      b1BookTipPlace(spineEl);
+    }
     function b1BookshelfOpen() {
       const m = b1El('b1-bookshelf-modal'); if (!m) return false;
       try { b1RenderBookshelf(false); } catch (err) {}
       try { b1BookDetailClose(); } catch (err) {}
+      try { b1BookTipHide(); } catch (err) {}
       m.classList.remove('hidden');
       return true;
     }
     function b1BookshelfClose() {
       const m = b1El('b1-bookshelf-modal'); if (!m) return false;
+      try { b1BookTipHide(); } catch (err) {}
       try { b1BookDetailClose(); } catch (err) {}
       m.classList.add('hidden');
       return true;
@@ -31317,7 +31618,7 @@ ${navList}
           soundOn: b1c.soundOn, seat: b1c.seat, messages: b1c.messages.map(m => ({ role: m.role, text: m.text })), chips: b1c.chips.map(c => c.label),
           bubbleText: (b1El('b1-bubble') && b1El('b1-bubble').dataset.text) || '', bubbleActive: b1c.bubbleActive, bubbleTyping: b1c.bubbleTyping,
           bubbleQueue: (b1c.bubbleQueue || []).slice(), sipNote: b1c.sipNote, steamCount: b1c.steam ? b1c.steam.length : 0, cupSteam: b1c.cupSteam || 0,
-          view: b1c.view, maskOff: !!b1c.maskOff, secret: b1c.secret ? b1c.secret.id : '', secretNode: b1c.secret ? b1c.secret.node : '',
+          view: b1c.view, maskOff: b1MokaTrueFace(), maskOffFlag: !!b1c.maskOff, trueFaceUnlocked: b1TrueFaceUnlocked(), secret: b1c.secret ? b1c.secret.id : '', secretNode: b1c.secret ? b1c.secret.node : '',
           secretAnim: !!b1c.secretAnim, seenSecrets: (b1c.store.seenSecrets || []).slice(),
           coffeeCups: b1CoffeeCups(b1c.store), luwakUnlocked: b1LuwakUnlocked(b1c.store), loyalTarget: B1_LOYAL_TARGET,
           stoveBurning: !!b1c.stoveBurning, liveCount: b1LivePeople().length, liveShown: b1c.liveShown || 0, liveCap: b1LiveCap(),
@@ -31454,7 +31755,7 @@ ${navList}
       },
       secretInfo() {
         const s = b1c.secret;
-        return { active: !!s, id: s ? s.id : '', node: s ? s.node : '', pending: (b1SecretPending() || {}).id || '', seen: (b1c.store.seenSecrets || []).slice(), maskOff: !!b1c.maskOff, anim: !!b1c.secretAnim };
+        return { active: !!s, id: s ? s.id : '', node: s ? s.node : '', pending: (b1SecretPending() || {}).id || '', seen: (b1c.store.seenSecrets || []).slice(), maskOff: b1MokaTrueFace(), maskOffFlag: !!b1c.maskOff, trueFaceUnlocked: b1TrueFaceUnlocked(), anim: !!b1c.secretAnim };
       },
       startSecret(id) { return b1StartSecret(id || ((b1SecretPending() || {}).id || 's1')); },
       stoveBurning() { return !!b1c.stoveBurning; },
