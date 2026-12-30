@@ -1,13 +1,17 @@
 # observerCAFE 모바일 앱 배포 가이드 (iOS App Store · Google Play)
 
-MacBook Pro + Xcode에서 **복사·붙여넣기만 하면 TestFlight까지** 갈 수 있도록 정리한 단계별 가이드입니다.
+**Mac이 없어도 OK!** GitHub Actions의 macOS 클라우드 러너에서 iOS 미서명 빌드 검증을 바로 돌릴 수 있고,
+Apple Developer($99) 가입 후 시크릿 4개만 넣으면 **TestFlight 업로드까지 클라우드에서** 이어집니다.
+(MacBook Pro + Xcode로 직접 빌드하는 방법도 그대로 정리해 두었습니다.)
 웹 서비스(`https://observerless.github.io/observercafe/`)는 그대로 두고, 같은 화면을 **앱 안에 번들**로 담는
-Capacitor 프로젝트입니다.
+Capacitor 프로젝트입니다. Windows `.exe` · macOS `.dmg` 데스크톱 설치파일은 **`DESKTOP_DEPLOY.md`** 를 보세요.
 
 - 대상 저장소: `observerless/observercafe` (루트에 `index.html`이 있는 정적 사이트)
 - 앱 ID: `com.observercafe.app` · 앱 이름: `observerCAFE`
 - 개인정보처리방침 URL: **`https://observerless.github.io/observercafe/privacy.html`**
 - Capacitor 버전: **9.2.1** (CLI가 **Node.js 24 이상**을 요구합니다 · iOS 최소 16.0 · Android minSdk 26)
+- 클라우드 워크플로: **`.github/workflows/ios-build.yml`** (iOS) · **`.github/workflows/desktop-build.yml`** (Windows·macOS 데스크톱)
+- PWA 설치: 웹 상단 툴바·⚙️ 카페 설정의 **📲 앱 설치** 버튼(설치 안 된 브라우저에서만 노출, standalone·네이티브·Electron에서는 자동 숨김)
 
 ---
 
@@ -26,16 +30,66 @@ Capacitor 프로젝트입니다.
 > **지금 바로 할 수 있는 확인**: 브라우저에서 `https://observerless.github.io/observercafe/privacy.html`을 열어
 > 화면이 뜨는지 확인하세요. (제출할 개인정보처리방침 주소입니다.)
 
-### 0-1. 이번에 추가되는 파일 6개
+### 0-1. 이번에 추가되는 파일
 
 | 파일 | 역할 |
 |---|---|
 | `privacy.html` | 개인정보처리방침 (App Store·Play Store 제출용) |
-| `package.json` | Capacitor 패키지·단축 스크립트 (`npm run ios:sync` 등) |
-| `capacitor.config.json` | appId·appName·webDir·플러그인 설정 |
+| `package.json` · `package-lock.json` | Capacitor 패키지·단축 스크립트 (`npm run ios:sync` 등) — `npm ci` 재현용 잠금 파일 포함 |
+| `capacitor.config.json` | appId·appName·webDir·플러그인 설정(StatusBar 크림 라이트) |
 | `scripts/stage-www.mjs` | 앱이 쓰는 웹 자산만 `www/`로 모으는 스크립트 |
-| `.gitignore` | `node_modules/`·`www/`·`ios/`·`android/`가 GitHub Pages에 올라가지 않게 |
+| `index.html` | 네이티브 브리지(`window.__seojaeNative`: 햅틱·공유·상태바·APNs 훅) + PWA `📲 앱 설치` 버튼·안내 모달 |
+| `manifest.webmanifest` · `sw.js` | 설치 가능 PWA 조건 보강(`display_override`·`prefer_related_applications`·pass-through fetch 핸들러) |
+| `.github/workflows/ios-build.yml` | **Mac 없이** iOS 미서명 빌드 검증 + (시크릿 등록 시) TestFlight 업로드 |
+| `.github/workflows/desktop-build.yml` | Windows `.exe` · macOS `.dmg` 클라우드 빌드 |
+| `desktop/main.js` · `desktop/package.json` · `desktop/build/icon.png` | Electron 데스크톱 래퍼(웹앱·iOS 세팅과 완전히 분리) |
+| `DESKTOP_DEPLOY.md` | `.exe` / `.dmg` 내려받기·실행 경고 우회·빌드 안내 |
+| `.gitignore` | `node_modules/`·`www/`·`ios/`·`android/`·`desktop/dist/`가 GitHub Pages에 올라가지 않게 |
 | `MOBILE_DEPLOY.md` | 이 문서 |
+
+### 0-4. ⭐ Mac 없이 GitHub Actions 클라우드로 iOS 빌드하기 (지금 바로 가능)
+
+**지금(Apple Developer 가입 전)** 에도 돈 한 푼 없이 iOS 빌드가 깨지지 않는지 확인할 수 있습니다.
+
+1. GitHub 저장소 `observerless/observercafe` → **Actions** 탭 → **iOS 클라우드 빌드 (Mac 없이)**
+2. 오른쪽 **Run workflow** → `upload_testflight` 는 **체크하지 않은 채로** 초록색 **Run workflow** 클릭
+3. `macos-15` 러너에서 자동으로 진행됩니다:
+   `npm ci` → `node scripts/stage-www.mjs` → `npx cap add ios` → `npx cap sync ios` →
+   Info.plist 마이크 권한 문구·수출 규정 추가 → **시뮬레이터 미서명 빌드** → **기기용 미서명 아카이브(`CODE_SIGNING_ALLOWED=NO`)** → 아티팩트 업로드
+4. 10~15분 뒤 초록 체크 ✅ 가 뜨면 성공! 실패하면 해당 단계의 빨간 ❌ 로그를 펼쳐 원인을 확인합니다.
+
+> 무료 공개 저장소는 GitHub Actions 표준 러너(포함 macOS)를 무료로 쓸 수 있습니다. 한도가 막히면 로그에 "minutes exhausted" 안내가 뜹니다.
+
+### 0-5. Apple Developer($99) 가입 후 — 딱 3단계로 TestFlight까지
+
+| 단계 | 할 일 |
+|---|---|
+| **1단계 · 가입** | <https://developer.apple.com/programs> 에서 Apple Developer Program(개인) 가입 — 연 $99 |
+| **2단계 · 앱 등록 + API 키** | <https://appstoreconnect.apple.com> → 나의 앱 → + → 신규 앱(이름 `observerCAFE`, 번들 ID `com.observercafe.app`, SKU `observercafe-ios`). 그다음 **사용자 및 액세스 → 통합 → App Store Connect API → 팀 키 → +** 로 키(역할 Admin)를 만들고 `.p8` 파일을 내려받아요. |
+| **3단계 · 시크릿 4개 + 워크플로 실행** | GitHub 저장소 → **Settings → Secrets and variables → Actions → New repository secret** 에 아래 4개를 등록하고, Actions → **iOS 클라우드 빌드** → Run workflow 에서 **`upload_testflight` 체크** 후 실행! |
+
+**등록할 Secrets 4개** (이름을 정확히 맞춰 주세요):
+
+| Secret 이름 | 어디서 얻나 |
+|---|---|
+| `APP_STORE_CONNECT_API_KEY` | 내려받은 `AuthKey_XXXXXXXX.p8` 파일을 메모장/텍스트 편집기로 열어 **내용 전체**를 붙여넣기 (`-----BEGIN PRIVATE KEY-----` 부터). base64로 인코딩해 넣어도 자동 인식합니다 |
+| `APP_STORE_CONNECT_KEY_ID` | App Store Connect API 키 목록의 **키 ID** (예: `ABC12DEFGH`) |
+| `APP_STORE_CONNECT_ISSUER_ID` | App Store Connect API 페이지 위쪽의 **Issuer ID** (UUID 모양) |
+| `APPLE_TEAM_ID` | <https://developer.apple.com/account> → 멤버십 세부정보의 **Team ID** (10자리) |
+
+- 워크플로는 Xcode 자동 서명(`-allowProvisioningUpdates`) + API 키 인증으로 서명 아카이브를 만들고
+  `ExportOptions.plist`(`method: app-store-connect`, `destination: upload`)로 **App Store Connect → TestFlight 로 바로 업로드**합니다.
+- 빌드 번호는 `github.run_number` 로 자동으로 올라가서 같은 버전을 여러 번 올려도 충돌하지 않습니다.
+- 업로드 후 App Store Connect → 내 앱 → **TestFlight** 탭에서 처리(5~30분)를 기다린 뒤, iPhone의 **TestFlight** 앱으로 설치하세요.
+- 참고: 클라우드 서명 빌드는 `ios/` 폴더를 매번 새로 만들기 때문에, 직접 Xcode에서 바꾼 설정(앱 아이콘·서명 팀 등)은
+  워크플로의 Info.plist 단계에 반영하거나 `ios/`를 커밋하지 않고 유지합니다(현재 `.gitignore`에 `ios/` 포함).
+
+### 0-6. 테스트 모드 안내
+
+- 지금 코드의 네이티브 플러그인(햅틱·공유·상태바·APNs 훅)은 `window.Capacitor?.isNativePlatform?.()` 가드 아래에서만 동작하므로,
+  **웹 브라우저(GitHub Pages)에는 아무런 영향이 없습니다.**
+- 웹에서 쓰는 잠금화면 웹 푸시(VAPID)는 웹에서 그대로 유지되고, iOS 앱 안에서는 `PushNotifications`(APNs) 훅이 준비되어 있습니다.
+  실제 APNs 키(App Store Connect API 키와는 별개인 **Apple Developer → Keys → APNs Auth Key**) 등록과 Worker 연동은 Apple Developer 가입 후 이어서 하면 됩니다.
 
 ### 0-2. 왜 `webDir`이 `.`이 아니라 `www`인가요?
 
@@ -206,6 +260,12 @@ Xcode 왼쪽에서 **App** → 가운데 **Info** 탭 → **Custom iOS Target Pr
 | SKU | `observercafe-ios` (임의의 고유 문자열) |
 | 사용자 액세스 | 전체 액세스 |
 
+### 6-2-A. (Mac 없이) GitHub Actions로 TestFlight 업로드
+
+[0-4 · 0-5](#0-4-⭐-mac-없이-github-actions-클라우드로-ios-빌드하기-지금-바로-가능) 를 따라
+Secrets 4개를 등록한 뒤 **iOS 클라우드 빌드** 워크플로에서 `upload_testflight` 를 체크해 실행하면 끝입니다.
+Mac이 있다면 아래 6-2를 그대로 따라 해도 됩니다.
+
 ### 6-2. Xcode에서 Archive → Upload
 
 1. Xcode 상단 기기 선택을 **Any iOS Device (arm64)** 로 바꿉니다.
@@ -274,18 +334,19 @@ Apple Guideline **4.2 Minimum Functionality**: "웹사이트를 WebView로 감�
 ### 이번 세팅으로 이미 줄인 것
 
 - ✅ **모든 자산을 앱 안에 번들** (`www/` → 앱에 복사, `server.url` 미사용) — 네트워크 없이도 원고 작성·기기 저장·기본 화면 동작
-- ✅ **Capacitor 플러그인 설치**: `@capacitor/haptics`, `@capacitor/share`, `@capacitor/splash-screen`, `@capacitor/status-bar`, `@capacitor/push-notifications` (스플래시·상태바 색은 config에 반영)
-- ✅ 오프라인 원고 작성(IndexedDB)·다크/라이트 테마·PWA 매니페스트 등 앱다운 사용성
+- ✅ **Capacitor 플러그인 실제 연동** — `index.html`의 경량 브리지 `window.__seojaeNative`가 **네이티브 앱 안에서만** 아래를 호출합니다(웹 브라우저에서는 no-op):
+  1. **햅틱(`@capacitor/haptics`)**: 버튼·탭 가벼운 진동, 새 도장·S티어 수확·뽀모도로 집중 종료에 성공 피드백, 음료 주문에 중간 진동
+  2. **네이티브 공유(`@capacitor/share`)**: 친구 초대 코드(`📤 공유` 버튼)와 원고 내보내기 창의 `📤 공유 시트`
+  3. **상태바(`@capacitor/status-bar`)**: 따뜻한 카페 크림(라이트·세피아) ↔ 다크 테마 ↔ B1 히든 카페(#2F2018)에 맞춰 글자색·배경색 자동 전환
+  4. **네이티브 푸시(`@capacitor/push-notifications`)**: 앱 실행 시 APNs 토큰 등록 훅·권한 확인을 안전하게 준비(APNs 키 등록 전에는 권한 팝업 없이 대기, 에러도 무시). 친구 패널의 '알림 받기'도 앱 안에서는 APNs 경로를 탑니다
+- ✅ 스플래시(`@capacitor/splash-screen`)는 config(`launchShowDuration` 등)로 동작
+- ✅ 오프라인 원고 작성(IndexedDB)·다크/라이트 테마·설치 가능 PWA(`📲 앱 설치`)·계정 삭제(회원 탈퇴) 등 앱다운 사용성
 
-### 심사 전에 더하면 통과 확률이 크게 올라가는 것 (다음 단계 — `index.html` 수정)
+### 심사 전에 더 연결하면 좋은 것
 
-지금 플러그인은 설치만 되어 있고 웹 코드가 아직 호출하지 않습니다. 아래 중 2~3개만 연결해도 "웹 래퍼가 아니다"라는
-근거가 생깁니다.
-
-1. **햅틱**: 카페 버튼·도장 찍기·음료 주문 시 짧은 진동 (`Haptics.impact`)
-2. **네이티브 공유**: 프로필/원고/링크를 `Share` 시트로 공유 (`Share.share`)
-3. **상태바·스플래시**: 테마(라이트/다크)에 맞춰 상태바 스타일 바꾸기, 준비되면 스플래시 숨기기
-4. **네이티브 푸시(APNs)**: `PushNotifications`로 친구 입장 알림 — iOS 앱에서 잠금화면 알림을 제대로 지원하고, 4.2 대응에도 큰 도움이 됩니다
+- **APNs 키 등록 + Worker 연동**: Apple Developer 가입 후 APNs Auth Key를 만들어 `PushNotifications` 토큰을 기존 Cloudflare Worker와 잇면
+  iOS 앱에서도 친구 입장·쪽지 알림이 잠금화면에 옵니다. (현재는 토큰 등록 훅까지 준비된 상태)
+- **서고 PDF 용량 최적화**: 앱 크기 약 168 MB 중 서고 PDF가 162 MB입니다. 심사 지연을 줄이려면 `www:lite` 로 빌드하거나 서고를 원격 로딩으로 바꾸는 것을 검토하세요.
 
 ### 리젝을 받았을 때
 
@@ -372,7 +433,9 @@ npx cap open ios
 | 빌드는 되는데 화면이 하얗다 | `npm run www`로 `www/index.html`이 만들어진 뒤 `npx cap sync ios` 했는지 확인. Xcode 콘솔의 빨간 오류 확인 |
 | 로그인 실패 (`auth/unauthorized-domain` 등) | Firebase Console → Authentication → **Settings → 승인된 도메인**에 `localhost`가 있는지 확인 (앱 주소는 iOS `capacitor://localhost`, Android `https://localhost`). 그래도 안 되면 콘솔 오류 메시지를 기록해 두세요 |
 | 마이크 권한 팝업이 안 뜨고 음성 대화 실패 | Info.plist에 `NSMicrophoneUsageDescription`이 들어갔는지 확인. 시뮬레이터보다 실기기에서 확인 |
-| 앱에서 '알림 받기'가 안 됨 | iOS WKWebView 앱은 웹 푸시(VAPID)를 지원하지 않을 수 있습니다. 네이티브 `PushNotifications`(APNs) 연결이 필요합니다 (8장) |
+| 앱에서 '알림 받기'가 안 됨 | iOS WKWebView 앱에서 웹 푸시(VAPID) 대신 `window.__seojaeNative.enablePush()`(APNs) 경로를 씁니다. APNs Auth Key 등록 전에는 "APNs 토큰을 기다리는 중"으로 대기하며, Apple Developer 가입 후 키를 등록하면 실제 알림이 옵니다 (8장) |
+| GitHub Actions iOS 빌드가 로그인/서명에서 실패 | `upload_testflight` 를 체크했다면 Secrets 4개가 모두 등록됐는지 확인하세요. 이름은 `APP_STORE_CONNECT_API_KEY` · `APP_STORE_CONNECT_KEY_ID` · `APP_STORE_CONNECT_ISSUER_ID` · `APPLE_TEAM_ID` |
+| GitHub Actions이 실행되지 않음 | 저장소 **Settings → Actions → General** 에서 Actions 사용이 켜져 있는지 확인. 무료 한도가 막히면 로그에 "minutes exhausted"가 뜹니다 |
 | 앱 크기가 크다 (~168 MB) | 서고 `library/` PDF가 162 MB입니다. 가벼운 테스트는 `npm run www:lite`, 배포용은 서고 포함 여부를 결정하세요 |
 | `git push` 후 GitHub Pages가 그대로 | `package.json`·`.gitignore`·`MOBILE_DEPLOY.md`·`privacy.html` 추가는 정적 페이지에 영향이 없습니다. Pages가 빌드 중이면 Actions 탭에서 완료를 기다리세요 |
 | App Store Connect에서 개인정보처리방침 링크 확인 요청 | 브라우저 또는 `curl -I https://observerless.github.io/observercafe/privacy.html`로 `HTTP/2 200` 확인 |
@@ -391,5 +454,8 @@ npm run android:open   # www + sync android + Android Studio 열기
 npm run cap:doctor     # 환경 점검
 ```
 
+- Mac 없이 iOS 빌드 검증(현재 가능): GitHub Actions → **iOS 클라우드 빌드 (Mac 없이)** → Run workflow
+- Apple Developer 가입 후 TestFlight: Secrets 4개 등록 → 같은 워크플로에서 `upload_testflight` 체크
+- Windows `.exe` · macOS `.dmg`: **`DESKTOP_DEPLOY.md`** · GitHub Actions → **데스크톱 설치파일 빌드**
 - 개인정보처리방침: `https://observerless.github.io/observercafe/privacy.html`
 - 문의: `observerkim503@gmail.com`

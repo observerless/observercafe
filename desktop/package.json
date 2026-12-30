@@ -1,0 +1,81 @@
+{
+  "name": "observercafe-desktop",
+  "productName": "observerCAFE",
+  "version": "1.0.0",
+  "private": true,
+  "description": "observerCAFE — 서재 카페(https://observerless.github.io/observercafe/)를 Windows·macOS 독립 창 앱으로 담는 Electron 래퍼",
+  "author": "observerCAFE",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --publish never",
+    "build:win": "electron-builder --win nsis --x64 --publish never",
+    "build:mac": "electron-builder --mac dmg --x64 --arm64 --publish never",
+    "release:win": "electron-builder --win nsis --x64 --publish always",
+    "release:mac": "electron-builder --mac dmg --x64 --arm64 --publish always"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.observercafe.app",
+    "productName": "observerCAFE",
+    "artifactName": "observerCAFE-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "observerCAFE-Setup-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "observerCAFE",
+      "uninstallDisplayName": "observerCAFE",
+      "artifactName": "observerCAFE-Setup-${version}-win-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["x64", "arm64"]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.lifestyle",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "observerCAFE-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "observerCAFE ${version}",
+      "artifactName": "observerCAFE-${version}-mac-${arch}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "observerless",
+        "repo": "observercafe",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

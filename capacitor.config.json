@@ -22,7 +22,7 @@
     },
     "StatusBar": {
       "overlaysWebView": false,
-      "style": "DEFAULT",
+      "style": "LIGHT",
       "backgroundColor": "#F4F3EF"
     },
     "PushNotifications": {

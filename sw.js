@@ -9,6 +9,11 @@
    ========================================================================== */
 
 self.addEventListener('install', () => { try { self.skipWaiting(); } catch (err) {} });
+
+// Chrome·Edge 설치 가능 PWA 조건 — fetch 핸들러가 있는 서비스 워커.
+// 캐시는 하지 않고(업데이트 즉시 반영) 요청을 가로채지도 않으므로(respondWith 미사용)
+// 오프라인 캐싱·Range 요청·PDF 열람 등 기존 네트워크 동작은 그대로입니다.
+self.addEventListener('fetch', () => {});
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     try { await self.clients.claim(); } catch (err) {}

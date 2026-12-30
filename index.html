@@ -5543,6 +5543,12 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
             <span id="account-label-mobile" class="acct-label-mobile max-w-[64px] truncate whitespace-nowrap">로그인</span>
           </button>
 
+          <!-- 📲 앱 설치 (PWA) — 설치 안 된 웹 브라우저에서만 노출. standalone·Capacitor 네이티브·Electron 에서는 숨김 -->
+          <button id="btn-install-app" type="button" class="icon-btn h-9 px-2.5 gap-1.5 text-[11px] font-medium border hidden" style="border-color: var(--border-subtle);" data-tip="앱 설치 — 홈 화면·바탕화면에 추가" aria-label="앱 설치 — 홈 화면·바탕화면에 추가" aria-haspopup="dialog" aria-controls="modal-install-app">
+            <span aria-hidden="true">📲</span>
+            <span class="install-btn-label whitespace-nowrap">앱 설치</span>
+          </button>
+
           <!-- 온라인 카페 라운지 / 집필 스튜디오 전환 버튼 -->
           <button id="btn-toggle-cafe" class="icon-btn h-9 px-2.5 gap-1.5 text-xs font-semibold border transition" style="border-color: var(--accent); background: var(--accent-soft); color: var(--accent);" data-tip="집필 스튜디오 ↔ 온라인 카페 라운지">
             <span id="cafe-switch-icon">☕</span>
@@ -6879,6 +6885,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
       </div>
 
       <div class="flex items-center justify-end gap-1.5 mt-4">
+        <button type="button" id="export-native-share" class="px-3.5 py-2 rounded-xl text-xs font-semibold hidden" style="background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);">📤 공유 시트</button>
         <button data-close-modal="modal-export" class="px-3.5 py-2 rounded-xl text-xs font-medium" style="background: var(--bg-hover); color: var(--text-secondary);">취소</button>
         <button id="btn-export-run" class="px-4 py-2 rounded-xl text-xs font-semibold transition" style="background: var(--accent); color: #FFFFFF;">내려받기</button>
       </div>
@@ -6983,6 +6990,11 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
           <span class="cafe-settings-copy"><b>캐릭터 · 사진 · 프로필 설정</b><small>사진 첨부 · 닉네임 · 상태 메시지</small></span>
           <span class="cafe-settings-arrow" aria-hidden="true">›</span>
         </button>
+        <button type="button" id="cafe-settings-install" class="cafe-settings-item hidden">
+          <span class="cafe-settings-ico" aria-hidden="true">📲</span>
+          <span class="cafe-settings-copy"><b>앱 설치</b><small>홈 화면·바탕화면에 추가 · PC는 독립 창 앱으로</small></span>
+          <span class="cafe-settings-arrow" aria-hidden="true">›</span>
+        </button>
         <button type="button" id="cafe-settings-logout" class="cafe-settings-item hidden" data-label="🚪 로그아웃">
           <span class="cafe-settings-ico" aria-hidden="true">🚪</span>
           <span class="cafe-settings-copy"><b class="cafe-settings-logout-label">로그아웃</b><small>이 기기를 비회원 상태로 돌리기</small></span>
@@ -6990,6 +7002,55 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
         </button>
       </div>
       <p class="mt-3 text-[10px] leading-relaxed" style="color:var(--text-muted);">닉네임과 상태 메시지, 캐릭터 사진은 여기서 바꿀 수 있어요.</p>
+    </div>
+  </div>
+
+  <!-- 📲 앱 설치 안내 모달 (PWA) — beforeinstallprompt 를 지원하지 않는 브라우저(아이폰 Safari·PC Safari·Firefox 등)에서 설치 버튼을 누르면 열립니다. -->
+  <style id="install-app-style">
+    .cafe-settings-item.hidden, .fr-btn.hidden { display: none !important; }
+    .fr-code-actions { display: flex; flex-direction: column; gap: 6px; flex: none; }
+    #modal-install-app .popover-panel { max-height: calc(100dvh - 24px); overflow-y: auto; }
+    .install-app-lead { font-size: 12px; line-height: 1.65; color: var(--text-secondary); margin: 6px 0 10px; word-break: keep-all; }
+    .install-app-lead b { color: var(--text-primary); }
+    .install-steps { display: flex; flex-direction: column; gap: 7px; }
+    .install-step { padding: 9px 11px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-app); }
+    .install-step.is-primary { border-color: var(--accent); background: var(--accent-soft); }
+    .install-step-head { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--text-primary); }
+    .install-step-ico { font-size: 14px; line-height: 1; }
+    .install-step-tag { margin-left: auto; font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--accent); color: #fff; white-space: nowrap; }
+    .install-step p { margin: 4px 0 0; font-size: 11px; line-height: 1.55; color: var(--text-secondary); word-break: keep-all; }
+    .install-step p b { color: var(--text-primary); font-weight: 700; }
+    .install-app-note { margin-top: 10px; font-size: 10px; line-height: 1.55; color: var(--text-muted); word-break: keep-all; }
+    .install-app-note b { color: var(--text-secondary); }
+    .install-app-ok { margin-top: 12px; width: 100%; padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--accent); color: #fff; }
+  </style>
+  <div id="modal-install-app" class="fixed inset-0 z-layer-modal hidden items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="install-app-title">
+    <div class="popover-panel w-full max-w-sm p-5" data-install-platform="desktop">
+      <div class="flex items-center justify-between mb-1">
+        <h2 id="install-app-title" class="text-sm font-bold">📲 앱 설치</h2>
+        <button type="button" id="install-app-close" class="icon-btn w-7 h-7" aria-label="설치 안내 닫기">✕</button>
+      </div>
+      <p class="install-app-lead">서재 카페를 홈 화면·바탕화면에 설치하면 주소창 없이 <b>독립된 앱 창</b>으로 열려요. 지금 쓰는 기기에 맞는 방법을 따라 해 보세요.</p>
+      <div class="install-steps">
+        <section class="install-step" data-install-for="ios">
+          <div class="install-step-head"><span class="install-step-ico" aria-hidden="true">🍎</span><b>아이폰 · 아이패드</b><span class="install-step-tag">이 기기</span></div>
+          <p><b>Safari</b>로 이 페이지를 연 뒤 화면 아래 <b>공유 📤</b>(□↑) → <b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b>를 누르면 홈 화면에 <b>서재 카페</b> 앱이 생겨요.</p>
+        </section>
+        <section class="install-step" data-install-for="desktop">
+          <div class="install-step-head"><span class="install-step-ico" aria-hidden="true">💻</span><b>PC 크롬 · 엣지</b><span class="install-step-tag">이 기기</span></div>
+          <p>주소창 오른쪽의 <b>설치 아이콘</b>(모니터↓ 또는 ⊕)을 누르거나, 주소창 오른쪽 <b>⋮ 메뉴 → 앱 저장(설치)</b>을 선택하면 <b>서재 카페</b> 독립 창 앱이 생겨요.</p>
+        </section>
+        <section class="install-step" data-install-for="android">
+          <div class="install-step-head"><span class="install-step-ico" aria-hidden="true">🤖</span><b>안드로이드 크롬</b><span class="install-step-tag">이 기기</span></div>
+          <p>오른쪽 위 <b>⋮ 메뉴</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b> → <b>설치</b>를 누르면 홈 화면에 <b>서재 카페</b> 앱이 생겨요.</p>
+        </section>
+        <section class="install-step" data-install-for="safari-mac">
+          <div class="install-step-head"><span class="install-step-ico" aria-hidden="true">🧭</span><b>PC Safari (맥)</b><span class="install-step-tag">이 기기</span></div>
+          <p>화면 위 메뉴에서 <b>파일 → Dock에 추가</b> → <b>추가</b>를 누르면 Dock에 <b>서재 카페</b> 앱이 생겨요.</p>
+        </section>
+      </div>
+      <p class="install-app-note">이미 앱으로 열고 있다면 이 버튼은 보이지 않아요. 아이폰은 홈 화면에 추가한 앱에서 <b>잠금화면 알림</b>도 받을 수 있어요.</p>
+      <button type="button" id="install-app-ok" class="install-app-ok">확인</button>
     </div>
   </div>
 
@@ -7458,7 +7519,10 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
               <strong id="friends-my-code" class="fr-code">······</strong>
               <small>이 코드나 가입 이메일을 알려 주면 친구가 나를 찾을 수 있어요.</small>
             </div>
-            <button type="button" id="friends-code-copy" class="fr-btn">복사</button>
+            <div class="fr-code-actions">
+              <button type="button" id="friends-code-copy" class="fr-btn">복사</button>
+              <button type="button" id="friends-code-share" class="fr-btn hidden" aria-label="친구 코드를 네이티브 공유 시트로 보내기">📤 공유</button>
+            </div>
           </div>
 
           <div class="fr-block" style="margin-bottom:11px;">
@@ -10730,6 +10794,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
         const note = document.getElementById('pomodoro-status');
         if (note) note.textContent = message;
         showToast(message);
+        try { window.__seojaeNative?.haptic?.(finished === 'focus' ? 'success' : 'light'); } catch (err) {}
         return;
       }
       pomodoroRender();
@@ -10873,6 +10938,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
         setTimeout(() => el.remove(), 300);
       }, 2200);
     }
+    try { window.__seojaeToast = showToast; } catch (err) {}
 
     function openConfirm(title, message, onOk) {
       document.getElementById('confirm-title').textContent = title;
@@ -25595,6 +25661,7 @@ ${navList}
       farmHarvestWrite(pid, entry, plot).then(ok => {
         if (!ok) return;
         farmSplash(idx, '#ffd61f');
+        try { window.__seojaeNative?.haptic?.(tier === 'S' ? 'success' : 'medium'); } catch (err) {}
         let basketTxt = '';
         if (tier !== '시듦' && !farmPreview.on) {
           try { const bn = farmBasketAdd(plot.kind); basketTxt = ' · 🧺 보관 바구니에 담았어요 (' + bn + '개)'; } catch (err) {}
@@ -31707,6 +31774,7 @@ ${navList}
       b1SyncMenuState();
       b1UpdateStatusUI();
       b1PlaySound(d.brew[0].pose === 'steam' ? 'steam' : ((d.brew[0].pose === 'pour' || d.brew[0].pose === 'stir') ? 'pour' : 'grind'));
+      try { window.__seojaeNative?.haptic?.('medium'); } catch (err) {}
       return true;
     }
     function b1BrewTick(now) {
@@ -31776,6 +31844,7 @@ ${navList}
       b1PlaySound('clink');
       setTimeout(() => { try { b1PlaySound('chime'); } catch (err) {} }, 140);
       b1RenderStamps();
+      try { window.__seojaeNative?.haptic?.(before ? 'light' : 'success'); } catch (err) {}
       if (takeout) {
         // 가져가기 — 포장 완료! 상태 바에 '테이크아웃 컵 챙겼어요' + 1·2층 이동 버튼
         // (라운지 렌더링은 무거우므로 1·2층으로 나갈 때 한 번만 갱신합니다)
@@ -35054,9 +35123,11 @@ ${navList}
       return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints) > 1);
     }
     function friendsIsStandalone() {
+      try { if (window.__seojaeNative && window.__seojaeNative.isNative) return true; } catch (err) {}
       try { return window.navigator.standalone === true || Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch (err) { return false; }
     }
     function friendsPushSupported() {
+      try { if (window.__seojaeNative && window.__seojaeNative.isNative) return true; } catch (err) {}
       return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
     }
     function friendsUrlBase64ToUint8Array(base64String) {
@@ -35090,10 +35161,11 @@ ${navList}
       const iosGuide = document.getElementById('friends-ios-guide');
       const diagEl = document.getElementById('friends-push-diag');
       const isIOS = friendsIsIOS(), standalone = friendsIsStandalone(), supported = friendsPushSupported();
-      const showIosGuide = isIOS && !standalone;
+      const nativeApp = Boolean(window.__seojaeNative && window.__seojaeNative.isNative);
+      const showIosGuide = isIOS && !standalone && !nativeApp;
       if (iosGuide) iosGuide.classList.toggle('hidden', !showIosGuide);
       let sub = null;
-      if (supported) {
+      if (supported && !nativeApp) {
         try {
           let reg = friendsPush.reg;
           if (!reg && navigator.serviceWorker.getRegistration) reg = await navigator.serviceWorker.getRegistration('./');
@@ -35102,7 +35174,18 @@ ${navList}
       }
       friendsPush.sub = sub || null;
       let text = '', showEnable = true, label = '🔔 이 기기에서 알림 받기';
-      if (showIosGuide) {
+      if (nativeApp) {
+        const ps = (window.__seojaeNative.push && window.__seojaeNative.push.state) ? window.__seojaeNative.push.state() : {};
+        if (ps.token) {
+          text = '✅ 이 기기의 APNs 푸시 토큰이 등록됐어요.';
+          label = '🔔 APNs 토큰 다시 등록';
+        } else if (ps.permission === 'denied') {
+          text = '알림 권한이 꺼져 있어요. 아이폰 설정 → 알림 → 서재 카페에서 알림을 허용해 주세요.';
+          showEnable = false;
+        } else {
+          text = '서재 카페 앱 알림(APNs)을 켤 준비가 되어 있어요. 아래 버튼을 눌러 알림 권한을 허용해 주세요. (APNs 키 등록 전에는 토큰이 대기 상태로 남아요.)';
+        }
+      } else if (showIosGuide) {
         text = '아이폰은 아래 안내대로 홈 화면에 추가한 ‘서재 카페’ 앱에서 알림을 켤 수 있어요.';
         showEnable = false;
       } else if (!supported) {
@@ -35136,6 +35219,7 @@ ${navList}
     // 이 기기의 구독을 Worker에 자동으로 다시 맞춥니다. (앱을 다시 열거나, 권한은 있는데 구독이 비어 버린 경우)
     async function friendsSyncPushOnce(force) {
       if (!friendsIsMember() || !serverReady) return false;
+      if (window.__seojaeNative && window.__seojaeNative.isNative) return false;
       if (!friendsPushSupported()) return false;
       if (friendsIsIOS() && !friendsIsStandalone()) return false;
       const now = Date.now();
@@ -35166,6 +35250,18 @@ ${navList}
       friendsPush.pushBusy = true;
       friendsSetPushMsg('', false);
       try {
+        const nativeBridge = window.__seojaeNative;
+        if (nativeBridge && nativeBridge.isNative) {
+          const r = await nativeBridge.enablePush();
+          if (r && r.ok) {
+            friendsSetPushMsg(r.token ? '🔔 이 기기의 APNs 푸시 토큰을 등록했어요.' : '알림 권한은 허용됐어요. APNs 토큰을 기다리는 중이에요… (Apple Developer 등록 후 켜져요)', true);
+          } else if (r && r.permission && r.permission !== 'granted') {
+            friendsSetPushMsg('알림 권한이 허용되지 않아요. 아이폰 설정 → 알림 → 서재 카페에서 알림을 허용해 주세요.', false);
+          } else {
+            friendsSetPushMsg('APNs 푸시 연결은 Apple Developer 등록 후 켜져요. 지금은 앱 안 배너 알림이 먼저 동작해요.', false);
+          }
+          return;
+        }
         if (friendsPush.sub) {
           const endpoint = friendsPush.sub.endpoint;
           try { await friendsApi('POST', '/push/unsubscribe', { endpoint }); } catch (err) {}
@@ -38670,6 +38766,436 @@ const OBSERVER_LIBRARY = {
     else init();
   })();
   </script>
+
+<!-- ==========================================================================
+     네이티브 브리지 (Capacitor iOS·Android 전용) — 2026-12-30
+     · window.Capacitor.isNativePlatform() 이 true 인 앱 안에서만 동작합니다.
+     · 웹 브라우저(GitHub Pages)에서는 모든 메서드가 no-op — 기존 웹 기능·웹 푸시는 그대로예요.
+     · Haptics(햅틱) · Share(공유 시트) · StatusBar(테마별 상태바) · PushNotifications(APNs 토큰 훅)
+     ========================================================================== -->
+<script id="observer-native-bridge">
+(function () {
+  'use strict';
+  var cap = (typeof window !== 'undefined') ? window.Capacitor : null;
+  var isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+  var state = {
+    native: isNative,
+    platform: isNative ? ((cap.getPlatform && cap.getPlatform()) || 'native') : 'web',
+    haptics: 0,
+    lastHaptic: '',
+    lastShare: '',
+    lastError: '',
+    statusBar: null,
+    push: { listening: false, token: '', error: '', permission: '' }
+  };
+
+  function errText(err) {
+    if (!err) return 'unknown-error';
+    return String(err.message || err.error || err || 'unknown-error');
+  }
+  function callPlugin(plugin, method, options) {
+    if (!isNative) return Promise.reject(new Error('not-native'));
+    try {
+      var proxy = cap.Plugins && cap.Plugins[plugin];
+      if (proxy && typeof proxy[method] === 'function') {
+        return Promise.resolve(proxy[method](options || {}));
+      }
+      if (typeof cap.nativePromise === 'function') {
+        return Promise.resolve(cap.nativePromise(plugin, method, options || {}));
+      }
+    } catch (err) { return Promise.reject(err); }
+    return Promise.reject(new Error('capacitor-native-bridge-unavailable'));
+  }
+  function addNativeListener(plugin, eventName, cb) {
+    if (!isNative) return null;
+    try {
+      if (typeof cap.addListener === 'function') return cap.addListener(plugin, eventName, cb);
+      var proxy = cap.Plugins && cap.Plugins[plugin];
+      if (proxy && typeof proxy.addListener === 'function') return proxy.addListener(eventName, cb);
+      if (typeof cap.nativeCallback === 'function') return { callbackId: cap.nativeCallback(plugin, 'addListener', { eventName: eventName }, cb) };
+    } catch (err) { state.lastError = errText(err); }
+    return null;
+  }
+  function settle(promise, fallback) {
+    return Promise.resolve(promise).catch(function (err) { state.lastError = errText(err); return fallback; });
+  }
+
+  /* ---------- 1) Haptics — 버튼·도장·수확·주문·뽀모도로 종료 ---------- */
+  function haptic(kind) {
+    if (!isNative) return Promise.resolve(false);
+    kind = String(kind || 'light').toLowerCase();
+    state.lastHaptic = kind;
+    state.haptics += 1;
+    var p;
+    if (kind === 'success' || kind === 'warning' || kind === 'error') {
+      p = callPlugin('Haptics', 'notification', { type: kind.toUpperCase() });
+    } else if (kind === 'selection') {
+      p = callPlugin('Haptics', 'selectionChanged', {});
+    } else if (kind === 'vibrate') {
+      p = callPlugin('Haptics', 'vibrate', { duration: 30 });
+    } else {
+      var style = kind === 'medium' ? 'MEDIUM' : (kind === 'heavy' ? 'HEAVY' : 'LIGHT');
+      p = callPlugin('Haptics', 'impact', { style: style });
+    }
+    return settle(p, false).then(function () { return true; });
+  }
+
+  /* ---------- 2) Share — 서재 원고·친구 초대 코드 공유 시트 (네이티브 전용) ---------- */
+  function share(opts) {
+    if (!isNative) return Promise.resolve({ ok: false, reason: 'not-native' });
+    var o = opts || {};
+    var payload = {};
+    if (o.title) payload.title = String(o.title);
+    if (o.text) payload.text = String(o.text);
+    if (o.url) payload.url = String(o.url);
+    if (o.dialogTitle) payload.dialogTitle = String(o.dialogTitle);
+    if (o.files && o.files.length) payload.files = o.files;
+    state.lastShare = (payload.title || payload.text || payload.url || '').slice(0, 80);
+    return callPlugin('Share', 'share', payload).then(function (res) {
+      return { ok: true, value: res || null, activityType: (res && res.activityType) || '' };
+    }, function (err) {
+      state.lastError = errText(err);
+      return { ok: false, error: state.lastError };
+    });
+  }
+
+  /* ---------- 3) StatusBar — 따뜻한 카페 크림(라이트·세피아) / 다크 · B1 히든 테마 ---------- */
+  // Capacitor StatusBar Style: 'LIGHT' = 밝은 배경용 어두운 글자, 'DARK' = 어두운 배경용 밝은 글자
+  function computeStatusBar() {
+    var theme = 'light';
+    try { theme = document.documentElement.getAttribute('data-theme') || 'light'; } catch (err) {}
+    var b1 = false;
+    try {
+      var lounge = document.getElementById('cafe-lounge-view');
+      b1 = !!(lounge && !lounge.classList.contains('hidden') && lounge.classList.contains('is-b1-floor'));
+    } catch (err) {}
+    if (b1) return { theme: 'b1', style: 'DARK', color: '#2F2018' };
+    if (theme === 'dark') return { theme: 'dark', style: 'DARK', color: '#141417' };
+    if (theme === 'sepia') return { theme: 'sepia', style: 'LIGHT', color: '#E9E0D2' };
+    return { theme: 'light', style: 'LIGHT', color: '#F4F3EF' };
+  }
+  var statusTimer = null;
+  var lastStatusKey = '';
+  function syncStatusBar(force) {
+    if (!isNative) return null;
+    var cfg = computeStatusBar();
+    var key = cfg.theme + '|' + cfg.style + '|' + cfg.color;
+    if (!force && key === lastStatusKey) return cfg;
+    lastStatusKey = key;
+    state.statusBar = cfg;
+    settle(callPlugin('StatusBar', 'setStyle', { style: cfg.style }));
+    settle(callPlugin('StatusBar', 'setBackgroundColor', { color: cfg.color }));
+    return cfg;
+  }
+  var statusBound = false;
+  function bindStatusBarObserver() {
+    if (!isNative || statusBound) return;
+    statusBound = true;
+    settle(callPlugin('StatusBar', 'setOverlaysWebView', { overlay: false }));
+    syncStatusBar(true);
+    try {
+      var obs = new MutationObserver(function () {
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(function () { syncStatusBar(false); }, 60);
+      });
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      var lounge = document.getElementById('cafe-lounge-view');
+      if (lounge) obs.observe(lounge, { attributes: true, attributeFilter: ['class'] });
+      var spaces = document.getElementById('cafe-spaces-section');
+      if (spaces) obs.observe(spaces, { attributes: true, attributeFilter: ['class'] });
+    } catch (err) {}
+  }
+
+  /* ---------- 4) PushNotifications — 네이티브 실행 시 APNs 토큰 등록 훅 ---------- */
+  // · 앱 실행만으로 권한 팝업을 띄우지 않습니다. 이미 허용된 경우에만 조용히 register() 를 호출해 토큰을 기다립니다.
+  // · APNs 키/프로비저닝이 아직 없어 registrationError 가 와도 throw 하지 않고 state.push.error 에만 기록합니다.
+  function initNativePush() {
+    if (!isNative || state.push.listening) return;
+    state.push.listening = true;
+    addNativeListener('PushNotifications', 'registration', function (token) {
+      state.push.token = String((token && token.value) || '');
+      state.push.error = '';
+      try { window.dispatchEvent(new CustomEvent('seojae-native-push-registered', { detail: { token: state.push.token, platform: state.platform } })); } catch (err) {}
+    });
+    addNativeListener('PushNotifications', 'registrationError', function (err) {
+      state.push.error = errText(err && (err.error || err.message) ? err : err);
+    });
+    addNativeListener('PushNotifications', 'pushNotificationReceived', function (notification) {
+      try { window.dispatchEvent(new CustomEvent('seojae-native-push-received', { detail: notification })); } catch (err) {}
+    });
+    addNativeListener('PushNotifications', 'pushNotificationActionPerformed', function (action) {
+      try { window.dispatchEvent(new CustomEvent('seojae-native-push-action', { detail: action })); } catch (err) {}
+    });
+    settle(callPlugin('PushNotifications', 'checkPermissions', {}).then(function (perm) {
+      state.push.permission = String((perm && perm.receive) || '');
+      if (perm && perm.receive === 'granted') return callPlugin('PushNotifications', 'register', {});
+      return null;
+    }));
+  }
+  function enablePush() {
+    if (!isNative) return Promise.resolve({ ok: false, reason: 'not-native' });
+    return callPlugin('PushNotifications', 'requestPermissions', {}).then(function (perm) {
+      state.push.permission = String((perm && perm.receive) || '');
+      if (!perm || perm.receive !== 'granted') return { ok: false, permission: state.push.permission };
+      return callPlugin('PushNotifications', 'register', {}).then(function () {
+        if (state.push.token) return { ok: true, permission: state.push.permission, token: state.push.token, pending: false };
+        // APNs 등록은 비동기 이벤트로 돌아옵니다. 잠시(1.5초) 기다렸다가 토큰이 오면 함께 돌려줍니다.
+        return new Promise(function (resolve) {
+          var done = false;
+          var finish = function () {
+            if (done) return;
+            done = true;
+            resolve({ ok: true, permission: state.push.permission, token: state.push.token, pending: !state.push.token });
+          };
+          window.addEventListener('seojae-native-push-registered', finish, { once: true });
+          setTimeout(finish, 1500);
+        });
+      });
+    }).catch(function (err) {
+      state.push.error = errText(err);
+      return { ok: false, permission: state.push.permission, error: state.push.error };
+    });
+  }
+
+  /* ---------- 5) 네이티브 전용 UI·이벤트 (공유 버튼, 버튼 햅틱) ---------- */
+  var lastTapHaptic = 0;
+  function setupNativeExtras() {
+    if (!isNative) return;
+    bindStatusBarObserver();
+    initNativePush();
+    ['friends-code-share', 'export-native-share'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    });
+    // 버튼·탭을 누를 때 가벼운 햅틱 (짧은 간격으로 중복 호출 방지)
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('button, [role="button"], a[href]') : null;
+      if (!t || t.disabled) return;
+      if (t.closest && t.closest('#modal-install-app')) return;
+      var now = Date.now();
+      if (now - lastTapHaptic < 70) return;
+      lastTapHaptic = now;
+      haptic('light');
+    }, true);
+    // 네이티브 공유 시트 — 친구 초대 코드 / 현재 원고
+    document.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('#friends-code-share, #export-native-share') : null;
+      if (!btn) return;
+      e.preventDefault();
+      if (btn.id === 'friends-code-share') {
+        var code = '';
+        try { code = String((document.getElementById('friends-my-code') || {}).textContent || '').trim(); } catch (err) {}
+        var hasCode = code && code.indexOf('·') < 0 && code.length >= 4;
+        share({
+          title: '서재 카페 — observerCAFE',
+          text: (hasCode ? '서재 카페에서 같이 써요! 내 친구 코드: ' + code : '서재 카페에서 같이 써요!'),
+          url: 'https://observerless.github.io/observercafe/'
+        });
+      } else {
+        var title = '';
+        try { title = String((document.getElementById('export-title') || {}).value || '').trim(); } catch (err) {}
+        if (!title) title = '제목 없음';
+        var body = '';
+        try { body = String((document.getElementById('editor-content') || {}).innerText || '').trim(); } catch (err) {}
+        if (!body) { try { body = String((document.getElementById('ms-hidden-input') || {}).value || '').trim(); } catch (err) {} }
+        share({ title: title, text: body ? (title + '\n\n' + body.slice(0, 12000)) : title, dialogTitle: '원고 공유' });
+      }
+    });
+  }
+
+  window.__seojaeNative = {
+    isNative: isNative,
+    platform: state.platform,
+    state: function () { return JSON.parse(JSON.stringify(state)); },
+    haptic: haptic,
+    impact: function (style) { return haptic(style || 'light'); },
+    notification: function (type) { return haptic(type || 'success'); },
+    selection: function () { return haptic('selection'); },
+    share: share,
+    syncStatusBar: syncStatusBar,
+    enablePush: enablePush,
+    initPush: initNativePush,
+    push: { state: function () { return JSON.parse(JSON.stringify(state.push)); } }
+  };
+
+  if (isNative) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupNativeExtras);
+    else setupNativeExtras();
+  }
+})();
+</script>
+
+<!-- ==========================================================================
+     📲 PWA 앱 설치 (2026-12-30) — 웹에서 바로 설치 버튼 + 안내 모달
+     · beforeinstallprompt 를 잡아 두었다가 PC Chrome/Edge·Android Chrome 에서는 네이티브 설치창(prompt)을 띄우고,
+       아이폰 Safari·PC Safari·미지원 브라우저에서는 기기별 설치 안내 모달을 보여 줍니다.
+     · 이미 설치(standalone)·Capacitor 네이티브 앱·Electron 데스크톱 앱 안에서는 버튼을 숨깁니다.
+     ========================================================================== -->
+<script id="observer-install-script">
+(function () {
+  'use strict';
+  var deferredPrompt = null;
+  var installed = false;
+  var lastOutcome = '';
+
+  function isNative() {
+    try { return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()); } catch (err) { return false; }
+  }
+  function isElectron() {
+    try { return /Electron\//i.test(navigator.userAgent || '') || /observerCAFE-desktop/i.test(navigator.userAgent || ''); } catch (err) { return false; }
+  }
+  function isStandalone() {
+    try {
+      if (window.navigator.standalone === true) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+    } catch (err) {}
+    return false;
+  }
+  function eligible() { return !installed && !isStandalone() && !isNative() && !isElectron(); }
+  function detectPlatform() {
+    var ua = navigator.userAgent || '';
+    var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (iOS) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    var isMacSafari = /Macintosh|Mac OS X/i.test(ua) && /Safari/i.test(ua) && !/Chrome|Chromium|Edg\/|OPR\//i.test(ua);
+    if (isMacSafari) return 'safari-mac';
+    return 'desktop';
+  }
+  function toast(msg) { try { if (typeof window.__seojaeToast === 'function') window.__seojaeToast(msg); } catch (err) {} }
+  function stateMode() {
+    if (installed) return 'installed';
+    if (isStandalone()) return 'standalone';
+    if (isNative()) return 'native';
+    if (isElectron()) return 'electron';
+    return deferredPrompt ? 'prompt-ready' : 'guide-ready';
+  }
+  function syncUI() {
+    var show = eligible();
+    ['btn-install-app', 'cafe-settings-install'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', !show);
+    });
+    try { document.documentElement.setAttribute('data-install-state', stateMode()); } catch (err) {}
+    return show;
+  }
+  function openGuide(force) {
+    if (!eligible() && !force) return false;
+    var modal = document.getElementById('modal-install-app');
+    if (!modal) return false;
+    var plat = detectPlatform();
+    modal.querySelectorAll('.install-step').forEach(function (step) {
+      var on = step.getAttribute('data-install-for') === plat;
+      step.classList.toggle('is-primary', on);
+      var tag = step.querySelector('.install-step-tag');
+      if (tag) tag.style.display = on ? '' : 'none';
+    });
+    var card = modal.querySelector('.popover-panel');
+    if (card) card.setAttribute('data-install-platform', plat);
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    return true;
+  }
+  function closeGuide() {
+    var modal = document.getElementById('modal-install-app');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+  function promptInstall() {
+    if (!eligible()) return Promise.resolve({ outcome: 'unavailable', reason: stateMode() });
+    if (!deferredPrompt) { openGuide(); return Promise.resolve({ outcome: 'guide-shown' }); }
+    var ev = deferredPrompt;
+    deferredPrompt = null;
+    try {
+      ev.prompt();
+    } catch (err) {
+      openGuide();
+      return Promise.resolve({ outcome: 'guide-shown' });
+    }
+    return Promise.resolve(ev.userChoice).then(function (choice) {
+      lastOutcome = (choice && choice.outcome) || 'dismissed';
+      if (lastOutcome === 'accepted') {
+        installed = true;
+        toast('📲 서재 카페 앱을 설치했어요. 홈 화면·바탕화면에서 열어 보세요!');
+      } else {
+        toast('언제든 📲 앱 설치를 다시 누르면 설치할 수 있어요.');
+      }
+      syncUI();
+      return { outcome: lastOutcome };
+    }).catch(function () {
+      openGuide();
+      return { outcome: 'guide-shown' };
+    });
+  }
+  function handleInstallClick() {
+    if (!eligible()) return;
+    if (deferredPrompt) { promptInstall(); return; }
+    openGuide();
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    try { e.preventDefault(); } catch (err) {}
+    deferredPrompt = e;
+    syncUI();
+    try { document.dispatchEvent(new CustomEvent('seojae-install-prompt-ready')); } catch (err) {}
+  });
+  window.addEventListener('appinstalled', function () {
+    installed = true;
+    deferredPrompt = null;
+    lastOutcome = 'accepted';
+    syncUI();
+    toast('📲 서재 카페 앱을 설치했어요. 홈 화면·바탕화면에서 열어 보세요!');
+  });
+  try {
+    var mq = window.matchMedia('(display-mode: standalone)');
+    if (mq && mq.addEventListener) mq.addEventListener('change', syncUI);
+    else if (mq && mq.addListener) mq.addListener(syncUI);
+  } catch (err) {}
+
+  function bind() {
+    var btn = document.getElementById('btn-install-app');
+    if (btn) btn.addEventListener('click', handleInstallClick);
+    var sbtn = document.getElementById('cafe-settings-install');
+    if (sbtn) sbtn.addEventListener('click', function () {
+      var sm = document.getElementById('modal-cafe-settings');
+      if (sm) { sm.classList.add('hidden'); sm.classList.remove('flex'); }
+      handleInstallClick();
+    });
+    var closeBtn = document.getElementById('install-app-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeGuide);
+    var okBtn = document.getElementById('install-app-ok');
+    if (okBtn) okBtn.addEventListener('click', closeGuide);
+    var modal = document.getElementById('modal-install-app');
+    if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeGuide(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeGuide(); });
+    syncUI();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+
+  window.__seojaeInstall = {
+    isNative: isNative,
+    isElectron: isElectron,
+    isStandalone: isStandalone,
+    eligible: eligible,
+    hasPrompt: function () { return Boolean(deferredPrompt); },
+    state: function () {
+      return {
+        eligible: eligible(), standalone: isStandalone(), native: isNative(), electron: isElectron(),
+        promptReady: Boolean(deferredPrompt), installed: installed, lastOutcome: lastOutcome,
+        platform: detectPlatform(), mode: stateMode()
+      };
+    },
+    promptInstall: promptInstall,
+    showGuide: function () { return openGuide(); },
+    closeGuide: closeGuide,
+    syncUI: syncUI,
+    _setDeferredPrompt: function (ev) { deferredPrompt = ev || null; syncUI(); }
+  };
+})();
+</script>
 
 <script>(function(){if(!window.ResizeObserver)return;document.querySelectorAll('.cafe-floorplan .fp-floor-grid').forEach(function(g){function fit(){var z=g.querySelector('.fp-zone');if(!z||z.clientWidth<50)return;g.style.setProperty('--fpz',Math.max(.6,Math.min(1,(z.clientWidth-6)/312)).toFixed(3));}fit();addEventListener('resize',fit);new ResizeObserver(fit).observe(g);});})();</script>
 </body>
