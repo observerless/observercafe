@@ -32832,6 +32832,24 @@ ${navList}
       return b1LoungeTallQuery() ? { x: seat.tx, y: seat.ty } : { x: seat.x, y: seat.y };
     }
 
+    /* ---------- 2026-12-31 착석 자세 높이 보정 (#15070) — 좌석 종류별 캐릭터 상자(bottom) 보정(dy, 논리 px)과 바라보는 방향 ----------
+       seat.x/y 는 그대로 '자리 버튼·좌석 위치' 기준으로 두고, 캐릭터만 앉은 자세(sit)로 내려 그립니다.
+       앉은 스프라이트(16×32)의 엉덩이 밑선 = row 19 아랫변 = 상자 바닥 - 12px. 이 선이 실제 가구 방석 윗면에 닿도록 dy 를 정합니다.
+         · stool (바 스툴 4): 좌판 윗면 100~103(앞판 103~106) 위에 엉덩이선 100 → dy +8 · 모카/바 쪽을 바라보는 뒷모습(dir 'back')
+           (PC 320×180 에서 bar1 발끝 112 가 바로 아래 arm3 노란 1인 쇼파 윗변 112 와 맞닿아 겹치지 않는 값)
+         · sofa  (큰 자수 소파 A·B 8): 자수 소파 스프라이트 top+11~20 방석, 엉덩이선 = top+13 (좌석 y = top+18) → dy +7 · 정면
+         · arm   (1인 소파 4): 1인 소파 스프라이트 방석 top+9~16, 엉덩이선 = top+12 (좌석 y = top+16) → dy +8 · 정면
+         · table (카페 의자 4): 원목 의자 좌판 윗면 seatY-2 (좌석 y = seatY) → dy +10 · 정면 */
+    const B1_SEAT_SIT = {
+      stool: { dy: 8, dir: 'back' },
+      sofa: { dy: 7, dir: 'front' },
+      arm: { dy: 8, dir: 'front' },
+      table: { dy: 10, dir: 'front' }
+    };
+    function b1SeatSit(seat) {
+      return B1_SEAT_SIT[(seat && seat.kind) || ''] || B1_SEAT_SIT.table;
+    }
+
     /* ---------- 계절 난로: 지금 서울 기온 ≤ 12°C (또는 날씨를 못 받았으면 10~4월) → 활활 / 아니면 빈티지 난로 소품 ---------- */
     function b1StoveBurning() {
       if (b1c.seasonOverride === 'burn') return true;
@@ -32886,7 +32904,10 @@ ${navList}
       if (!b1c || !b1c.inited) return;
       try { b1UpdateLoungePeople(false); } catch (err) {}
     }
-    function b1LoungeCharHtml(p) {
+    function b1LoungeCharHtml(p, seat) {
+      /* 2026-12-31: 라운지에서도 앉은 자세(sit)로 — 바 스툴(kind 'stool')은 모카/바 쪽을 바라보는 뒷모습(back). */
+      const sit = b1SeatSit(seat);
+      const back = sit.dir === 'back';
       let kind = 'default';
       try { kind = (typeof cafeAvatarKindOf === 'function') ? cafeAvatarKindOf(p) : 'default'; } catch (err) {}
       const cfg = kind === 'custom' ? cafeSanitizeAvatarConfig(p.avatarConfig) : null;
@@ -32894,13 +32915,13 @@ ${navList}
       const key = PX_CHARS[p.avatarEmoji] || 'fox';
       if (cfg) {
         let src = '';
-        try { src = avatarPngDataUrl(cfg, { dir: 'front', pose: 'stand' }); } catch (err) { src = ''; }
+        try { src = avatarPngDataUrl(cfg, { dir: sit.dir, pose: 'sit' }); } catch (err) { src = ''; }
         if (src) return `<img class="b1-char-sprite" src="${src}" alt="" draggable="false" />`;
       }
       if (photo) {
-        return `<span class="b1-char-photo"><img class="b1-char-body" src="images/char_body_${key}.png" alt="" draggable="false" /><img class="b1-char-face" src="${photo}" alt="" draggable="false" /></span>`;
+        return `<span class="b1-char-photo"><img class="b1-char-body" src="images/char_body_${key}${back ? '_back' : ''}.png" alt="" draggable="false" /><img class="b1-char-face" src="${photo}" alt="" draggable="false" /></span>`;
       }
-      return `<img class="b1-char-sprite is-default" src="images/char_${key}.png" alt="" draggable="false" />`;
+      return `<img class="b1-char-sprite is-default" src="images/char_${key}${back ? '_back' : ''}.png" alt="" draggable="false" />`;
     }
     /* ---------- 20석 라운지 — 자리 이름 · 자리 버튼 · 내가 앉기 ---------- */
     function b1LoungeSeatLabel(seat) {
@@ -32994,20 +33015,21 @@ ${navList}
           : (id === mySeatId ? b1LoungeSeatLabel(B1_LOUNGE_SEATS.find(s => s.id === id) || {}) + ' — 내가 앉은 자리' : b1LoungeSeatLabel(B1_LOUNGE_SEATS.find(s => s.id === id) || {}) + '에 앉기'));
       });
       if (wrap) {
-        const pos = (seat) => { const p = b1LoungeSeatPos(seat); return `left:${(p.x / 320 * 100).toFixed(2)}%;bottom:${((b1LoungeLH() - p.y) / b1LoungeLH() * 100).toFixed(2)}%;`; };
+        // 2026-12-31: 캐릭터 상자는 좌석 기준점 + 착석 보정(dy) 위치 — sit 스프라이트 엉덩이선이 방석 윗면에 닿도록 내림
+        const pos = (seat) => { const p = b1LoungeSeatPos(seat); const sit = b1SeatSit(seat); return `left:${(p.x / 320 * 100).toFixed(2)}%;bottom:${((b1LoungeLH() - (p.y + sit.dy)) / b1LoungeLH() * 100).toFixed(2)}%;`; };
         const drawnUids = new Set();
         let html = shown.map((p, i) => {
           const seat = seatsForLive[i]; if (!seat) return '';
           const pUid = String(p.uid || '');
           if (pUid && drawnUids.has(pUid)) return '';   // 같은 uid는 무조건 한 명만
           if (pUid) drawnUids.add(pUid);
-          return `<div class="b1-char" data-b1-uid="${escapeHtml(pUid)}" style="${pos(seat)}" title="${escapeHtml(p.nickname || '손님')}">${b1LoungeCharHtml(p)}<span class="b1-char-name">${escapeHtml(p.nickname || '손님')}</span></div>`;
+          return `<div class="b1-char" data-b1-uid="${escapeHtml(pUid)}" style="${pos(seat)}" title="${escapeHtml(p.nickname || '손님')}">${b1LoungeCharHtml(p, seat)}<span class="b1-char-name">${escapeHtml(p.nickname || '손님')}</span></div>`;
         }).join('');
         if (mySeatId && !over) {
           const seat = B1_LOUNGE_SEATS.find(s => s.id === mySeatId);
           const myUidStr = String((typeof cafeLobbyMyUid !== 'undefined' && cafeLobbyMyUid) || (typeof fbUser !== 'undefined' && fbUser && fbUser.uid) || '');
           // 2026-12-29: 내 캐릭터 위 '나' 배지 텍스트 제거 — 자리 링(is-me)만 은은하게 유지
-          if (seat && !(myUidStr && drawnUids.has(myUidStr))) html += `<div class="b1-char is-me" data-b1-uid="${escapeHtml(myUidStr)}" style="${pos(seat)}" title="내 자리 · ${escapeHtml(b1LoungeSeatLabel(seat))}">${b1LoungeCharHtml(prof)}</div>`;
+          if (seat && !(myUidStr && drawnUids.has(myUidStr))) html += `<div class="b1-char is-me" data-b1-uid="${escapeHtml(myUidStr)}" style="${pos(seat)}" title="내 자리 · ${escapeHtml(b1LoungeSeatLabel(seat))}">${b1LoungeCharHtml(prof, seat)}</div>`;
         }
         wrap.innerHTML = html;
       }
@@ -34853,7 +34875,7 @@ ${navList}
       stoveBurning() { return !!b1c.stoveBurning; },
       liveInfo() { const list = b1LivePeople(); return { count: list.length, cap: b1LiveCap(), shown: b1c.liveShown || 0, override: b1c.liveOverride, badge: (b1El('b1-live-badge') || {}).textContent || '' }; },
       luwakLockedSay() { return b1LuwakLockedSay(); },
-      loungeSeats() { return B1_LOUNGE_SEATS.map(s => { const p = b1LoungeSeatPos(s); return { id: s.id, kind: s.kind, label: b1LoungeSeatLabel(s), x: p.x, y: p.y, bx: s.x, by: s.y, tx: s.tx, ty: s.ty }; }); },
+      loungeSeats() { return B1_LOUNGE_SEATS.map(s => { const p = b1LoungeSeatPos(s); const sit = b1SeatSit(s); return { id: s.id, kind: s.kind, label: b1LoungeSeatLabel(s), x: p.x, y: p.y, bx: s.x, by: s.y, tx: s.tx, ty: s.ty, dy: sit.dy, dir: sit.dir, charY: p.y + sit.dy }; }); },
       sitLounge(id) { return b1LoungeSit(id); },
       couponOpen() { return b1CouponOpen(); },
       couponClose() { return b1CouponClose(); },
