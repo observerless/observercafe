@@ -7420,7 +7420,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
         </div>
         <button type="button" id="chalk-close" class="chalk-close" aria-label="칠판 닫기">✕</button>
       </div>
-      <p class="chalk-sub">자리를 잡지 않아도 괜찮아요. 지나가다 한마디만 남기고 가세요. <b>80자까지 · 최근 30줄</b>이 칠판에 실시간으로 남아요.</p>
+      <p class="chalk-sub">자리를 잡지 않아도 괜찮아요. 지나가다 한마디만 남기고 가세요. <b>80자까지 · 최근 30줄</b>이 칠판에 실시간으로 남고, <b>매일 자정(한국 시간)</b>에 새 칠판으로 바뀌어요.</p>
       <div class="chalk-board" id="chalk-list" aria-live="polite"></div>
       <form id="chalk-form" class="chalk-form" autocomplete="off">
         <div class="chalk-row">
@@ -37144,18 +37144,36 @@ ${navList}
        2026-12-30 · 1F 입구 '오늘의 한 줄' 칠판 (방명록)
        - Firestore cafe_room/room-1 문서의 chalkboard 필드 (기존 보안 규칙·경로 그대로, 새 컬렉션·규칙 변경 없음)
        - 게스트(익명 로그인) 포함 누구나 한 줄 작성 · 실시간 동기화 · 80자 · 최근 30줄만 유지 · XSS 안전 escape
+       - 2026-12-31 · 하루마다 자정 리셋 — 한국 시간(Asia/Seoul, UTC+9) 00:00 기준 YYYY-MM-DD 날짜 키로
+         오늘 작성된 줄(e.at / e.day)만 배너·모달·카운트에 표시하고, 날짜가 바뀐 뒤 첫 작성 때 이전 날짜 줄을
+         deleteField() 로 함께 정리합니다. 자정을 넘겨 열어 둔 화면도 1분 간격 날짜 확인으로 즉시 리셋 렌더링합니다.
        ======================================================================== */
     const CHALK_MAX_LEN = 80;
     const CHALK_KEEP = 30;
-    const chalkState = { open: false, entries: {}, busy: false, loaded: false, lastNewId: '' };
+    const CHALK_KST_OFFSET = 9 * 3600 * 1000;
+    const chalkState = { open: false, entries: {}, busy: false, loaded: false, lastNewId: '', dayKey: '', tickTimer: 0 };
     function chalkEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    // 한국 시간(Asia/Seoul, UTC+9) 기준 YYYY-MM-DD 날짜 키 — 기기 타임존과 무관
+    function chalkDayKey(ms) {
+      const t = Number(ms);
+      const d = new Date((Number.isFinite(t) && t > 0 ? t : Date.now()) + CHALK_KST_OFFSET);
+      return d.toISOString().slice(0, 10);
+    }
+    function chalkToday() { return chalkDayKey(Date.now()); }
+    function chalkEntryDay(e) {
+      const day = String((e && e.day) || '');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+      return (e && Number(e.at) > 0) ? chalkDayKey(e.at) : '';
+    }
+    function chalkIsToday(e, today) { const d = chalkEntryDay(e); return Boolean(d) && d === (today || chalkToday()); }
     function chalkNick() {
       const n = String((state.profile && state.profile.nickname) || '').trim();
       if (n && n !== '작가님' && n !== '손님') return n.slice(0, 16);
       return '지나가던 손님';
     }
     function chalkList() {
-      return Object.keys(chalkState.entries).map(k => chalkState.entries[k]).filter(e => e && e.text)
+      const today = chalkToday();
+      return Object.keys(chalkState.entries).map(k => chalkState.entries[k]).filter(e => e && e.text && chalkIsToday(e, today))
         .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
     }
     function chalkKstLabel(ms) {
@@ -37171,12 +37189,37 @@ ${navList}
         const e = raw[k]; if (!e || typeof e !== 'object') return;
         const text = String(e.text == null ? '' : e.text).replace(/\s+/g, ' ').trim().slice(0, CHALK_MAX_LEN);
         if (!text) return;
-        next[k] = { id: k, text: text, nick: String(e.nick || '손님').replace(/\s+/g, ' ').trim().slice(0, 16) || '손님', uid: String(e.uid || ''), at: Number(e.at) || 0 };
+        const day = /^\d{4}-\d{2}-\d{2}$/.test(String(e.day || '')) ? String(e.day) : '';
+        next[k] = { id: k, text: text, nick: String(e.nick || '손님').replace(/\s+/g, ' ').trim().slice(0, 16) || '손님', uid: String(e.uid || ''), at: Number(e.at) || 0, day: day };
       });
       chalkState.entries = next;
       chalkState.loaded = true;
+      chalkState.dayKey = chalkToday();
       try { chalkRender(); } catch (err) {}
       try { chalkUpdateStrip(); } catch (err) {}
+    }
+    // 날짜가 바뀌었는지 확인 — 자정(KST)을 넘기면 화면을 새 칠판(0건)으로 즉시 다시 그립니다.
+    function chalkDayTick() {
+      const today = chalkToday();
+      if (!chalkState.dayKey) { chalkState.dayKey = today; return false; }
+      if (chalkState.dayKey === today) return false;
+      chalkState.dayKey = today;
+      chalkState.lastNewId = '';
+      try { chalkRender(); } catch (err) {}
+      try { chalkUpdateStrip(); } catch (err) {}
+      return true;
+    }
+    // 오늘(KST) 줄만 남기는 merge 쓰기 패치 — 이전 날짜 줄과 30줄을 넘는 오래된 오늘 줄에 deleteField() 를 싣습니다.
+    function chalkBuildPatch(entries, entry, now) {
+      const today = chalkDayKey(now);
+      const all = Object.keys(entries || {}).map(k => entries[k]).filter(e => e && e.id && e.text);
+      const patch = { [entry.id]: { text: entry.text, nick: entry.nick, uid: entry.uid, at: entry.at, day: today } };
+      all.forEach(e => { if (e.id !== entry.id && !chalkIsToday(e, today)) patch[e.id] = deleteField(); });
+      all.filter(e => e.id !== entry.id && chalkIsToday(e, today))
+        .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))
+        .slice(CHALK_KEEP - 1)
+        .forEach(e => { patch[e.id] = deleteField(); });
+      return patch;
     }
     function chalkCount() { return chalkList().length; }
     function chalkUpdateStrip() {
@@ -37226,14 +37269,16 @@ ${navList}
         const now = Date.now();
         const id = 'c' + now.toString(36) + Math.random().toString(36).slice(2, 6);
         const nick = chalkNick();
-        const patch = { [id]: { text: text, nick: nick, uid: String(fbUser.uid || ''), at: now } };
-        // 최근 30줄만 남기기 — 넘치면 가장 오래된 줄에 deleteField() 를 같은 merge 쓰기에 실어 보냅니다.
-        chalkList().slice(CHALK_KEEP - 1).forEach(old => { if (old && old.id && old.id !== id) patch[old.id] = deleteField(); });
+        const entry = { id: id, text: text, nick: nick, uid: String(fbUser.uid || ''), at: now };
+        // 최근 30줄만 남기기 — 이전 날짜(KST) 줄과 넘치는 가장 오래된 줄에 deleteField() 를 같은 merge 쓰기에 실어 보냅니다.
+        const patch = chalkBuildPatch(chalkState.entries, entry, now);
         await setDoc(doc(fbDb, CAFE_ROOM_COLL, 'room-1'), { chalkboard: patch }, { merge: true });
-        const merged = Object.assign({}, chalkState.entries, { [id]: { id: id, text: text, nick: nick, uid: String(fbUser.uid || ''), at: now } });
-        const keep = Object.values(merged).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0)).slice(0, CHALK_KEEP);
+        const today = chalkDayKey(now);
+        const merged = Object.values(chalkState.entries).filter(e => e && e.id && e.id !== id && chalkIsToday(e, today));
+        merged.push({ id: id, text: text, nick: nick, uid: String(fbUser.uid || ''), at: now, day: today });
+        const keep = merged.sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0)).slice(0, CHALK_KEEP);
         const nx = {}; keep.forEach(e => { nx[e.id] = e; });
-        chalkState.entries = nx; chalkState.lastNewId = id;
+        chalkState.entries = nx; chalkState.lastNewId = id; chalkState.dayKey = today;
         if (inp) inp.value = '';
         const c = document.getElementById('chalk-count'); if (c) c.textContent = `0/${CHALK_MAX_LEN}`;
         if (msg) msg.textContent = '칠판에 한 줄을 남겼어요 ✍';
@@ -37259,9 +37304,14 @@ ${navList}
       const inp = document.getElementById('chalk-text');
       if (inp) inp.addEventListener('input', () => { const c = document.getElementById('chalk-count'); if (c) c.textContent = `${Math.min(CHALK_MAX_LEN, inp.value.length)}/${CHALK_MAX_LEN}`; });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chalkState.open) chalkClose(); });
+      // 자정(KST) 리셋 — 1분 간격 확인 + 탭으로 돌아올 때 즉시 확인
+      chalkState.dayKey = chalkToday();
+      if (!chalkState.tickTimer) chalkState.tickTimer = setInterval(() => { try { chalkDayTick(); } catch (err) {} }, 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { try { chalkDayTick(); } catch (err) {} } });
+      window.addEventListener('focus', () => { try { chalkDayTick(); } catch (err) {} });
       chalkRender(); chalkUpdateStrip();
     }
-    window.__seojaeChalk = { state: chalkState, open: chalkOpen, close: chalkClose, submit: chalkSubmit, list: () => chalkList(), count: chalkCount, handle: chalkHandleRoomData };
+    window.__seojaeChalk = { state: chalkState, open: chalkOpen, close: chalkClose, submit: chalkSubmit, list: () => chalkList(), count: chalkCount, handle: chalkHandleRoomData, dayKey: chalkDayKey, today: chalkToday, tick: chalkDayTick, buildPatch: chalkBuildPatch };
 
     /* ========================================================================
        2026-12-30 · 2F 집중 백색소음 믹서 — 빗소리 · 타자기 · 책장 넘기기 (Web Audio 100% 합성)
