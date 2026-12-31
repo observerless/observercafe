@@ -4332,6 +4332,15 @@
 .b1-char-photo { position: relative; display: block; width: 100%; height: 100%; animation: b1CharBob 3.6s steps(2, end) infinite; }
 .b1-char-body { position: absolute; left: 0; bottom: 0; width: 100%; height: 48%; object-fit: contain; image-rendering: pixelated; }
 .b1-char-face { position: absolute; left: 12%; bottom: 40%; width: 76%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 14%; image-rendering: auto; background: #fff6e4; box-shadow: 0 0 0 1.5px #2a1a12, 0 0 0 2.5px #c99a4a; }
+/* 2026-12-31: 바 스툴 뒷모습 착석 — 스툴 좌판 앞판 아래로 허벅지·종아리·발이 뚫고 나와 '목 돌아간 귀신'처럼 보이던 것 수정.
+   캐릭터는 좌판 앞판 아래 5 논리px(1.5625cqw — 1:1 대면 무대 #b1-user 와 같은 값)에서 잘라 내고,
+   그 위(좌판 앞판 y 103~107)는 #b1-lounge-stool-fg 캔버스가 캐릭터 위에 나무 띠를 다시 그려 가립니다. */
+#b1-lounge-stool-fg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 3; pointer-events: none; image-rendering: pixelated; }
+.b1-char.is-stool-back .b1-char-sprite,
+.b1-char.is-stool-back .b1-char-photo { clip-path: inset(0 0 1.5625cqw 0); }
+.b1-char.is-stool-back .b1-char-sprite.is-default { height: 62%; margin-bottom: 12%; }
+.b1-char.is-stool-back .b1-char-body { bottom: 37.5%; height: 52%; }
+.b1-char.is-stool-back .b1-char-face { bottom: 65%; }
 .b1-char-name {
   position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%); white-space: nowrap;
   padding: 1px 5px; border-radius: 999px; background: rgba(255, 243, 218, .96); border: 1.5px solid #3a2418;
@@ -6139,6 +6148,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
                     <div class="b1-lounge-stage" id="b1-lounge-stage">
                       <canvas id="b1-lounge-canvas" width="640" height="360" aria-hidden="true"></canvas>
                       <div class="b1-lounge-people" id="b1-lounge-people" aria-hidden="true"></div>
+                      <canvas id="b1-lounge-stool-fg" width="640" height="360" aria-hidden="true"></canvas>
                     <div class="b1-lounge-seats" id="b1-lounge-seats" role="group" aria-label="20석 라운지 — 빈 자리를 누르면 앉아요"></div>
                       <button type="button" class="b1-lounge-moka-hit" id="b1-lounge-moka" title="바리스타 모카에게 말 걸기" aria-label="바 안쪽의 바리스타 모카에게 말 걸기 — 1:1 대면으로 대화하고 주문해요"></button>
                       <button type="button" class="b1-postbox" id="b1-postbox" data-postbox-open title="미래 우체국 — 미래의 나에게 편지 보내기" aria-label="미래 우체국 열기 — 미래의 나에게 편지를 보내요"></button>
@@ -33017,19 +33027,21 @@ ${navList}
       if (wrap) {
         // 2026-12-31: 캐릭터 상자는 좌석 기준점 + 착석 보정(dy) 위치 — sit 스프라이트 엉덩이선이 방석 윗면에 닿도록 내림
         const pos = (seat) => { const p = b1LoungeSeatPos(seat); const sit = b1SeatSit(seat); return `left:${(p.x / 320 * 100).toFixed(2)}%;bottom:${((b1LoungeLH() - (p.y + sit.dy)) / b1LoungeLH() * 100).toFixed(2)}%;`; };
+        // 2026-12-31: 바 스툴(뒷모습) 좌석 캐릭터 — 다리 가림(clip-path + #b1-lounge-stool-fg 좌판 앞판 오버레이)용 클래스
+        const backCls = (seat) => (b1SeatSit(seat).dir === 'back') ? ' is-stool-back' : '';
         const drawnUids = new Set();
         let html = shown.map((p, i) => {
           const seat = seatsForLive[i]; if (!seat) return '';
           const pUid = String(p.uid || '');
           if (pUid && drawnUids.has(pUid)) return '';   // 같은 uid는 무조건 한 명만
           if (pUid) drawnUids.add(pUid);
-          return `<div class="b1-char" data-b1-uid="${escapeHtml(pUid)}" style="${pos(seat)}" title="${escapeHtml(p.nickname || '손님')}">${b1LoungeCharHtml(p, seat)}<span class="b1-char-name">${escapeHtml(p.nickname || '손님')}</span></div>`;
+          return `<div class="b1-char${backCls(seat)}" data-b1-uid="${escapeHtml(pUid)}" style="${pos(seat)}" title="${escapeHtml(p.nickname || '손님')}">${b1LoungeCharHtml(p, seat)}<span class="b1-char-name">${escapeHtml(p.nickname || '손님')}</span></div>`;
         }).join('');
         if (mySeatId && !over) {
           const seat = B1_LOUNGE_SEATS.find(s => s.id === mySeatId);
           const myUidStr = String((typeof cafeLobbyMyUid !== 'undefined' && cafeLobbyMyUid) || (typeof fbUser !== 'undefined' && fbUser && fbUser.uid) || '');
           // 2026-12-29: 내 캐릭터 위 '나' 배지 텍스트 제거 — 자리 링(is-me)만 은은하게 유지
-          if (seat && !(myUidStr && drawnUids.has(myUidStr))) html += `<div class="b1-char is-me" data-b1-uid="${escapeHtml(myUidStr)}" style="${pos(seat)}" title="내 자리 · ${escapeHtml(b1LoungeSeatLabel(seat))}">${b1LoungeCharHtml(prof, seat)}</div>`;
+          if (seat && !(myUidStr && drawnUids.has(myUidStr))) html += `<div class="b1-char is-me${backCls(seat)}" data-b1-uid="${escapeHtml(myUidStr)}" style="${pos(seat)}" title="내 자리 · ${escapeHtml(b1LoungeSeatLabel(seat))}">${b1LoungeCharHtml(prof, seat)}</div>`;
         }
         wrap.innerHTML = html;
       }
@@ -33794,9 +33806,31 @@ ${navList}
     }
 
     /* 라운지 프레임 (매 프레임) */
+    /* 2026-12-31: 라운지 바 스툴 앞 레이어 — 바 스툴 4석(bar1~4)에 뒷모습으로 앉은 캐릭터의 다리 위로 좌판 앞판(나무 띠)을 다시 그려 가립니다.
+       drawStool(cx) 의 좌판 앞판과 같은 픽셀(y 103~107 · x cx±11)이고, 캐릭터는 .b1-char.is-stool-back 의 clip-path 로 그 아래(y 107)부터 잘립니다. */
+    let b1LoungeStoolFgSig = '';
+    function b1SyncLoungeStoolFg() {
+      const cv = b1El('b1-lounge-stool-fg'); if (!cv) return;
+      const LH = b1LoungeLH();
+      const sig = String(LH);
+      if (b1LoungeStoolFgSig === sig && cv.height === LH * B1_S) return;
+      b1LoungeStoolFgSig = sig;
+      cv.width = B1_W * B1_S; cv.height = LH * B1_S;
+      const ctx = cv.getContext('2d'); if (!ctx) return;
+      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(B1_S, 0, 0, B1_S, 0, 0);
+      ctx.clearRect(0, 0, B1_W, LH);
+      const R = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
+      const H = (y, x, w, col) => R(x, y, w, 1, col);
+      [30, 58, 86, 114].forEach(cx => {   // B1_LOUNGE_SEATS bar1~4 와 같은 cx
+        R(cx - 11, 103, 22, 4, '#c07f48'); H(103, cx - 11, 22, '#d99a5c'); H(106, cx - 11, 22, '#8a5a33');
+        R(cx - 9, 104, 2, 1, '#fff0c8');
+      });
+    }
     function b1DrawLoungeFrame(now, t, dt) {
       const cv = b1El('b1-lounge-canvas'); if (!cv) return;
       const LH = b1LoungeLH();
+      b1SyncLoungeStoolFg();
       const wantH = LH * B1_S;
       if (cv.height !== wantH) cv.height = wantH;   // 모바일 확장(320×256) ↔ 기본(320×180) 논리 높이 전환
       const ctx = cv.getContext('2d');
