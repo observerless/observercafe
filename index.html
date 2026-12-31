@@ -33922,7 +33922,7 @@ ${navList}
       } catch (err) {}
     })();
     /* 2026-12-31: 사용자가 직접 그린 1인용 쇼파 2종 — 4개 1인 쇼파 전부 스프라이트로 대체(26×25 논리px = 2배 캔버스 52×50).
-       · b1_armchair_custom.png        : 보라 벨벳 + 초록 체크·흰/골드 자수 → 쇼파 라운지 존 arm1·arm2
+       · b1_armchair_custom.png        : 진한 보라 벨벳 + 초록·골드 자수(2026-12-31 v2) → 쇼파 라운지 존 arm1·arm2
        · b1_armchair_yellow_custom.png : 깔끔한 노란 1인 쇼파(단추 없음) → 카페 테이블 존 arm3·arm4
        흰 배경 제거·디프린지 후 프리멀티플라이드 LANCZOS 로 구워, 2배 캔버스에 1:1 픽셀 그대로 그립니다. */
     let b1ArmchairCustom = null, b1ArmchairYellowCustom = null;
@@ -33937,7 +33937,7 @@ ${navList}
           img.onerror = function () { /* 못 받으면 기존 도트 암체어로 그려 집이 비지 않게 */ };
           img.src = src;
         };
-        load('images/b1_armchair_custom.png?v=1', (i) => { b1ArmchairCustom = i; });
+        load('images/b1_armchair_custom.png?v=2', (i) => { b1ArmchairCustom = i; });   // 2026-12-31 · 진한 보라 + 초록·골드 자수 1인 쇼파로 교체(캐시 버스터 v=2)
         load('images/b1_armchair_yellow_custom.png?v=1', (i) => { b1ArmchairYellowCustom = i; });
       } catch (err) {}
     })();
