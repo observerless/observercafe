@@ -3330,8 +3330,11 @@
 .farm-hint { font-size: 10px; color: #8a6a48; }
 .farm-latest { font-size: 10.5px; font-weight: 800; color: #4f7a2a; }
 
-.farm-panel:not([hidden]) { display: block; }
-.farm-panel { margin-top: 10px; }
+/* 밭 카드 · 씨앗 심기 · 도움말 · 꾸미기 시트 (farm-panel 영역을 없애고 모달로 엽니다) */
+.farm-sheet-box { display: flex; flex-direction: column; }
+.farm-sheet-top { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+.farm-sheet-top[hidden] { display: none !important; }
+.farm-sheet-box .farm-card { padding: 0; border: 0; background: transparent; box-shadow: none; }
 .farm-card {
   padding: 11px 12px; border: 2px solid #b98c56; border-radius: 14px; background: #fff8e6;
   box-shadow: inset 0 0 0 2px #fffdf4; font-size: 12.5px; line-height: 1.55;
@@ -6337,10 +6340,16 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
                 </div>
               </div>
               <div class="farm-stage-foot">
-                <span class="farm-hint">이동: 방향키 / WASD · 클릭·터치 · 구역: 위 탭(20칸씩) · 도구: 1 물뿌리개, 2 낫 · 사용: 스페이스 / E</span>
+                <span class="farm-hint">이동: 방향키 / WASD · 클릭·터치 · 구역: 위 탭(20칸씩) · 도구: 1 물뿌리개, 2 낫 · 사용: 스페이스 / E · 밭 카드: 밭을 한 번 더 누르기</span>
                 <span id="farm-latest-harvest" class="farm-latest"></span>
               </div>
-              <div id="farm-panel" class="farm-panel" hidden></div>
+            </div>
+            <!-- 밭 카드 · 씨앗 심기 · 도움말 · 꾸미기 시트 — 인라인 farm-panel 영역 대신 모달로 열림 -->
+            <div id="farm-sheet" class="farm-modal" hidden role="dialog" aria-modal="true" aria-label="옥상 농장 밭 카드">
+              <div class="farm-modal-box farm-sheet-box">
+                <div class="farm-sheet-top"><button type="button" class="farm-btn" id="farm-sheet-close">✕ 닫기</button></div>
+                <div id="farm-sheet-body"></div>
+              </div>
             </div>
           </div>
 
@@ -24625,7 +24634,8 @@ ${navList}
     let farmChipAt = 0;
     let farmProfileSig = '';
     let farmTool = 0;
-    let farmPanelMode = 'auto';       // 'auto' | 'seed' | 'help'
+    let farmPanelMode = 'auto';       // 'auto' | 'seed' | 'help' | 'decor'
+    let farmSheetOpen = false;        // 밭 카드 시트(모달) 열림 여부 — 인라인 farm-panel 영역 없음
     let farmNearIdx = -1;
     let farmSelectedIdx = -1;
     let farmArmedIdx = -1;
@@ -25164,17 +25174,37 @@ ${navList}
       }
     }
 
-    /* ---------- 패널 (목표 카드 · 씨앗 심기 · 도움말) ---------- */
+    /* ---------- 밭 카드 시트 (목표 카드 · 씨앗 심기 · 도움말 · 꾸미기) — 인라인 영역 없이 모달로 열림 ---------- */
+    function farmSheetBody() { return document.getElementById('farm-sheet-body'); }
+    function farmOpenSheet(mode) {
+      if (mode) farmPanelMode = mode;
+      farmSheetOpen = true;
+      farmRenderPanel();
+      try { const box = document.querySelector('#farm-sheet .farm-modal-box'); if (box) box.scrollTop = 0; } catch (err) {}
+    }
+    function farmCloseSheet() {
+      farmSheetOpen = false; farmPanelMode = 'auto';
+      farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false;
+      farmRenderPanel();
+    }
+    function farmSyncSheetTop() {
+      try {
+        const top = document.querySelector('#farm-sheet .farm-sheet-top'); const P = farmSheetBody();
+        if (top) top.hidden = Boolean(P && P.querySelector('[data-farm-close-panel]'));
+      } catch (err) {}
+    }
     function farmRenderPanel() {
-      const P = document.getElementById('farm-panel'); if (!P) return;
-      if (!farmActive) { P.hidden = true; return; }
-      P.hidden = false;
-      if (farmPanelMode === 'seed') { farmRenderSeedPanel(); return; }
-      if (farmPanelMode === 'help') { farmRenderHelpPanel(); return; }
-      if (farmPanelMode === 'decor' && farmDecorDraft && farmDecorIdx >= 0 && (farmPlotAt(farmDecorIdx) || farmDecorNewClaim)) { farmRenderDecorPanel(); return; }
+      const sheet = document.getElementById('farm-sheet'); const P = farmSheetBody();
+      if (!sheet || !P) return;
+      if (!farmActive || !farmSheetOpen) { sheet.hidden = true; return; }
+      sheet.hidden = false;
+      if (farmPanelMode === 'seed') { farmRenderSeedPanel(); farmSyncSheetTop(); return; }
+      if (farmPanelMode === 'help') { farmRenderHelpPanel(); farmSyncSheetTop(); return; }
+      if (farmPanelMode === 'decor' && farmDecorDraft && farmDecorIdx >= 0 && (farmPlotAt(farmDecorIdx) || farmDecorNewClaim)) { farmRenderDecorPanel(); farmSyncSheetTop(); return; }
       const idx = farmNearIdx >= 0 ? farmNearIdx : farmSelectedIdx;
       P.innerHTML = farmPlotCardHtml(idx >= 0 ? idx : -1);
       farmDrawPanelCanvas(P);
+      farmSyncSheetTop();
     }
     function farmDrawPanelCanvas(P) {
       P.querySelectorAll('canvas[data-farm-art]').forEach(cv => {
@@ -25203,7 +25233,7 @@ ${navList}
             '<div class="farm-actions"><button type="button" class="farm-btn farm-btn-primary" data-farm-action="seed">🌰 씨앗 심기</button><button type="button" class="farm-btn" data-farm-action="help">❓ 도움말</button></div></div>';
         }
         return '<div class="farm-card"><div class="farm-card-head"><strong>농장 안내</strong><span class="farm-card-tag">🌱 카페회원</span></div>' +
-          '<p class="farm-meta">밭 가까이 걸어가면 목표 카드가 열려요. <b>🌰 씨앗 심기</b>로 빈 밭 1칸에 목표를 심어보세요.</p>' +
+          '<p class="farm-meta">밭 가까이 걸어가서 밭을 누르면 목표 카드가 열려요. <b>🌰 씨앗 심기</b>로 빈 밭 1칸에 목표를 심어보세요.</p>' +
           '<div class="farm-actions"><button type="button" class="farm-btn farm-btn-primary" data-farm-action="seed">🌰 씨앗 심기</button><button type="button" class="farm-btn" data-farm-action="free">🔎 빈 밭 찾기</button></div></div>';
       }
       const p = farmPlotAt(idx); const pad = String(idx + 1).padStart(2, '0');
@@ -25292,12 +25322,9 @@ ${navList}
     /* ---------- 씨앗 심기 폼 ---------- */
     let farmSeedRows = [];
     function farmRevealPanel() {
-      const P = document.getElementById('farm-panel'); const view = document.getElementById('cafe-lounge-view');
-      if (!P || !view || P.hidden) return;
       try {
-        const pr = P.getBoundingClientRect(), vr = view.getBoundingClientRect();
-        if (pr.bottom > vr.bottom - 12) view.scrollTop += (pr.bottom - vr.bottom + 16);
-        else if (pr.top < vr.top + 8) view.scrollTop -= (vr.top + 8 - pr.top);
+        const sheet = document.getElementById('farm-sheet'); const box = sheet && sheet.querySelector('.farm-modal-box');
+        if (box && !sheet.hidden) box.scrollTop = 0;
       } catch (err) {}
     }
     function farmOpenSeedPanel(targetIdx) {
@@ -25308,7 +25335,7 @@ ${navList}
       if (mineIdx >= 0) {
         const mp = farmPlotAt(mineIdx);
         if (farmHasCrop(mp)) {
-          farmPanelMode = 'auto'; farmGoToPlot(mineIdx); farmSay('한 사람당 1칸이에요! 이미 가꾸는 밭을 열었어요.');
+          farmGoToPlot(mineIdx); farmOpenSheet('auto'); farmSay('한 사람당 1칸이에요! 이미 가꾸는 밭을 열었어요.');
           return;
         }
         // 이름·꾸미기만 선점해 둔 내 빈 밭에는 그 밭에 씨앗을 심습니다. (이름·꾸미기 유지)
@@ -25321,12 +25348,12 @@ ${navList}
         if (idx < 0) { farmSay('100칸이 모두 경작 중이에요! 누군가 수확하면 빈 밭이 생겨요.'); return; }
       }
       if (farmZoneOf(idx) !== farmZone) farmSetZone(farmZoneOf(idx));
-      farmSeedTargetIdx = idx; farmSelectedIdx = idx; farmPanelMode = 'seed'; farmRenderPanel();
+      farmSeedTargetIdx = idx; farmSelectedIdx = idx; farmOpenSheet('seed');
       setTimeout(() => { try { farmRevealPanel(); } catch (err) {} }, 50);
       setTimeout(() => { const el = document.getElementById('farm-nm'); if (el) { try { el.focus({ preventScroll: true }); } catch (err) {} } }, 120);
     }
     function farmRenderSeedPanel() {
-      const P = document.getElementById('farm-panel'); if (!P) return;
+      const P = farmSheetBody(); if (!P) return;
       const idx = farmSeedTargetIdx;
       if (idx < 0) { P.innerHTML = farmPlotCardHtml(-1); farmDrawPanelCanvas(P); return; }
       const pad = String(idx + 1).padStart(2, '0');
@@ -25419,7 +25446,7 @@ ${navList}
       let prev = null;
       if (preMine >= 0) {
         const mp = farmPlotAt(preMine);
-        if (farmHasCrop(mp)) { farmPanelMode = 'auto'; farmGoToPlot(preMine); farmSay('이미 가꾸는 밭이 있어요! 한 사람당 1칸이에요.'); return; }
+        if (farmHasCrop(mp)) { farmGoToPlot(preMine); farmOpenSheet('auto'); farmSay('이미 가꾸는 밭이 있어요! 한 사람당 1칸이에요.'); return; }
         // 이름·꾸미기만 선점한 내 빈 밭에 심기 — 기존 이름·꾸미기·선점 시각 유지
         idx = preMine; prev = mp;
       } else {
@@ -25440,7 +25467,7 @@ ${navList}
       };
       farmWritePlot(farmPid(idx), plot).then(ok => {
         if (!ok) return;
-        farmPanelMode = 'auto'; farmSelectedIdx = idx;
+        farmSheetOpen = false; farmPanelMode = 'auto'; farmSelectedIdx = idx;
         farmGoToPlot(idx, true);
         farmSplash(idx, '#ffd61f');
         farmSay('"' + nm + '" 씨앗을 심었어요! ' + (idx + 1) + '번 칸 · 🪧 ' + farmPlotLabel(farmPlotAt(idx)));
@@ -25525,7 +25552,7 @@ ${navList}
 
     /* ---------- 도움말 패널 ---------- */
     function farmRenderHelpPanel() {
-      const P = document.getElementById('farm-panel'); if (!P) return;
+      const P = farmSheetBody(); if (!P) return;
       const pv = farmPreview.on
         ? '<div class="farm-preview-banner">🪴 미리보기(로컬) 모드 — 심은 밭·기록이 이 기기에만 저장돼요. 진짜 100인 공동 밭에 심으려면 카페회원 등록 후 이용해요.</div>' +
           '<div class="farm-actions"><button type="button" class="farm-btn" id="farm-preview-off">⏩ 하루 넘기기 (지금 +' + (farmPreview.off | 0) + '일)</button>' +
@@ -25582,8 +25609,7 @@ ${navList}
       farmDecorNewClaim = !p;
       const d = farmNormalizeDecor(p && p.decor);
       farmDecorDraft = { plotName: p ? (p.plotName || '') : '', fence: d.fence, props: d.props.slice(), ground: d.ground };
-      farmPanelMode = 'decor';
-      farmRenderPanel();
+      farmOpenSheet('decor');
       setTimeout(() => { try { farmRevealPanel(); } catch (err) {} }, 50);
     }
     function farmDecorSave() {
@@ -25610,7 +25636,7 @@ ${navList}
       } else { farmShowGuard(); return; }
       farmWritePlot(farmPid(idx), next).then(ok => {
         if (!ok) return;
-        farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false;
+        farmSheetOpen = false; farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false;
         farmSelectedIdx = idx;
         farmRenderPanel(); farmUpdateChips(); farmRenderZoneTabs();
         if (created) farmSay('🪧 빈 밭을 선점했어요! 이름과 꾸미기를 저장했어요. 10일 안에 씨앗을 심어주세요.');
@@ -25619,7 +25645,7 @@ ${navList}
       });
     }
     function farmRenderDecorPanel() {
-      const P = document.getElementById('farm-panel'); if (!P) return;
+      const P = farmSheetBody(); if (!P) return;
       const idx = farmDecorIdx; const p = farmPlotAt(idx);
       if (!farmDecorDraft || (!p && !farmDecorNewClaim)) { farmPanelMode = 'auto'; farmRenderPanel(); return; }
       if (p && !farmIsMine(p)) { farmPanelMode = 'auto'; farmRenderPanel(); return; }
@@ -25937,7 +25963,7 @@ ${navList}
       const info = farmInfo(p);
       if (info.dead) { farmSay('시든 작물이에요. 낫(2번)으로 정리해요.'); return; }
       const j = p.tasks.findIndex(k => k.t === 'daily' && !farmFin(k) && !k.log.includes(farmPer(p, k)));
-      if (j < 0) { farmSay('지금 줄 물은 없어요. 영양분(🍀⏰)은 아래 목록에서 체크!'); return; }
+      if (j < 0) { farmSay('지금 줄 물은 없어요. 밭을 눌러 카드에서 영양분(🍀⏰)을 체크해요!'); return; }
       farmCheckTask(idx, j);
     }
     function farmHoePlot(idx) {
@@ -25974,23 +26000,34 @@ ${navList}
       const idx = farmNearIdx >= 0 ? farmNearIdx : farmSelectedIdx;
       if (idx < 0) { farmSay('밭 가까이 걸어가서 써주세요!'); return; }
       const p = farmPlotAt(idx);
-      if (!p) { farmArriveAtPlot(idx); return; }
-      if (!farmIsMine(p)) { farmPanelMode = 'auto'; farmRenderPanel(); farmSay('다른 작가님의 밭은 구경만 할 수 있어요.'); return; }
+      if (!p) { farmOpenPlotCard(idx); return; }
+      if (!farmIsMine(p)) { farmOpenPlotCard(idx); return; }
       if (farmTool === 1) farmHoePlot(idx); else farmWaterPlot(idx);
+    }
+    function farmOpenPlotCard(idx) {
+      if (!(idx >= 0 && idx < FARM_N)) return;
+      if (!farmPlotAt(idx) && (farmIsMember() || farmPreview.on)) {
+        const mineIdx = farmOwnIdx(farmNowOwnerUid());
+        if (mineIdx >= 0 && mineIdx !== idx) {
+          farmSay('이미 가꾸는 밭이 있어요. 내 밭으로 가서 가꿔보세요!');
+          return;
+        }
+      }
+      farmSelectedIdx = idx;
+      farmOpenSheet('auto');
     }
     function farmArriveAtPlot(idx) {
       if (!farmPlotAt(idx)) {
-        // 빈 밭에 도착하면 먼저 밭 카드를 엽니다. — 거기서 🌰 씨앗 심기 또는 🪧 밭 이름·꾸미기(선점)를 고를 수 있어요.
         if (farmIsMember() || farmPreview.on) {
           const mineIdx = farmOwnIdx(farmNowOwnerUid());
           if (mineIdx >= 0 && mineIdx !== idx) {
-            farmPanelMode = 'auto'; farmRenderPanel();
             farmSay('이미 가꾸는 밭이 있어요. 내 밭으로 가서 가꿔보세요!');
             return;
           }
         }
-        farmSelectedIdx = idx; farmPanelMode = 'auto'; farmRenderPanel();
-      } else { farmPanelMode = 'auto'; farmRenderPanel(); }
+        farmSelectedIdx = idx;
+      }
+      if (farmSheetOpen) { farmPanelMode = 'auto'; farmRenderPanel(); }
     }
     function farmSetZone(z, opts) {
       const nz = Math.max(0, Math.min(FARM_ZONE_COUNT - 1, Math.floor(Number(z) || 0)));
@@ -27627,6 +27664,8 @@ ${navList}
         setTimeout(() => { try { farmResize(); } catch (err) {} }, 80);
       } else {
         farmActive = false; farmKeys.clear(); farmStopLoop();
+        farmSheetOpen = false; farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false;
+        const sh = document.getElementById('farm-sheet'); if (sh) sh.hidden = true;
       }
     }
     function farmRefreshAll() {
@@ -27653,7 +27692,7 @@ ${navList}
           else if (a === 'decor') farmOpenDecorPanel();
           else if (a === 'myplot') {
             const mine = farmOwnIdx(farmNowOwnerUid());
-            if (mine >= 0) { farmGoToPlot(mine); farmSay('내 밭으로 이동했어요!'); }
+            if (mine >= 0) { farmGoToPlot(mine); farmOpenSheet('auto'); farmSay('내 밭으로 이동했어요!'); }
             else if (!farmIsMember() && !farmPreview.on) farmShowGuard();
             else { farmSay('아직 내 밭이 없어요. 🌰 씨앗 심기로 첫 목표를 심어보세요!'); farmOpenSeedPanel(); }
           } else if (a === 'free') {
@@ -27668,7 +27707,7 @@ ${navList}
             farmGoToPlot(pick);
             farmSay('빈 밭 ' + (pick + 1) + '번 칸' + (movedZone ? (' (' + (farmZoneOf(pick) + 1) + '구역)') : '') + '이에요!' + ((farmIsMember() || farmPreview.on) ? ' 🌰 씨앗을 심어보세요.' : ''));
           } else if (a === 'barn') farmOpenBarn();
-          else if (a === 'help') { farmPanelMode = farmPanelMode === 'help' ? 'auto' : 'help'; farmRenderPanel(); if (farmPanelMode === 'help') setTimeout(() => { try { farmRevealPanel(); } catch (err) {} }, 50); }
+          else if (a === 'help') { if (farmSheetOpen && farmPanelMode === 'help') farmCloseSheet(); else { farmOpenSheet('help'); setTimeout(() => { try { farmRevealPanel(); } catch (err) {} }, 50); } }
           return;
         }
         const toolBtn = e.target.closest('[data-farm-tool]');
@@ -27676,17 +27715,19 @@ ${navList}
         const z = e.target.closest('[data-farm-zoom]');
         if (z) { farmView.userZoom = Math.max(0.35, Math.min(2.4, farmView.userZoom * (z.dataset.farmZoom === 'in' ? 1.25 : 0.8))); farmUpdateZoom(); return; }
       });
-      const panel = document.getElementById('farm-panel');
-      if (panel) {
-        panel.addEventListener('click', (e) => {
+      const sheetEl = document.getElementById('farm-sheet');
+      if (sheetEl) {
+        sheetEl.addEventListener('click', (e) => {
+          if (e.target === sheetEl) { farmCloseSheet(); return; }
           const t = e.target;
-          if (t.closest('[data-farm-close-panel]')) { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false; farmRenderPanel(); return; }
+          if (t.closest('#farm-sheet-close')) { farmCloseSheet(); return; }
+          if (t.closest('[data-farm-close-panel]')) { farmCloseSheet(); return; }
           const decBtn = t.closest('[data-farm-decor]');
           if (decBtn) { farmOpenDecorPanel(Number(decBtn.dataset.farmDecor)); return; }
           const geBtn = t.closest('[data-farm-goaledit]');
           if (geBtn) { farmOpenGoalEdit(Number(geBtn.dataset.farmGoaledit)); return; }
           if (t.closest('#farm-decor-save')) { farmDecorSave(); return; }
-          if (t.closest('#farm-decor-cancel')) { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false; farmRenderPanel(); return; }
+          if (t.closest('#farm-decor-cancel')) { farmCloseSheet(); return; }
           if (t.closest('#farm-decor-reset')) {
             if (farmDecorDraft) { farmDecorDraft.fence = FARM_DECOR_DEFAULT.fence; farmDecorDraft.props = []; farmDecorDraft.ground = FARM_DECOR_DEFAULT.ground; }
             farmRenderDecorPanel(); return;
@@ -27719,9 +27760,9 @@ ${navList}
           if (t.closest('#farm-demo')) { farmCelebrate({ tier: 'S', kind: '사과나무', size: 'big', name: '미리보기' }); return; }
           if (t.closest('#farm-preview-off') || t.closest('#farm-preview-off-inline')) { farmPreviewAdvanceDay(1); return; }
           if (t.closest('#farm-preview-reset')) { farmResetPreview(); return; }
-          if (t.closest('#farm-preview-exit')) { farmSetPreview(false); farmPanelMode = 'auto'; farmRenderPanel(); return; }
+          if (t.closest('#farm-preview-exit')) { farmSetPreview(false); farmCloseSheet(); return; }
         });
-        panel.addEventListener('input', (e) => {
+        sheetEl.addEventListener('input', (e) => {
           if (e.target && e.target.id === 'farm-decor-name' && farmDecorDraft) farmDecorDraft.plotName = String(e.target.value || '').slice(0, FARM_PLOTNAME_MAX);
         });
       }
@@ -27740,8 +27781,8 @@ ${navList}
       if (canvas) {
         canvas.addEventListener('pointerdown', (e) => {
           if (!farmActive) return;
-          const party = document.getElementById('farm-party'); const gd = document.getElementById('farm-guard'); const bn = document.getElementById('farm-barn'); const ge = document.getElementById('farm-goal-edit');
-          if ((party && !party.hidden) || (gd && !gd.hidden) || (bn && !bn.hidden) || (ge && !ge.hidden)) return;
+          const party = document.getElementById('farm-party'); const gd = document.getElementById('farm-guard'); const bn = document.getElementById('farm-barn'); const ge = document.getElementById('farm-goal-edit'); const fsh = document.getElementById('farm-sheet');
+          if ((party && !party.hidden) || (gd && !gd.hidden) || (bn && !bn.hidden) || (ge && !ge.hidden) || (fsh && !fsh.hidden)) return;
           const rect = canvas.getBoundingClientRect();
           const lay = farmZoneGeomInfo();
           const wx = farmCam.x + (e.clientX - rect.left) / farmView.zoom;
@@ -27751,7 +27792,7 @@ ${navList}
             const c = Math.min(lay.cols - 1, Math.floor(gx / lay.cellW)), r = Math.min(lay.rows - 1, Math.floor(gy / lay.cellH));
             const idx = farmZone * FARM_ZONE_N + r * lay.cols + c; const ge = farmPlotGeom(idx);
             farmSelectedIdx = idx;
-            if (farmNearIdx === idx) { farmArriveAtPlot(idx); return; }
+            if (farmNearIdx === idx) { farmOpenPlotCard(idx); return; }
             const pth = farmNavFindPath(farmPlayer.x, farmPlayer.y, ge.standX, ge.standY);
             if (!pth || !pth.length) { farmSay('그 밭 앞으로 가는 길을 찾지 못했어요.'); return; }
             farmGoal = { path: pth, plot: idx };
@@ -27787,14 +27828,14 @@ ${navList}
       document.addEventListener('keydown', (e) => {
         if (!farmActive || state.viewMode !== 'cafe' || activeCafeFloor() !== 3) return;
         if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-        const party = document.getElementById('farm-party'); const gd = document.getElementById('farm-guard'); const bn = document.getElementById('farm-barn'); const ge = document.getElementById('farm-goal-edit');
-        const blocking = (party && !party.hidden) || (gd && !gd.hidden) || (bn && !bn.hidden) || (ge && !ge.hidden);
+        const party = document.getElementById('farm-party'); const gd = document.getElementById('farm-guard'); const bn = document.getElementById('farm-barn'); const ge = document.getElementById('farm-goal-edit'); const fsh = document.getElementById('farm-sheet');
+        const blocking = (party && !party.hidden) || (gd && !gd.hidden) || (bn && !bn.hidden) || (ge && !ge.hidden) || (fsh && !fsh.hidden);
         if (e.key === 'Escape') {
           if (party && !party.hidden) farmCloseParty();
           else if (bn && !bn.hidden) farmCloseBarn();
           else if (ge && !ge.hidden) farmCloseGoalEdit();
           else if (gd && !gd.hidden) farmHideGuard();
-          else if (farmPanelMode !== 'auto') { farmPanelMode = 'auto'; farmDecorDraft = null; farmDecorIdx = -1; farmDecorNewClaim = false; farmRenderPanel(); }
+          else if (farmSheetOpen) farmCloseSheet();
           return;
         }
         if (blocking) return;
@@ -27844,6 +27885,7 @@ ${navList}
       get synced() { return Boolean(farmState.synced); },
       get tool() { return farmTool; },
       get panelMode() { return farmPanelMode; },
+      get sheetOpen() { return farmSheetOpen; },
       get player() { return { x: Math.round(farmPlayer.x), y: Math.round(farmPlayer.y), dir: farmPlayer.dir, near: farmNearIdx }; },
       get goal() { return farmGoal ? { plot: farmGoal.plot, path: (farmGoal.path || []).map(p => ({ x: Math.round(p.x), y: Math.round(p.y) })) } : null; },
       get playerBox() { return { w: FARM_PLAYER_W, h: FARM_PLAYER_H, footHW: FARM_FOOT_HW, footHD: FARM_FOOT_HD }; },
@@ -27887,6 +27929,7 @@ ${navList}
         return { expired: farmIsExpiredEmptyPlot(p, Number(nowMs) || Date.now()), remainText: farmEmptyRemainText(p) };
       },
       goToPlot(idx, snap) { farmGoToPlot(Number(idx), snap !== false); return true; },
+      openCard(idx) { farmOpenPlotCard(Number.isInteger(idx) ? Number(idx) : (farmNearIdx >= 0 ? farmNearIdx : farmSelectedIdx)); return farmPanelMode; },
       openSeed() { farmOpenSeedPanel(); return farmPanelMode; },
       setTool(t) { farmSetTool(t); return farmTool; },
       use() { farmUseNear(); return true; },
