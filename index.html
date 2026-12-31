@@ -7090,9 +7090,127 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
           <span class="cafe-settings-copy"><b class="cafe-settings-logout-label">로그아웃</b><small>이 기기를 비회원 상태로 돌리기</small></span>
           <span class="cafe-settings-arrow" aria-hidden="true">›</span>
         </button>
+        <button type="button" id="cafe-settings-contact" class="cafe-settings-item">
+          <span class="cafe-settings-ico" aria-hidden="true">✉️</span>
+          <span class="cafe-settings-copy"><b>개발자에게 문의하기</b><small>버그 제보 · 기능 제안 · 하고 싶은 말</small></span>
+          <span class="cafe-settings-arrow" aria-hidden="true">›</span>
+        </button>
       </div>
       <p class="mt-3 text-[10px] leading-relaxed" style="color:var(--text-muted);">캐릭터 꾸미기 · 사진 · 닉네임 · 상태 메시지는 카페 프로필 사진을 눌러서 바꿀 수 있어요.</p>
       <p id="cafe-settings-audio-status" class="mt-1.5 text-[10px] leading-relaxed" style="color:var(--text-muted);">🔈 오디오 상태 확인 중…</p>
+    </div>
+  </div>
+
+  <!-- ✉️ 개발자에게 문의하기 모달 (2026-12-31) — ⚙️ 설정 맨 하단에서 열립니다.
+       받는 곳 yerin0509@naver.com · 문의 종류(선택) · 제목 · 내용(필수) · 회신 이메일(선택, 로그인 회원 자동) · 앱 정보 첨부.
+       지금은 Resend 발송 키가 연결되기 전이라 ‘메일로 보내기’는 메일 앱(mailto:)으로 연결하고, ‘문의 내용 복사’로 클립보드에도 담습니다. -->
+  <style id="contact-style">
+    #modal-contact { z-index: 2675; }
+    #modal-contact.hidden { display: none !important; }
+    .ct-card { width: min(480px, calc(100vw - 20px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; overflow: hidden; background: #fffaf0; color: #3d2413; border: 2px solid #b98c56; border-radius: 22px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.5); }
+    .ct-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px 9px; background: linear-gradient(180deg, #6a4128, #4e2e1a); color: #fff6e4; }
+    .ct-kicker { font: 800 8.5px 'Inter', sans-serif; letter-spacing: .2em; opacity: .82; }
+    .ct-title { margin: 2px 0 0; font-size: 17.5px; font-weight: 800; letter-spacing: -.02em; color: #fff6e4; }
+    .ct-head .acct-close { color: #fff6e4; background: rgba(255,246,228,.16); }
+    .ct-head .acct-close:hover { background: rgba(255,246,228,.3); }
+    .ct-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; background: #fffaf0; }
+    .ct-banner { border-radius: 11px; padding: 6px 10px; font-size: 11px; line-height: 1.55; word-break: keep-all; border: 1.5px solid #c9a26a; background: #f7ebd2; color: #6b4a2c; }
+    .ct-banner b { font-weight: 800; }
+    .ct-banner.is-ok { border-color: #7aa96b; background: #edf5e4; color: #2f5a2a; }
+    .ct-banner.is-warn { border-color: #d69a4a; background: #fdf0d6; color: #7a4a14; }
+    .ct-to { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px 6px 11px; border: 1.5px solid #d8bf95; border-radius: 10px; background: #f7ebd2; flex-wrap: wrap; }
+    .ct-to-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .ct-to-copy small { font-size: 9.5px; font-weight: 800; color: #8a6a4a; letter-spacing: .03em; }
+    .ct-to-copy b { font-size: 13px; font-weight: 800; color: #3d2413; word-break: break-all; }
+    .ct-field { display: flex; flex-direction: column; gap: 4px; }
+    .ct-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 10.5px; font-weight: 800; color: #7a5a3a; letter-spacing: .02em; }
+    .ct-label em { font-style: normal; font-weight: 700; color: #a1876a; font-size: 10.5px; }
+    .ct-label em.is-over { color: #b8392f; }
+    .ct-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ct-chip { border: 1.5px solid #d8bf95; background: #fffdf6; color: #6b4a2c; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: background .12s ease, border-color .12s ease, color .12s ease; -webkit-tap-highlight-color: transparent; }
+    .ct-chip:hover { background: #fff3d6; }
+    .ct-chip.is-active { border-color: #6a4128; background: #6a4128; color: #fff6e4; }
+    #contact-subject, #contact-reply-email {
+      width: 100%; box-sizing: border-box; border: 1.5px solid #d8bf95; border-radius: 10px; background: #fffdf6; color: #3d2413; padding: 7px 10px; font-size: 13px; font-weight: 600; outline: none; font-family: inherit;
+    }
+    #contact-subject:focus, #contact-reply-email:focus, #contact-body:focus { border-color: #6a4128; }
+    #contact-subject::placeholder, #contact-reply-email::placeholder, #contact-body::placeholder { color: #b7a488; font-weight: 500; }
+    #contact-body {
+      width: 100%; box-sizing: border-box; min-height: 110px; resize: vertical; border: 1.5px solid #d8bf95; border-radius: 10px; color: #3d2413; padding: 3px 11px; font-size: 13px; line-height: 26px; outline: none; font-family: inherit; font-weight: 500;
+      background-color: #fffdf6;
+      background-image: repeating-linear-gradient(180deg, transparent 0 25px, #efe3c8 25px 26px);
+      background-attachment: local;
+    }
+    .ct-check { display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; border: 1.5px solid #d8bf95; border-radius: 10px; background: #fffdf6; cursor: pointer; }
+    .ct-check input { accent-color: #6a4128; width: 16px; height: 16px; margin-top: 2px; flex: 0 0 auto; }
+    .ct-check span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ct-check b { font-size: 12.5px; font-weight: 800; color: #3d2413; }
+    .ct-check small { font-size: 10.5px; color: #8a6a4a; line-height: 1.45; word-break: keep-all; }
+    .ct-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ct-btn { flex: 1 1 auto; border: 1.5px solid #b98c56; background: #fffdf6; color: #4a2b16; border-radius: 11px; padding: 9px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: transform .12s ease, background .15s ease; -webkit-tap-highlight-color: transparent; }
+    .ct-btn:active { transform: scale(.98); }
+    .ct-btn-sm { flex: none; padding: 5px 10px; border-radius: 9px; font-size: 10.5px; }
+    .ct-btn-send { border: 2px solid #4a2b1a; background: linear-gradient(180deg, #7a4b2c, #5a341e); color: #fff6e4; font-size: 13.5px; padding: 9px 14px; border-radius: 12px; box-shadow: 0 3px 0 #3a2416; letter-spacing: .01em; }
+    .ct-btn-send:active { transform: translateY(2px); box-shadow: 0 1px 0 #3a2416; }
+    .ct-msg { margin: 0; font-size: 11.5px; line-height: 1.6; color: #7a5a3a; word-break: keep-all; font-weight: 700; }
+    .ct-msg:empty { display: none; }
+    .ct-msg.is-ok { color: #2f5a2a; }
+    .ct-msg.is-err { color: #b8392f; }
+    .ct-note { margin: 0; font-size: 10px; line-height: 1.55; color: #a1876a; word-break: keep-all; }
+    @media (max-width: 640px) {
+      .ct-card { width: calc(100vw - 12px); max-height: calc(100dvh - 18px); border-radius: 18px; }
+      .ct-head { padding: 9px 13px 8px; }
+      .ct-title { font-size: 16.5px; }
+      .ct-scroll { padding: 9px 10px 11px; gap: 8px; }
+      #contact-body { min-height: 96px; }
+    }
+  </style>
+  <div id="modal-contact" class="fixed inset-0 bg-black/45 backdrop-blur-[2px] items-center justify-center hidden">
+    <div class="ct-card" role="dialog" aria-modal="true" aria-labelledby="contact-title">
+      <div class="ct-head">
+        <div>
+          <div class="ct-kicker">CONTACT THE DEVELOPER · SEOJAE</div>
+          <h3 id="contact-title" class="ct-title">✉️ 개발자에게 문의하기</h3>
+        </div>
+        <button id="contact-close" type="button" class="acct-close" aria-label="문의 창 닫기">✕</button>
+      </div>
+      <div class="ct-scroll">
+        <div id="contact-banner" class="ct-banner" role="status">받는 곳과 보내는 방법을 확인하는 중…</div>
+        <div class="ct-to">
+          <div class="ct-to-copy"><small>받는 곳</small><b id="contact-to-email">yerin0509@naver.com</b></div>
+          <button type="button" id="contact-copy-addr" class="ct-btn ct-btn-sm">주소 복사</button>
+        </div>
+        <div class="ct-field">
+          <span class="ct-label">문의 종류 <em>선택</em></span>
+          <div id="contact-kinds" class="ct-chips" role="group" aria-label="문의 종류">
+            <button type="button" class="ct-chip" data-ct-kind="버그 제보" aria-pressed="false">🐞 버그 제보</button>
+            <button type="button" class="ct-chip" data-ct-kind="기능 제안" aria-pressed="false">💡 기능 제안</button>
+            <button type="button" class="ct-chip" data-ct-kind="기타" aria-pressed="false">💬 기타</button>
+          </div>
+        </div>
+        <label class="ct-field">
+          <span class="ct-label">제목 <em>선택</em></span>
+          <input id="contact-subject" type="text" maxlength="80" autocomplete="off" placeholder="예: B1 모카 카페에서 소리가 안 들려요" aria-label="문의 제목" />
+        </label>
+        <label class="ct-field">
+          <span class="ct-label">문의 내용 <em id="contact-body-count">0 / 2000</em></span>
+          <textarea id="contact-body" rows="5" maxlength="2000" autocomplete="off" placeholder="어떤 일이 있었는지 편하게 적어 주세요…" aria-label="문의 내용"></textarea>
+        </label>
+        <label class="ct-field">
+          <span class="ct-label">회신받을 이메일 <em>선택</em></span>
+          <input id="contact-reply-email" type="email" maxlength="80" autocomplete="email" placeholder="답장을 받을 이메일 (없어도 괜찮아요)" aria-label="회신받을 이메일" />
+        </label>
+        <label class="ct-check" for="contact-attach-info">
+          <input id="contact-attach-info" type="checkbox" checked />
+          <span><b>앱 정보 함께 보내기</b><small id="contact-info-preview">기기 · 화면 크기 · 현재 화면 · 닉네임 · 보낸 시각</small></span>
+        </label>
+        <div class="ct-actions">
+          <button type="button" id="contact-send" class="ct-btn ct-btn-send">✉️ 메일로 보내기</button>
+          <button type="button" id="contact-copy-body" class="ct-btn">📋 문의 내용 복사</button>
+        </div>
+        <p id="contact-msg" class="ct-msg" role="status"></p>
+        <p class="ct-note">‘메일로 보내기’는 이 기기의 메일 앱에 받는 곳·제목·내용을 채워 열어 드려요. 메일 앱에서 전송을 누르면 개발자에게 도착해요. 메일 앱이 없다면 ‘문의 내용 복사’로 복사해 <b>yerin0509@naver.com</b> 으로 보내 주세요.</p>
+      </div>
     </div>
   </div>
 
@@ -18977,6 +19095,265 @@ const AV_HAIR_BEHIND = {};
         });
         if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
       })();
+      /* ---------- ✉️ 개발자에게 문의하기 (2026-12-31) ----------
+         ⚙️ 설정 맨 하단 ‘개발자에게 문의하기’ → 문의 모달(받는 곳 yerin0509@naver.com · 종류/제목/내용/회신 이메일 · 앱 정보 첨부).
+         지금은 Resend 발송 키가 연결되기 전이라 서버 직송이 없으므로, ‘메일로 보내기’는 사용자의 메일 앱에
+         내용을 채운 mailto: 링크를 열고, ‘문의 내용 복사’로 같은 내용을 클립보드에 담습니다.
+         실제로 보내지 않은 것을 ‘전송 완료’라고 표시하지 않습니다 — 메일 앱에서 전송을 눌러야 발송됩니다.
+         [미래 훅] Worker 에 문의 직송 라우트(POST /contact, 받는 주소 yerin0509@naver.com)와 Resend 키가 붙어
+         /mail/health 가 emailConfigured:true · contactConfigured:true 를 주면 contactSend() 가 서버 직송을 먼저 시도하고,
+         실패하면 지금과 같은 mailto 방식으로 자연스럽게 되돌아갑니다. */
+      (function bindDeveloperContact() {
+        const TO = 'yerin0509@naver.com';
+        const MAX_TITLE = 80, MAX_BODY = 2000;
+        const KINDS = ['버그 제보', '기능 제안', '기타'];
+        const cs = { kind: '', lastMailto: '', lastCopy: '', msg: null, serverSend: false, healthAt: 0 };
+        const el = (id) => document.getElementById(id);
+        const modal = el('modal-contact');
+        const bodyEl = el('contact-body'), titleEl = el('contact-subject'), replyEl = el('contact-reply-email');
+        if (!modal || !bodyEl || !titleEl || !replyEl) return;
+
+        function memberEmail() {
+          try { return (fbUser && fbUser.isAnonymous !== true && fbUser.email) ? String(fbUser.email) : ''; } catch (err) { return ''; }
+        }
+        function currentNick() {
+          try {
+            const n = String((state.profile && state.profile.nickname) || '').trim();
+            return (n && n !== '작가님' && n !== 'observer1') ? n : '';
+          } catch (err) { return ''; }
+        }
+        function floorLabel() {
+          let f = 1;
+          try { f = (typeof activeCafeFloor === 'function') ? activeCafeFloor() : 1; } catch (err) {}
+          return ({ 0: '지하 1층 B1 모카 카페', 1: '1층 카페 라운지', 2: '2층 다락 서재', 3: '3층 옥상 농장' })[f] || '1층 카페 라운지';
+        }
+        function screenLabel() {
+          try {
+            if (state && state.viewMode === 'cafe') return `온라인 카페 라운지 · ${floorLabel()}`;
+            return '집필 스튜디오';
+          } catch (err) { return ''; }
+        }
+        function deviceLabel() {
+          const ua = navigator.userAgent || '';
+          let os = '';
+          if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints) > 1)) os = 'iPhone/iPad (iOS)';
+          else if (/Android/i.test(ua)) os = 'Android';
+          else if (/Windows/i.test(ua)) os = 'Windows';
+          else if (/Macintosh|Mac OS X/i.test(ua)) os = 'macOS';
+          else if (/Linux/i.test(ua)) os = 'Linux';
+          let br = '';
+          if (/Edg\//.test(ua)) br = 'Edge';
+          else if (/OPR\//.test(ua)) br = 'Opera';
+          else if (/Chrome\//.test(ua)) br = 'Chrome';
+          else if (/Firefox\//.test(ua)) br = 'Firefox';
+          else if (/Safari\//.test(ua)) br = 'Safari';
+          let app = '';
+          try { if (typeof friendsIsStandalone === 'function' && friendsIsStandalone()) app = ' · 설치 앱(홈 화면·독립 창)'; } catch (err) {}
+          return [os || '알 수 없는 기기', br].filter(Boolean).join(' · ') + app;
+        }
+        function attachOn() { const cb = el('contact-attach-info'); return !cb || cb.checked; }
+        function kstStamp() {
+          const now = new Date();
+          const kst = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000);
+          const pad = (n) => String(n).padStart(2, '0');
+          return `${kst.getFullYear()}-${pad(kst.getMonth() + 1)}-${pad(kst.getDate())} ${pad(kst.getHours())}:${pad(kst.getMinutes())} (KST)`;
+        }
+        function infoLines() {
+          const lines = [
+            `보낸 시각: ${kstStamp()}`,
+            `기기: ${deviceLabel()}`,
+            `화면: ${window.innerWidth}×${window.innerHeight}`,
+            `현재 화면: ${screenLabel()}`
+          ];
+          const nick = currentNick();
+          if (nick) lines.push(`닉네임: ${nick}`);
+          lines.push('앱: 서재 카페 (observerCAFE) — https://observerless.github.io/observercafe/');
+          return lines;
+        }
+        function infoSummary() {
+          const nick = currentNick();
+          return `기기 · 화면 크기 · 현재 화면${nick ? ' · 닉네임(' + nick + ')' : ''} · 보낸 시각`;
+        }
+        function clean(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+        function compose() {
+          const title = clean(titleEl.value).slice(0, MAX_TITLE);
+          const body = String(bodyEl.value || '').replace(/\r/g, '').trim();
+          const reply = clean(replyEl.value).slice(0, 80);
+          const kind = cs.kind || '';
+          const subject = `[서재 카페 문의]${kind ? ' [' + kind + ']' : ''}${title ? ' ' + title : ''}`;
+          const parts = [subject, ''];
+          if (kind) parts.push(`문의 종류: ${kind}`);
+          parts.push(`제목: ${title || '(제목 없음)'}`);
+          if (reply) parts.push(`회신받을 이메일: ${reply}`);
+          parts.push('', body);
+          if (attachOn()) parts.push('', '─────────', ...infoLines());
+          const text = parts.join('\n');
+          const url = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text.replace(/\n/g, '\r\n'));
+          return { to: TO, kind, title, body, reply, subject, text, url, attach: attachOn() };
+        }
+        function setMsg(text, kind) {
+          cs.msg = text ? { text, ok: kind === 'ok', err: kind === 'err' } : null;
+          const m = el('contact-msg'); if (!m) return;
+          m.textContent = text || '';
+          m.classList.toggle('is-ok', kind === 'ok');
+          m.classList.toggle('is-err', kind === 'err');
+        }
+        function updateCount() {
+          const n = Array.from(String(bodyEl.value || '')).length;
+          const cEl = el('contact-body-count');
+          if (cEl) { cEl.textContent = `${n} / ${MAX_BODY}`; cEl.classList.toggle('is-over', n > MAX_BODY); }
+        }
+        function renderKinds() {
+          document.querySelectorAll('#contact-kinds [data-ct-kind]').forEach((b) => {
+            const on = b.dataset.ctKind === cs.kind;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        }
+        function updateBanner() {
+          const b = el('contact-banner'); if (!b) return;
+          if (cs.serverSend) {
+            b.className = 'ct-banner is-ok';
+            b.innerHTML = '✅ <b>서버에서 바로 보내기</b> — ‘메일로 보내기’를 누르면 개발자에게 바로 전송돼요.';
+          } else {
+            b.className = 'ct-banner is-warn';
+            b.innerHTML = '📨 <b>지금은 메일 앱으로 연결돼요</b> — 아직 자동 발송 서버가 연결되지 않아, ‘메일로 보내기’를 누르면 쓰시던 메일 앱에 내용이 채워져 열려요. 메일 앱에서 <b>전송</b>을 눌러 주세요.';
+          }
+        }
+        /* [미래 훅] Worker 에 문의 직송 라우트(POST /contact)가 생기면 아래 값을 '/contact' 로 바꿔 주세요.
+           그때 /mail/health 가 emailConfigured + contactConfigured 를 모두 true 로 주면 서버 직송이 켜지고,
+           지금처럼 비어 있으면 서버 호출 없이 mailto 로만 갑니다(지금은 라우트가 없어 항상 mailto). */
+        const CONTACT_SERVER_ROUTE = '';
+        async function contactRefreshServerHook() {
+          let ok = false;
+          if (CONTACT_SERVER_ROUTE) {
+            try {
+              let h = null;
+              try { if (postboxState && postboxState.health) h = postboxState.health; } catch (err) {}
+              if (!h && typeof postboxApi === 'function') h = await postboxApi('GET', '/mail/health', undefined, { noAuth: true, noRetry: true });
+              cs.healthAt = Date.now();
+              ok = Boolean(h && h.ok && h.emailConfigured && h.contactConfigured);
+            } catch (err) { ok = false; }
+          }
+          cs.serverSend = ok;
+          updateBanner();
+          return ok;
+        }
+        async function contactTryServerSend(payload) {
+          if (!cs.serverSend || !CONTACT_SERVER_ROUTE || typeof postboxApi !== 'function') return false;
+          try {
+            const r = await postboxApi('POST', CONTACT_SERVER_ROUTE, { subject: payload.subject, body: payload.text, replyTo: payload.reply, kind: payload.kind });
+            return Boolean(r && r.ok);
+          } catch (err) { return false; }
+        }
+        async function copyText(text) {
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; }
+          } catch (err) {}
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+            document.body.appendChild(ta); ta.select();
+            const ok = document.execCommand('copy'); ta.remove();
+            return !!ok;
+          } catch (err) { return false; }
+        }
+
+        function contactOpen() {
+          modal.classList.remove('hidden'); modal.classList.add('flex');
+          if (!replyEl.value.trim() && memberEmail()) replyEl.value = memberEmail();
+          const pv = el('contact-info-preview'); if (pv) pv.textContent = infoSummary();
+          updateCount(); renderKinds(); updateBanner();
+          setMsg('', '');
+          try { contactRefreshServerHook(); } catch (err) {}
+          return true;
+        }
+        function contactClose() {
+          modal.classList.add('hidden'); modal.classList.remove('flex');
+          return true;
+        }
+        async function contactSend(opts) {
+          const o = opts || {};
+          const payload = compose();
+          if (payload.body.length < 2) {
+            setMsg('문의 내용을 먼저 적어 주세요.', 'err');
+            try { bodyEl.focus(); } catch (err) {}
+            return { ok: false, reason: 'empty' };
+          }
+          if (payload.reply && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.reply)) {
+            setMsg('회신받을 이메일 주소를 다시 확인해 주세요.', 'err');
+            try { replyEl.focus(); } catch (err) {}
+            return { ok: false, reason: 'bad_email' };
+          }
+          cs.lastMailto = payload.url;
+          // [미래 훅] 서버 직송이 연결돼 있으면 먼저 서버로 보내고, 실패하면 mailto 로 되돌아갑니다
+          if (cs.serverSend) {
+            const sent = await contactTryServerSend(payload);
+            if (sent) {
+              setMsg('개발자에게 문의 메일을 보냈어요. 들려주셔서 고마워요!', 'ok');
+              return { ok: true, via: 'server', url: payload.url };
+            }
+          }
+          if (!o.dryRun) {
+            try {
+              const a = document.createElement('a');
+              a.href = payload.url; a.rel = 'noopener'; a.style.display = 'none';
+              a.setAttribute('data-contact-mailto', '1');
+              document.body.appendChild(a); a.click(); a.remove();
+            } catch (err) {}
+          }
+          setMsg(`메일 앱이 열리면 → 전송 버튼을 눌러 주세요. (아직 자동 발송은 되지 않아요. 메일 앱이 안 열리면 ‘문의 내용 복사’로 복사해 ${TO} 로 보내 주세요.)`, '');
+          return { ok: true, via: 'mailto', url: payload.url };
+        }
+        async function contactCopyBody() {
+          const payload = compose();
+          if (payload.body.length < 2) {
+            setMsg('문의 내용을 먼저 적어 주세요.', 'err');
+            try { bodyEl.focus(); } catch (err) {}
+            return { ok: false };
+          }
+          const ok = await copyText(payload.text);
+          if (ok) cs.lastCopy = payload.text;
+          setMsg(ok ? `문의 내용을 클립보드에 복사했어요. 메일 앱에 붙여넣고 ${TO} 로 보내 주세요.` : '복사하지 못했어요. 내용을 길게 눌러 직접 복사해 주세요.', ok ? 'ok' : 'err');
+          return { ok, text: payload.text };
+        }
+        async function contactCopyAddr() {
+          const ok = await copyText(TO);
+          setMsg(ok ? `받는 주소를 복사했어요: ${TO}` : `주소를 복사하지 못했어요: ${TO}`, ok ? 'ok' : 'err');
+          return { ok };
+        }
+
+        el('contact-close').onclick = () => contactClose();
+        modal.addEventListener('click', (e) => { if (e.target === modal) contactClose(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) contactClose(); });
+        el('contact-send').onclick = () => { contactSend(); };
+        el('contact-copy-body').onclick = () => { contactCopyBody(); };
+        el('contact-copy-addr').onclick = () => { contactCopyAddr(); };
+        document.querySelectorAll('#contact-kinds [data-ct-kind]').forEach((b) => {
+          b.onclick = () => { cs.kind = (cs.kind === b.dataset.ctKind) ? '' : b.dataset.ctKind; renderKinds(); };
+        });
+        bodyEl.addEventListener('input', updateCount);
+        const attachEl = el('contact-attach-info');
+        if (attachEl) attachEl.addEventListener('change', () => { const pv = el('contact-info-preview'); if (pv) pv.textContent = infoSummary(); });
+        const trigger = el('cafe-settings-contact');
+        if (trigger) trigger.onclick = () => {
+          const st = el('modal-cafe-settings');
+          if (st) { st.classList.add('hidden'); st.classList.remove('flex'); }
+          contactOpen();
+        };
+        window.__seojaeContact = {
+          get state() { return { open: !modal.classList.contains('hidden'), kind: cs.kind, lastMailto: cs.lastMailto, lastCopy: cs.lastCopy, msg: cs.msg, serverSend: cs.serverSend, to: TO }; },
+          open: () => contactOpen(),
+          close: () => contactClose(),
+          compose: () => { const p = compose(); return { to: p.to, kind: p.kind, title: p.title, body: p.body, reply: p.reply, subject: p.subject, text: p.text, url: p.url, attach: p.attach }; },
+          send: (opts) => contactSend(opts || {}),
+          copyBody: () => contactCopyBody(),
+          copyAddr: () => contactCopyAddr(),
+          setKind: (k) => { cs.kind = KINDS.indexOf(k) >= 0 ? k : ''; renderKinds(); return cs.kind; },
+          infoLines: () => infoLines()
+        };
+      })();
       // 모바일·태블릿(≤1024px): 프로필 옆 🎵 · ⏱️ 아이콘 → 팝업(모달)으로 음악·뽀모도로 조작 (PC는 기존 바 그대로)
       (function bindCafeQuickTools() {
         const modalTools = document.getElementById('cafe-focus-tools');
@@ -28954,7 +29331,7 @@ ${navList}
       rooibos: '루이보스는 남아프리카 세더버그 산맥에서만 자라는 붉은 관목 잎이에요. 카페인이 없어 밤에 마셔도 눈이 맑게 깨어 있지 않아서, 늦게까지 글 쓰는 손님들 몫으로 넉넉히 들여 뒀어요.',
       peppermint: '페퍼민트는 서늘한 지역에서 자란 박하 잎으로 만든 차예요. 멘톨이 우리 몸을 살짝 속인다고나 할까… 차가운 차가 아닌데도 목이 시원해지는 건 그 때문이랍니다.',
       // --- 시크릿 · 스페셜(옥상 수확 허브티 + 허브 시그니처 4종) ---
-      luwak: '후후, 단골이시니까 말씀드리죠. 인도네시아 수마트라의 사향고양이가 잘 익은 열매만 골라 먹고, 뱃속에서 살살 발효된 원두만 모아 볶은 거예요. 제가 고양이 쪽이라 그런지, 그 고집이 좀 이해된답니다.',
+      luwak: '에… 그건… 인도네시아 수마트라의 사향고양이가 잘 익은 열매만 골라 먹고, 뱃속에서 살살 발효된 원두만 모아 볶은 거예요. 제가 고양이 쪽이라… 그, 그 고집이 좀 이해되어서요. 아, 이 이상은 묻지 말아 주세요.',
       harvesttea: '이건 3층 옥상 텃밭에서 손님이 직접 키워 납품해 주신 작물과 허브로 우려요. 남이 지어 준 밭은 향이 다르다고들 하죠 — 제가 감히 한 말은 아니고, 잔이 그렇게 말하더군요.',
       lemondill: '이 레몬딜은 옥상 텃밭에서 손님이 직접 키워 저한테 납품해 주신 허브예요. 잎을 살짝 만져만 줘도 레몬 향이 손에 묻어나는데, 옥상 햇살을 받고 자란 잎이라 더 샛노랗게 우러났답니다.',
       rosemary: '로즈마리는 3층 옥상에서 손님이 직접 키워 들여온 가지예요. 지중해 바닷바람을 좋아하는 풀이라 옥상과 꽤 잘 어울리는데… 손님 밭에서 자란 건 유난히 솔향이 짙더군요.',
@@ -29440,6 +29817,7 @@ ${navList}
       sipNote: '',
       sessionGreeted: false,
       pose: 'idle', poseUntil: 0, blinkUntil: 0, nextBlinkAt: 0,
+      mood: '', moodUntil: 0,   // 2026-12-31: 모카 표정 오버라이드 — 'shy'(코피 루왁 출처를 물었을 때 볼 붉히는 쑥스러운 표정), moodUntil 지나면 기본 표정
       userSpriteSig: '',
       soundOn: false, audio: null, master: null,
       steam: [], steamAcc: {}, dust: [], stars: [], wxParticles: [], cloudX: [0, 0, 0],
@@ -30116,7 +30494,7 @@ ${navList}
       stripe: '#dc8f2c', stripeD: '#c2761f',
       earIn: '#f2b6b0', earInD: '#dd938c',
       eye: '#33200f', nose: '#5b3520', noseD: '#4a2a18', mouth: '#5b3520', whisker: '#fff1cf',
-      blush: '#f0a85a',
+      blush: '#f78f76', blushDeep: '#e46c62',   // 쑥스러운 표정 — 볼 발그레 (연분홍 + 진한 복숭아빛 속)
       shirt: '#f2e3c5', shirtSh: '#d3bd96',
       apron: '#5b7148', apronSh: '#405433', apronHi: '#7d9664',
       tie: '#f1e4c8', tieSh: '#c8b38c',
@@ -30135,6 +30513,7 @@ ${navList}
       fur: '#f2c98a', furHi: '#ffe7bb', furSh: '#d29a58',
       stripe: '#b9712f', stripeD: '#8f5222', muzzle: '#fce7bd',
       earIn: '#f2a892', earInD: '#d97f6b', nose: '#e07a72', noseD: '#a94f4b', whisker: '#fff6e0',
+      blush: '#f79279', blushDeep: '#e3736a',   // 쑥스러운 표정 — 볼 발그레
       shirt: '#f2e3c5', shirtSh: '#d3bd96',
       apron: '#5b7148', apronSh: '#405433', apronHi: '#7d9664',
       tie: '#f1e4c8', tieSh: '#c8b38c',
@@ -30165,6 +30544,11 @@ ${navList}
       }
       if (style === 'happy') {
         // 웃는 눈 — 작은 아치 (∩)
+        [[21, 11], [22, 10], [23, 11]].forEach(p => put(p[0], p[1]));
+        return;
+      }
+      if (style === 'shy') {
+        // 쑥스러운 눈 — 부끄러움에 살짝 감은 반달 눈 (∩ ∩)
         [[21, 11], [22, 10], [23, 11]].forEach(p => put(p[0], p[1]));
         return;
       }
@@ -30200,13 +30584,22 @@ ${navList}
       H(16, 18, 4, FSH); H(16, 34, 4, FSH); H(17, 21, 3, FSH); H(17, 32, 3, FSH); H(18, 24, 3, FSH); H(18, 29, 3, FSH);
       // ---- 이마에 부드러운 주황 짧은 세로 줄무늬 3개 ----
       V(24, 4, 3, ST); V(28, 4, 4, STD); V(32, 4, 3, ST); P(24, 7, ST); P(32, 7, ST);
+      const shy = !!(opt && opt.mood === 'shy');
       // ---- 동글동글 심플한 짙은 갈색 단추 눈 (흰 반짝임/사선/노란 눈 없음) ----
-      b1BaristaEyeStamp(hg, (opt && opt.eye) || 'open');
+      b1BaristaEyeStamp(hg, shy ? 'shy' : ((opt && opt.eye) || 'open'));
       // ---- 짙은 갈색 역삼각 코 ----
       H(11, 26, 5, B.nose); H(12, 27, 3, B.nose); P(28, 13, B.noseD); P(28, 14, B.noseD);
-      // ---- 깔끔한 ω 입 (이빨 0개) ----
-      [[21, 15], [22, 16], [23, 17], [24, 17], [25, 17], [26, 16], [27, 15], [28, 15], [29, 15],
+      // ---- 깔끔한 ω 입 (이빨 0개) — 쑥스러울 땐 살짝 오므린 작은 ω ----
+      if (shy) [[25, 16], [26, 17], [27, 17], [28, 16], [29, 17], [30, 17], [31, 16]].forEach(p => P(p[0], p[1], B.mouth));
+      else [[21, 15], [22, 16], [23, 17], [24, 17], [25, 17], [26, 16], [27, 15], [28, 15], [29, 15],
        [30, 16], [31, 17], [32, 17], [33, 17], [34, 16], [35, 15]].forEach(p => P(p[0], p[1], B.mouth));
+      // ---- 쑥스러운 표정 — 양쪽 볼에 발그레한 복숭아빛 도트 블러셔 (좌우 대칭) ----
+      if (shy) {
+        [[18, 13], [19, 13], [17, 14], [18, 14, 1], [19, 14, 1], [20, 14]].forEach(p => {
+          const c = p[2] ? B.blushDeep : B.blush;
+          P(p[0], p[1], c); P(56 - p[0], p[1], c);
+        });
+      }
       // ---- 양옆 얇고 깔끔한 수염 3줄 (얼굴 밖으로) ----
       [[10, 13, 9], [12, 13, 6], [14, 13, 9]].forEach(w => {
         H(w[0], w[2], w[1] - w[2] + 1, B.whisker); H(w[0], 56 - w[1], w[1] - w[2] + 1, B.whisker);
@@ -30232,6 +30625,11 @@ ${navList}
           if (ch !== '.' && cmap[ch]) b1GPut(g, x0 + i, 8 + j, cmap[ch]);
         }
       };
+      if (style === 'shy') {
+        // 쑥스러운 눈 — 부끄러움에 살짝 감은 반달 눈 (∩ ∩, 호박빛 눈을 감고 웃는 모습)
+        stamp(B1_BAR_EYES.happy, 21); stamp(B1_BAR_EYES.happy.map(r => r.split('').reverse().join('')), 31);
+        return;
+      }
       stamp(rowsL, 21); stamp(rowsR, 31);
     }
     function b1BaristaMaskOffHead(opt) {
@@ -30243,6 +30641,7 @@ ${navList}
       const H = (y, x, w, c) => b1GHline(hg, y, x, w, c);
       const V = (x, y, h, c) => b1GVline(hg, x, y, h, c);
       const FUR = B.fur, FHI = B.furHi, FSH = B.furSh, ST = B.stripe, STD = B.stripeD, MUZ = B.muzzle;
+      const shy = !!(opt && opt.mood === 'shy');
       // ---- 고양이 귀 (뾰족한 삼각형 두 개, 안쪽은 분홍) ----
       R(20, 0, 3, 1, FUR);
       [[1, 19, 23], [2, 18, 24], [3, 17, 25], [4, 17, 25]].forEach(e => {
@@ -30270,12 +30669,19 @@ ${navList}
       R(21, 13, 3, 2, MUZ); R(33, 13, 3, 2, MUZ);
       // ---- 역삼각형 고양이 코 ----
       R(27, 12, 3, 1, B.nose); P(26, 12, B.nose); P(30, 12, B.nose); P(28, 13, B.noseD);
-      // ---- ω 입 ----
+      // ---- ω 입 — 쑥스러울 땐 살짝 오므린 작은 ω ----
       V(28, 13, 2, B.noseD);
-      P(25, 14, B.noseD); P(31, 14, B.noseD);
-      P(26, 15, B.ink); P(27, 15, B.noseD); P(29, 15, B.noseD); P(30, 15, B.ink);
+      if (shy) { P(26, 14, B.noseD); P(30, 14, B.noseD); P(27, 15, B.ink); P(29, 15, B.ink); }
+      else { P(25, 14, B.noseD); P(31, 14, B.noseD); P(26, 15, B.ink); P(27, 15, B.noseD); P(29, 15, B.noseD); P(30, 15, B.ink); }
       // ---- 큰 고양이 눈 (호박빛 홍채 · 세로 동공) ----
-      b1BaristaMaskOffEyeStamp(hg, (opt && opt.eye) || 'open');
+      b1BaristaMaskOffEyeStamp(hg, shy ? 'shy' : ((opt && opt.eye) || 'open'));
+      // ---- 쑥스러운 표정 — 양쪽 볼에 발그레한 복숭아빛 도트 블러셔 (좌우 대칭) ----
+      if (shy) {
+        [[18, 12], [19, 12], [17, 13], [18, 13, 1], [19, 13, 1], [20, 13]].forEach(p => {
+          const c = p[2] ? B.blushDeep : B.blush;
+          P(p[0], p[1], c); P(56 - p[0], p[1], c);
+        });
+      }
       // ---- 양옆 수염 (양볼 바깥으로 뻗은 크림빛 수염 3줄) ----
       [[10, 11, 5], [11, 13, 5], [13, 15, 4]].forEach(w => {
         H(w[1], w[0], w[2], B.whisker); H(w[1], 56 - (w[0] + w[2] - 1), w[2], B.whisker);
@@ -30396,7 +30802,7 @@ ${navList}
       }
       // ---- 머리 (호흡 시 1px bob) ----
       const bob = poseName === 'nod' ? 1 : ((poseName === 'idle') ? (Math.floor(t / 1.25) % 2) : 0);
-      b1GBlit(g, o.maskOff ? b1BaristaMaskOffHead({ eye: o.eye || 'open' }) : b1BaristaHeadGrid({ eye: o.eye || 'open' }), 0, bob);
+      b1GBlit(g, o.maskOff ? b1BaristaMaskOffHead({ eye: o.eye || 'open', mood: o.mood || '' }) : b1BaristaHeadGrid({ eye: o.eye || 'open', mood: o.mood || '' }), 0, bob);
       // ---- 외곽선 ----
       b1GOutline(g, B.ink);
       // ---- 외곽선 밖 후처리(물줄기 · 김) ----
@@ -30905,6 +31311,9 @@ ${navList}
         ctx.fillRect(Math.round(p.x), Math.round(p.y), p.sz, 1);
       }
     }
+    const B1_MOOD_HOLD_MS = 5000;   // 대사가 끝난 뒤 쑥스러운 표정을 더 머무는 시간 (이 뒤 기본 표정으로)
+    function b1SetMood(m) { b1c.mood = m || ''; b1c.moodUntil = 0; }
+    function b1ClearMood() { b1c.mood = ''; b1c.moodUntil = 0; }
     function b1DrawBaristaNow(now, t) {
       const cv = document.getElementById('b1-barista'); if (!cv) return;
       const pose = b1c.pose || 'idle';
@@ -30914,7 +31323,7 @@ ${navList}
       else if (pose === 'serve' || pose === 'nod') eye = 'happy';
       else if (pose === 'pour' || pose === 'steam' || pose === 'stir') eye = 'gentle';
       else if (pose === 'grind' || pose === 'leaf') eye = 'focus';
-      const grid = b1BaristaGrid(pose, { t: t, eye: eye, maskOff: b1MokaTrueFace() });
+      const grid = b1BaristaGrid(pose, { t: t, eye: eye, maskOff: b1MokaTrueFace(), mood: b1c.mood });
       b1GRender(grid, cv);
     }
     function b1DrawMainFrame(now, t, dt) {
@@ -31785,7 +32194,12 @@ ${navList}
       }
       if (has(/이거 ?어디서 ?났|어디 ?거예요|어느 ?원두|원두 ?어디|어디서 ?났|어디서 ?나와|어디서 ?나요|어디서 ?왔|어디서 ?들여|어디서 ?구해|원산지|산지가 ?어디|어느 ?산지/)) {
         const d = B1_DRINK_MAP[b1c.drinkId];
-        if (d) return { text: b1DrinkOrigin(d), chips: def2() };
+        if (d) {
+          const r = { text: b1DrinkOrigin(d), chips: def2() };
+          // 코피 루왁의 출처를 물으면 모카가 볼을 붉히며 쑥스러운 표정 — 말풍선이 시작될 때 b1SendUserText 가 mood 를 켭니다
+          if (d.id === 'luwak') r.mood = 'shy';
+          return r;
+        }
         return { text: '아직 어떤 잔을 드셨는지 몰라서요. 하나 골라 드시고 물어봐 주시면, 그 잔이 어디서 왔는지 하나하나 알려 드릴게요.', chips: def2() };
       }
       if (has(/다음엔 ?뭘|뭐 ?마셔볼까|다음 ?잔|뭐가 ?좋을까|뭐 ?마실까/)) {
@@ -32068,6 +32482,7 @@ ${navList}
       b1c.bubbleDone = null;
       b1c.bubbleActive = false;
       b1c.bubbleTyping = false;
+      if (b1c.mood && !b1c.moodUntil) b1c.moodUntil = performance.now() + 2000;   // 말풍선이 끊겨도 표정이 영원히 남지 않게
       const b = b1El('b1-bubble');
       if (b && hide) { b.classList.remove('is-on', 'is-typing'); b.dataset.text = ''; }
     }
@@ -32227,6 +32642,7 @@ ${navList}
       const d = B1_DRINK_MAP[drinkId]; if (!d) return false;
       if (b1c.phase === 'brewing') return false;
       b1CancelBubbles(true);
+      b1ClearMood();
       b1c.sipNote = '';
       b1c.pending = { drinkId: d.id, temp: '', takeout: false };
       b1c.drinkId = d.id; b1c.phase = 'pick-temp'; b1c.sips = 0; b1c.sipBusy = false;
@@ -32275,6 +32691,7 @@ ${navList}
     }
     function b1CancelPick() {
       if (b1c.phase !== 'pick-temp' && b1c.phase !== 'pick-place') return false;
+      b1ClearMood();
       b1c.pending = null; b1c.phase = 'idle'; b1c.drinkId = ''; b1c.sips = 0; b1c.sipNote = '';
       b1HideChoose();
       b1SyncMenuState(); b1UpdateStatusUI();
@@ -32338,6 +32755,7 @@ ${navList}
       b1c.seat = k; b1c.store.seat = k; b1StoreSave();
       b1LayoutSeat();
       b1UpdateStatusUI();
+      b1ClearMood();
       if (k === 'off') {
         b1ClearUserBubble();
         b1ShowBubble('어서 오세요 — 천천히 둘러보시고, 앉고 싶은 스툴을 눌러 주세요.');
@@ -32366,6 +32784,7 @@ ${navList}
       if (!text) return false;
       clearTimeout(b1c.typingTimer);
       b1CancelBubbles(true);       // 이전에 말하던 말풍선 큐·타이머는 깔끔하게 취소
+      b1ClearMood();               // 새 대화를 걸면 이전 표정(쑥스러움 등)은 기본 표정으로
       b1PushMsg('user', text);
       b1ShowUserBubble(text);
       b1c.typing = true;
@@ -32376,8 +32795,12 @@ ${navList}
         try { res = b1Respond(text); } catch (err) { res = { text: '그렇군요. 오늘의 이야기 잘 들었어요.', chips: b1DefaultChips() }; }
         if (res.recommended) { b1c.recommended = res.recommended; b1SyncMenuState(); }
         const chips = (res.chips && res.chips.length) ? res.chips : b1DefaultChips();
+        if (res.mood) b1SetMood(res.mood);                  // 말풍선 대사 시작과 동시에 표정 전환
         b1PushMsg('barista', res.text);                     // → 말풍선으로 시간차 재생
-        b1c.bubbleDone = () => { b1SetChips(chips); };      // 다 말하면 다시 선택지 노출
+        b1c.bubbleDone = () => {                            // 다 말하면 다시 선택지 노출 + 표정은 잠시 더 머묻다 기본으로
+          if (b1c.mood && !b1c.moodUntil) b1c.moodUntil = performance.now() + B1_MOOD_HOLD_MS;
+          b1SetChips(chips);
+        };
       }, 460);
       return true;
     }
@@ -32416,6 +32839,7 @@ ${navList}
       else if (st.visits >= 4 || st.cups >= 4) hi = night ? `어서 오세요, ${nick}. 이젠 단골이시네요. 오늘도 난로 곁 자리 비워 뒀어요.` : `어서 오세요, ${nick}. 이젠 단골이시네요. 오늘도 소파 자리 비워 뒀어요.`;
       else hi = `${night ? '오늘 밤도 어서 오세요' : b1TodGreeting(tod)}, ${nick}.`;
       const hd = b1HiddenDrinkNow();
+      b1ClearMood();
       b1c.messages = [];
       b1ClearUserBubble();
       b1PushMsg('barista', hi);
@@ -32475,6 +32899,7 @@ ${navList}
       if (!b1EnsureInit()) return false;
       const d = B1_DRINK_MAP[drinkId]; if (!d) return false;
       if (b1c.phase === 'brewing') return false;
+      b1ClearMood();   // 새 주문을 시작하면 쑥스러운 표정은 기본으로
       const o = opts || {};
       const temp = o.temp === 'ice' ? 'ice' : 'hot';
       const takeout = Boolean(o.takeout) && !d.bar;   // 칵테일·와인은 잔에 담아 그 자리에서 (테이크아웃 없음)
@@ -32595,6 +33020,7 @@ ${navList}
     function b1Sip() {
       if (b1c.phase !== 'served' || b1c.sipBusy) return false;
       const d = B1_DRINK_MAP[b1c.drinkId]; if (!d) return false;
+      b1ClearMood();
       const temp = b1c.temp === 'ice' ? 'ice' : 'hot';
       const sips = (temp === 'ice' && d.sipsIce && d.sipsIce.length === 3) ? d.sipsIce : d.sips;
       b1c.sipBusy = true;
@@ -32624,6 +33050,7 @@ ${navList}
     }
     function b1ResetOrder(backToMenu) {
       if (b1c.phase === 'brewing') return false;
+      b1ClearMood();
       b1c.phase = 'idle'; b1c.drinkId = ''; b1c.sips = 0; b1c.sipBusy = false; b1c.sipNote = ''; b1c.pose = 'idle'; b1c.brewStep = 0;
       b1c.temp = 'hot'; b1c.takeout = false; b1c.pending = null;
       clearTimeout(b1c.typingTimer);
@@ -32789,6 +33216,7 @@ ${navList}
       else if (Math.abs(b1c.nightMix - nTarget) > 0.003) b1c.nightMix += (nTarget - b1c.nightMix) * Math.min(1, dt * 3.2);
       else b1c.nightMix = nTarget;
       if (b1c.poseUntil && now >= b1c.poseUntil) { b1c.poseUntil = 0; if (b1c.pose === 'serve' || b1c.pose === 'nod') b1c.pose = 'idle'; }
+      if (b1c.mood && b1c.moodUntil && now >= b1c.moodUntil) { b1c.mood = ''; b1c.moodUntil = 0; }
       if (now > b1c.nextBlinkAt) { b1c.blinkUntil = now + 130; b1c.nextBlinkAt = now + 2300 + Math.random() * 3200; }
       if (now - b1c.skyChipAt > 15000) { b1c.skyChipAt = now; b1UpdateSkyChip(); }
       try { b1BrewTick(now); } catch (err) {}
@@ -34120,7 +34548,7 @@ ${navList}
         b1DrawBarNightGlow(ctx, t, false);               // 밤 바(19:00–04:00)엔 짙은 밤 무드 오버레이
         // 모카 — 바 안쪽 멀리 (28×20 논리px) · 31번째 방문에서 탈을 벗은 뒤(32번째 방문부터)는 라운지에서도 진짜 모습
         const eye = now < b1c.blinkUntil ? 'blink' : 'open';
-        b1DrawGridScaled(ctx, b1BaristaGrid('idle', { t: t, eye: eye, maskOff: b1MokaTrueFace() }), 28, 20, 57, 47);
+        b1DrawGridScaled(ctx, b1BaristaGrid('idle', { t: t, eye: eye, maskOff: b1MokaTrueFace(), mood: b1c.mood }), 28, 20, 57, 47);
         if (L.counter) ctx.drawImage(L.counter, 0, 0, B1_W, B1_H);   // 카운터 앞판·소품이 모카 몸통을 가림
       }
       b1DrawDust(ctx, t);
@@ -34990,7 +35418,7 @@ ${navList}
           inited: b1c.inited, active: b1c.active, phase: b1c.phase, drink: b1c.drinkId, brewStep: b1c.brewStep,
           temp: b1c.temp, takeout: b1c.takeout, pending: b1c.pending ? JSON.parse(JSON.stringify(b1c.pending)) : null, chooseOpen: b1c.chooseOpen,
           heldCup: b1HeldCup(),
-          sips: b1c.sips, sipBusy: b1c.sipBusy, pose: b1c.pose, recommended: b1c.recommended, typing: b1c.typing,
+          sips: b1c.sips, sipBusy: b1c.sipBusy, pose: b1c.pose, mood: b1c.mood || '', moodUntil: b1c.moodUntil || 0, recommended: b1c.recommended, typing: b1c.typing,
           soundOn: b1c.soundOn, seat: b1c.seat, messages: b1c.messages.map(m => ({ role: m.role, text: m.text })), chips: b1c.chips.map(c => c.label),
           bubbleText: (b1El('b1-bubble') && b1El('b1-bubble').dataset.text) || '', bubbleActive: b1c.bubbleActive, bubbleTyping: b1c.bubbleTyping,
           bubbleQueue: (b1c.bubbleQueue || []).slice(), sipNote: b1c.sipNote, steamCount: b1c.steam ? b1c.steam.length : 0, cupSteam: b1c.cupSteam || 0,
@@ -35185,7 +35613,8 @@ ${navList}
       sitLounge(id) { return b1LoungeSit(id); },
       couponOpen() { return b1CouponOpen(); },
       couponClose() { return b1CouponClose(); },
-      setSound(on) { const want = !!on; if (b1c.soundOn !== want) { b1c.soundOn = want; b1c.store.sound = want; b1StoreSave(); b1UpdateSoundBtn(); if (want) { b1AudioUnlock(); b1PlaySound('chime'); } } try { b1AmbSync(); } catch (err) {} return b1c.soundOn; }
+      setSound(on) { const want = !!on; if (b1c.soundOn !== want) { b1c.soundOn = want; b1c.store.sound = want; b1StoreSave(); b1UpdateSoundBtn(); if (want) { b1AudioUnlock(); b1PlaySound('chime'); } } try { b1AmbSync(); } catch (err) {} return b1c.soundOn; },
+      setMood(m) { if (!b1EnsureInit()) return ''; b1SetMood(m === 'shy' ? 'shy' : ''); return b1c.mood; }   // 검증용 — 'shy' | ''
     };
 
     /* B1-MODULE-END */
