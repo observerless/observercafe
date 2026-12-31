@@ -8409,6 +8409,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
     let firebaseAuthRetryDelay = 5000;      // 인증 재시도 간격(지수 backoff)
     let firebaseNextAuthAttempt = 0;
     let fbLoginPending = false;             // 기기에 저장된 로그인 세션을 확인하는 중 (익명 로그인으로 덮어쓰지 않음)
+    let fbAuthWatcherBound = false;         // 2026-12-31 · onAuthStateChanged 상시 구독(늦은 세션 복원·다른 탭 로그인도 즉시 반영)
 
     // 기기에 저장된 '로그인 세션' 흔적이 있는지 — 느린 모바일에서 복원이 늦어도 익명 로그인으로 덮어쓰지 않기 위함
     function fbHasStoredSessionHint() {
@@ -8469,6 +8470,35 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
       return auth.currentUser || null;
     }
 
+    /* 2026-12-31 · 세션 복원이 부팅 뒤에(느린 모바일) 늦게 끝나도 회원 UI 4곳(설정·친구·알림·우체국)이
+       게스트 화면으로 남지 않도록, Firebase Auth 상태 변화를 계속 구독해 회원으로 확인되는 즉시 반영합니다. */
+    function fbBindAuthWatcher() {
+      if (fbAuthWatcherBound || !fbAuth) return;
+      fbAuthWatcherBound = true;
+      try {
+        onAuthStateChanged(fbAuth, (user) => {
+          try {
+            if (!user) return;
+            const isMemberUser = user.isAnonymous !== true && Boolean(user.email || (Array.isArray(user.providerData) && user.providerData.some(p => p && p.email)));
+            if (isMemberUser) {
+              fbUser = user;
+              if (fbDb && !serverReady) { serverReady = true; window.__seojaeServerReady = true; }
+              window.__seojaeFirebaseUid = user.uid;
+              window.__seojaeAuthPending = false;
+            } else if (!fbUser) {
+              fbUser = user;
+            } else {
+              return;   // 이미 회원 세션이 있는데 익명 콜백이 왔다면 무시합니다
+            }
+            try { renderAccountUI(); } catch (err) {}
+            try { if (typeof friendsTick === 'function') friendsTick(); } catch (err) {}
+            try { if (friendsPush && friendsPush.panelOpen) friendsRenderPanel(); } catch (err) {}
+            try { if (postboxState && postboxState.open) postboxRenderAll(); } catch (err) {}
+          } catch (err) {}
+        });
+      } catch (err) {}
+    }
+
     async function initFirebaseServer() {
       try {
         const rawConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
@@ -8525,6 +8555,7 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
           console.info(`[observercafe] Firebase 연결됨 · project=${config.projectId} · uid=${fbUser.uid}`);
           window.__seojaeFirebaseUid = fbUser.uid;
           window.__seojaeServerReady = true;
+          try { fbBindAuthWatcher(); } catch (err) {}
           // 부팅이 이미 끝난 뒤(느린 모바일에서 복원 재시도로) 회원 세션이 뒤늦게 확인되면 화면에도 반영합니다.
           if (bootServerPhaseSettled && !wasMemberBefore && accountIsMember()) {
             try { renderAccountUI(); } catch (err) {}
@@ -19076,6 +19107,10 @@ const AV_HAIR_BEHIND = {};
       (function bindCafeMobileSettings() {
         const modal = document.getElementById('modal-cafe-settings');
         const open = () => {
+          // 2026-12-31 · 설정 팝업을 열 때마다 회원 상태·로그아웃 버튼을 다시 계산해 그립니다.
+          // (모바일에서 늦게 복원된 세션이나 다른 탭의 로그인 상태도 열자마자 최신으로)
+          try { if (!fbUser && fbAuth && fbAuth.currentUser) fbUser = fbAuth.currentUser; } catch (err) {}
+          try { renderAccountUI(); } catch (err) {}
           if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
           try { const aEl = document.getElementById('cafe-settings-audio-status'); if (aEl) aEl.textContent = seojaeAudioStatusText(); } catch (err) {}
         };
@@ -23693,9 +23728,27 @@ ${navList}
     let accountSwitchConfirmed = false;
 
     function accountIsMember() {
-      return Boolean(fbUser && fbUser.isAnonymous !== true && fbUser.email);
+      // 2026-12-31 · 모바일(iPhone Safari·홈 화면 PWA)에서 세션 복원이 늦거나 fbUser 가 잠시 비어 있거나 익명으로 보여도
+      // Firebase Auth 의 현재 사용자(auth.currentUser)까지 함께 확인해 '로그인 상태'를 절대 놓치지 않습니다.
+      // (설정 팝업·친구·알림·미래 우체국·농장·B1 클라우드 모두 이 함수 하나로 회원 여부를 판정합니다)
+      return Boolean(accountMemberUser());
     }
-    function accountEmailOf() { return accountIsMember() ? String(fbUser.email || '') : ''; }
+    // 지금 로그인한 '회원(이메일 계정)' 사용자 객체 — 없으면 null
+    function accountMemberUser() {
+      try {
+        const isM = (x) => Boolean(x && x.isAnonymous !== true && (x.email || (Array.isArray(x.providerData) && x.providerData.some(p => p && p.email))));
+        let cu = null; try { cu = fbAuth && fbAuth.currentUser; } catch (e) { cu = null; }
+        if (isM(cu)) return cu;
+        if (isM(fbUser)) return fbUser;
+      } catch (err) {}
+      return null;
+    }
+    function accountEmailOf() {
+      const u = accountMemberUser();
+      if (!u) return '';
+      if (u.email) return String(u.email);
+      try { const p = (u.providerData || []).find(x => x && x.email); return p ? String(p.email) : ''; } catch (e) { return ''; }
+    }
     // 모바일 상단 바에는 좁아서 짧게: 닉네임(직접 정한 경우) 또는 이메일 앞부분
     function accountMobileLabel() {
       const nick = String((state.profile && state.profile.nickname) || '').trim();
@@ -25301,7 +25354,7 @@ ${navList}
 
     /* ---------- 내 계정 / 소유권 ---------- */
     function farmMyUid() { return String((fbUser && fbUser.uid) || cafeLobbyMyUid || ''); }
-    function farmIsMember() { return Boolean(serverReady && fbUser && fbUser.isAnonymous !== true && fbUser.email); }
+    function farmIsMember() { return Boolean(serverReady && accountIsMember()); }
     function farmMyName() { const n = String((state.profile && state.profile.nickname) || '').trim(); return (n || '작가님').slice(0, FARM_OWNER_MAX); }
     function farmMyAvatar() { return cafeSeatAvatarValue(state.profile && state.profile.avatarConfig) || null; }
     function farmOwnIdx(uid) { for (let i = 0; i < FARM_N; i++) { const p = farmPlotAt(i); if (p && p.ownerUid === uid) return i; } return -1; }
@@ -29631,7 +29684,7 @@ ${navList}
          로그인·회원가입·B1 입장 때 서버 값을 내려받아 로컬과 병합한 뒤 다시 올립니다.
        ======================================================================== */
     function b1CloudEligible() {
-      try { return !!(serverReady && fbDb && fbUser && fbUser.isAnonymous !== true && fbUser.email); } catch (err) { return false; }
+      try { return !!(serverReady && fbDb && accountIsMember()); } catch (err) { return false; }
     }
     function b1CloudRef() { return doc(fbDb, 'artifacts', appId, 'users', fbUser.uid, 'seojae_meta', 'b1cafe'); }
     function b1CloudSnapshot() {
@@ -29680,7 +29733,14 @@ ${navList}
       if (B1_CLOUD.busy) { b1CloudSchedule(600); return false; }
       B1_CLOUD.busy = true;
       try {
-        await setDoc(b1CloudRef(), b1CloudSnapshot());
+        // 2026-12-31 · runTransaction 으로 '서버 값과 max 병합' 뒤에 씁니다.
+        // 기기마다 로컬 방문 횟수가 달라도 작은 값이 큰 값을 덮어쓰지 않아 항상 같은 숫자로 수렴합니다.
+        const ref = b1CloudRef();
+        await runTransaction(fbDb, async (tx) => {
+          const snap = await tx.get(ref);
+          if (snap.exists()) { try { b1CloudApplyRemote(snap.data()); } catch (err) {} }
+          tx.set(ref, b1CloudSnapshot());
+        });
         B1_CLOUD.lastPushAt = Date.now(); B1_CLOUD.status = 'saved'; B1_CLOUD.lastError = '';
         return true;
       } catch (err) {
@@ -29758,6 +29818,7 @@ ${navList}
       const key = String(fbUser.uid || '');
       if (!force && B1_CLOUD.pulledFor === key) return false;
       B1_CLOUD.pulledFor = key;
+      B1_CLOUD.pulled = false;   // 이 계정의 클라우드 값을 아직 병합하지 않음
       // 기기 localStorage 의 b1c.store 를 먼저 읽어야 — 빈 기본값으로 서버·기기 값을 덮지 않습니다.
       if (!b1c.inited) { try { b1EnsureInit(); } catch (err) {} }
       b1CloudPullAndMerge();
@@ -29772,7 +29833,7 @@ ${navList}
     function b1CloudOnAccountChange() {
       try {
         if (b1CloudEligible()) b1CloudMaybeSync(false);
-        else { B1_CLOUD.pulledFor = ''; if (B1_CLOUD.unsub) { try { B1_CLOUD.unsub(); } catch (err) {} B1_CLOUD.unsub = null; } }
+        else { B1_CLOUD.pulledFor = ''; B1_CLOUD.pulled = false; if (B1_CLOUD.unsub) { try { B1_CLOUD.unsub(); } catch (err) {} B1_CLOUD.unsub = null; } }
       } catch (err) {}
     }
     function b1StampedIds(st) { return B1_PUBLIC_DRINKS.filter(d => st.stamps[d.id] && st.stamps[d.id].count > 0).map(d => d.id); }
@@ -33245,15 +33306,38 @@ ${navList}
       b1UpdateLoungePeople(true);
       if (!b1c.sessionGreeted) {
         b1c.sessionGreeted = true;
-        const st = b1c.store;
-        b1RollToday(st);
-        st.visits += 1; st.todayVisits += 1;
-        b1StoreSave();
-        // 인사는 1:1 대면(클로즈업)에서 — 비밀(21·31·41·51)이 열린 방문이면 모카가 비밀부터 먼저 꺼냅니다
-        b1c.greetDone = false;
-        b1UpdateLoungeInfo();
-        b1RenderStamps();
-        if (b1c.view === 'closeup') b1OnEnterCloseup();
+        // 2026-12-31 · 회원이면 클라우드(b1cafe) 값을 먼저 병합(max)한 뒤에 이번 세션 방문 +1.
+        // (기기마다 다른 로컬 값 위에 성급히 +1 해서 숫자가 어긋나는 것을 막습니다)
+        const applyVisit = () => {
+          const st = b1c.store;
+          b1RollToday(st);
+          st.visits = Math.max(0, Math.floor(Number(st.visits) || 0)) + 1;
+          st.todayVisits += 1;
+          b1StoreSave();
+          // 인사는 1:1 대면(클로즈업)에서 — 비밀(21·31·41·51)이 열린 방문이면 모카가 비밀부터 먼저 꺼냅니다
+          b1c.greetDone = false;
+          b1UpdateLoungeInfo();
+          b1RenderStamps();
+          if (b1c.view === 'closeup') b1OnEnterCloseup();
+        };
+        let cloudPending = false;
+        try { cloudPending = b1CloudEligible() && (!B1_CLOUD.pulled || B1_CLOUD.pulledFor !== String(fbUser.uid || '')); } catch (err) { cloudPending = false; }
+        if (!cloudPending) {
+          applyVisit();
+        } else {
+          try { b1CloudMaybeSync(); } catch (err) {}
+          const startedAt = Date.now();
+          const waitPull = () => {
+            if (!b1c.sessionGreeted) return;
+            let key = ''; try { key = String((fbUser && fbUser.uid) || ''); } catch (err) {}
+            if (B1_CLOUD.pulled && B1_CLOUD.pulledFor === key) { applyVisit(); return; }
+            if (Date.now() - startedAt > 5000) { applyVisit(); return; }
+            setTimeout(waitPull, 120);
+          };
+          b1UpdateLoungeInfo();
+          b1RenderStamps();
+          setTimeout(waitPull, 120);
+        }
       } else if (b1c.view === 'closeup' && !b1c.greetDone && !b1c.secret) {
         b1c.greetDone = true;
         b1Greet();
@@ -35673,9 +35757,9 @@ ${navList}
     if (!friendsPush.notifiedIncoming) friendsPush.notifiedIncoming = new Set();
 
     function friendsIsMember() {
-      try { return Boolean(fbUser && fbUser.isAnonymous !== true && fbUser.email); } catch (err) { return false; }
+      try { return accountIsMember(); } catch (err) { return false; }
     }
-    function friendsMyUid() { return (fbUser && fbUser.uid) || ''; }
+    function friendsMyUid() { try { const u = accountMemberUser(); return (u && u.uid) || (fbUser && fbUser.uid) || ''; } catch (err) { return (fbUser && fbUser.uid) || ''; } }
     function friendsWorkerUrl(path) { return FRIENDS_WORKER_BASE + path; }
 
     async function friendsIdToken(force) {
@@ -37036,10 +37120,10 @@ ${navList}
       healthTimer: null, listTimer: null
     };
     function postboxIsMember() {
-      try { return Boolean(fbUser && fbUser.isAnonymous !== true && fbUser.email); } catch (err) { return false; }
+      try { return accountIsMember(); } catch (err) { return false; }
     }
     function postboxMyEmail() {
-      try { return String((fbUser && fbUser.email) || ''); } catch (err) { return ''; }
+      try { return accountEmailOf() || String((fbUser && fbUser.email) || ''); } catch (err) { return ''; }
     }
     function postboxEsc(v) {
       return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -38034,6 +38118,20 @@ ${navList}
     /* 2026-12-30 새 모듈 초기화 — 칠판 · 집중 백색소음 */
     try { chalkInit(); } catch (err) { console.warn('칠판 초기화 실패:', err); }
     try { focusMixInit(); } catch (err) { console.warn('백색소음 초기화 실패:', err); }
+
+    /* 2026-12-31 · 회원 상태 UI 재확인 — 앱이 다시 앞으로 올 때(탭 복귀·PWA 재개·bfcache 복원)
+       Firebase Auth 세션을 다시 확인하고 설정·친구·알림·우체국 화면을 회원 상태로 맞춥니다. */
+    function seojaeRefreshMemberUI() {
+      try { if (fbAuth && fbAuth.currentUser && (!fbUser || fbUser.isAnonymous === true)) fbUser = fbAuth.currentUser; } catch (err) {}
+      try { renderAccountUI(); } catch (err) {}
+      try { if (typeof friendsTick === 'function') friendsTick(); } catch (err) {}
+      try { if (typeof friendsPush !== 'undefined' && friendsPush.panelOpen) friendsRenderPanel(); } catch (err) {}
+      try { if (typeof postboxState !== 'undefined' && postboxState.open) postboxRenderAll(); } catch (err) {}
+      try { b1CloudOnAccountChange(); } catch (err) {}
+    }
+    try { document.addEventListener('visibilitychange', () => { if (!document.hidden) seojaeRefreshMemberUI(); }); } catch (err) {}
+    try { window.addEventListener('pageshow', () => { try { seojaeRefreshMemberUI(); } catch (err) {} }); } catch (err) {}
+    try { window.addEventListener('focus', () => { try { seojaeRefreshMemberUI(); } catch (err) {} }); } catch (err) {}
 
     bootApp().catch(err => {
       console.warn('부트스트랩 실패:', err);
@@ -41031,6 +41129,19 @@ const OBSERVER_LIBRARY = {
     .b1-wrap.b1-mode-lounge #b1-choice-dock,
     .b1-wrap.b1-mode-lounge #b1-choose,
     .b1-wrap.b1-mode-lounge #b1-actions { display: none !important; }
+  </style>
+  <style id="cafe-member-visibility-style">
+    /* 2026-12-31 · 회원/게스트 전환 블록은 hidden 클래스가 어떤 display 규칙에도 항상 이기게 합니다 */
+    #friends-body.hidden, #friends-guest.hidden, #postbox-member.hidden, #postbox-guest.hidden,
+    #cafe-settings-logout.hidden, #cafe-settings-account.hidden,
+    #account-signed.hidden, #account-tabs.hidden, #account-form.hidden, #account-links.hidden,
+    #postbox-tabs.hidden, #postbox-write.hidden, #postbox-sent.hidden { display: none !important; }
+  </style>
+  <style id="cafe-dotum-font-style">
+    /* 2026-12-31 · 온라인 카페 라운지·B1 모카 카페·1·2층·3층 옥상 농장·카페 모달(설정 · 친구 · 알림 · 미래 우체국 · 문의 · 칠판 · 도감 · 밭 시트 등)
+       모든 기본 글씨체를 깔끔한 돋움체 계열로 통일합니다. (명조/세리프 배제 — 집필 스튜디오 에디터 용지 폰트 선택은 그대로) */
+    body.is-cafe-mode,
+    body.is-cafe-mode * { font-family: 'Dotum', '돋움', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif !important; }
   </style>
 </body>
 </html>
