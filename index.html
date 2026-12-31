@@ -5399,6 +5399,14 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
 
 /* ---------- ⑥ 옥상 농장 보관 바구니 배지 ---------- */
 
+/* ---------- 2027-01-01 · 터치 응답성: 더블탭 확대 지연 제거(touch-action: manipulation) + 누를 수 있는 요소는 탭이 바로 먹게 ---------- */
+button, [role="button"], a[href], input, select, textarea, label,
+.fp-seat-btn, .mobile-seat-row, .b1-lounge-seat, .b1-seat-spot, .cafe-floor-tab, .b1-board-item, .b1-chip, .b1-btn,
+.farm-btn, .farm-zone-tab, .mobile-room-card, .chip-btn, .emoji-pick-btn, [data-close-modal], [data-chalk-open], [data-farm-basket] {
+  touch-action: manipulation;
+}
+/* 손가락으로 끄는 조작(농장 미니맵)은 스크롤 대신 미니맵이 받도록 */
+#farm-minimap-wrap { touch-action: none; }
 </style>
 </head>
 <body class="flex h-screen w-screen overflow-hidden select-none">
@@ -8248,10 +8256,18 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
     const SEOJAE_SILENT_WAV_B64 = 'UklGRiQKAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
     const SEOJAE_CHIME_WAV_B64 = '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';
     const SEOJAE_AUDIO = { ctx: null, sessionSet: false, unlocked: false, htmlWoke: false, wakeCount: 0, silentEl: null, silentBuf: null, chimeEl: null, lastError: '' };
+    // 음성 대화(마이크 입력 + 원격 음성 재생) 중에는 iOS 오디오 세션을 'play-and-record'로 (지원할 때만) 바꿉니다.
+    // 지원하지 않는 브라우저에서는 조용히 기존 'playback' 유지 (seojaeAudioSession 안에서 안전하게 가드).
+    var seojaeVoiceAudioSessionOn = false;
     function seojaeAudioSession() {
       try {
         const as = navigator.audioSession;
-        if (as && as.type !== 'playback') as.type = 'playback';
+        if (!as) { SEOJAE_AUDIO.sessionSet = false; return false; }
+        if (seojaeVoiceAudioSessionOn) {
+          try { if (as.type !== 'play-and-record') as.type = 'play-and-record'; } catch (err) {}
+          if (as.type === 'play-and-record') { SEOJAE_AUDIO.sessionSet = true; return true; }
+        }
+        if (as.type !== 'playback') as.type = 'playback';
         SEOJAE_AUDIO.sessionSet = !!(as && as.type === 'playback');
       } catch (err) { SEOJAE_AUDIO.lastError = 'audioSession: ' + err; }
       return SEOJAE_AUDIO.sessionSet;
@@ -8836,6 +8852,15 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
     let cafeVoiceStartSeq = 0;                   // 연결 시작/취소 경합을 막는 번호
     let cafeVoiceStartMessage = '';
 
+    /* ---------- 2027-01-01 · 음성 대화 유지·복구 보강 ----------
+       · Screen Wake Lock: 음성 대화가 켜져 있는 동안 화면 자동 꺼짐을 막고, 다시 보일 때 재요청
+       · Audio Session / Media Session: 마이크+재생 중에는 'play-and-record'(지원 시) + 'observerCAFE · 음성 대화 중' 표시
+       · 화면 복귀(visibilitychange · pageshow · online) 시 끊긴 트랙/피어/통화/AudioContext를 자동 복구 (백오프 + 최대 5회, 그 뒤엔 수동 재연결 안내) */
+    const cafeVoiceWakeState = { lock: null, requesting: false, lastError: '', lastAt: 0 };
+    const cafeVoiceResume = { timer: 0, returnTimer: 0, attempts: 0, maxAttempts: 5, busy: false, gaveUp: false, lastRecoverAt: 0, lastError: '', lastReason: '' };
+    const CAFE_VOICE_RESUME_DELAYS = [1200, 3000, 6000, 12000, 20000];
+    let cafeVoiceMediaSessionOn = false;
+
     function cafeVoiceActive() {
       return Boolean(cafeVoiceOn && cafeVoiceLocalStream);
     }
@@ -9082,6 +9107,16 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
     // 화면에 보이는 연결 상태를 실제 RTCPeerConnection 상태에서 계산합니다.
     function cafeVoiceRefreshStatus() {
       if (!cafeVoiceOn) return;
+      if (cafeVoiceResume.gaveUp) {
+        cafeVoiceSetStatus('음성 연결이 자동으로 돌아오지 않았어요. 위의 🔄 재연결 버튼을 한 번 눌러 주세요.', 'error', '재연결 필요');
+        cafeVoiceRenderHint();
+        return;
+      }
+      if (cafeVoiceResume.timer) {
+        const hh = cafeVoiceResumeHealthy();
+        if (hh.ok && hh.dis === 0) { clearTimeout(cafeVoiceResume.timer); cafeVoiceResume.timer = 0; cafeVoiceResume.attempts = 0; }
+      }
+      const recovering = Boolean(cafeVoiceResume.timer || cafeVoiceResume.busy);
       const others = Array.from(cafeVoiceParticipants.values()).filter(p => p.peerId !== cafeVoiceMyPeerId);
       const connected = others.filter(p => cafeVoiceLinkStateOf(p.peerId) === 'connected').length;
       const failed = others.filter(p => cafeVoiceLinkStateOf(p.peerId) === 'failed').length;
@@ -9108,11 +9143,13 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
       if (connected >= others.length) {
         cafeVoiceSetStatus(mutedPrefix + `${connected}명과 연결됨 · 이제 서로 목소리가 들려요.`, cafeVoiceMuted ? 'idle' : 'live', cafeVoiceMuted ? '마이크 꺼짐' : '연결됨');
       } else if (failed > 0 && connected === 0) {
-        cafeVoiceSetStatus(mutedPrefix + '연결 실패 — 서로 다른 네트워크라 직접 연결이 막혔다면 중계(TURN)로 다시 시도하고 있어요. 잠시 기다리거나 재연결을 눌러 주세요.', 'error', '연결 실패');
+        if (recovering) cafeVoiceSetStatus('음성 다시 연결 중… 자동으로 다시 붙이고 있어요. 잠시만 기다려 주세요.', 'connecting', '재연결 중');
+        else cafeVoiceSetStatus(mutedPrefix + '연결 실패 — 서로 다른 네트워크라 직접 연결이 막혔다면 중계(TURN)로 다시 시도하고 있어요. 잠시 기다리거나 재연결을 눌러 주세요.', 'error', '연결 실패');
       } else if (connected > 0) {
-        cafeVoiceSetStatus(mutedPrefix + `${connected}/${others.length}명 연결됨 · 나머지와 연결 중이에요.`, 'live', '연결됨');
+        cafeVoiceSetStatus((recovering ? '음성 다시 연결 중… ' : '') + mutedPrefix + `${connected}/${others.length}명 연결됨 · 나머지와 연결 중이에요.`, recovering ? 'connecting' : 'live', recovering ? '재연결 중' : '연결됨');
       } else {
-        cafeVoiceSetStatus(mutedPrefix + `${others.length}명과 연결 중이에요… 네트워크에 따라 몇 초 걸릴 수 있어요.`, 'connecting', '연결 중');
+        if (recovering) cafeVoiceSetStatus('음성 다시 연결 중… 잠시만 기다려 주세요.', 'connecting', '재연결 중');
+        else cafeVoiceSetStatus(mutedPrefix + `${others.length}명과 연결 중이에요… 네트워크에 따라 몇 초 걸릴 수 있어요.`, 'connecting', '연결 중');
       }
       cafeVoiceRenderHint();
     }
@@ -9608,7 +9645,8 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
             cafeVoiceLocalStream.getAudioTracks().forEach(tr => {
               tr.addEventListener('ended', () => {
                 if (cafeVoiceLocalStream && cafeVoiceLocalStream.getAudioTracks().includes(tr)) {
-                  cafeVoiceSetStatus('마이크 입력이 끊겼어요. 마이크 기기를 확인하고 재연결을 눌러 주세요.', 'error', '마이크 끊김');
+                  cafeVoiceSetStatus('마이크 입력이 끊겼어요. 자동으로 다시 연결하고 있어요…', 'connecting', '재연결 중');
+                  try { cafeVoiceScheduleResume('mic-ended', 400); } catch (err) {}
                 }
               });
             });
@@ -9627,11 +9665,16 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
         cafeVoiceStarting = false;
         cafeVoiceOn = true;
         cafeVoiceMuted = false;
+        cafeVoiceResumeReset();
         CAFE_VOICE_ROOM_ID = targetRoom;
         cafeVoiceRoomKeyValue = cafeVoiceRoomKeyOf(targetRoom);
         cafeVoiceApplyMicEnabled();
         cafeVoiceStartMicMeter();
         cafeVoiceSyncButtons();
+        // 음성 대화 중: 화면 꺼짐 방지(Wake Lock) · 오디오 세션(play-and-record) · Media Session 표시
+        try { cafeVoiceSetAudioSession(true); } catch (err) {}
+        try { cafeVoiceUpdateMediaSession(true); } catch (err) {}
+        try { cafeVoiceRequestWakeLock(); } catch (err) {}
         // 마이크를 켠 기기를 좌석 주인으로 삼킵니다. (같은 계정의 다른 기기 화면도 이 자리·이 음성으로 맞춰짐)
         try { cafeLobbyMarkLocalSeatAction(); } catch (err) {}
         try { cafeLobbyPushPresence(true); } catch (err) {}
@@ -9651,6 +9694,10 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
         cafeVoiceOn = false;
         cafeVoiceRoomKeyValue = '';
         CAFE_VOICE_ROOM_ID = '';
+        try { cafeVoiceSetAudioSession(false); } catch (err) {}
+        try { cafeVoiceUpdateMediaSession(false); } catch (err) {}
+        try { cafeVoiceReleaseWakeLock(); } catch (err) {}
+        try { cafeVoiceResumeReset(); } catch (err) {}
         if (cafeVoicePeer) { try { cafeVoicePeer.destroy(); } catch {} cafeVoicePeer = null; }
         cafeVoiceMyPeerId = '';
         if (cafeVoiceLocalStream) {
@@ -9674,6 +9721,10 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
       cafeVoiceOn = false;
       cafeVoiceLeaving = true;
       cafeVoiceStarting = false;
+      try { cafeVoiceResumeReset(); } catch (err) {}
+      try { cafeVoiceReleaseWakeLock(); } catch (err) {}
+      try { cafeVoiceSetAudioSession(false); } catch (err) {}
+      try { cafeVoiceUpdateMediaSession(false); } catch (err) {}
       cafeVoiceStopReconcile();
       cafeVoiceStopMicMeter();
       cafeVoiceCloseAllCalls();
@@ -9705,6 +9756,12 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
     // 연결이 끊겼거나 실패했을 때: 통화를 새로 걸고(필요하면 신호 피어도 새로 연결) 다시 시도합니다.
     function cafeVoiceReconnect() {
       if (!cafeVoiceOn) { cafeVoiceTogglePower(); return; }
+      try { cafeVoiceResumeReset(); } catch (err) {}
+      try { cafeVoiceSetAudioSession(true); } catch (err) {}
+      try { cafeVoiceUpdateMediaSession(true); } catch (err) {}
+      try { cafeVoiceRequestWakeLock(); } catch (err) {}
+      // 수동 재연결에서도 마이크 트랙이 끊겼으면 먼저 다시 엽니다.
+      try { if (cafeVoiceMicTrackState() !== 'live' && cafeVoiceMicTrackState() !== 'muted') cafeVoiceReopenMic(); } catch (err) {}
       const othersNow = Array.from(cafeVoiceParticipants.values()).filter(p => p.peerId !== cafeVoiceMyPeerId);
       const connectedNow = othersNow.filter(p => cafeVoiceLinkStateOf(p.peerId) === 'connected').length;
       if (othersNow.length && connectedNow >= othersNow.length) {
@@ -9757,6 +9814,277 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
       cafeVoiceRenderParticipants();
     }
 
+    /* ---------- 2027-01-01 · 음성 유지 보강: Wake Lock · Audio/Media Session · 복귀 시 자동 재연결 ---------- */
+    function cafeVoiceWakeLockSupported() {
+      return !!(typeof navigator !== 'undefined' && navigator.wakeLock && typeof navigator.wakeLock.request === 'function');
+    }
+    async function cafeVoiceRequestWakeLock() {
+      if (!cafeVoiceOn && !cafeVoiceStarting) return false;
+      if (!cafeVoiceWakeLockSupported()) return false;
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return false;
+      if (cafeVoiceWakeState.lock && cafeVoiceWakeState.lock.released !== true) return true;
+      if (cafeVoiceWakeState.requesting) return false;
+      cafeVoiceWakeState.requesting = true;
+      try {
+        const lock = await navigator.wakeLock.request('screen');
+        cafeVoiceWakeState.lock = lock;
+        cafeVoiceWakeState.lastError = '';
+        cafeVoiceWakeState.lastAt = Date.now();
+        try {
+          lock.addEventListener('release', () => {
+            if (cafeVoiceWakeState.lock === lock) cafeVoiceWakeState.lock = null;
+            // 시스템이 잠금을 풀었지만 화면이 다시 보이고 음성 대화가 켜져 있으면 다시 요청
+            if (cafeVoiceOn && typeof document !== 'undefined' && document.visibilityState === 'visible') {
+              setTimeout(() => { try { if (cafeVoiceOn && !cafeVoiceWakeState.lock) cafeVoiceRequestWakeLock(); } catch (err) {} }, 400);
+            }
+          });
+        } catch (err) {}
+        return true;
+      } catch (err) {
+        cafeVoiceWakeState.lastError = String((err && err.name) || err);
+        return false;
+      } finally { cafeVoiceWakeState.requesting = false; }
+    }
+    function cafeVoiceReleaseWakeLock() {
+      const lock = cafeVoiceWakeState.lock;
+      cafeVoiceWakeState.lock = null;
+      if (lock) { try { if (typeof lock.release === 'function') lock.release(); } catch (err) {} }
+    }
+    function cafeVoiceSetAudioSession(on) {
+      seojaeVoiceAudioSessionOn = Boolean(on);
+      try { seojaeAudioSession(); } catch (err) {}
+      return seojaeVoiceAudioSessionOn;
+    }
+    function cafeVoiceUpdateMediaSession(on) {
+      cafeVoiceMediaSessionOn = Boolean(on);
+      try {
+        if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !navigator.mediaSession) return false;
+        const ms = navigator.mediaSession;
+        if (on) {
+          try {
+            if (typeof MediaMetadata === 'function') {
+              ms.metadata = new MediaMetadata({ title: 'observerCAFE · 음성 대화 중', artist: '서재 카페 라운지', album: 'observerCAFE' });
+            }
+          } catch (err) {}
+          try { ms.playbackState = 'playing'; } catch (err) {}
+        } else {
+          try { ms.playbackState = 'none'; } catch (err) {}
+          try { ms.metadata = null; } catch (err) {}
+        }
+        return true;
+      } catch (err) { return false; }
+    }
+    function cafeVoiceMediaSessionInfo() {
+      let msOn = false, msState = '', msTitle = '';
+      try {
+        if (typeof navigator !== 'undefined' && 'mediaSession' in navigator && navigator.mediaSession) {
+          msOn = true; msState = String(navigator.mediaSession.playbackState || '');
+          msTitle = String((navigator.mediaSession.metadata && navigator.mediaSession.metadata.title) || '');
+        }
+      } catch (err) {}
+      let sessionType = null;
+      try { sessionType = navigator.audioSession ? navigator.audioSession.type : null; } catch (err) {}
+      return {
+        wakeLockSupported: cafeVoiceWakeLockSupported(),
+        wakeLockHeld: Boolean(cafeVoiceWakeState.lock && cafeVoiceWakeState.lock.released !== true),
+        wakeLockError: cafeVoiceWakeState.lastError || '',
+        audioSessionType: sessionType,
+        voiceAudioSessionOn: Boolean(seojaeVoiceAudioSessionOn),
+        mediaSessionAvailable: msOn, mediaSessionPlayback: msState, mediaSessionTitle: msTitle, mediaSessionOn: cafeVoiceMediaSessionOn,
+        resume: { timer: Boolean(cafeVoiceResume.timer), returnTimer: Boolean(cafeVoiceResume.returnTimer), attempts: cafeVoiceResume.attempts, busy: cafeVoiceResume.busy, gaveUp: cafeVoiceResume.gaveUp, lastError: cafeVoiceResume.lastError, lastReason: cafeVoiceResume.lastReason }
+      };
+    }
+
+    // ---------- 복구 상태 진단 ----------
+    function cafeVoiceMicTrackState() {
+      const tracks = cafeVoiceLocalStream ? cafeVoiceLocalStream.getAudioTracks() : [];
+      if (!tracks.length) return 'missing';
+      const live = tracks.filter(t => t && t.readyState === 'live');
+      if (!live.length) return 'ended';
+      return live.some(t => t.muted) ? 'muted' : 'live';
+    }
+    function cafeVoiceResumeHealthy() {
+      const mic = cafeVoiceMicTrackState();
+      const peerOk = !!(cafeVoicePeer && !cafeVoicePeer.destroyed && !cafeVoicePeer.disconnected && cafeVoiceMyPeerId);
+      let bad = 0, dis = 0;
+      cafeVoiceMediaCalls.forEach(call => {
+        const st = cafeVoiceCallLinkState(call && call.peerConnection);
+        if (!call || !call.peerConnection || st === 'failed' || st === 'closed') bad++;
+        else if (st === 'disconnected') dis++;
+      });
+      return { mic: mic, peerOk: peerOk, bad: bad, dis: dis, ok: mic === 'live' && peerOk && bad === 0 };
+    }
+    async function cafeVoiceReopenMic() {
+      try {
+        const old = cafeVoiceLocalStream;
+        const stream = await cafeVoiceOpenMicrophone();
+        cafeVoiceLocalStream = stream;
+        try {
+          stream.getAudioTracks().forEach(tr => {
+            tr.addEventListener('ended', () => {
+              if (cafeVoiceLocalStream && cafeVoiceLocalStream.getAudioTracks().includes(tr)) {
+                cafeVoiceSetStatus('마이크 입력이 끊겼어요. 자동으로 다시 연결하고 있어요…', 'connecting', '재연결 중');
+                cafeVoiceScheduleResume('mic-ended', 400);
+              }
+            });
+          });
+        } catch (err) {}
+        // 이미 열린 통화들의 송신 트랙도 새 마이크 트랙으로 바꿔 끼웁니다.
+        const track = stream.getAudioTracks()[0] || null;
+        if (track) {
+          cafeVoiceMediaCalls.forEach(call => {
+            try {
+              const pc = call && call.peerConnection;
+              if (!pc || typeof pc.getSenders !== 'function') return;
+              pc.getSenders().forEach(s => {
+                try { if (s && s.track && s.track.kind === 'audio' && typeof s.replaceTrack === 'function') { const p = s.replaceTrack(track); if (p && p.catch) p.catch(() => {}); } } catch (err) {}
+              });
+            } catch (err) {}
+          });
+        }
+        cafeVoiceApplyMicEnabled();
+        try { cafeVoiceStartMicMeter(); } catch (err) {}
+        if (old && old !== stream) { try { old.getTracks().forEach(t => { try { t.stop(); } catch (err) {} }); } catch (err) {} }
+        return true;
+      } catch (err) {
+        cafeVoiceResume.lastError = 'mic: ' + String((err && err.name) || err);
+        return false;
+      }
+    }
+    function cafeVoiceScheduleResume(reason, delay) {
+      if (!cafeVoiceOn) return;
+      clearTimeout(cafeVoiceResume.returnTimer);
+      cafeVoiceResume.returnTimer = setTimeout(() => {
+        cafeVoiceResume.returnTimer = 0;
+        try { cafeVoiceTryResume(reason || 'scheduled'); } catch (err) {}
+      }, Number(delay) >= 0 ? Number(delay) : 800);
+    }
+    function cafeVoiceResumeReset() {
+      clearTimeout(cafeVoiceResume.timer); cafeVoiceResume.timer = 0;
+      clearTimeout(cafeVoiceResume.returnTimer); cafeVoiceResume.returnTimer = 0;
+      cafeVoiceResume.attempts = 0; cafeVoiceResume.busy = false; cafeVoiceResume.gaveUp = false;
+      cafeVoiceResume.lastRecoverAt = 0; cafeVoiceResume.lastError = ''; cafeVoiceResume.lastReason = '';
+    }
+    // 화면·앱에 다시 돌아왔을 때: 오디오를 깨우고, 끊긴 것이 있으면 자동으로 다시 붙입니다.
+    function cafeVoiceOnScreenReturn(reason) {
+      if (!cafeVoiceOn || cafeVoiceLeaving) return false;
+      try { seojaeAudioResume(); } catch (err) {}
+      try { if (seojaeVoiceAudioSessionOn) seojaeAudioSession(); } catch (err) {}
+      try { cafeVoiceRequestWakeLock(); } catch (err) {}
+      // 원격 오디오 <audio> 재생 재개 (백그라운드에서 iOS가 멈춘 경우)
+      cafeVoiceAudioElements.forEach(audio => {
+        try {
+          if (!audio || !audio.srcObject) return;
+          if (audio.paused) {
+            const p = audio.play();
+            if (p && typeof p.then === 'function') p.then(() => { cafeVoiceAudioBlocked = false; cafeVoiceSyncButtons(); cafeVoiceRenderHint(); cafeVoiceRefreshStatus(); }).catch(() => { cafeVoiceAudioBlocked = true; cafeVoiceSyncButtons(); });
+          }
+        } catch (err) {}
+      });
+      const h = cafeVoiceResumeHealthy();
+      if (h.ok && h.dis === 0) {
+        clearTimeout(cafeVoiceResume.timer); cafeVoiceResume.timer = 0;
+        if (cafeVoiceResume.attempts || cafeVoiceResume.gaveUp) { cafeVoiceResume.attempts = 0; cafeVoiceResume.gaveUp = false; }
+        try { cafeVoiceSyncButtons(); cafeVoiceRefreshStatus(); } catch (err) {}
+        return true;
+      }
+      if (navigator.onLine === false) {
+        cafeVoiceSetStatus('인터넷 연결을 기다리고 있어요… 연결되면 음성 대화를 자동으로 다시 이어 드릴게요.', 'connecting', '연결 대기');
+        return false;
+      }
+      // OS가 마이크 트랙을 곧 되살리는 경우가 있어 잠깐(0.9초) 기다렸다가 확인·복구합니다.
+      cafeVoiceScheduleResume(reason || 'return', 900);
+      try { cafeVoiceRefreshStatus(); } catch (err) {}
+      return true;
+    }
+    async function cafeVoiceTryResume(reason, opts) {
+      if (!cafeVoiceOn || cafeVoiceLeaving) return false;
+      if (cafeVoiceResume.busy) return false;
+      const force = Boolean(opts && opts.force);
+      const now = Date.now();
+      if (force) cafeVoiceResumeReset();
+      else if (now - cafeVoiceResume.lastRecoverAt > 30000) { cafeVoiceResume.attempts = 0; cafeVoiceResume.gaveUp = false; }
+      if (cafeVoiceResume.gaveUp) { try { cafeVoiceRefreshStatus(); } catch (err) {} return false; }
+      // 조용히 시도해 볼 것들 — 오디오 컨텍스트·재생 재개·워크락
+      try { seojaeAudioResume(); } catch (err) {}
+      try { cafeVoiceRequestWakeLock(); } catch (err) {}
+      cafeVoiceAudioElements.forEach(a => { try { if (a && a.srcObject && a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } } catch (err) {} });
+      const h0 = cafeVoiceResumeHealthy();
+      if (h0.ok && h0.dis === 0) {
+        clearTimeout(cafeVoiceResume.timer); cafeVoiceResume.timer = 0;
+        cafeVoiceResume.attempts = 0; cafeVoiceResume.gaveUp = false;
+        try { cafeVoiceRefreshStatus(); } catch (err) {}
+        return false;
+      }
+      if (navigator.onLine === false) {
+        cafeVoiceSetStatus('인터넷 연결을 기다리고 있어요… 연결되면 음성 대화를 자동으로 다시 이어 드릴게요.', 'connecting', '연결 대기');
+        return false;
+      }
+      cafeVoiceResume.busy = true;
+      cafeVoiceResume.attempts += 1;
+      cafeVoiceResume.lastRecoverAt = now;
+      cafeVoiceResume.lastReason = String(reason || '');
+      cafeVoiceResume.lastError = '';
+      try {
+        cafeVoiceSetStatus('음성 다시 연결 중… 잠시만 기다려 주세요.', 'connecting', '재연결 중');
+        try { cafeVoiceRenderParticipants(); } catch (err) {}
+        // 1) 마이크 트랙이 끊겼거나 사라졌으면 다시 엽니다. (muted는 첫 시도에선 OS가 스스로 되살리는지 잠깐 기다림)
+        if (h0.mic === 'ended' || h0.mic === 'missing' || (h0.mic === 'muted' && cafeVoiceResume.attempts > 1)) {
+          await cafeVoiceReopenMic();
+        } else if (h0.mic === 'muted') {
+          try { cafeVoiceApplyMicEnabled(); } catch (err) {}
+        }
+        // 2) 신호 피어가 끊겼으면 새 피어로 다시 연결합니다.
+        if (!h0.peerOk) {
+          try { if (cafeVoicePeer) cafeVoicePeer.destroy(); } catch (err) {}
+          cafeVoicePeer = null; cafeVoiceMyPeerId = '';
+          try {
+            if (!cafeVoicePeerCtor) cafeVoicePeerCtor = await cafeVoiceLoadPeerLibrary();
+            await cafeVoiceEnsureMediaPeer();
+          } catch (err) { cafeVoiceResume.lastError = 'peer: ' + String((err && err.message) || err); }
+        }
+        // 3) 통화 연결: 끊김은 ICE 재시작, 실패·닫힘은 정리해 다음 메시에서 다시 겁니다.
+        const now2 = Date.now();
+        Array.from(cafeVoiceMediaCalls.entries()).forEach(([peerId, call]) => {
+          const pc = call && call.peerConnection;
+          const st = cafeVoiceCallLinkState(pc);
+          if (!pc || st === 'failed' || st === 'closed') {
+            cafeVoiceCloseCall(peerId); cafeVoiceCallAttempts.delete(peerId);
+          } else if (st === 'disconnected') {
+            try { if (typeof pc.restartIce === 'function') pc.restartIce(); } catch (err) {}
+            const since = cafeVoiceDeadSince.get(peerId);
+            if (since && now2 - since > 4000) { cafeVoiceCloseCall(peerId); cafeVoiceCallAttempts.delete(peerId); }
+            else if (!since) cafeVoiceDeadSince.set(peerId, now2);
+          }
+        });
+        // 4) 좌석 문서의 음성 참여 표시·명단을 다시 올리고 즉시 연결을 시도합니다.
+        try { cafeLobbyPushPresence(true); } catch (err) {}
+        try { cafeVoiceSyncRoom(true); } catch (err) {}
+        try { cafeVoiceSyncRoster(); } catch (err) {}
+        try { cafeVoiceEnsureMesh(); } catch (err) {}
+      } finally {
+        cafeVoiceResume.busy = false;
+      }
+      const healthy = cafeVoiceResumeHealthy();
+      if (healthy.ok && healthy.dis === 0) {
+        clearTimeout(cafeVoiceResume.timer); cafeVoiceResume.timer = 0;
+        cafeVoiceResume.attempts = 0; cafeVoiceResume.gaveUp = false;
+        try { cafeVoiceSyncButtons(); cafeVoiceRenderParticipants(); cafeVoiceRefreshStatus(); } catch (err) {}
+        return true;
+      }
+      if (cafeVoiceResume.attempts >= cafeVoiceResume.maxAttempts) {
+        cafeVoiceResume.gaveUp = true;
+        clearTimeout(cafeVoiceResume.timer); cafeVoiceResume.timer = 0;
+        try { cafeVoiceSetStatus('음성 연결이 자동으로 돌아오지 않았어요. 위의 🔄 재연결 버튼을 한 번 눌러 주세요.', 'error', '재연결 필요'); cafeVoiceSyncButtons(); cafeVoiceRenderParticipants(); } catch (err) {}
+        return false;
+      }
+      const delay = CAFE_VOICE_RESUME_DELAYS[Math.min(cafeVoiceResume.attempts - 1, CAFE_VOICE_RESUME_DELAYS.length - 1)];
+      clearTimeout(cafeVoiceResume.timer);
+      cafeVoiceResume.timer = setTimeout(() => { cafeVoiceResume.timer = 0; try { cafeVoiceTryResume('retry'); } catch (err) {} }, delay);
+      try { cafeVoiceSyncButtons(); cafeVoiceRenderParticipants(); cafeVoiceRefreshStatus(); } catch (err) {}
+      return false;
+    }
+
     function cafeVoiceLeave(silent = false) {
       cafeVoiceTurnOff({ silent: Boolean(silent) });
     }
@@ -9764,10 +10092,41 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
       return cafeVoiceTurnOn();
     }
 
+    // 화면 잠금·앱 전환으로 페이지가 숨겨질 때: 음성 상태를 끄지 않고 유지합니다.
+    // (예전에는 pagehide에서 마이크를 끄고 방을 나가 버려서, 화면이 꺼질 때 대화가 끊겼습니다)
     window.addEventListener('pagehide', () => {
-      cafeVoiceLeaving = true;
-      cafeVoiceTurnOff({ silent: true });
+      try { cafeVoiceReleaseWakeLock(); } catch (err) {}
     });
+    // 다른 앱·잠금화면에서 돌아오거나(pageshow·visibilitychange) 네트워크가 다시 붙으면(online)
+    // 끊긴 마이크·피어·통화·오디오를 자동으로 다시 붙입니다.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') { try { cafeVoiceReleaseWakeLock(); } catch (err) {} return; }
+      if (!cafeVoiceOn) return;
+      try { cafeVoiceOnScreenReturn('visible'); } catch (err) {}
+    });
+    window.addEventListener('pageshow', () => {
+      if (!cafeVoiceOn) return;
+      try { cafeVoiceOnScreenReturn('pageshow'); } catch (err) {}
+    });
+    window.addEventListener('online', () => {
+      if (!cafeVoiceOn) return;
+      try { cafeVoiceOnScreenReturn('online'); } catch (err) {}
+      try { cafeLobbyResume('online'); } catch (err) {}
+    });
+    window.__seojaeVoiceGuard = {
+      info: cafeVoiceMediaSessionInfo,
+      state: () => ({ mic: cafeVoiceMicTrackState(), healthy: cafeVoiceResumeHealthy(), resume: cafeVoiceMediaSessionInfo().resume }),
+      requestWakeLock: cafeVoiceRequestWakeLock, releaseWakeLock: cafeVoiceReleaseWakeLock,
+      setAudioSession: cafeVoiceSetAudioSession, updateMediaSession: cafeVoiceUpdateMediaSession,
+      onReturn: cafeVoiceOnScreenReturn, attemptResume: cafeVoiceTryResume, scheduleResume: cafeVoiceScheduleResume, reset: cafeVoiceResumeReset,
+      // 검증용: 마이크 트랙 종료 · 신호 피어 끊김을 일부러 만들어 복귀 자동 복구를 시험합니다.
+      simulateBreak(kind) {
+        if (kind === 'mic') { try { if (cafeVoiceLocalStream) cafeVoiceLocalStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); } catch (err) {} }
+        else if (kind === 'peer') { try { if (cafeVoicePeer) cafeVoicePeer.destroy(); } catch (err) {} }
+        else if (kind === 'calls') { try { cafeVoiceMediaCalls.forEach(c => { try { c.close(); } catch (e) {} }); } catch (err) {} }
+        return cafeVoiceResumeHealthy();
+      }
+    };
 
     // ==LOBBY-START==
     /* ========================================================================
@@ -10329,6 +10688,14 @@ body.cafe-tool-open #solo-pomo-bar { display: none !important; }
         seat.occupant = want;
         changedSeats.add(n);
       });
+      // 같은 uid(내 계정)가 두 자리에 동시에 보이지 않도록 — 내 좌석이 아닌 자리에 내 uid가 끼어 있으면 지웁니다.
+      if (cafeLobbyMyUid) {
+        room.seats.forEach(seat => {
+          const o = seat.occupant;
+          if (o && o.isUser) return;
+          if (o && String(o.uid || '') === String(cafeLobbyMyUid)) { seat.occupant = null; changedSeats.add(Number(seat.seatNumber)); }
+        });
+      }
 
       // 5) 서버에 올라간 내 문서가 화면과 어긋나면 즉시 다시 올립니다.
       const profile = cafeLobbyProfilePayload();
@@ -15406,6 +15773,8 @@ const AV_HAIR_BEHIND = {};
         showEmojiBubbleOnSeat(seatNumber, '🪑');
         broadcastCafeEvent({ type:'seat-move', roomId:activeRoomId, seatNumber, occupant:{ ...seat.occupant, isUser:false } });
         persistState(true);
+        // 같은 계정의 다른 기기에 자리 이동을 바로 알리도록 좌석 문서를 즉시 올립니다. (기존: 다음 스냅샷을 기다렸음)
+        try { if (cafeLobbyMyUid) cafeLobbyPushPresence(true); } catch (err) {}
         // 자리를 잡기 전에 '좌석 필요' 안내가 떠 있었다면 함께 지웁니다.
         if (!cafeVoiceOn) { try { cafeVoiceSetStatus('음성 대기 중', 'idle'); } catch (err) {} }
         showToast(`${seatNumber}번 · ${seatType.name}에 앉았습니다!`);
@@ -21343,7 +21712,8 @@ const AV_HAIR_BEHIND = {};
           cafeChatDock.manual = saved.manual === true;
           cafeChatDock.autoKey = String(saved.autoKey || '');
           cafeChatDock.studioOpen = saved.studioOpen !== false;
-        } else if (cafeChatIsPhone()) {
+        } else if (cafeChatIsPhone() || window.matchMedia('(max-width:1023px)').matches) {
+          // 휴대폰·태블릿에서는 플로팅 채팅창이 화면 조작을 가리지 않도록 접힌 막대로 시작합니다.
           cafeChatDock.minimized = true;
         }
       } catch (err) {}
@@ -21469,6 +21839,19 @@ const AV_HAIR_BEHIND = {};
       } else {
         x = cafeChatDock.side === 'left' ? leftEdge : (vw - w - margin);
         y = baseTop;
+        // 2027-01-01 · 태블릿(예: 820px)에서 플로팅 채팅창이 헤더 아래 프로필 카드(설정 ⚙️·상태 적용 버튼)를 덮어 터치가 씹히던 문제:
+        // 도킹 자리와 가로로 겹치는 상단 조작 요소가 있으면 그 아래로 내려서 도킹합니다.
+        try {
+          ['cafe-profile-card', 'cafe-floor-tabs', 'cafe-voice-panel', 'cafe-focus-tools', 'cafe-header-info'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el || el.classList.contains('hidden')) return;
+            const r = el.getBoundingClientRect();
+            if (!(r.width > 8 && r.height > 8)) return;
+            if (r.top > vh * 0.6) return;
+            const overlapX = !(r.right <= x + 6 || r.left >= x + w - 6);
+            if (overlapX && r.bottom + 8 > y) y = Math.round(r.bottom) + 8;
+          });
+        } catch (err) {}
       }
       panel.classList.toggle('chat-floating', floatingHere);
       panel.style.setProperty('--chat-w', w + 'px');
@@ -23384,13 +23767,20 @@ ${navList}
       const mineSeat = mine && mine.seat ? Number(mine.seat) : null;
       const remoteSession = mine ? String(mine.sessionId || '') : '';
 
-      // 0) 대기 모드: 자동으로 빈 자리에 앉거나 다른 기기의 자리를 따라가지 않습니다.
-      //    (같은 탭 세션이 새로고침 직전 남긴 좌석 문서만 안전하게 내립니다)
+      // 0) 대기 모드: 자동으로 빈 자리에 앉지 않습니다.
+      //    단, 같은 uid(내 계정)의 좌석 문서가 있으면 — 다른 기기에서 앉았더라도 — 그 자리가 내 자리입니다.
+      //    (예전에는 다른 기기의 같은 계정 좌석을 '남의 자리'처럼 비워 두어서, 폰에서 앉을 자리를 못 찾았습니다)
       if (state.cafe.waitingMode && !current) {
-        cafeLobbyYieldDoc = null;
-        if (mineSeat && (!remoteSession || remoteSession === cafeLobbySessionId)) {
+        if (!mineSeat) { cafeLobbyYieldDoc = null; return; }
+        const sameSession0 = !remoteSession || remoteSession === cafeLobbySessionId;
+        cafeLobbyYieldDoc = sameSession0 ? null : mine;
+        cafeLobbySeatUpdatedAt = Math.max(cafeLobbySeatUpdatedAt || 0, Number(mine.seatUpdatedAt) || 0);
+        cafeLobbyAdoptSeat(mineSeat, null, mine);
+        if (sameSession0) {
           cafeLobbyMyClaim = { seat: mineSeat, claimedAt: Number((mine || {}).claimedAt) || now };
           if (cafeLobbyIsPresenceOwner && cafeLobbyFirstSnapshotAt) cafeLobbyPushPresence(true);
+        } else if (cafeLobbyIsPresenceOwner && cafeLobbyFirstSnapshotAt) {
+          try { cafeLobbyPushPresence(false); } catch (err) {}   // 양보 중 — 좌석은 그대로 두고 프로필만 최신으로
         }
         return;
       }
@@ -23437,6 +23827,7 @@ ${navList}
       room.seats.forEach(seat => { if (seat.occupant && seat.occupant.isUser) seat.occupant = null; });
       const target = room.seats.find(seat => Number(seat.seatNumber) === Number(mineSeat));
       if (!target) return;
+      if (state.cafe) state.cafe.waitingMode = false;   // 같은 uid 좌석 문서를 이어받으면 대기 모드가 아닙니다
       const p = state.profile || {};
       target.occupant = {
         id: p.clientId, nickname: p.nickname || '작가님', status: p.status || '집필 집중 중 ✍️',
@@ -24262,6 +24653,23 @@ ${navList}
       return loaded;
     }
 
+    // 로그아웃·회원 탈퇴 뒤 이 기기에 남은 B1 누적(방문·도장·허브 해금)과 옥상 바구니를 저장소·메모리에서 모두 비웁니다.
+    // (저장소만 지우고 메모리의 b1c.store·farmBasketCache 를 남겨 두면 다음 계정에 로그인할 때 이전 계정 값이 병합돼 버립니다)
+    function accountResetLocalCafeData() {
+      try { localStorage.removeItem(B1_STORE_KEY); } catch (err) {}
+      try { localStorage.removeItem(FARM_BASKET_KEY); } catch (err) {}
+      try { farmBasketCache = null; farmBasketLoad(); } catch (err) {}
+      try {
+        if (typeof b1c !== 'undefined' && b1c) {
+          b1c.store = b1StoreDefault(); b1RollToday(b1c.store); b1c.sessionGreeted = false;
+        }
+      } catch (err) {}
+      try { if (typeof b1RenderStamps === 'function') b1RenderStamps(); } catch (err) {}
+      try { if (typeof b1UpdateStatusUI === 'function') b1UpdateStatusUI(); } catch (err) {}
+      try { if (typeof b1RenderMenu === 'function') b1RenderMenu(); } catch (err) {}
+      try { if (typeof b1UpdateLoungeInfo === 'function') b1UpdateLoungeInfo(); } catch (err) {}
+    }
+
     let accountSignOutConfirmUntil = 0;
     function accountSignOutResetConfirm() {
       accountSignOutConfirmUntil = 0;
@@ -24329,7 +24737,7 @@ ${navList}
       try { cafeAvatarClearLS(); } catch (err) {}
       try { cafeAvatarCloudStop(); } catch (err) {}
       try { localStorage.removeItem('seojae.nicknameChosen'); } catch (err) {}
-      try { localStorage.removeItem(B1_STORE_KEY); } catch (err) {}
+      try { accountResetLocalCafeData(); } catch (err) {}   // 이전 계정의 B1 누적·옥상 바구니가 다음 계정으로 넘어가지 않게 메모리·저장소 모두 초기화
       try { localStorage.removeItem(LAST_EMAIL_KEY); } catch (err) {}
       try { if (typeof resetFriendsLocalState === 'function') resetFriendsLocalState(); } catch (err) {}
       renderSidebar();
@@ -24546,6 +24954,12 @@ ${navList}
         // 1) 운영 서버(Worker KV) 정리 — 실패해도 탈퇴는 계속 진행
         try { await accountDeleteWorkerCleanup(token); } catch (err) {}
         // 2) Firestore 본인 문서 정리
+        //    정리 중·직후에 예약된 좌석 문서 쓰기가 도착해 삭제한 좌석을 다시 만들지 않도록 먼저 잠그고 기다립니다.
+        try {
+          cafeLobbySeatSwitch = true; cafeLobbySeatReleased = true;
+          if (cafeLobbyPushRetryTimer) { clearTimeout(cafeLobbyPushRetryTimer); cafeLobbyPushRetryTimer = null; }
+          for (let i = 0; i < 20 && cafeLobbyPushing; i++) await new Promise(resolve => setTimeout(resolve, 100));
+        } catch (err) {}
         try { await accountDeleteFirestoreCleanup(uid); } catch (err) {}
         // 3) 친구 · 접속 상태 정리
         try { friendsPresenceOffline(); } catch (err) {}
@@ -24612,10 +25026,8 @@ ${navList}
       try { cafeAvatarClearLS(); } catch (err) {}
       try { cafeAvatarCloudStop(); } catch (err) {}
       try { localStorage.removeItem('seojae.nicknameChosen'); } catch (err) {}
-      try { localStorage.removeItem(B1_STORE_KEY); } catch (err) {}
+      try { accountResetLocalCafeData(); } catch (err) {}
       try { localStorage.removeItem(LAST_EMAIL_KEY); } catch (err) {}
-      try { localStorage.removeItem('seojae.farm.basket.v1'); } catch (err) {}
-      try { if (typeof farmBasketReset === 'function') farmBasketReset(); } catch (err) {}
       try { if (typeof resetFriendsLocalState === 'function') resetFriendsLocalState(); } catch (err) {}
       renderSidebar();
       renderFontList();
@@ -25037,15 +25449,43 @@ ${navList}
     const FARM_HERBS = ['레몬딜', '로즈마리', '애플민트', '라벤더'];   // 2026-12-30 · 3층 옥상 허브 4종 (소소한 행복 · 새로운 경험)
     const FARM_BASKET_KINDS = ['당근', '토마토', '호박', '딸기', '해바라기', '사과나무', '벚나무', '감나무'].concat(FARM_HERBS);
     let farmBasketCache = null;
-    function farmBasketDefault() { return { v: 1, items: {}, deliveredKinds: {}, unlockedHerbs: [], dexKinds: [], deliveries: 0, deliveredTotal: 0, lastDeliveryAt: 0 }; }
+    /* 2027-01-01 · 바구니 차감이 클라우드 병합으로 되살아나던 버그 근본 수정
+       - 예전에는 남은 수량 items 를 클라우드와 max 로 병합해서, 납품해 0으로 줄여도 서버의 옛 값이 다시 살아났습니다.
+       - 이제는 '줄어들지 않는 누적값' 두 개만 저장하고 남은 수량은 그 차이로 계산합니다.
+           harvested[k]      = 지금까지 수확한 총 개수 (수확할 때만 +1)
+           deliveredKinds[k] = 지금까지 납품한 총 개수 (납품할 때만 +1, 기존 필드 그대로)
+           items[k]          = max(0, harvested[k] - deliveredKinds[k])  ← 저장·병합하지 않고 매번 다시 계산
+       - 누적값은 max 로 병합해도 손실이 없고, 납품은 deliveredKinds 를 올려 items 를 줄이므로 어떤 기기·새로고침·onSnapshot 에서도 되살아나지 않습니다. */
+    function farmBasketDefault() { return { v: 2, harvested: {}, items: {}, deliveredKinds: {}, unlockedHerbs: [], dexKinds: [], deliveries: 0, deliveredTotal: 0, lastDeliveryAt: 0 }; }
+    // 남은 수량(items)을 누적 수확량 - 누적 납품량으로 다시 계산합니다. (items 는 화면·기존 코드 호환용 계산값)
+    function farmBasketRebuildItems(b) {
+      if (!b || typeof b !== 'object') return b;
+      if (!b.harvested || typeof b.harvested !== 'object') b.harvested = {};
+      if (!b.deliveredKinds || typeof b.deliveredKinds !== 'object') b.deliveredKinds = {};
+      const items = {};
+      Object.keys(b.harvested).forEach(k => {
+        const h = Math.max(0, Math.floor(Number(b.harvested[k]) || 0));
+        const d = Math.max(0, Math.floor(Number(b.deliveredKinds[k]) || 0));
+        if (h > d) items[k] = h - d;
+      });
+      b.items = items;
+      return b;
+    }
     function farmBasketLoad() {
       if (farmBasketCache) return farmBasketCache;
       const st = farmBasketDefault();
       try {
         const raw = JSON.parse(localStorage.getItem(FARM_BASKET_KEY) || 'null');
         if (raw && typeof raw === 'object') {
-          if (raw.items && typeof raw.items === 'object') Object.keys(raw.items).forEach(k => { const n = Math.floor(Number(raw.items[k]) || 0); if (n > 0) st.items[k] = n; });
           if (raw.deliveredKinds && typeof raw.deliveredKinds === 'object') Object.keys(raw.deliveredKinds).forEach(k => { const n = Math.floor(Number(raw.deliveredKinds[k]) || 0); if (n > 0) st.deliveredKinds[k] = n; });
+          if (raw.harvested && typeof raw.harvested === 'object') {
+            Object.keys(raw.harvested).forEach(k => { const n = Math.floor(Number(raw.harvested[k]) || 0); if (n > 0) st.harvested[k] = n; });
+          } else if (raw.items && typeof raw.items === 'object') {
+            // v1(남은 수량 items 만 저장) → 누적 수확량 = 남은 수량 + 이미 납품한 수량
+            Object.keys(raw.items).forEach(k => { const n = Math.floor(Number(raw.items[k]) || 0); if (n > 0) st.harvested[k] = (Number(st.harvested[k]) || 0) + n + (Number(st.deliveredKinds[k]) || 0); });
+          }
+          // 납품 기록만 있고 수확량이 없는 작물(예전 저장값)은 수확량을 납품량과 같게 맞춰 남은 수량이 음수가 되지 않게 합니다.
+          Object.keys(st.deliveredKinds).forEach(k => { if ((Number(st.harvested[k]) || 0) < st.deliveredKinds[k]) st.harvested[k] = st.deliveredKinds[k]; });
           // 허브별 시그니처 메뉴 해금 상태 — 이전 저장값(deliveredKinds만 있던 바구니)도 이미 납품한 허브는 해금으로 이어 줍니다.
           const rawHerbs = Array.isArray(raw.unlockedHerbs) ? raw.unlockedHerbs : (raw.unlockedHerbs && typeof raw.unlockedHerbs === 'object' ? Object.keys(raw.unlockedHerbs).filter(k => raw.unlockedHerbs[k]) : []);
           rawHerbs.forEach(k => { if (FARM_HERBS.indexOf(k) >= 0 && st.unlockedHerbs.indexOf(k) < 0) st.unlockedHerbs.push(k); });
@@ -25058,44 +25498,69 @@ ${navList}
           st.lastDeliveryAt = Number(raw.lastDeliveryAt) || 0;
         }
       } catch (err) {}
+      st.v = 2;
+      farmBasketRebuildItems(st);
       farmBasketCache = st;
       return st;
     }
-    function farmBasketSave() { try { localStorage.setItem(FARM_BASKET_KEY, JSON.stringify(farmBasketLoad())); } catch (err) {} try { if (typeof b1CloudSchedule === 'function') b1CloudSchedule(); } catch (err) {} }
-    /* 2026-12-31 · 옥상 바구니도 계정 클라우드(b1cafe 문서의 basket)와 병합 — 기기 바뀌어도 납품·허브 해금이 이어집니다 */
+    function farmBasketSave() {
+      const b = farmBasketLoad(); farmBasketRebuildItems(b);
+      try { localStorage.setItem(FARM_BASKET_KEY, JSON.stringify(b)); } catch (err) {}
+      try { if (typeof b1CloudSchedule === 'function') b1CloudSchedule(); } catch (err) {}
+    }
+    /* 옥상 바구니를 계정 클라우드(b1cafe 문서의 basket)와 병합 — 누적 수확량(harvested)과 누적 납품량(deliveredKinds)만 max 로 병합합니다.
+       남은 수량(items)은 병합하지 않고 차이로 다시 계산하므로, 납품해 0이 된 작물이 서버의 옛 items 값으로 되살아나지 않습니다. */
     function farmBasketMergeRemote(rb) {
       if (!rb || typeof rb !== 'object') return false;
       const b = farmBasketLoad();
       let changed = false;
-      if (rb.items && typeof rb.items === 'object') Object.keys(rb.items).forEach(k => { const n = Math.floor(Number(rb.items[k]) || 0); if (n > (Number(b.items[k]) || 0)) { b.items[k] = n; changed = true; } });
-      if (rb.deliveredKinds && typeof rb.deliveredKinds === 'object') Object.keys(rb.deliveredKinds).forEach(k => { const n = Math.floor(Number(rb.deliveredKinds[k]) || 0); if (n > (Number(b.deliveredKinds[k]) || 0)) { b.deliveredKinds[k] = n; changed = true; } });
+      const rDel = (rb.deliveredKinds && typeof rb.deliveredKinds === 'object') ? rb.deliveredKinds : {};
+      const rItems = (rb.items && typeof rb.items === 'object') ? rb.items : {};
+      const rHar = {};
+      if (rb.harvested && typeof rb.harvested === 'object') {
+        Object.keys(rb.harvested).forEach(k => { const n = Math.floor(Number(rb.harvested[k]) || 0); if (n > 0) rHar[k] = n; });
+      } else {
+        // 예전 형식 문서(harvested 없음) → 누적 수확량 = 남은 items + 납품한 deliveredKinds
+        Object.keys(rItems).forEach(k => { const n = Math.floor(Number(rItems[k]) || 0); if (n > 0) rHar[k] = (Number(rHar[k]) || 0) + n; });
+        Object.keys(rDel).forEach(k => { const n = Math.floor(Number(rDel[k]) || 0); if (n > 0) rHar[k] = (Number(rHar[k]) || 0) + n; });
+      }
+      Object.keys(rDel).forEach(k => { const n = Math.floor(Number(rDel[k]) || 0); if (n > 0 && n > (Number(rHar[k]) || 0)) rHar[k] = n; });
+      Object.keys(rHar).forEach(k => { if (rHar[k] > (Number(b.harvested[k]) || 0)) { b.harvested[k] = rHar[k]; changed = true; } });
+      Object.keys(rDel).forEach(k => { const n = Math.floor(Number(rDel[k]) || 0); if (n > (Number(b.deliveredKinds[k]) || 0)) { b.deliveredKinds[k] = n; changed = true; } });
+      Object.keys(b.deliveredKinds).forEach(k => { if ((Number(b.harvested[k]) || 0) < b.deliveredKinds[k]) { b.harvested[k] = b.deliveredKinds[k]; changed = true; } });
       if (Array.isArray(rb.unlockedHerbs)) rb.unlockedHerbs.forEach(k => { if (FARM_HERBS.indexOf(k) >= 0 && b.unlockedHerbs.indexOf(k) < 0) { b.unlockedHerbs.push(k); changed = true; } });
       Array.isArray(rb.dexKinds) && rb.dexKinds.forEach(k => { if (FARM_DEX_KINDS.indexOf(k) >= 0 && b.dexKinds.indexOf(k) < 0) { b.dexKinds.push(k); changed = true; } });
       Object.keys(b.deliveredKinds).forEach(k => { if (FARM_HERBS.indexOf(k) >= 0 && b.unlockedHerbs.indexOf(k) < 0) { b.unlockedHerbs.push(k); changed = true; } });
       const d = Math.floor(Number(rb.deliveries) || 0); if (d > (Number(b.deliveries) || 0)) { b.deliveries = d; changed = true; }
       const t = Math.floor(Number(rb.deliveredTotal) || 0); if (t > (Number(b.deliveredTotal) || 0)) { b.deliveredTotal = t; changed = true; }
       const la = Number(rb.lastDeliveryAt) || 0; if (la > (Number(b.lastDeliveryAt) || 0)) { b.lastDeliveryAt = la; changed = true; }
-      if (changed) { try { localStorage.setItem(FARM_BASKET_KEY, JSON.stringify(b)); } catch (err) {} try { farmUpdateChips(); } catch (err) {} }
+      if (changed) { farmBasketRebuildItems(b); try { localStorage.setItem(FARM_BASKET_KEY, JSON.stringify(b)); } catch (err) {} try { farmUpdateChips(); } catch (err) {} }
       return changed;
     }
-    function farmBasketCount() { const b = farmBasketLoad(); return Object.keys(b.items).reduce((a, k) => a + (Number(b.items[k]) || 0), 0); }
+    function farmBasketCount() { const b = farmBasketLoad(); farmBasketRebuildItems(b); return Object.keys(b.items).reduce((a, k) => a + (Number(b.items[k]) || 0), 0); }
     function farmBasketAdd(kind) {
       const k = String(kind || '').trim(); if (!k) return 0;
-      const b = farmBasketLoad(); b.items[k] = (Number(b.items[k]) || 0) + 1; farmBasketSave();
+      const b = farmBasketLoad();
+      b.harvested[k] = Math.max(0, Math.floor(Number(b.harvested[k]) || 0)) + 1;
+      farmBasketRebuildItems(b); farmBasketSave();
       try { farmUpdateChips(); } catch (err) {}
-      return b.items[k];
+      return Number(b.items[k]) || 0;
     }
     function farmBasketConsumeAll() {
-      const b = farmBasketLoad(); const taken = Object.assign({}, b.items); let n = 0;
+      const b = farmBasketLoad(); farmBasketRebuildItems(b);
+      const taken = Object.assign({}, b.items); let n = 0;
       Object.keys(taken).forEach(k => { n += taken[k]; });
       if (!n) return { taken: {}, count: 0, newHerbs: [] };
       const newHerbs = [];
       if (!Array.isArray(b.unlockedHerbs)) b.unlockedHerbs = [];
-      b.items = {}; b.deliveries += 1; b.deliveredTotal += n; b.lastDeliveryAt = Date.now();
+      b.deliveries += 1; b.deliveredTotal += n; b.lastDeliveryAt = Date.now();
       Object.keys(taken).forEach(k => {
         b.deliveredKinds[k] = (Number(b.deliveredKinds[k]) || 0) + taken[k];
+        // 방어: 어떤 이유로 수확량이 납품량보다 작았더라도 음수 재고가 생기지 않게 맞춥니다.
+        b.harvested[k] = Math.max(Number(b.harvested[k]) || 0, b.deliveredKinds[k]);
         if (FARM_HERBS.indexOf(k) >= 0 && b.unlockedHerbs.indexOf(k) < 0) { b.unlockedHerbs.push(k); newHerbs.push(k); }
       });
+      farmBasketRebuildItems(b);   // 납품한 만큼 deliveredKinds 가 늘어 items 가 바로 줄어듭니다 (0이면 items 에서 사라짐)
       farmBasketSave(); try { farmUpdateChips(); } catch (err) {}
       return { taken: taken, count: n, newHerbs: newHerbs };
     }
@@ -29676,8 +30141,10 @@ ${navList}
        ------------------------------------------------------------------------
        · 저장: 개인 경로 artifacts/{appId}/users/{uid}/seojae_meta/b1cafe 한 문서에
            b1: { visits, cups, stamps, lastDrink, seenSecrets }
-           basket: { items, deliveredKinds, unlockedHerbs, deliveries, deliveredTotal, lastDeliveryAt }
+           basket: { harvested, deliveredKinds, items(계산값), dexKinds, unlockedHerbs, deliveries, deliveredTotal, lastDeliveryAt }
          (기기 설정인 sound · seat · loungeSeat · takeoutCup · 오늘 하루 카운터는 기기 localStorage 에만 둡니다)
+       · 2027-01-01: basket 남은 수량(items)은 max 병합하지 않음 — 누적 수확량(harvested)과 누적 납품량(deliveredKinds)만
+         max 로 병합하고 items 는 그 차이로 계산합니다. (납품으로 줄어든 수량이 옛 값으로 되살아나던 버그 수정)
        · 병합(손실 없음): visits·cups·도장 개수는 max, stamps·seenSecrets·unlockedHerbs·deliveredKinds 는 합집합,
          단골 루왁 해금(커피 잔 수)·비밀 해금·탈 벗은 진짜 모습(s2/방문 32회↑)은 합집합·max 라서 한 기기에서 모은 진행이 덮이지 않음
        · 회원(!isAnonymous && email)만 서버에 쓰고, 게스트는 기존처럼 localStorage 만 →
@@ -29706,8 +30173,11 @@ ${navList}
         updatedAt: Date.now()
       };
       try {
-        const b = farmBasketLoad();
+        const b = farmBasketLoad(); farmBasketRebuildItems(b);
         out.basket = {
+          v: 2,
+          // 누적값 두 개(수확량·납품량)가 진실이고, items 는 그 차이로 계산한 남은 수량입니다.
+          harvested: Object.assign({}, b.harvested || {}),
           items: Object.assign({}, b.items || {}),
           deliveredKinds: Object.assign({}, b.deliveredKinds || {}),
           unlockedHerbs: (Array.isArray(b.unlockedHerbs) ? b.unlockedHerbs : []).filter(k => FARM_HERBS.indexOf(k) >= 0),
