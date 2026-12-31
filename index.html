@@ -32192,7 +32192,10 @@ ${navList}
         b1c.recommended = alt.id;
         return { text: `그럼 ${nightPick} ${B1_DRINK_MAP[alt.id].name}도 좋아요. ${alt.why}`, recommended: alt.id, chips: [recChip(alt), { label: '오늘 어땠나요?', say: '오늘 어땠나요?' }] };
       }
-      if (has(/이거 ?어디서 ?났|어디 ?거예요|어느 ?원두|원두 ?어디|어디서 ?났|어디서 ?나와|어디서 ?나요|어디서 ?왔|어디서 ?들여|어디서 ?구해|원산지|산지가 ?어디|어느 ?산지/)) {
+      // 출처·원산지 질문 — '어디서ㅠ났어요?'처럼 울음 이모티콘(ㅠㅜ)이 끼어도 알아듣도록 한 번 더 정리해 봅니다 (2026-12-31)
+      const asksOrigin = has(/이거 ?어디서 ?났|어디 ?거예요|어느 ?원두|원두 ?어디|어디서 ?났|어디서 ?나와|어디서 ?나요|어디서 ?왔|어디서 ?들여|어디서 ?구해|원산지|산지가 ?어디|어느 ?산지/)
+        || /이거 ?어디서 ?났|어디서 ?났|어디서 ?나와|어디서 ?나요|어디서 ?왔|어디서 ?들여|어디서 ?구해|어디서 ?샀|원산지|산지가 ?어디|어느 ?산지/.test(s.replace(/[ㅠㅜ]+/g, ''));
+      if (asksOrigin) {
         const d = B1_DRINK_MAP[b1c.drinkId];
         if (d) {
           const r = { text: b1DrinkOrigin(d), chips: def2() };
